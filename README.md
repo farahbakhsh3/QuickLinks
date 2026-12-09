@@ -160,7 +160,7 @@ The favicon service is requested as an image by the dashboard.
 ## Known limitations
 
 - Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
-- Automatic favicon retrieval first tries the Google favicon service, then the website's `/favicon.ico`, and finally the bundled QuickLinks default icon. Custom uploaded icons remain the first choice. External favicon retrieval still depends on network availability and the target site's icon configuration.
+- Automatic favicon retrieval first tries the website's `/favicon.ico`, then the Google favicon service, and finally the bundled QuickLinks default icon. Custom uploaded icons remain the first choice. External favicon retrieval still depends on network availability and the target site's icon configuration.
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).

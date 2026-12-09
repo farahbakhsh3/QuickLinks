@@ -89,7 +89,7 @@ async function openEdit(id){
   $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
   $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
   fillGroupSelect(link.groupId);
-  iconDraft=await StorageService.getIcon(id);IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.favicon(link.url));$("deleteLinkBtn").hidden=false;
+  iconDraft=await StorageService.getIcon(id);IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.directFavicon(link.url));$("deleteLinkBtn").hidden=false;
   $("linkDialog").showModal();
 }
 function fillGroupSelect(selected){
@@ -153,7 +153,7 @@ async function init(){
       title.dataset.autoTitle="false";
       setTitleFetchStatus("");
     }
-    if(!iconDraft){const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");}
+    if(!iconDraft){const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");}
   };
   $("linkUrl").onblur=()=>{
     const url=$("linkUrl").value.trim();
@@ -184,7 +184,7 @@ async function init(){
     renderGroupList();render();
   };
   $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);IconManager.attachFallback($("iconPreview"),$("linkUrl").value.trim(),iconDraft);}catch(err){toast(err.message);}};
-  $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");};
+  $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");};
   $("backupBtn").onclick=()=>$("backupDialog").showModal();
   $("exportBtn").onclick=()=>BackupManager.download(appData);
   $("importFile").onchange=async e=>{

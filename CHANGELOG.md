@@ -11,7 +11,7 @@ _No changes yet._
 ## [1.0.2] - Unreleased
 
 ### Fixed
-- Add a favicon fallback chain: saved custom icon, Google favicon service, the website's `/favicon.ico`, then the bundled QuickLinks default icon.
+- Add a favicon fallback chain: saved custom icon, the website's `/favicon.ico`, Google favicon service, then the bundled QuickLinks default icon.
 - Recover gracefully when a favicon provider or website blocks or fails to return an image.
 
 ## [1.0.1] - Unreleased

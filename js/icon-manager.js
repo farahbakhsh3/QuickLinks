@@ -22,8 +22,8 @@ const IconManager = {
     }
     const candidates = [...new Set([
       initialSource,
-      this.favicon(url),
       this.directFavicon(url),
+      this.favicon(url),
       this.defaultIcon()
     ])];
     let index = 0;
@@ -48,6 +48,6 @@ const IconManager = {
     });
   },
   async getForLink(link){
-    return await StorageService.getIcon(link.id) || this.favicon(link.url);
+    return await StorageService.getIcon(link.id) || this.directFavicon(link.url);
   }
 };

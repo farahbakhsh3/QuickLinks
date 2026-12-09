@@ -449,9 +449,9 @@ test("IconManager falls back from the selected icon to Google, the site favicon,
   manager.attachFallback(image, url, customSource);
   assert.equal(image.src, customSource);
   image.onerror();
-  assert.equal(image.src, manager.favicon(url));
-  image.onerror();
   assert.equal(image.src, "https://bustan.tvu.ac.ir/favicon.ico");
+  image.onerror();
+  assert.equal(image.src, manager.favicon(url));
   image.onerror();
   assert.equal(image.src, "assets/default-icons/icon48.png");
   image.onerror();
