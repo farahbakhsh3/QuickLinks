@@ -157,7 +157,7 @@ test("BackupManager rejects an invalid backup format", async () => {
   const backup = loadModule("js/backup-manager.js", "BackupManager", {StorageService:service});
   await assert.rejects(
     () => backup.read({async text(){return JSON.stringify({format:"Other",data:{links:[],groups:[]}});}}),
-    /ساختار فایل پشتیبان معتبر نیست/
+    /ساختار یا نسخه فایل پشتیبان معتبر نیست/
   );
 });
 
