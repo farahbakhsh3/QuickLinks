@@ -125,7 +125,7 @@ test("StorageService chunks a large link collection across sync records", async 
     url:`https://example.com/${i}`, groupId:"general", order:i
   }));
   await service.save({links,groups:[{id:"general",name:"General"}],settings:{theme:"dark"}});
-  const keys = Object.keys(store).filter(k=>/^quicklinks_links_\d+$/.test(k));
+  const keys = Object.keys(store).filter(k=>/^quicklinks_v2_.*_links_\d+$/.test(k));
   assert.ok(keys.length > 1);
   const loaded = await service.load();
   assert.equal(loaded.links.length, links.length);
@@ -159,4 +159,85 @@ test("BackupManager rejects an invalid backup format", async () => {
     () => backup.read({async text(){return JSON.stringify({format:"Other",data:{links:[],groups:[]}});}}),
     /ساختار فایل پشتیبان معتبر نیست/
   );
+});
+
+test("StorageService keeps the previous generation when the pointer update fails", async () => {
+  const store = {};
+  let failPointer = false;
+  const chrome = {
+    storage: {
+      sync: {
+        async get() { return {...store}; },
+        async set(values) {
+          if (failPointer && values.quicklinks_meta?.storageVersion === 2) throw new Error("simulated metadata write failure");
+          Object.assign(store, values);
+        },
+        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+      },
+      local: {async get(){return {};},async set(){},async remove(){}}
+    }
+  };
+  const service = loadModule("js/storage.js", "StorageService", {chrome});
+  const groups = [{id:"general",name:"General"}];
+  await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  failPointer = true;
+  await assert.rejects(
+    () => service.save({links:[{id:"new",title:"New",url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),
+    /simulated metadata write failure/
+  );
+  const loaded = await service.load();
+  assert.equal(loaded.links[0].id,"old");
+  assert.equal(loaded.settings.theme,"dark");
+});
+
+test("StorageService rejects a missing chunk in the active generation", async () => {
+  const chrome = {
+    storage: {sync:{
+      async get(){return {quicklinks_meta:{storageVersion:2,generation:"test-uuid",chunkCount:1,groups:[{id:"general",name:"General"}],settings:{theme:"dark"}}};},
+      async set(){},async remove(){}
+    },local:{async get(){return {};},async set(){},async remove(){}}}
+  };
+  const service = loadModule("js/storage.js","StorageService",{chrome});
+  await assert.rejects(() => service.load(),/بخشی از اطلاعات لینک‌ها/);
+});
+
+test("BackupManager rejects unsafe URLs, duplicate ids and invalid group references", () => {
+  const backup = loadModule("js/backup-manager.js","BackupManager",{StorageService:{normalize:x=>x}});
+  const base = {
+    format:"QuickLinksBackup",version:1,
+    data:{
+      groups:[{id:"general",name:"General"}],
+      links:[{id:"one",title:"Example",url:"https://example.com",groupId:"general",order:1}],
+      settings:{theme:"dark"}
+    }
+  };
+  const unsafe = structuredClone(base);
+  unsafe.data.links[0].url="javascript:alert(1)";
+  assert.throws(()=>backup.validate(unsafe),/HTTP و HTTPS/);
+  const duplicate = structuredClone(base);
+  duplicate.data.links.push({...duplicate.data.links[0],title:"Duplicate"});
+  assert.throws(()=>backup.validate(duplicate),/شناسه لینک تکراری/);
+  const missingGroup = structuredClone(base);
+  missingGroup.data.links[0].groupId="missing";
+  assert.throws(()=>backup.validate(missingGroup),/اطلاعات یکی از لینک‌ها/);
+});
+
+test("BackupManager rejects an unsupported theme and oversized backup", async () => {
+  const backup = loadModule("js/backup-manager.js","BackupManager",{StorageService:{normalize:x=>x}});
+  const invalidTheme = {
+    format:"QuickLinksBackup",version:1,
+    data:{links:[],groups:[{id:"general",name:"General"}],settings:{theme:"system"}}
+  };
+  assert.throws(()=>backup.validate(invalidTheme),/پوسته/);
+  await assert.rejects(
+    () => backup.read({async text(){return " ".repeat(5*1024*1024+1);}}),
+    /۵ مگابایت/
+  );
+});
+
+test("link rendering ignores an asynchronous result after a newer render starts", () => {
+  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  assert.match(source,/const renderId = \\+\\+renderSequence/);
+  assert.match(source,/if \\(renderId !== renderSequence\\) return/);
+  assert.ok(source.indexOf("const icon=await IconManager.getForLink(link)") < source.indexOf("if (renderId !== renderSequence) return"));
 });
