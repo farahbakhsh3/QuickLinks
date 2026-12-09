@@ -6,13 +6,13 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 
 > **Version:** `1.0.0` — first public release.
 >
-> This release includes automated tests. Browser-specific behavior such as optional permission prompts, live website-title fetching, and Chrome Sync should also be verified in Chrome.
+> This release includes automated tests. Browser-specific behavior such as live website-title fetching and Chrome Sync should also be verified in Chrome.
 
 ## Features
 
 - **New Tab dashboard:** Opens whenever a new Chrome tab is created.
 - **Shortcut management:** Add, edit, and delete links.
-- **Automatic website titles:** Fetch a page title from its website after granting optional access to that site; the title remains editable.
+- **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
 - **Icon choices:** Use a website favicon or upload a custom image.
 - **Groups:** Organize links and filter the dashboard by group.
 - **Search:** Search shortcut titles, URLs, and group names.
@@ -147,7 +147,7 @@ These tests do not replace end-to-end testing in Chrome. In particular, verify N
 
 ## Permissions
 
-The extension requests `storage` and declares optional HTTP/HTTPS host permissions.
+The extension requests `storage` and required HTTP/HTTPS host permissions.
 
 - `storage` is used for synchronized dashboard data and locally stored custom icons.
 - `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
