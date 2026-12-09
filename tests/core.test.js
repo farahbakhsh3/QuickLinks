@@ -177,7 +177,8 @@ test("StorageService keeps the previous generation when the pointer update fails
       local: {async get(){return {};},async set(){},async remove(){}}
     }
   };
-  const service = loadModule("js/storage.js", "StorageService", {chrome});
+  let generation = 0;
+  const service = loadModule("js/storage.js", "StorageService", {chrome,crypto:{randomUUID:()=>`generation-${++generation}`}});
   const groups = [{id:"general",name:"General"}];
   await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   failPointer = true;
