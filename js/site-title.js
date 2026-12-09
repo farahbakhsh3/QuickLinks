@@ -1,5 +1,7 @@
 const SiteTitleFetcher = {
   MAX_HTML_BYTES: 256 * 1024,
+  CONNECTION_TIMEOUT_MS: 12000,
+  BODY_TIMEOUT_MS: 8000,
 
   decodeEntities(value) {
     return value
@@ -30,7 +32,7 @@ const SiteTitleFetcher = {
     return this.decodeEntities(raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
   },
 
-  async readHtmlPrefix(response) {
+  async readHtmlTitle(response) {
     if (!response.body?.getReader) {
       throw new Error("مرورگر امکان خواندن جریانی صفحه را فراهم نکرد.");
     }
@@ -47,11 +49,14 @@ const SiteTitleFetcher = {
         const chunk = value.byteLength > remaining ? value.subarray(0, remaining) : value;
         bytesRead += chunk.byteLength;
         html += decoder.decode(chunk, { stream: true });
-        if (/<\/head\s*>/i.test(html)) break;
-        if (chunk.byteLength < value.byteLength) break;
+
+        // Parse after every chunk. Do not wait for the entire head or page.
+        const title = this.extractTitle(html);
+        if (title) return title;
+        if (/<\/head\s*>/i.test(html) || chunk.byteLength < value.byteLength) break;
       }
       html += decoder.decode();
-      return html;
+      return this.extractTitle(html);
     } finally {
       try { await reader.cancel(); } catch {}
       reader.releaseLock();
@@ -67,7 +72,8 @@ const SiteTitleFetcher = {
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
+    let phase = "connection";
+    let timeout = setTimeout(() => controller.abort(), this.CONNECTION_TIMEOUT_MS);
     try {
       const response = await fetch(parsed.href, {
         method: "GET",
@@ -76,19 +82,27 @@ const SiteTitleFetcher = {
         signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml" }
       });
+
+      clearTimeout(timeout);
+      phase = "body";
+      timeout = setTimeout(() => controller.abort(), this.BODY_TIMEOUT_MS);
+
       if (!response.ok) throw new Error(`دریافت صفحه ناموفق بود (HTTP ${response.status}).`);
       const contentType = response.headers.get("content-type") || "";
       if (!/text\/html|application\/xhtml\+xml/i.test(contentType)) {
         throw new Error("محتوای آدرس، صفحه HTML نیست.");
       }
-      const html = await this.readHtmlPrefix(response);
-      const title = this.extractTitle(html);
+
+      const title = await this.readHtmlTitle(response);
       if (!title) {
         throw new Error("عنوان در ابتدای صفحه پیدا نشد؛ می‌توانی عنوان را دستی وارد کنی.");
       }
       return title.slice(0, 70);
     } catch (error) {
-      if (error.name === "AbortError") throw new Error("دریافت عنوان سایت بیش از ۱۰ ثانیه طول کشید.");
+      if (error.name === "AbortError") {
+        if (phase === "connection") throw new Error("اتصال به سایت بیش از ۱۲ ثانیه طول کشید.");
+        throw new Error("دریافت محتوای صفحه بیش از ۸ ثانیه طول کشید.");
+      }
       throw error;
     } finally {
       clearTimeout(timeout);
