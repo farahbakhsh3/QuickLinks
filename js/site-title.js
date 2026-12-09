@@ -1,4 +1,6 @@
 const SiteTitleFetcher = {
+  MAX_HTML_BYTES: 256 * 1024,
+
   decodeEntities(value) {
     return value
       .replace(/&amp;/gi, "&")
@@ -28,6 +30,34 @@ const SiteTitleFetcher = {
     return this.decodeEntities(raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
   },
 
+  async readHtmlPrefix(response) {
+    if (!response.body?.getReader) {
+      throw new Error("مرورگر امکان خواندن جریانی صفحه را فراهم نکرد.");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let html = "";
+    let bytesRead = 0;
+    try {
+      while (bytesRead < this.MAX_HTML_BYTES) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const remaining = this.MAX_HTML_BYTES - bytesRead;
+        const chunk = value.byteLength > remaining ? value.subarray(0, remaining) : value;
+        bytesRead += chunk.byteLength;
+        html += decoder.decode(chunk, { stream: true });
+        if (/<\/head\s*>/i.test(html)) break;
+        if (chunk.byteLength < value.byteLength) break;
+      }
+      html += decoder.decode();
+      return html;
+    } finally {
+      try { await reader.cancel(); } catch {}
+      reader.releaseLock();
+    }
+  },
+
   async fetchTitle(url) {
     let parsed;
     try { parsed = new URL(url); }
@@ -51,10 +81,11 @@ const SiteTitleFetcher = {
       if (!/text\/html|application\/xhtml\+xml/i.test(contentType)) {
         throw new Error("محتوای آدرس، صفحه HTML نیست.");
       }
-      const html = await response.text();
-      if (html.length > 1_000_000) throw new Error("حجم صفحه برای استخراج عنوان بیش از حد زیاد است.");
+      const html = await this.readHtmlPrefix(response);
       const title = this.extractTitle(html);
-      if (!title) throw new Error("عنوانی در صفحه پیدا نشد؛ می‌توانی عنوان را دستی وارد کنی.");
+      if (!title) {
+        throw new Error("عنوان در ابتدای صفحه پیدا نشد؛ می‌توانی عنوان را دستی وارد کنی.");
+      }
       return title.slice(0, 70);
     } catch (error) {
       if (error.name === "AbortError") throw new Error("دریافت عنوان سایت بیش از ۱۰ ثانیه طول کشید.");
