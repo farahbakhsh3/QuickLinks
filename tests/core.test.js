@@ -323,14 +323,20 @@ test("SiteTitleFetcher falls back to the document title and normalizes whitespac
   assert.equal(title, "Example Website");
 });
 
-test("New link form puts URL before editable title and requests only optional per-site access", () => {
+test("New link form automatically fetches editable titles with required HTTP/HTTPS host access", () => {
   const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot,"manifest.json"),"utf8"));
+  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
   const urlIndex = html.indexOf('id="linkUrl"');
   const titleIndex = html.indexOf('id="linkTitle"');
   assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
-  assert.ok(html.includes('id="fetchTitleBtn"'));
   assert.ok(html.includes('id="titleFetchStatus"'));
-  assert.deepEqual(manifest.optional_host_permissions,["http://*/*","https://*/*"]);
+  assert.ok(!html.includes('id="fetchTitleBtn"'));
+  assert.deepEqual(manifest.host_permissions,["http://*/*","https://*/*"]);
+  assert.equal(manifest.optional_host_permissions,undefined);
   assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src"));
+  assert.match(source, /$("linkUrl")\.onblur=\(\)=>\{/);
+  assert.match(source, /fetchSiteTitle\(\);/);
+  assert.ok(!source.includes("chrome.permissions.request"));
+  assert.ok(!source.includes("chrome.permissions.contains"));
 });
