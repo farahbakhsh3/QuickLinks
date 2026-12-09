@@ -435,7 +435,7 @@ test("SiteTitleFetcher uses separate connection and response-body timeout window
 });
 
 
-test("IconManager falls back from the selected icon to Google, the site favicon, and the bundled default", async () => {
+test("IconManager falls back from the selected icon to the site favicon, Google, and the bundled default", async () => {
   const manager = loadModule("js/icon-manager.js", "IconManager", {
     StorageService: { async getIcon(){ return null; } }
   });
@@ -469,7 +469,7 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
   assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), link.url, icon);'));
-  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.favicon(link.url));'));
-  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");'));
+  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.directFavicon(link.url));'));
+  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");'));
   assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
 });
