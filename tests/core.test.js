@@ -237,7 +237,7 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
 
 test("link rendering ignores an asynchronous result after a newer render starts", () => {
   const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
-  assert.match(source,/const renderId = \\+\\+renderSequence/);
-  assert.match(source,/if \\(renderId !== renderSequence\\) return/);
-  assert.ok(source.indexOf("const icon=await IconManager.getForLink(link)") < source.indexOf("if (renderId !== renderSequence) return"));
+  assert.ok(source.includes("const renderId = ++renderSequence;"));
+  assert.ok(source.includes("if (renderId !== renderSequence) return;"));
+  assert.ok(source.indexOf("const icon=await IconManager.getForLink(link)") < source.indexOf("if (renderId !== renderSequence) return;"));
 });
