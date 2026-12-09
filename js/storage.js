@@ -25,7 +25,7 @@ const StorageService = {
     if (meta) {
       const links = [];
       const keys = Object.keys(all)
-        .filter(k => /^quicklinks_links_\\d+$/.test(k))
+        .filter(k => /^quicklinks_links_\d+$/.test(k))
         .sort((a,b) => Number(a.split("_").pop()) - Number(b.split("_").pop()));
       for (const key of keys) if (Array.isArray(all[key])) links.push(...all[key]);
       return this.normalize({...meta, links});
@@ -81,8 +81,8 @@ const StorageService = {
     try {
       const old = await chrome.storage.sync.get(null);
       const obsolete = Object.keys(old).filter(key =>
-        (/^quicklinks_links_\\d+$/.test(key) ||
-         /^quicklinks_v2_[a-f0-9-]{36}_links_\\d+$/.test(key)) &&
+        (/^quicklinks_links_\d+$/.test(key) ||
+         /^quicklinks_v2_[a-f0-9-]{36}_links_\d+$/.test(key)) &&
         !key.startsWith(`quicklinks_v2_${generation}_links_`)
       );
       if (obsolete.length) await chrome.storage.sync.remove(obsolete);
