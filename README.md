@@ -10,6 +10,7 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 
 - **New Tab dashboard:** Opens whenever a new Chrome tab is created.
 - **Shortcut management:** Add, edit, and delete links.
+- **Automatic website titles:** Fetch a page title from its website after granting optional access to that site; the title remains editable.
 - **Icon choices:** Use a website favicon or upload a custom image.
 - **Groups:** Organize links and filter the dashboard by group.
 - **Search:** Search shortcut titles, URLs, and group names.
@@ -52,10 +53,10 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 ### Add or edit a shortcut
 
 1. Select **Add link**.
-2. Enter a title and a complete URL beginning with `https://` or `http://`.
-3. Choose a group.
-4. Keep the automatic website favicon or upload a custom image.
-5. Save the shortcut.
+2. Enter a complete website URL beginning with `https://` or `http://`.
+3. Select **Fetch website title**. The first lookup for a site asks for optional access to that site; approve it to retrieve the page title. If access was granted previously, the title can be fetched automatically when leaving the URL field.
+4. Edit the retrieved title if needed. The title is never locked and can be changed manually.
+5. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it.
 
@@ -140,12 +141,14 @@ These tests do not replace end-to-end testing in Chrome. In particular, verify N
 
 ## Permissions
 
-The extension requests only the `storage` permission.
+The extension requests `storage` and declares optional HTTP/HTTPS host permissions.
 
 - `storage` is used for synchronized dashboard data and locally stored custom icons.
 - `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
+- Optional host access is requested one website origin at a time, only when you choose to fetch that site's title. You can deny the request and enter the title manually.
+- The page HTML is fetched directly by the extension without sending cookies or credentials. The title is extracted locally; QuickLinks does not send the page content to a third-party title service.
 
-The favicon service is requested as an image by the dashboard. QuickLinks does not request broad website access or read page contents.
+The favicon service is requested as an image by the dashboard.
 
 ## Known limitations
 
