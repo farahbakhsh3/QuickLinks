@@ -4,7 +4,7 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** `1.0.0` — first public release.
+> **Version:** `1.0.1` — next patch release.
 >
 > This release includes automated tests. Browser-specific behavior such as live website-title fetching and Chrome Sync should also be verified in Chrome.
 
@@ -56,15 +56,15 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 
 1. Select **Add link**.
 2. Enter a complete website URL beginning with `https://` or `http://`.
-3. Select **Fetch website title**. The first lookup for a site asks for optional access to that site; approve it to retrieve the page title. If access was granted previously, the title can be fetched automatically when leaving the URL field.
-4. Edit the retrieved title if needed. The title is never locked and can be changed manually.
+3. Leave the URL field. QuickLinks automatically attempts to retrieve the website title; no separate per-site permission prompt is used.
+4. Edit the retrieved title if needed. The title remains editable, and you can enter it manually if retrieval fails.
 5. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it.
 
 ### Groups
 
-Use **Manage groups** to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
+Use the group filter buttons to view **All groups** or a specific group. Select **Manage groups** beside **Add link** to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
 
 ### Reorder shortcuts
 
