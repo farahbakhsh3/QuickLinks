@@ -8,6 +8,13 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.0.3] - Unreleased
+
+### Fixed
+- Discover website-declared favicon URLs from HTML `link rel=icon` and Apple touch icon tags, including relative paths and base URLs.
+- Prefer the site's declared icon over guessed `/favicon.ico` and external favicon services.
+- Use Google's `alt=404` option to avoid silently accepting its generic missing-icon globe where supported.
+
 ## [1.0.2] - Unreleased
 
 ### Fixed

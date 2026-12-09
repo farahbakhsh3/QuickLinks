@@ -89,7 +89,7 @@ async function openEdit(id){
   $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
   $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
   fillGroupSelect(link.groupId);
-  iconDraft=await StorageService.getIcon(id);IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.directFavicon(link.url));$("deleteLinkBtn").hidden=false;
+  iconDraft=await StorageService.getIcon(id);const editIcon=iconDraft||await IconManager.fetchDeclaredFavicon(link.url)||IconManager.directFavicon(link.url);IconManager.attachFallback($("iconPreview"),link.url,editIcon);$("deleteLinkBtn").hidden=false;
   $("linkDialog").showModal();
 }
 function fillGroupSelect(selected){
