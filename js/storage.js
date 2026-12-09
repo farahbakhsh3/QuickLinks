@@ -8,7 +8,7 @@ const StorageService = {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
     if (meta?.storageVersion === 2) {
-      if (!/^[a-f0-9-]{36}$/i.test(meta.generation || "") ||
+      if (!/^[a-z0-9-]{1,64}$/i.test(meta.generation || "") ||
           !Number.isInteger(meta.chunkCount) || meta.chunkCount < 1 || meta.chunkCount > 1000) {
         throw new Error("اطلاعات ذخیره‌سازی QuickLinks معتبر نیست.");
       }
@@ -82,7 +82,7 @@ const StorageService = {
       const old = await chrome.storage.sync.get(null);
       const obsolete = Object.keys(old).filter(key =>
         (/^quicklinks_links_\d+$/.test(key) ||
-         /^quicklinks_v2_[a-f0-9-]{36}_links_\d+$/.test(key)) &&
+         /^quicklinks_v2_[a-z0-9-]{1,64}_links_\d+$/.test(key)) &&
         !key.startsWith(`quicklinks_v2_${generation}_links_`)
       );
       if (obsolete.length) await chrome.storage.sync.remove(obsolete);
