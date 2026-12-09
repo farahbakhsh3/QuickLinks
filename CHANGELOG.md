@@ -17,7 +17,7 @@ First release.
 - Add, edit, and delete website shortcuts.
 - Automatic website favicon retrieval and custom icon uploads.
 - Automatic website-title retrieval using Open Graph, Twitter, or HTML document title metadata; retrieved titles remain editable.
-- Optional per-origin host permission prompts for title retrieval, with manual title entry as a fallback.
+- Automatic title retrieval on URL-field blur, with editable/manual title entry as a fallback; broad HTTP/HTTPS host access is declared at installation to avoid per-site prompts.
 - Groups, filtering, shortcut search, and drag-and-drop ordering.
 - Dark and light themes.
 - JSON backup and restore.
@@ -31,7 +31,7 @@ First release.
 - Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
 - Preserve the last committed in-memory state when Chrome Sync writes fail.
 - Roll back local custom-icon changes when the corresponding Sync save fails.
-- Fetch website HTML without cookies or credentials and extract titles locally in the extension.
+- Fetch website HTML without cookies or credentials and extract titles locally in the extension; request host access once through the extension's installation permissions rather than prompting per site.
 - Add regression tests for interrupted storage writes, invalid backup data, stale render results, failed saves, icon rollback, concurrent updates, and title extraction.
 
 ### Known limitations
