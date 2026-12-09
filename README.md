@@ -4,7 +4,7 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** `1.0.1` — next patch release.
+> **Version:** `1.0.2` — next patch release.
 >
 > This release includes automated tests. Browser-specific behavior such as live website-title fetching and Chrome Sync should also be verified in Chrome.
 
@@ -144,7 +144,7 @@ The unit tests cover:
 - Transactional state updates, failed-save handling, and custom-icon rollback.
 - Website-title extraction, early streaming extraction, timeout phases, fallback behavior, and form/permission configuration.
 
-These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon loading, file upload, dialogs, and drag-and-drop in the browser.
+These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon fallback loading, file upload, dialogs, and drag-and-drop in the browser.
 
 ## Permissions
 
@@ -160,7 +160,7 @@ The favicon service is requested as an image by the dashboard.
 ## Known limitations
 
 - Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
-- Automatic favicon retrieval depends on the external Google favicon service and network availability.
+- Automatic favicon retrieval first tries the website's `/favicon.ico`, then the Google favicon service, and finally the bundled QuickLinks default icon. Custom uploaded icons remain the first choice. External favicon retrieval still depends on network availability and the target site's icon configuration.
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
