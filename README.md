@@ -36,6 +36,17 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 
 To update after changing source files, return to `chrome://extensions`, press the extension's **Reload** button, and open a new tab.
 
+## Publish to GitHub
+
+Create an empty repository on GitHub (do not initialize it with a README, license, or `.gitignore`), then run these commands from the project directory:
+
+```bash
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+git push -u origin main
+```
+
+Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name. The initial local commit is already present in the supplied Git bundle.
+
 ## Usage
 
 ### Add or edit a shortcut
