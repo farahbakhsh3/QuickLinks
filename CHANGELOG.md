@@ -33,3 +33,11 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 ### Known limitations
 - Custom icon images are not synchronized and are not included in JSON backup files.
 - Manual browser and cross-device synchronization tests are still required.
+
+
+### Reliability improvements
+
+- Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
+- Keep the last committed in-memory state when Chrome Sync writes fail.
+- Roll back local custom-icon changes when the corresponding Sync save fails.
+- Add regression tests for failed saves, icon rollback, and concurrent state updates.
