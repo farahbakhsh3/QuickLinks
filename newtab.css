@@ -11,3 +11,6 @@
 .title-fetch-status{font-size:10px;color:var(--muted);line-height:1.7}
 .title-fetch-status.error{color:var(--danger)}
 .title-fetch-status.success{color:#36b37e}
+
+/* Group filters now occupy the full toolbar row below search. */
+.toolbar .search-wrap{max-width:none}

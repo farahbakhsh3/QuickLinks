@@ -372,3 +372,64 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
+
+
+test("Group filter UI uses an All Groups button and places group management beside Add Link", () => {
+  const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
+  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const topActionsStart = html.indexOf('<div class="top-actions">');
+  const manageIndex = html.indexOf('id="manageGroupsBtn"');
+  const addIndex = html.indexOf('id="addBtn"');
+  assert.equal(html.includes('id="groupFilter"'), false);
+  assert.ok(topActionsStart >= 0 && manageIndex > topActionsStart && addIndex > manageIndex);
+  assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
+  assert.ok(source.includes('const groupButtons = appData.groups.map'));
+  assert.ok(source.includes('activeGroup=b.dataset.group;render();'));
+  assert.equal(source.includes('groupFilter'), false);
+});
+
+
+test("SiteTitleFetcher extracts a title as soon as its chunk arrives without waiting for the end of head", async () => {
+  const encoder = new TextEncoder();
+  let reads = 0;
+  let cancelled = false;
+  const response = {
+    ok: true,
+    headers: { get: () => "text/html; charset=utf-8" },
+    body: { getReader: () => ({
+      async read() {
+        reads++;
+        if (reads === 1) return {done:false,value:encoder.encode('<html><head><title>Early title</title>')};
+        return {done:false,value:encoder.encode("delayed content")};
+      },
+      async cancel() { cancelled = true; },
+      releaseLock() {}
+    })}
+  };
+  const fetcher = loadModule("js/site-title.js","SiteTitleFetcher",{
+    fetch: async () => response, TextDecoder, AbortController, setTimeout, clearTimeout
+  });
+  assert.equal(await fetcher.fetchTitle("https://example.com"),"Early title");
+  assert.equal(reads,1);
+  assert.equal(cancelled,true);
+});
+
+test("SiteTitleFetcher uses separate connection and response-body timeout windows", async () => {
+  const delays = [];
+  let nextTimer = 0;
+  const fetcher = loadModule("js/site-title.js","SiteTitleFetcher",{
+    fetch: async () => ({
+      ok:true,
+      headers:{get:()=>"text/html"},
+      body:{getReader:()=>({
+        async read(){return {done:false,value:new TextEncoder().encode("<title>Timed title</title>")};},
+        async cancel(){},releaseLock(){}
+      })}
+    }),
+    TextDecoder, AbortController,
+    setTimeout:(_callback,delay)=>{delays.push(delay);return ++nextTimer;},
+    clearTimeout:()=>{}
+  });
+  assert.equal(await fetcher.fetchTitle("https://example.com"),"Timed title");
+  assert.deepEqual(delays,[12000,8000]);
+});
