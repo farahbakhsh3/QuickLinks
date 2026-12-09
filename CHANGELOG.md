@@ -8,6 +8,12 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.0.2] - Unreleased
+
+### Fixed
+- Add a favicon fallback chain: saved custom icon, Google favicon service, the website's `/favicon.ico`, then the bundled QuickLinks default icon.
+- Recover gracefully when a favicon provider or website blocks or fails to return an image.
+
 ## [1.0.1] - Unreleased
 
 ### Changed

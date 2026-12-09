@@ -433,3 +433,43 @@ test("SiteTitleFetcher uses separate connection and response-body timeout window
   assert.equal(await fetcher.fetchTitle("https://example.com"),"Timed title");
   assert.deepEqual(delays,[12000,8000]);
 });
+
+
+test("IconManager falls back from the selected icon to Google, the site favicon, and the bundled default", async () => {
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon(){ return null; } }
+  });
+  const image = {
+    src: "",
+    onerror: null,
+    removeAttribute(name){ if(name === "src") this.src = ""; }
+  };
+  const url = "https://bustan.tvu.ac.ir/student";
+  const customSource = "data:image/png;base64,custom";
+  manager.attachFallback(image, url, customSource);
+  assert.equal(image.src, customSource);
+  image.onerror();
+  assert.equal(image.src, manager.favicon(url));
+  image.onerror();
+  assert.equal(image.src, "https://bustan.tvu.ac.ir/favicon.ico");
+  image.onerror();
+  assert.equal(image.src, "assets/default-icons/icon48.png");
+  image.onerror();
+  assert.equal(typeof image.onerror, "object");
+});
+
+test("IconManager uses the default icon when the website URL is invalid", () => {
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon(){ return null; } }
+  });
+  assert.equal(manager.directFavicon("not a url"), "assets/default-icons/icon48.png");
+});
+
+test("Favicon fallback integration is applied to shortcut cards and icon previews", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
+  assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), link.url, icon);'));
+  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.favicon(link.url));'));
+  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");'));
+  assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
+});

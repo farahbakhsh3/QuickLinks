@@ -40,6 +40,7 @@ async function renderLinks(){
     const icon=await IconManager.getForLink(link);
     if (renderId !== renderSequence) return;
     card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt="" src="${icon}"><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
+    IconManager.attachFallback(card.querySelector(".link-icon"), link.url, icon);
     card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
     card.onclick=()=>{ location.href=link.url; };
     DragManager.attach(card,async(from,to)=>{const saved=await commitUpdate(data=>({...data,links:LinkManager.reorder(data.links,from,to)}));if(saved)render();});
@@ -88,7 +89,7 @@ async function openEdit(id){
   $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
   $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
   fillGroupSelect(link.groupId);
-  iconDraft=await StorageService.getIcon(id);$("iconPreview").src=iconDraft||IconManager.favicon(link.url);$("deleteLinkBtn").hidden=false;
+  iconDraft=await StorageService.getIcon(id);IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.favicon(link.url));$("deleteLinkBtn").hidden=false;
   $("linkDialog").showModal();
 }
 function fillGroupSelect(selected){
@@ -152,7 +153,7 @@ async function init(){
       title.dataset.autoTitle="false";
       setTitleFetchStatus("");
     }
-    if(!iconDraft)$("iconPreview").src=LinkManager.validateUrl($("linkUrl").value)?IconManager.favicon($("linkUrl").value):"";
+    if(!iconDraft){const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");}
   };
   $("linkUrl").onblur=()=>{
     const url=$("linkUrl").value.trim();
@@ -182,8 +183,8 @@ async function init(){
     $("newGroupName").value="";
     renderGroupList();render();
   };
-  $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);$("iconPreview").src=iconDraft;}catch(err){toast(err.message);}};
-  $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();$("iconPreview").src=LinkManager.validateUrl(url)?IconManager.favicon(url):"";};
+  $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);IconManager.attachFallback($("iconPreview"),$("linkUrl").value.trim(),iconDraft);}catch(err){toast(err.message);}};
+  $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.favicon(url):"");};
   $("backupBtn").onclick=()=>$("backupDialog").showModal();
   $("exportBtn").onclick=()=>BackupManager.download(appData);
   $("importFile").onchange=async e=>{
