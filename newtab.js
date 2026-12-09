@@ -21,10 +21,10 @@ async function commitUpdate(update, iconMutation = null){
 function applyTheme(){ document.documentElement.dataset.theme=appData.settings.theme; $("themeBtn").textContent=appData.settings.theme==="dark"?"☼":"◐"; }
 function groupName(id){ return appData.groups.find(g=>g.id===id)?.name || "عمومی"; }
 function renderFilters(){
-  $("groupFilter").innerHTML='<option value="all">همه گروه‌ها</option>'+appData.groups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
-  $("groupFilter").value=activeGroup;
-  $("groupsArea").innerHTML=appData.groups.map(g=>`<button class="group-chip ${activeGroup===g.id?"active":""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join("");
-  $("groupsArea").querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=activeGroup===b.dataset.group?"all":b.dataset.group;$("groupFilter").value=activeGroup;render();});
+  const allGroupsButton = `<button class="group-chip ${activeGroup==="all"?"active":""}" data-group="all">همه گروه‌ها</button>`;
+  const groupButtons = appData.groups.map(g=>`<button class="group-chip ${activeGroup===g.id?"active":""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join("");
+  $("groupsArea").innerHTML=allGroupsButton+groupButtons;
+  $("groupsArea").querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;render();});
 }
 async function renderLinks(){
   const renderId = ++renderSequence;
@@ -137,7 +137,6 @@ async function init(){
     if(saved)applyTheme();
   };
   $("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderLinks();};
-  $("groupFilter").onchange=e=>{activeGroup=e.target.value;render();};
   $("linkForm").onsubmit=saveLink;
   $("linkTitle").oninput=()=>{
     $("linkTitle").dataset.userEdited="true";
