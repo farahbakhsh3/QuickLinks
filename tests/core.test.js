@@ -473,3 +473,65 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");'));
   assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
 });
+
+
+test("IconManager discovers a declared favicon from HTML and resolves relative paths", () => {
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon(){ return null; } }
+  });
+  const html = '<html><head><base href="/portal/"><link rel="icon" type="image/png" sizes="32x32" href="assets/site-icon.png"><link rel="apple-touch-icon" href="/touch.png"></head></html>';
+  assert.equal(manager.extractFavicon(html,"https://bustan.tvu.ac.ir/student/home"),"https://bustan.tvu.ac.ir/portal/assets/site-icon.png");
+});
+
+test("IconManager prefers the largest declared icon and rejects unsafe schemes", () => {
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon(){ return null; } }
+  });
+  const html = '<link rel="icon" sizes="16x16" href="/small.png"><link rel="icon" sizes="128x128" href="/large.png"><link rel="icon" href="javascript:alert(1)">';
+  assert.equal(manager.extractFavicon(html,"https://example.com/"),"https://example.com/large.png");
+});
+
+test("IconManager returns null when HTML has no declared favicon", () => {
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon(){ return null; } }
+  });
+  assert.equal(manager.extractFavicon("<html><head><title>Site</title></head></html>","https://example.com/"),null);
+});
+
+test("IconManager requests HTML to discover the declared favicon and stops after the head", async () => {
+  const encoder = new TextEncoder();
+  let reads = 0, cancelled = false;
+  const response = {
+    ok:true,
+    url:"https://example.com/final/",
+    headers:{get:()=>"text/html"},
+    body:{getReader:()=>({
+      async read(){
+        reads++;
+        if(reads===1) return {done:false,value:encoder.encode('<html><head><link rel="icon" href="/brand.png">')};
+        return {done:false,value:encoder.encode('</head><body>large body')};
+      },
+      async cancel(){cancelled=true;},
+      releaseLock(){}
+    })}
+  };
+  const manager = loadModule("js/icon-manager.js","IconManager",{
+    StorageService:{async getIcon(){return null;}},
+    fetch:async()=>response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    TextDecoder,
+    URL
+  });
+  assert.equal(await manager.fetchDeclaredFavicon("https://example.com/start"),"https://example.com/brand.png");
+  assert.equal(reads,1);
+  assert.equal(cancelled,true);
+});
+
+test("Google favicon fallback asks the service to return 404 instead of a generic missing-icon image", () => {
+  const manager = loadModule("js/icon-manager.js","IconManager",{
+    StorageService:{async getIcon(){return null;}}
+  });
+  assert.match(manager.favicon("https://example.com/"),/alt=404/);
+});

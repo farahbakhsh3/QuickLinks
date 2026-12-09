@@ -8,7 +8,7 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
-## [1.0.2] - Unreleased
+## [1.0.3] - Unreleased\n\n### Fixed\n- Discover website-declared favicon URLs from HTML `link rel=icon` and Apple touch icon tags, including relative paths and base URLs.\n- Prefer the site's declared icon over guessed `/favicon.ico` and external favicon services.\n- Use Google's `alt=404` option to avoid silently accepting its generic missing-icon globe where supported.\n\n## [1.0.2] - Unreleased
 
 ### Fixed
 - Add a favicon fallback chain: saved custom icon, the website's `/favicon.ico`, Google favicon service, then the bundled QuickLinks default icon.
