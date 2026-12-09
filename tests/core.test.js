@@ -335,7 +335,7 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.deepEqual(manifest.host_permissions,["http://*/*","https://*/*"]);
   assert.equal(manifest.optional_host_permissions,undefined);
   assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src"));
-  assert.match(source, /$("linkUrl")\.onblur=\(\)=>\{/);
+  assert.ok(source.includes('$("linkUrl").onblur=()=>{'));
   assert.match(source, /fetchSiteTitle\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
