@@ -73,8 +73,11 @@ async function fetchSiteTitle(requestPermission){
   $("fetchTitleBtn").disabled=true;
   setTitleFetchStatus("در حال دریافت عنوان سایت...");
   try{
-    let granted=await chrome.permissions.contains(permission);
-    if(!granted && requestPermission)granted=await chrome.permissions.request(permission);
+    // Request immediately in the click handler so Chrome still recognizes
+    // the required user gesture for an optional permission prompt.
+    const granted=requestPermission
+      ? await chrome.permissions.request(permission)
+      : await chrome.permissions.contains(permission);
     if(!granted){
       setTitleFetchStatus("برای دریافت عنوان، روی دکمه دریافت خودکار کلیک و مجوز این سایت را تأیید کن.","error");
       return;
