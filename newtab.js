@@ -4,6 +4,7 @@ let searchTerm = "";
 let iconDraft = null;
 let renderSequence = 0;
 let transactions;
+let titleFetchSequence = 0;
 const $ = id => document.getElementById(id);
 const dialogs = ["linkDialog","groupDialog","backupDialog"];
 
@@ -37,7 +38,6 @@ async function renderLinks(){
   for(const link of links){
     const card=document.createElement("article"); card.className="link-card"; card.dataset.id=link.id;
     const icon=await IconManager.getForLink(link);
-    // A newer search/filter render may have started while the icon was loading.
     if (renderId !== renderSequence) return;
     card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt="" src="${icon}"><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
@@ -47,14 +47,47 @@ async function renderLinks(){
   }
 }
 function render(){renderFilters();renderLinks();}
+function resetTitleFetchState(){
+  $("titleFetchStatus").textContent="";
+  $("titleFetchStatus").className="title-fetch-status";
+  $("linkTitle").dataset.userEdited="false";
+  $("linkTitle").dataset.autoTitle="false";
+  $("linkUrl").dataset.originalUrl="";
+  $("linkUrl").dataset.fetchingUrl="";
+}
+function setTitleFetchStatus(message,type=""){
+  $("titleFetchStatus").textContent=message;
+  $("titleFetchStatus").className="title-fetch-status"+(type?" "+type:"");
+}
+async function fetchSiteTitle(){
+  const rawUrl=$("linkUrl").value.trim();
+  if(!LinkManager.validateUrl(rawUrl))return;
+  const requestId=++titleFetchSequence;
+  $("linkUrl").dataset.fetchingUrl=rawUrl;
+  setTitleFetchStatus("در حال دریافت عنوان سایت...");
+  try{
+    const title=await SiteTitleFetcher.fetchTitle(rawUrl);
+    if(requestId!==titleFetchSequence || $("linkUrl").value.trim()!==rawUrl)return;
+    $("linkTitle").value=title;
+    $("linkTitle").dataset.autoTitle="true";
+    $("linkTitle").dataset.userEdited="false";
+    setTitleFetchStatus("عنوان سایت دریافت شد؛ در صورت نیاز آن را ویرایش کن.","success");
+  }catch(error){
+    if(requestId===titleFetchSequence)setTitleFetchStatus(error.message||"دریافت عنوان سایت ناموفق بود؛ عنوان را دستی وارد کن.","error");
+  }
+}
 function openAdd(){
   $("linkForm").reset();$("linkId").value="";$("linkDialogTitle").textContent="افزودن لینک";
+  resetTitleFetchState();
   iconDraft=null;$("iconPreview").src="";$("deleteLinkBtn").hidden=true;fillGroupSelect("general");$("linkDialog").showModal();
 }
 async function openEdit(id){
   const link=appData.links.find(l=>l.id===id);if(!link)return;
   $("linkForm").reset();$("linkId").value=id;$("linkDialogTitle").textContent="ویرایش لینک";
-  $("linkTitle").value=link.title;$("linkUrl").value=link.url;fillGroupSelect(link.groupId);
+  resetTitleFetchState();
+  $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
+  $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
+  fillGroupSelect(link.groupId);
   iconDraft=await StorageService.getIcon(id);$("iconPreview").src=iconDraft||IconManager.favicon(link.url);$("deleteLinkBtn").hidden=false;
   $("linkDialog").showModal();
 }
@@ -106,6 +139,29 @@ async function init(){
   $("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderLinks();};
   $("groupFilter").onchange=e=>{activeGroup=e.target.value;render();};
   $("linkForm").onsubmit=saveLink;
+  $("linkTitle").oninput=()=>{
+    $("linkTitle").dataset.userEdited="true";
+    $("linkTitle").dataset.autoTitle="false";
+  };
+  $("linkUrl").oninput=()=>{
+    titleFetchSequence++;
+    $("linkUrl").dataset.fetchingUrl="";
+    const title=$("linkTitle");
+    if($("linkUrl").value.trim()!==$("linkUrl").dataset.originalUrl){
+      title.value="";
+      title.dataset.userEdited="false";
+      title.dataset.autoTitle="false";
+      setTitleFetchStatus("");
+    }
+    if(!iconDraft)$("iconPreview").src=LinkManager.validateUrl($("linkUrl").value)?IconManager.favicon($("linkUrl").value):"";
+  };
+  $("linkUrl").onblur=()=>{
+    const url=$("linkUrl").value.trim();
+    const title=$("linkTitle");
+    if(title.dataset.userEdited==="true" || title.value.trim())return;
+    if(!LinkManager.validateUrl(url) || $("linkUrl").dataset.fetchingUrl===url)return;
+    fetchSiteTitle();
+  };
   $("deleteLinkBtn").onclick=async()=>{
     const id=$("linkId").value;
     const link=appData.links.find(x=>x.id===id);
@@ -129,7 +185,6 @@ async function init(){
   };
   $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);$("iconPreview").src=iconDraft;}catch(err){toast(err.message);}};
   $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();$("iconPreview").src=LinkManager.validateUrl(url)?IconManager.favicon(url):"";};
-  $("linkUrl").oninput=()=>{if(!iconDraft)$("iconPreview").src=LinkManager.validateUrl($("linkUrl").value)?IconManager.favicon($("linkUrl").value):"";};
   $("backupBtn").onclick=()=>$("backupDialog").showModal();
   $("exportBtn").onclick=()=>BackupManager.download(appData);
   $("importFile").onchange=async e=>{

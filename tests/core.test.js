@@ -309,3 +309,66 @@ test("UI data mutations use the transaction coordinator instead of mutating appD
   assert.ok(!source.includes("appData.links=appData.links.filter"));
   assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
+
+
+test("SiteTitleFetcher prefers Open Graph title and decodes HTML entities", () => {
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
+  const title = fetcher.extractTitle('<html><head><meta property="og:title" content="GitHub &amp; Open Source"><title>Fallback</title></head></html>');
+  assert.equal(title, "GitHub & Open Source");
+});
+
+test("SiteTitleFetcher falls back to the document title and normalizes whitespace", () => {
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
+  const title = fetcher.extractTitle("<html><head><title>  Example   Website  </title></head></html>");
+  assert.equal(title, "Example Website");
+});
+
+test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large response", async () => {
+  const encoder = new TextEncoder();
+  const firstChunk = encoder.encode('<html><head><title>Fast title</title></head><body>');
+  let reads = 0;
+  let cancelled = false;
+  const response = {
+    ok: true,
+    headers: { get: () => "text/html; charset=utf-8" },
+    body: {
+      getReader: () => ({
+        async read() {
+          reads++;
+          if (reads === 1) return {done:false,value:firstChunk};
+          return {done:false,value:encoder.encode("x".repeat(1024 * 1024))};
+        },
+        async cancel() { cancelled = true; },
+        releaseLock() {}
+      })
+    }
+  };
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
+    fetch: async () => response,
+    TextDecoder,
+    AbortController,
+    setTimeout,
+    clearTimeout
+  });
+  assert.equal(await fetcher.fetchTitle("https://example.com"), "Fast title");
+  assert.equal(reads, 1);
+  assert.equal(cancelled, true);
+});
+
+test("New link form automatically fetches editable titles with required HTTP/HTTPS host access", () => {
+  const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot,"manifest.json"),"utf8"));
+  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const urlIndex = html.indexOf('id="linkUrl"');
+  const titleIndex = html.indexOf('id="linkTitle"');
+  assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
+  assert.ok(html.includes('id="titleFetchStatus"'));
+  assert.ok(!html.includes('id="fetchTitleBtn"'));
+  assert.deepEqual(manifest.host_permissions,["http://*/*","https://*/*"]);
+  assert.equal(manifest.optional_host_permissions,undefined);
+  assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src"));
+  assert.ok(source.includes('$("linkUrl").onblur=()=>{'));
+  assert.match(source, /fetchSiteTitle\(\);/);
+  assert.ok(!source.includes("chrome.permissions.request"));
+  assert.ok(!source.includes("chrome.permissions.contains"));
+});

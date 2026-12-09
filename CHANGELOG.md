@@ -2,42 +2,41 @@
 
 All notable changes to QuickLinks are documented in this file.
 
+This project follows a simple versioning convention. Dates use ISO 8601 format.
+
 ## [Unreleased]
 
-### Fixed
-- Prevent stale asynchronous link renders from overwriting newer search or filter results.
-- Make Chrome Sync updates generation-based: new chunks are written before switching the active metadata pointer, and obsolete records are cleaned up afterward.
-- Validate imported backups, including format version, size, group references, duplicate IDs, URL schemes, field lengths, ordering values, and theme.
-- Add regression tests for interrupted storage writes, missing chunks, invalid backup data, and stale render results.
-
-
-This project follows a simple versioning convention. Dates use ISO 8601 format.
+_No changes yet._
 
 ## [1.0.0] - 2026-12-09
 
+First release.
+
 ### Added
-- Initial Chrome Manifest V3 extension.
-- Custom New Tab dashboard with Persian RTL interface.
+- Initial Chrome Manifest V3 extension with a Persian right-to-left New Tab dashboard.
 - Add, edit, and delete website shortcuts.
-- Automatic website favicon and custom image selection.
-- Group creation, filtering, and deletion.
-- Shortcut search.
-- Drag-and-drop shortcut ordering.
+- Automatic website favicon retrieval and custom icon uploads.
+- Automatic website-title retrieval using Open Graph, Twitter, or HTML document title metadata; retrieved titles remain editable.
+- Automatic title retrieval on URL-field blur, with editable/manual title entry as a fallback; broad HTTP/HTTPS host access is declared at installation to avoid per-site prompts.
+- Groups, filtering, shortcut search, and drag-and-drop ordering.
 - Dark and light themes.
 - JSON backup and restore.
-- Chrome Sync storage for shortcut metadata, groups, and settings.
-- Local storage for uploaded custom icons.
-- Initial automated unit tests and GitHub Actions workflow.
-- Project documentation and GNU GPL v3 license.
+- Chrome Sync for shortcut metadata, groups, and settings; local storage for uploaded custom icons.
+- GitHub Actions workflow and automated unit tests.
+
+### Reliability and security
+- Prevent stale asynchronous link renders from overwriting newer search or filter results.
+- Make Chrome Sync updates generation-based: write new chunks before switching the active metadata pointer, then clean up obsolete records.
+- Validate imported backups, including format version, size, group references, duplicate IDs, URL schemes, field lengths, ordering values, and theme.
+- Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
+- Preserve the last committed in-memory state when Chrome Sync writes fail.
+- Roll back local custom-icon changes when the corresponding Sync save fails.
+- Fetch website HTML without cookies or credentials and extract titles locally in the extension; request host access once through the extension's installation permissions rather than prompting per site.
+- Add regression tests for interrupted storage writes, invalid backup data, stale render results, failed saves, icon rollback, concurrent updates, and title extraction.
 
 ### Known limitations
-- Custom icon images are not synchronized and are not included in JSON backup files.
-- Manual browser and cross-device synchronization tests are still required.
-
-
-### Reliability improvements
-
-- Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
-- Keep the last committed in-memory state when Chrome Sync writes fail.
-- Roll back local custom-icon changes when the corresponding Sync save fails.
-- Add regression tests for failed saves, icon rollback, and concurrent state updates.
+- Custom icon images are stored locally; they are not synchronized and are not included in JSON backup files.
+- Automatic favicon retrieval depends on the external Google favicon service and network availability.
+- Automatic title retrieval may fail for blocked sites, inaccessible redirects, or pages whose title is generated only by JavaScript. Users can enter or edit titles manually.
+- Chrome storage quotas and write-rate limits apply.
+- Manual browser and cross-device Chrome Sync testing is still required.

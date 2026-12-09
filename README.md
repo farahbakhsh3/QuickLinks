@@ -4,12 +4,15 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Current status:** Initial development release (`1.0.0`). Automated unit tests are included. Manual testing in Chrome is still required before treating this as a production release.
+> **Version:** `1.0.0` — first public release.
+>
+> This release includes automated tests. Browser-specific behavior such as live website-title fetching and Chrome Sync should also be verified in Chrome.
 
 ## Features
 
 - **New Tab dashboard:** Opens whenever a new Chrome tab is created.
 - **Shortcut management:** Add, edit, and delete links.
+- **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
 - **Icon choices:** Use a website favicon or upload a custom image.
 - **Groups:** Organize links and filter the dashboard by group.
 - **Search:** Search shortcut titles, URLs, and group names.
@@ -52,10 +55,10 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 ### Add or edit a shortcut
 
 1. Select **Add link**.
-2. Enter a title and a complete URL beginning with `https://` or `http://`.
-3. Choose a group.
-4. Keep the automatic website favicon or upload a custom image.
-5. Save the shortcut.
+2. Enter a complete website URL beginning with `https://` or `http://`.
+3. Select **Fetch website title**. The first lookup for a site asks for optional access to that site; approve it to retrieve the page title. If access was granted previously, the title can be fetched automatically when leaving the URL field.
+4. Edit the retrieved title if needed. The title is never locked and can be changed manually.
+5. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it.
 
@@ -97,6 +100,8 @@ QuickLinks/
 │   ├── group-manager.js
 │   ├── icon-manager.js
 │   ├── link-manager.js
+│   ├── site-title.js
+│   ├── data-transaction.js
 │   └── storage.js
 ├── tests/
 │   └── core.test.js
@@ -135,22 +140,27 @@ The unit tests cover:
 - Group creation and deletion behavior.
 - Sync-storage save/load and chunking.
 - Backup JSON validation and normalization.
+- Transactional state updates, failed-save handling, and custom-icon rollback.
+- Website-title extraction, fallback behavior, and form/permission configuration.
 
 These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon loading, file upload, dialogs, and drag-and-drop in the browser.
 
 ## Permissions
 
-The extension requests only the `storage` permission.
+The extension requests `storage` and required HTTP/HTTPS host permissions.
 
 - `storage` is used for synchronized dashboard data and locally stored custom icons.
 - `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
+- Required HTTP/HTTPS host access is declared at installation so title fetching does not trigger a separate permission prompt for each website. Chrome displays a broad site-access warning when the extension is installed or updated.
+- The page HTML is fetched directly by the extension without sending cookies or credentials. The title is extracted locally; QuickLinks does not send the page content to a third-party title service.
 
-The favicon service is requested as an image by the dashboard. QuickLinks does not request broad website access or read page contents.
+The favicon service is requested as an image by the dashboard.
 
 ## Known limitations
 
 - Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
 - Automatic favicon retrieval depends on the external Google favicon service and network availability.
+- Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
 - Chrome storage quotas apply; this is not an unlimited bookmark database.

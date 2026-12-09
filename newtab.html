@@ -56,8 +56,13 @@
     <form id="linkForm" method="dialog">
       <div class="dialog-head"><div><p class="eyebrow">مدیریت میانبر</p><h2 id="linkDialogTitle">افزودن لینک</h2></div><button type="button" class="close-btn" data-close="linkDialog">×</button></div>
       <input type="hidden" id="linkId">
-      <label>عنوان لینک<input id="linkTitle" required maxlength="70" placeholder="مثلاً GitHub"></label>
-      <label>آدرس وب‌سایت<input id="linkUrl" required type="url" placeholder="https://example.com"></label>
+      <label>آدرس وب‌سایت
+        <input id="linkUrl" required type="url" placeholder="https://example.com">
+        <div class="title-fetch-row">
+          <span id="titleFetchStatus" class="title-fetch-status" role="status" aria-live="polite"></span>
+        </div>
+      </label>
+      <label>عنوان لینک<input id="linkTitle" required maxlength="70" placeholder="عنوان سایت به‌صورت خودکار وارد می‌شود؛ قابل ویرایش است."></label>
       <label>گروه<select id="linkGroup"></select></label>
       <div class="icon-options">
         <label class="file-label">انتخاب تصویر از دستگاه<input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
@@ -91,6 +96,7 @@
   <script src="js/group-manager.js"></script>
   <script src="js/drag-manager.js"></script>
   <script src="js/backup-manager.js"></script>
+  <script src="js/site-title.js"></script>
   <script src="newtab.js"></script>
 </body>
 </html>
