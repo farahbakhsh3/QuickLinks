@@ -6,13 +6,29 @@ const DEFAULT_DATA = {
 const StorageService = {
   async load(){
     const all = await chrome.storage.sync.get(null);
-    if (all.quicklinks_meta) {
+    const meta = all.quicklinks_meta;
+    if (meta?.storageVersion === 2) {
+      if (!/^[a-z0-9-]{1,64}$/i.test(meta.generation || "") ||
+          !Number.isInteger(meta.chunkCount) || meta.chunkCount < 1 || meta.chunkCount > 1000) {
+        throw new Error("اطلاعات ذخیره‌سازی QuickLinks معتبر نیست.");
+      }
+      const links = [];
+      for (let i = 0; i < meta.chunkCount; i++) {
+        const chunk = all[`quicklinks_v2_${meta.generation}_links_${i}`];
+        if (!Array.isArray(chunk)) {
+          throw new Error("بخشی از اطلاعات لینک‌ها در Chrome Sync موجود نیست.");
+        }
+        links.push(...chunk);
+      }
+      return this.normalize({...meta, links});
+    }
+    if (meta) {
       const links = [];
       const keys = Object.keys(all)
         .filter(k => /^quicklinks_links_\d+$/.test(k))
         .sort((a,b) => Number(a.split("_").pop()) - Number(b.split("_").pop()));
       for (const key of keys) if (Array.isArray(all[key])) links.push(...all[key]);
-      return this.normalize({...all.quicklinks_meta, links});
+      return this.normalize({...meta, links});
     }
     // Migrate data saved by the first prototype format.
     return this.normalize(all.quicklinksData || DEFAULT_DATA);
@@ -26,7 +42,6 @@ const StorageService = {
   },
   async save(data){
     const clean = this.normalize(data);
-    const meta = {groups:clean.groups, settings:clean.settings};
     const chunkLimit = 7000;
     const chunks = [];
     let current = [];
@@ -43,15 +58,38 @@ const StorageService = {
       }
     }
     if (current.length || !chunks.length) chunks.push(current);
-    const payload = {quicklinks_meta:meta};
-    chunks.forEach((chunk,i)=>payload[`quicklinks_links_${i}`]=chunk);
-    const metaSize = new Blob([JSON.stringify(meta)]).size;
+    const metaSize = new Blob([JSON.stringify({groups:clean.groups,settings:clean.settings})]).size;
     if (metaSize > chunkLimit) throw new Error("اطلاعات گروه‌ها و تنظیمات بیش از ظرفیت مجاز است.");
-    const old = await chrome.storage.sync.get(null);
-    const stale = Object.keys(old).filter(k=>/^quicklinks_links_\d+$/.test(k) && !(k in payload));
-    if (stale.length) await chrome.storage.sync.remove(stale);
-    await chrome.storage.sync.remove("quicklinksData");
-    await chrome.storage.sync.set(payload);
+
+    // Write immutable chunks first. The metadata pointer is switched only after
+    // every chunk has been accepted, so a failed write leaves the old dataset live.
+    const generation = crypto.randomUUID();
+    const chunkPayload = {};
+    chunks.forEach((chunk,i)=>chunkPayload[`quicklinks_v2_${generation}_links_${i}`]=chunk);
+    await chrome.storage.sync.set(chunkPayload);
+    const meta = {
+      storageVersion: 2,
+      generation,
+      chunkCount: chunks.length,
+      groups: clean.groups,
+      settings: clean.settings
+    };
+    await chrome.storage.sync.set({quicklinks_meta:meta});
+
+    // Cleanup is deliberately best-effort and happens only after the pointer switch.
+    // A cleanup failure must not report a failed save when the new data is already live.
+    try {
+      const old = await chrome.storage.sync.get(null);
+      const obsolete = Object.keys(old).filter(key =>
+        (/^quicklinks_links_\d+$/.test(key) ||
+         /^quicklinks_v2_[a-z0-9-]{1,64}_links_\d+$/.test(key)) &&
+        !key.startsWith(`quicklinks_v2_${generation}_links_`)
+      );
+      if (obsolete.length) await chrome.storage.sync.remove(obsolete);
+      if (old.quicklinksData !== undefined) await chrome.storage.sync.remove("quicklinksData");
+    } catch (_) {
+      // Stale records are harmless; the active generation remains authoritative.
+    }
   },
   async getIcon(id){
     const result = await chrome.storage.local.get(`icon_${id}`);

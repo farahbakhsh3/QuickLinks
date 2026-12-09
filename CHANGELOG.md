@@ -2,6 +2,15 @@
 
 All notable changes to QuickLinks are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Prevent stale asynchronous link renders from overwriting newer search or filter results.
+- Make Chrome Sync updates generation-based: new chunks are written before switching the active metadata pointer, and obsolete records are cleaned up afterward.
+- Validate imported backups, including format version, size, group references, duplicate IDs, URL schemes, field lengths, ordering values, and theme.
+- Add regression tests for interrupted storage writes, missing chunks, invalid backup data, and stale render results.
+
+
 This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 ## [1.0.0] - 2026-12-09
@@ -24,3 +33,11 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 ### Known limitations
 - Custom icon images are not synchronized and are not included in JSON backup files.
 - Manual browser and cross-device synchronization tests are still required.
+
+
+### Reliability improvements
+
+- Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
+- Keep the last committed in-memory state when Chrome Sync writes fail.
+- Roll back local custom-icon changes when the corresponding Sync save fails.
+- Add regression tests for failed saves, icon rollback, and concurrent state updates.
