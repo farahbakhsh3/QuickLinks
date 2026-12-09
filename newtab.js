@@ -38,7 +38,6 @@ async function renderLinks(){
   for(const link of links){
     const card=document.createElement("article"); card.className="link-card"; card.dataset.id=link.id;
     const icon=await IconManager.getForLink(link);
-    // A newer search/filter render may have started while the icon was loading.
     if (renderId !== renderSequence) return;
     card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt="" src="${icon}"><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
@@ -51,47 +50,30 @@ function render(){renderFilters();renderLinks();}
 function resetTitleFetchState(){
   $("titleFetchStatus").textContent="";
   $("titleFetchStatus").className="title-fetch-status";
-  $("fetchTitleBtn").disabled=false;
   $("linkTitle").dataset.userEdited="false";
   $("linkTitle").dataset.autoTitle="false";
   $("linkUrl").dataset.originalUrl="";
+  $("linkUrl").dataset.fetchingUrl="";
 }
 function setTitleFetchStatus(message,type=""){
   $("titleFetchStatus").textContent=message;
   $("titleFetchStatus").className="title-fetch-status"+(type?" "+type:"");
 }
-async function fetchSiteTitle(requestPermission){
+async function fetchSiteTitle(){
   const rawUrl=$("linkUrl").value.trim();
-  if(!LinkManager.validateUrl(rawUrl)){
-    setTitleFetchStatus("ابتدا یک آدرس معتبر HTTP یا HTTPS وارد کن.","error");
-    return;
-  }
-  const parsed=new URL(rawUrl);
-  const originPattern=`${parsed.protocol}//${parsed.hostname}/*`;
-  const permission={origins:[originPattern]};
+  if(!LinkManager.validateUrl(rawUrl))return;
   const requestId=++titleFetchSequence;
-  $("fetchTitleBtn").disabled=true;
+  $("linkUrl").dataset.fetchingUrl=rawUrl;
   setTitleFetchStatus("در حال دریافت عنوان سایت...");
   try{
-    // Request immediately in the click handler so Chrome still recognizes
-    // the required user gesture for an optional permission prompt.
-    const granted=requestPermission
-      ? await chrome.permissions.request(permission)
-      : await chrome.permissions.contains(permission);
-    if(!granted){
-      setTitleFetchStatus("برای دریافت عنوان، روی دکمه دریافت خودکار کلیک و مجوز این سایت را تأیید کن.","error");
-      return;
-    }
     const title=await SiteTitleFetcher.fetchTitle(rawUrl);
-    if(requestId!==titleFetchSequence)return;
+    if(requestId!==titleFetchSequence || $("linkUrl").value.trim()!==rawUrl)return;
     $("linkTitle").value=title;
     $("linkTitle").dataset.autoTitle="true";
     $("linkTitle").dataset.userEdited="false";
-    setTitleFetchStatus("عنوان دریافت شد؛ می‌توانی آن را ویرایش کنی.","success");
+    setTitleFetchStatus("عنوان سایت دریافت شد؛ در صورت نیاز آن را ویرایش کن.","success");
   }catch(error){
-    if(requestId===titleFetchSequence)setTitleFetchStatus(error.message||"دریافت عنوان سایت ناموفق بود.","error");
-  }finally{
-    if(requestId===titleFetchSequence)$("fetchTitleBtn").disabled=false;
+    if(requestId===titleFetchSequence)setTitleFetchStatus(error.message||"دریافت عنوان سایت ناموفق بود؛ عنوان را دستی وارد کن.","error");
   }
 }
 function openAdd(){
@@ -157,12 +139,13 @@ async function init(){
   $("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderLinks();};
   $("groupFilter").onchange=e=>{activeGroup=e.target.value;render();};
   $("linkForm").onsubmit=saveLink;
-  $("fetchTitleBtn").onclick=()=>fetchSiteTitle(true);
   $("linkTitle").oninput=()=>{
     $("linkTitle").dataset.userEdited="true";
     $("linkTitle").dataset.autoTitle="false";
   };
   $("linkUrl").oninput=()=>{
+    titleFetchSequence++;
+    $("linkUrl").dataset.fetchingUrl="";
     const title=$("linkTitle");
     if($("linkUrl").value.trim()!==$("linkUrl").dataset.originalUrl){
       title.value="";
@@ -172,13 +155,12 @@ async function init(){
     }
     if(!iconDraft)$("iconPreview").src=LinkManager.validateUrl($("linkUrl").value)?IconManager.favicon($("linkUrl").value):"";
   };
-  $("linkUrl").onblur=async()=>{
+  $("linkUrl").onblur=()=>{
+    const url=$("linkUrl").value.trim();
     const title=$("linkTitle");
     if(title.dataset.userEdited==="true" || title.value.trim())return;
-    if(!LinkManager.validateUrl($("linkUrl").value))return;
-    const parsed=new URL($("linkUrl").value.trim());
-    const granted=await chrome.permissions.contains({origins:[`${parsed.protocol}//${parsed.hostname}/*`]});
-    if(granted)await fetchSiteTitle(false);
+    if(!LinkManager.validateUrl(url) || $("linkUrl").dataset.fetchingUrl===url)return;
+    fetchSiteTitle();
   };
   $("deleteLinkBtn").onclick=async()=>{
     const id=$("linkId").value;
