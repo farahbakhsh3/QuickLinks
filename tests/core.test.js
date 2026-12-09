@@ -309,3 +309,28 @@ test("UI data mutations use the transaction coordinator instead of mutating appD
   assert.ok(!source.includes("appData.links=appData.links.filter"));
   assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
+
+
+test("SiteTitleFetcher prefers Open Graph title and decodes HTML entities", () => {
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
+  const title = fetcher.extractTitle('<html><head><meta property="og:title" content="GitHub &amp; Open Source"><title>Fallback</title></head></html>');
+  assert.equal(title, "GitHub & Open Source");
+});
+
+test("SiteTitleFetcher falls back to the document title and normalizes whitespace", () => {
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
+  const title = fetcher.extractTitle("<html><head><title>  Example   Website  </title></head></html>");
+  assert.equal(title, "Example Website");
+});
+
+test("New link form puts URL before editable title and requests only optional per-site access", () => {
+  const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot,"manifest.json"),"utf8"));
+  const urlIndex = html.indexOf('id="linkUrl"');
+  const titleIndex = html.indexOf('id="linkTitle"');
+  assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
+  assert.ok(html.includes('id="fetchTitleBtn"'));
+  assert.ok(html.includes('id="titleFetchStatus"'));
+  assert.deepEqual(manifest.optional_host_permissions,["http://*/*","https://*/*"]);
+  assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src"));
+});
