@@ -8,6 +8,14 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.0.1] - Unreleased
+
+### Changed
+- Replace the group-selection dropdown with group filter buttons.
+- Add an **All groups** filter button before individual groups.
+- Move **Manage groups** beside **Add link** in the top action bar.
+- Update the README usage instructions and permission description to match automatic title retrieval.
+
 ## [1.0.0] - 2026-12-09
 
 First release.
