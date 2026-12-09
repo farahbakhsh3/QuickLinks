@@ -2,6 +2,15 @@
 
 All notable changes to QuickLinks are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Prevent stale asynchronous link renders from overwriting newer search or filter results.
+- Make Chrome Sync updates generation-based: new chunks are written before switching the active metadata pointer, and obsolete records are cleaned up afterward.
+- Validate imported backups, including format version, size, group references, duplicate IDs, URL schemes, field lengths, ordering values, and theme.
+- Add regression tests for interrupted storage writes, missing chunks, invalid backup data, and stale render results.
+
+
 This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 ## [1.0.0] - 2026-12-09
