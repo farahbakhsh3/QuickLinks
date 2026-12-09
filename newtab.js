@@ -2,6 +2,7 @@ let appData;
 let activeGroup = "all";
 let searchTerm = "";
 let iconDraft = null;
+let renderSequence = 0;
 const $ = id => document.getElementById(id);
 const dialogs = ["linkDialog","groupDialog","backupDialog"];
 
@@ -17,6 +18,7 @@ function renderFilters(){
   $("groupsArea").querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=activeGroup===b.dataset.group?"all":b.dataset.group;$("groupFilter").value=activeGroup;render();});
 }
 async function renderLinks(){
+  const renderId = ++renderSequence;
   const area=$("linksArea");
   let links=[...appData.links].sort((a,b)=>(a.order||0)-(b.order||0));
   if(activeGroup!=="all") links=links.filter(l=>l.groupId===activeGroup);
@@ -27,6 +29,8 @@ async function renderLinks(){
   for(const link of links){
     const card=document.createElement("article"); card.className="link-card"; card.dataset.id=link.id;
     const icon=await IconManager.getForLink(link);
+    // A newer search/filter render may have started while the icon was loading.
+    if (renderId !== renderSequence) return;
     card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt="" src="${icon}"><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
     card.onclick=()=>{ location.href=link.url; };
