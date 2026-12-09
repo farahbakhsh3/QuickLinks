@@ -151,7 +151,7 @@ The extension requests `storage` and required HTTP/HTTPS host permissions.
 
 - `storage` is used for synchronized dashboard data and locally stored custom icons.
 - `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
-- Optional host access is requested one website origin at a time, only when you choose to fetch that site's title. You can deny the request and enter the title manually.
+- Required HTTP/HTTPS host access is declared at installation so title fetching does not trigger a separate permission prompt for each website. Chrome displays a broad site-access warning when the extension is installed or updated.
 - The page HTML is fetched directly by the extension without sending cookies or credentials. The title is extracted locally; QuickLinks does not send the page content to a third-party title service.
 
 The favicon service is requested as an image by the dashboard.
