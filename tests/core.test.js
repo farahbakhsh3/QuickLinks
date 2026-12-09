@@ -242,3 +242,70 @@ test("link rendering ignores an asynchronous result after a newer render starts"
   assert.ok(source.includes("if (renderId !== renderSequence) return;"));
   assert.ok(source.indexOf("const icon=await IconManager.getForLink(link)") < source.indexOf("if (renderId !== renderSequence) return;"));
 });
+
+
+test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
+  let data = {
+    links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],
+    groups:[{id:"general",name:"General"}],
+    settings:{theme:"dark"}
+  };
+  const icons = new Map([["link-1","old-icon"]]);
+  const storage = {
+    async getIcon(id){return icons.get(id) ?? null;},
+    async setIcon(id,value){icons.set(id,value);},
+    async removeIcon(id){icons.delete(id);},
+    async save(){throw new Error("sync unavailable");}
+  };
+  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
+  await assert.rejects(
+    () => coordinator.commit(next=>({...next,links:[...next.links,{id:"new",title:"New",url:"https://new.example",groupId:"general",order:2}]}),{id:"link-1",data:"new-icon"}),
+    /sync unavailable/
+  );
+  assert.equal(data.links.length,1);
+  assert.equal(data.links[0].id,"old");
+  assert.equal(icons.get("link-1"),"old-icon");
+});
+
+test("DataTransaction publishes data and icon changes only after storage succeeds", async () => {
+  let data = {links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
+  const icons = new Map();
+  const storage = {
+    async getIcon(id){return icons.get(id) ?? null;},
+    async setIcon(id,value){icons.set(id,value);},
+    async removeIcon(id){icons.delete(id);},
+    async save(){}
+  };
+  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
+  const result = await coordinator.commit(next=>({...next,settings:{theme:"light"}}),{id:"link-2",data:"custom-icon"});
+  assert.equal(result.settings.theme,"light");
+  assert.equal(data.settings.theme,"light");
+  assert.equal(icons.get("link-2"),"custom-icon");
+});
+
+test("DataTransaction serializes concurrent updates against the latest committed state", async () => {
+  let data = {links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
+  let saveCount = 0;
+  const storage = {
+    async getIcon(){return null;},async setIcon(){},async removeIcon(){},
+    async save(){
+      saveCount++;
+      if(saveCount===1) await new Promise(resolve=>setTimeout(resolve,20));
+    }
+  };
+  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
+  const first = coordinator.commit(next=>({...next,links:[...next.links,{id:"a"}]}));
+  const second = coordinator.commit(next=>({...next,links:[...next.links,{id:"b"}]}));
+  await Promise.all([first,second]);
+  assert.deepEqual(data.links.map(link=>link.id),["a","b"]);
+  assert.equal(saveCount,2);
+});
+
+test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
+  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  assert.ok(source.includes("transactions.commit(update, iconMutation)"));
+  assert.ok(source.includes("DataTransaction.create(StorageService"));
+  assert.ok(!source.includes("await persist()"));
+  assert.ok(!source.includes("appData.links=appData.links.filter"));
+  assert.ok(!source.includes("appData.settings.theme="));
+});
