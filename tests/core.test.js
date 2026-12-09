@@ -469,7 +469,7 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
   assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), link.url, icon);'));
-  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),link.url,iconDraft||IconManager.directFavicon(link.url));'));
+  assert.ok(source.includes('await IconManager.fetchDeclaredFavicon(link.url)'));
   assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");'));
   assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
 });
