@@ -57,8 +57,9 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 1. Select **Add link**.
 2. Enter a complete website URL beginning with `https://` or `http://`.
 3. Leave the URL field. QuickLinks automatically attempts to retrieve the website title; no separate per-site permission prompt is used.
-4. Edit the retrieved title if needed. The title remains editable, and you can enter it manually if retrieval fails.
-5. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
+4. The request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually.
+5. Edit the retrieved title if needed. The title remains editable.
+6. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it.
 
@@ -141,7 +142,7 @@ The unit tests cover:
 - Sync-storage save/load and chunking.
 - Backup JSON validation and normalization.
 - Transactional state updates, failed-save handling, and custom-icon rollback.
-- Website-title extraction, fallback behavior, and form/permission configuration.
+- Website-title extraction, early streaming extraction, timeout phases, fallback behavior, and form/permission configuration.
 
 These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon loading, file upload, dialogs, and drag-and-drop in the browser.
 
