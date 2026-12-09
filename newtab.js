@@ -1,0 +1,98 @@
+let appData;
+let activeGroup = "all";
+let searchTerm = "";
+let iconDraft = null;
+const $ = id => document.getElementById(id);
+const dialogs = ["linkDialog","groupDialog","backupDialog"];
+
+function toast(message){ alert(message); }
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+async function persist(){ try{ await StorageService.save(appData); }catch(e){toast(e.message); throw e;} }
+function applyTheme(){ document.documentElement.dataset.theme=appData.settings.theme; $("themeBtn").textContent=appData.settings.theme==="dark"?"☼":"◐"; }
+function groupName(id){ return appData.groups.find(g=>g.id===id)?.name || "عمومی"; }
+function renderFilters(){
+  $("groupFilter").innerHTML='<option value="all">همه گروه‌ها</option>'+appData.groups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+  $("groupFilter").value=activeGroup;
+  $("groupsArea").innerHTML=appData.groups.map(g=>`<button class="group-chip ${activeGroup===g.id?"active":""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join("");
+  $("groupsArea").querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=activeGroup===b.dataset.group?"all":b.dataset.group;$("groupFilter").value=activeGroup;render();});
+}
+async function renderLinks(){
+  const area=$("linksArea");
+  let links=[...appData.links].sort((a,b)=>(a.order||0)-(b.order||0));
+  if(activeGroup!=="all") links=links.filter(l=>l.groupId===activeGroup);
+  if(searchTerm) links=links.filter(l=>(l.title+" "+l.url+" "+groupName(l.groupId)).toLowerCase().includes(searchTerm));
+  $("itemsCount").textContent=`${links.length.toLocaleString("fa-IR")} لینک`;
+  if(!links.length){area.innerHTML='<div class="empty-state"><strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.</div>';return;}
+  area.innerHTML="";
+  for(const link of links){
+    const card=document.createElement("article"); card.className="link-card"; card.dataset.id=link.id;
+    const icon=await IconManager.getForLink(link);
+    card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt="" src="${icon}"><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
+    card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
+    card.onclick=()=>{ location.href=link.url; };
+    DragManager.attach(card,async(from,to)=>{appData.links=LinkManager.reorder(appData.links,from,to);await persist();render();});
+    area.appendChild(card);
+  }
+}
+function render(){renderFilters();renderLinks();}
+function openAdd(){
+  $("linkForm").reset();$("linkId").value="";$("linkDialogTitle").textContent="افزودن لینک";
+  iconDraft=null;$("iconPreview").src="";$("deleteLinkBtn").hidden=true;fillGroupSelect("general");$("linkDialog").showModal();
+}
+async function openEdit(id){
+  const link=appData.links.find(l=>l.id===id);if(!link)return;
+  $("linkForm").reset();$("linkId").value=id;$("linkDialogTitle").textContent="ویرایش لینک";
+  $("linkTitle").value=link.title;$("linkUrl").value=link.url;fillGroupSelect(link.groupId);
+  iconDraft=await StorageService.getIcon(id);$("iconPreview").src=iconDraft||IconManager.favicon(link.url);$("deleteLinkBtn").hidden=false;
+  $("linkDialog").showModal();
+}
+function fillGroupSelect(selected){
+  $("linkGroup").innerHTML=appData.groups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+  $("linkGroup").value=selected;
+}
+async function saveLink(e){
+  e.preventDefault();
+  const title=$("linkTitle").value.trim(),url=$("linkUrl").value.trim(),groupId=$("linkGroup").value,id=$("linkId").value;
+  if(!title){toast("عنوان لینک الزامی است.");return;}
+  if(!LinkManager.validateUrl(url)){toast("آدرس باید با http:// یا https:// شروع شود.");return;}
+  let link;
+  if(id){link=appData.links.find(l=>l.id===id);Object.assign(link,{title,url,groupId});}
+  else{link=LinkManager.create(title,url,groupId);appData.links.push(link);}
+  if(iconDraft) await StorageService.setIcon(link.id,iconDraft);
+  else if(id) await StorageService.removeIcon(link.id);
+  await persist();$("linkDialog").close();render();
+}
+function renderGroupList(){
+  $("groupList").innerHTML=appData.groups.map(g=>`<div class="group-row"><span>${escapeHtml(g.name)} ${g.id==="general"?"(پیش‌فرض)":""}</span>${g.id==="general"?"":`<button class="delete-group" data-delete-group="${g.id}">حذف</button>`}</div>`).join("");
+  $("groupList").querySelectorAll("[data-delete-group]").forEach(b=>b.onclick=async()=>{if(!confirm("گروه حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند."))return;appData=GroupManager.remove(appData,b.dataset.deleteGroup);if(activeGroup===b.dataset.deleteGroup)activeGroup="all";await persist();renderGroupList();render();});
+}
+async function init(){
+  appData=await StorageService.load();applyTheme();
+  $("todayLabel").textContent=new Intl.DateTimeFormat("fa-IR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+  $("addBtn").onclick=openAdd;
+  $("themeBtn").onclick=async()=>{appData.settings.theme=appData.settings.theme==="dark"?"light":"dark";applyTheme();await persist();};
+  $("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderLinks();};
+  $("groupFilter").onchange=e=>{activeGroup=e.target.value;render();};
+  $("linkForm").onsubmit=saveLink;
+  $("deleteLinkBtn").onclick=async()=>{
+    const id=$("linkId").value;
+    const link=appData.links.find(x=>x.id===id);
+    if(!link || !confirm(`لینک «${link.title}» حذف شود؟`)) return;
+    appData.links=appData.links.filter(x=>x.id!==id);
+    await StorageService.removeIcon(id);
+    await persist();
+    $("linkDialog").close();
+    render();
+  };
+  $("manageGroupsBtn").onclick=()=>{renderGroupList();$("groupDialog").showModal();};
+  $("groupForm").onsubmit=async e=>{e.preventDefault();const name=$("newGroupName").value.trim();if(!name)return;if(appData.groups.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast("این گروه از قبل وجود دارد.");return;}appData.groups.push(GroupManager.create(name));$("newGroupName").value="";await persist();renderGroupList();render();};
+  $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);$("iconPreview").src=iconDraft;}catch(err){toast(err.message);}};
+  $("autoIconBtn").onclick=()=>{iconDraft=null;const url=$("linkUrl").value.trim();$("iconPreview").src=LinkManager.validateUrl(url)?IconManager.favicon(url):"";};
+  $("linkUrl").oninput=()=>{if(!iconDraft)$("iconPreview").src=LinkManager.validateUrl($("linkUrl").value)?IconManager.favicon($("linkUrl").value):"";};
+  $("backupBtn").onclick=()=>$("backupDialog").showModal();
+  $("exportBtn").onclick=()=>BackupManager.download(appData);
+  $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(!confirm("اطلاعات فعلی با محتوای فایل جایگزین شود؟"))return;appData=await BackupManager.read(file);await persist();activeGroup="all";render();$("backupDialog").close();toast("بازیابی با موفقیت انجام شد.");}catch(err){toast("بازیابی ناموفق بود: "+err.message);}e.target.value="";};
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+  render();
+}
+document.addEventListener("DOMContentLoaded",()=>init().catch(e=>toast("خطا در راه‌اندازی: "+e.message)));

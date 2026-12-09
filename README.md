@@ -1,0 +1,153 @@
+# QuickLinks
+
+A lightweight, customizable Chrome New Tab dashboard for managing website shortcuts.
+
+QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
+
+> **Current status:** Initial development release (`1.0.0`). Automated unit tests are included. Manual testing in Chrome is still required before treating this as a production release.
+
+## Features
+
+- **New Tab dashboard:** Opens whenever a new Chrome tab is created.
+- **Shortcut management:** Add, edit, and delete links.
+- **Icon choices:** Use a website favicon or upload a custom image.
+- **Groups:** Organize links and filter the dashboard by group.
+- **Search:** Search shortcut titles, URLs, and group names.
+- **Drag and drop:** Change shortcut order.
+- **Themes:** Dark and light themes.
+- **Backup and restore:** Export and import dashboard data as JSON.
+- **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
+- **Sync:** Shortcut data, groups, and settings are stored with `chrome.storage.sync`.
+
+## Requirements
+
+- Google Chrome with Manifest V3 support.
+- Node.js 18 or newer to run the automated tests (the tests use Node's built-in test runner).
+- No build step, package installation, framework, or bundler is required to run the extension.
+
+## Installation (unpacked extension)
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode**.
+4. Select **Load unpacked**.
+5. Choose the repository directory containing `manifest.json`.
+6. Open a new tab.
+
+To update after changing source files, return to `chrome://extensions`, press the extension's **Reload** button, and open a new tab.
+
+## Usage
+
+### Add or edit a shortcut
+
+1. Select **Add link**.
+2. Enter a title and a complete URL beginning with `https://` or `http://`.
+3. Choose a group.
+4. Keep the automatic website favicon or upload a custom image.
+5. Save the shortcut.
+
+Use the small menu on a shortcut card to edit or delete it.
+
+### Groups
+
+Use **Manage groups** to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
+
+### Reorder shortcuts
+
+Drag a shortcut card and drop it onto another card. The order is persisted with the shortcut data.
+
+### Backup and restore
+
+Use the backup control in the top bar to export a JSON backup or restore from a previously exported JSON file. Restoring replaces the current synchronized dashboard data.
+
+## Data and synchronization
+
+QuickLinks uses two Chrome storage areas:
+
+| Data | Storage | Synchronizes between signed-in Chrome profiles? |
+|---|---|---|
+| Shortcut titles, URLs, groups, order | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
+| Groups and theme settings | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
+| Uploaded custom icon images | `chrome.storage.local` | No; local to this Chrome profile/device |
+
+The sync implementation splits shortcut records into multiple storage items to stay below the per-item size limit. Chrome still enforces overall storage quotas and write-rate limits. A save can fail if the profile reaches those limits; the extension displays the resulting error.
+
+**Important:** JSON backup files currently include shortcut records, groups, and settings, but do not embed uploaded custom icon images. After restoring on another device, choose custom images again if needed.
+
+## Project structure
+
+```text
+QuickLinks/
+├── assets/
+│   └── default-icons/
+├── js/
+│   ├── backup-manager.js
+│   ├── drag-manager.js
+│   ├── group-manager.js
+│   ├── icon-manager.js
+│   ├── link-manager.js
+│   └── storage.js
+├── tests/
+│   └── core.test.js
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── manifest.json
+├── newtab.html
+├── newtab.css
+├── newtab.js
+├── package.json
+├── README.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── LICENSE
+```
+
+## Automated tests
+
+The project uses Node.js's built-in test runner. No third-party test dependencies are required.
+
+```bash
+npm test
+```
+
+Or run the test file directly:
+
+```bash
+node --test tests/*.test.js
+```
+
+The unit tests cover:
+
+- URL validation and shortcut creation.
+- Shortcut reordering.
+- Group creation and deletion behavior.
+- Sync-storage save/load and chunking.
+- Backup JSON validation and normalization.
+
+These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon loading, file upload, dialogs, and drag-and-drop in the browser.
+
+## Permissions
+
+The extension requests only the `storage` permission.
+
+- `storage` is used for synchronized dashboard data and locally stored custom icons.
+- `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
+
+The favicon service is requested as an image by the dashboard. QuickLinks does not request broad website access or read page contents.
+
+## Known limitations
+
+- Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
+- Automatic favicon retrieval depends on the external Google favicon service and network availability.
+- The extension has not yet undergone full manual cross-device Chrome Sync testing.
+- The current interface is Persian (RTL).
+- Chrome storage quotas apply; this is not an unlimited bookmark database.
+
+## License
+
+QuickLinks is distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+Copyright (C) 2026 QuickLinks contributors.
+
+Unless required by applicable law or agreed to in writing, this program is distributed without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose.

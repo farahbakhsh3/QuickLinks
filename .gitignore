@@ -1,0 +1,17 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+
+# Node dependencies (not required by the current project)
+node_modules/
+
+# Local test / coverage output
+coverage/
+.nyc_output/

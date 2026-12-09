@@ -1,0 +1,162 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const projectRoot = path.resolve(__dirname, "..");
+
+function loadModule(relativePath, exportExpression, extra = {}) {
+  const source = fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
+  const sandbox = {
+    console,
+    URL,
+    Blob,
+    JSON,
+    Date,
+    crypto: { randomUUID: () => "test-uuid" },
+    ...extra
+  };
+  return vm.runInNewContext(`${source}\n${exportExpression}`, sandbox);
+}
+
+test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
+  const manager = loadModule("js/link-manager.js", "LinkManager");
+  assert.equal(manager.validateUrl("https://example.com"), true);
+  assert.equal(manager.validateUrl("http://localhost:8080/path"), true);
+  assert.equal(manager.validateUrl("javascript:alert(1)"), false);
+  assert.equal(manager.validateUrl("file:///tmp/test"), false);
+  assert.equal(manager.validateUrl("not a url"), false);
+  assert.equal(manager.validateUrl(""), false);
+});
+
+test("LinkManager creates a normalized shortcut record", () => {
+  const manager = loadModule("js/link-manager.js", "LinkManager");
+  const link = manager.create("  Example  ", " https://example.com ", "general");
+  assert.equal(link.id, "test-uuid");
+  assert.equal(link.title, "Example");
+  assert.equal(link.url, "https://example.com");
+  assert.equal(link.groupId, "general");
+  assert.equal(typeof link.order, "number");
+});
+
+test("LinkManager reorders cards and preserves all records", () => {
+  const manager = loadModule("js/link-manager.js", "LinkManager");
+  const input = [
+    {id:"a",order:1}, {id:"b",order:2}, {id:"c",order:3}
+  ];
+  const result = manager.reorder(input, "a", "c");
+  assert.deepEqual(JSON.parse(JSON.stringify(result)).map(x=>x.id), ["b","c","a"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(input)).map(x=>x.id), ["a","b","c"]);
+});
+
+test("GroupManager creates a group with a generated id", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const group = manager.create("  Work  ");
+  assert.equal(group.id, "test-uuid");
+  assert.equal(group.name, "Work");
+});
+
+test("GroupManager moves links to General when a group is deleted", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const data = {
+    groups: [{id:"general",name:"General"},{id:"work",name:"Work"}],
+    links: [{id:"one",groupId:"work"},{id:"two",groupId:"general"}]
+  };
+  const result = manager.remove(data, "work");
+  assert.deepEqual(result.groups.map(g=>g.id), ["general"]);
+  assert.deepEqual(result.links.map(l=>l.groupId), ["general","general"]);
+});
+
+test("GroupManager prevents deleting the General group", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  assert.throws(
+    () => manager.remove({groups:[{id:"general"}],links:[]}, "general"),
+    /عمومی/
+  );
+});
+
+test("StorageService saves and reloads sync data", async () => {
+  const store = {};
+  const chrome = {
+    storage: {
+      sync: {
+        async get(keys) {
+          if (keys === null) return {...store};
+          if (Array.isArray(keys)) return Object.fromEntries(keys.filter(k=>k in store).map(k=>[k,store[k]]));
+          return {};
+        },
+        async set(values) { Object.assign(store, values); },
+        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+      },
+      local: {
+        async get(key) { return key in store ? {[key]:store[key]} : {}; },
+        async set(values) { Object.assign(store, values); },
+        async remove(key) { delete store[key]; }
+      }
+    }
+  };
+  const service = loadModule("js/storage.js", "StorageService", {chrome});
+  const expected = {
+    links:[{id:"a",title:"A",url:"https://a.example",groupId:"general",order:1}],
+    groups:[{id:"general",name:"General"}],
+    settings:{theme:"light"}
+  };
+  await service.save(expected);
+  const actual = await service.load();
+  assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+});
+
+test("StorageService chunks a large link collection across sync records", async () => {
+  const store = {};
+  const chrome = {
+    storage: {
+      sync: {
+        async get(keys) { return keys === null ? {...store} : {}; },
+        async set(values) { Object.assign(store, values); },
+        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+      },
+      local: { async get(){return {};}, async set(){}, async remove(){} }
+    }
+  };
+  const service = loadModule("js/storage.js", "StorageService", {chrome});
+  const links = Array.from({length:45},(_,i)=>({
+    id:`id-${i}`, title:`Link ${i} ${"x".repeat(180)}`,
+    url:`https://example.com/${i}`, groupId:"general", order:i
+  }));
+  await service.save({links,groups:[{id:"general",name:"General"}],settings:{theme:"dark"}});
+  const keys = Object.keys(store).filter(k=>/^quicklinks_links_\d+$/.test(k));
+  assert.ok(keys.length > 1);
+  const loaded = await service.load();
+  assert.equal(loaded.links.length, links.length);
+  assert.equal(loaded.links[44].id, "id-44");
+});
+
+test("BackupManager accepts valid backups and normalizes settings", async () => {
+  const service = {
+    normalize(data) {
+      return {
+        links: Array.isArray(data.links) ? data.links : [],
+        groups: Array.isArray(data.groups) && data.groups.length ? data.groups : [{id:"general",name:"عمومی"}],
+        settings: {theme:"dark", ...(data.settings || {})}
+      };
+    }
+  };
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {StorageService:service});
+  const file = {async text(){return JSON.stringify({
+    format:"QuickLinksBackup", version:1,
+    data:{links:[],groups:[{id:"general",name:"General"}],settings:{theme:"light"}}
+  });}};
+  const result = await backup.read(file);
+  assert.equal(result.settings.theme, "light");
+  assert.equal(result.groups.length, 1);
+});
+
+test("BackupManager rejects an invalid backup format", async () => {
+  const service = {normalize:x=>x};
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {StorageService:service});
+  await assert.rejects(
+    () => backup.read({async text(){return JSON.stringify({format:"Other",data:{links:[],groups:[]}});}}),
+    /ساختار فایل پشتیبان معتبر نیست/
+  );
+});
