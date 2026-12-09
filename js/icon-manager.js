@@ -23,11 +23,11 @@ const IconManager = {
       const base = doc.querySelector("base[href]")?.getAttribute("href");
       const documentUrl = base ? new URL(base, baseUrl).href : baseUrl;
       for (const link of doc.querySelectorAll("link[rel][href]")) {
-        const rel = (link.getAttribute("rel") || "").toLowerCase().split(/\\s+/);
+        const rel = (link.getAttribute("rel") || "").toLowerCase().split(/\s+/);
         if (!rel.includes("icon") && !rel.includes("apple-touch-icon") && !rel.includes("apple-touch-icon-precomposed")) continue;
         candidates.push({
           href: link.getAttribute("href"),
-          size: Math.max(0, ...((link.getAttribute("sizes") || "").match(/\\d+/g) || []).map(Number))
+          size: Math.max(0, ...((link.getAttribute("sizes") || "").match(/\d+/g) || []).map(Number))
         });
       }
       candidates.sort((a,b)=>b.size-a.size);
@@ -40,16 +40,16 @@ const IconManager = {
       return null;
     }
 
-    const baseTag = html.match(/<base\\b[^>]*>/i)?.[0] || "";
-    const baseHref = baseTag.match(/\\bhref\\s*=\\s*(["'])(.*?)\\1/i)?.[2];
+    const baseTag = html.match(/<base\b[^>]*>/i)?.[0] || "";
+    const baseHref = baseTag.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2];
     let documentUrl = baseUrl;
     try { if (baseHref) documentUrl = new URL(baseHref, baseUrl).href; } catch {}
-    for (const tag of html.matchAll(/<link\\b[^>]*>/gi)) {
+    for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
       const attrs = {};
-      for (const match of tag[0].matchAll(/([\\w:-]+)\\s*=\\s*(["'])(.*?)\\2/gi)) attrs[match[1].toLowerCase()] = match[3];
-      const rel = (attrs.rel || "").toLowerCase().split(/\\s+/);
+      for (const match of tag[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[match[1].toLowerCase()] = match[3];
+      const rel = (attrs.rel || "").toLowerCase().split(/\s+/);
       if (!attrs.href || (!rel.includes("icon") && !rel.includes("apple-touch-icon") && !rel.includes("apple-touch-icon-precomposed"))) continue;
-      const size = Math.max(0, ...((attrs.sizes || "").match(/\\d+/g) || []).map(Number));
+      const size = Math.max(0, ...((attrs.sizes || "").match(/\d+/g) || []).map(Number));
       candidates.push({href:attrs.href,size});
     }
     candidates.sort((a,b)=>b.size-a.size);
@@ -77,7 +77,7 @@ const IconManager = {
         signal:controller.signal,
         headers:{Accept:"text/html,application/xhtml+xml"}
       });
-      if (!response.ok || !/text\\/html|application\\/xhtml\\+xml/i.test(response.headers.get("content-type") || "") || !response.body?.getReader) return null;
+      if (!response.ok || !/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type") || "") || !response.body?.getReader) return null;
       reader = response.body.getReader();
       const decoder = new TextDecoder();
       let html = "";
@@ -91,7 +91,7 @@ const IconManager = {
         html += decoder.decode(chunk,{stream:true});
         const found = this.extractFavicon(html,response.url || parsed.href);
         if (found) return found;
-        if (/<\\/head\\s*>/i.test(html) || chunk.byteLength < value.byteLength) break;
+        if (/<\/head\s*>/i.test(html) || chunk.byteLength < value.byteLength) break;
       }
       html += decoder.decode();
       return this.extractFavicon(html,response.url || parsed.href);
