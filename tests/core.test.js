@@ -307,5 +307,5 @@ test("UI data mutations use the transaction coordinator instead of mutating appD
   assert.ok(source.includes("DataTransaction.create(StorageService"));
   assert.ok(!source.includes("await persist()"));
   assert.ok(!source.includes("appData.links=appData.links.filter"));
-  assert.ok(!source.includes("appData.settings.theme="));
+  assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
