@@ -41,3 +41,11 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 - Keep the last committed in-memory state when Chrome Sync writes fail.
 - Roll back local custom-icon changes when the corresponding Sync save fails.
 - Add regression tests for failed saves, icon rollback, and concurrent state updates.
+
+
+### Added
+
+- Place the website URL field before the shortcut title field.
+- Fetch a website's page title with optional, per-origin permission; the retrieved title remains editable.
+- Automatically refresh the title on URL-field blur when permission for that site was already granted.
+- Add extraction fallbacks for Open Graph, Twitter, and HTML document titles.
