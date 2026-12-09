@@ -4,7 +4,9 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Current status:** Initial development release (`1.0.0`). Automated unit tests are included. Manual testing in Chrome is still required before treating this as a production release.
+> **Version:** `1.0.0` — first public release.
+>
+> This release includes automated tests. Browser-specific behavior such as optional permission prompts, live website-title fetching, and Chrome Sync should also be verified in Chrome.
 
 ## Features
 
@@ -98,6 +100,8 @@ QuickLinks/
 │   ├── group-manager.js
 │   ├── icon-manager.js
 │   ├── link-manager.js
+│   ├── site-title.js
+│   ├── data-transaction.js
 │   └── storage.js
 ├── tests/
 │   └── core.test.js
@@ -136,6 +140,8 @@ The unit tests cover:
 - Group creation and deletion behavior.
 - Sync-storage save/load and chunking.
 - Backup JSON validation and normalization.
+- Transactional state updates, failed-save handling, and custom-icon rollback.
+- Website-title extraction, fallback behavior, and form/permission configuration.
 
 These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon loading, file upload, dialogs, and drag-and-drop in the browser.
 
@@ -154,6 +160,7 @@ The favicon service is requested as an image by the dashboard.
 
 - Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
 - Automatic favicon retrieval depends on the external Google favicon service and network availability.
+- Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
 - Chrome storage quotas apply; this is not an unlimited bookmark database.
