@@ -6,7 +6,7 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 
 > **Version:** 1.2.0.
 >
-> This release caches favicon images locally when a shortcut is created or its URL changes. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
+> This release caches favicon images locally when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
 
 ## Features
 
@@ -160,7 +160,7 @@ Favicon HTML and image resources are requested only during icon acquisition (new
 ## Known limitations
 
 - Icon images are stored locally in IndexedDB and are not synchronized through Chrome Sync. Version 2 JSON backups include cached icons; older version 1 backups remain importable without icons.
-- A favicon is downloaded only when a shortcut is created, its URL changes, or the user explicitly selects the automatic icon action. The resulting image is stored in IndexedDB. Rendering cards and opening the edit dialog use the local cache and do not request remote favicons. If all remote sources fail, the bundled default icon is used.
+- A favicon is downloaded when a shortcut is created, its URL changes, an uncached shortcut is opened for editing, or the user explicitly selects the automatic icon action. The resulting image is stored in IndexedDB. Rendering cards and opening the edit dialog use the local cache and do not request remote favicons. If all remote sources fail, the bundled default icon is used.
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
