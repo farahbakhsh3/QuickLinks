@@ -795,10 +795,9 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   assert.ok(
     !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
   );
-  assert.ok(
-    source.includes(
-      'IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());',
-    ),
+  assert.match(
+    source,
+    /IconManager\.attachFallback\(\s*\$\("iconPreview"\),\s*iconDraft\s*\|\|\s*IconManager\.defaultIcon\(\)\s*\)/,
   );
   assert.match(
     manifest.content_security_policy.extension_pages,
