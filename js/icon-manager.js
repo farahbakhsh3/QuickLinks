@@ -236,3 +236,4 @@ const IconManager = {
     return (await StorageService.getIcon(link.id)) || this.defaultIcon();
   },
 };
+
