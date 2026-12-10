@@ -91,7 +91,18 @@ async function openEdit(id){
   $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
   $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
   fillGroupSelect(link.groupId);
-  const iconRecord=await StorageService.getIconRecord(id);iconDraft=iconRecord?.dataUrl||null;iconDraftKind=iconRecord?.kind||null;iconDraftDirty=false;IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());$("deleteLinkBtn").hidden=false;
+  let iconRecord=await StorageService.getIconRecord(id);
+  if(!iconRecord){
+    const fetched=await IconManager.fetchForLink(link);
+    if(fetched){
+      try{
+        await StorageService.setIcon(id,fetched.blob,fetched.kind);
+        iconRecord=await StorageService.getIconRecord(id);
+      }catch(error){toast("ذخیره آیکون ناموفق بود: "+error.message);}
+    }
+  }
+  iconDraft=iconRecord?.dataUrl||null;iconDraftKind=iconRecord?.kind||null;iconDraftDirty=false;
+  IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());$("deleteLinkBtn").hidden=false;
   $("linkDialog").showModal();
 }
 function fillGroupSelect(selected){
