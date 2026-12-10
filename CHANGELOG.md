@@ -8,6 +8,18 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- Store automatic website favicon images as Blob records in IndexedDB when a shortcut is created or its URL changes.
+- Reuse cached icon images in shortcut cards and edit previews without repeated remote requests.
+- Preserve the distinction between automatic, custom, and default icons; automatic retrieval does not overwrite custom icons.
+- Include cached automatic and custom icon images in version 2 JSON backups; continue to import version 1 backups.
+
+### Changed
+- Move icon retrieval out of New Tab rendering. Existing shortcuts without a cached image use the bundled default until their icon is refreshed.
+- Upgrade the extension and package versions to 1.2.0.
+
 ## [1.0.3] - Unreleased
 
 ### Fixed
