@@ -1,9 +1,14 @@
 const BackupManager = {
   async download(data) {
     const icons = {};
+    let iconBytes = 0;
     for (const link of data.links) {
       const record = await StorageService.getIconRecord(link.id);
-      if (record?.dataUrl) icons[link.id] = {data:record.dataUrl,kind:record.kind || "auto"};
+      if (record?.dataUrl) {
+        iconBytes += Math.floor(record.dataUrl.length * 3 / 4);
+        if (iconBytes > 18 * 1024 * 1024) throw new Error("حجم کل آیکون‌ها برای فایل پشتیبان بیش از حد مجاز است.");
+        icons[link.id] = {data:record.dataUrl,kind:record.kind || "auto"};
+      }
     }
     const payload={format:"QuickLinksBackup",version:2,exportedAt:new Date().toISOString(),data,icons};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
