@@ -7,225 +7,446 @@ let iconDraftDirty = false;
 let renderSequence = 0;
 let transactions;
 let titleFetchSequence = 0;
-const $ = id => document.getElementById(id);
-const dialogs = ["linkDialog","groupDialog","backupDialog"];
+const $ = (id) => document.getElementById(id);
+const dialogs = ["linkDialog", "groupDialog", "backupDialog"];
 
-function toast(message){ alert(message); }
-function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-async function commitUpdate(update, iconMutation = null){
+function toast(message) {
+  alert(message);
+}
+function escapeHtml(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+}
+async function commitUpdate(update, iconMutation = null) {
   try {
     return await transactions.commit(update, iconMutation);
-  } catch(error) {
+  } catch (error) {
     toast(error.message);
     return null;
   }
 }
-function applyTheme(){ document.documentElement.dataset.theme=appData.settings.theme; $("themeBtn").textContent=appData.settings.theme==="dark"?"☼":"◐"; }
-function groupName(id){ return appData.groups.find(g=>g.id===id)?.name || "عمومی"; }
-function renderFilters(){
-  const allGroupsButton = `<button class="group-chip ${activeGroup==="all"?"active":""}" data-group="all">همه گروه‌ها</button>`;
-  const groupButtons = appData.groups.map(g=>`<button class="group-chip ${activeGroup===g.id?"active":""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join("");
-  $("groupsArea").innerHTML=allGroupsButton+groupButtons;
-  $("groupsArea").querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;render();});
+function applyTheme() {
+  document.documentElement.dataset.theme = appData.settings.theme;
+  $("themeBtn").textContent = appData.settings.theme === "dark" ? "☼" : "◐";
 }
-async function renderLinks(){
+function groupName(id) {
+  return appData.groups.find((g) => g.id === id)?.name || "عمومی";
+}
+function renderFilters() {
+  const allGroupsButton = `<button class="group-chip ${activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
+  const groupButtons = appData.groups
+    .map(
+      (g) =>
+        `<button class="group-chip ${activeGroup === g.id ? "active" : ""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`,
+    )
+    .join("");
+  $("groupsArea").innerHTML = allGroupsButton + groupButtons;
+  $("groupsArea")
+    .querySelectorAll("[data-group]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          activeGroup = b.dataset.group;
+          render();
+        }),
+    );
+}
+async function renderLinks() {
   const renderId = ++renderSequence;
-  const area=$("linksArea");
-  let links=[...appData.links].sort((a,b)=>(a.order||0)-(b.order||0));
-  if(activeGroup!=="all") links=links.filter(l=>l.groupId===activeGroup);
-  if(searchTerm) links=links.filter(l=>(l.title+" "+l.url+" "+groupName(l.groupId)).toLowerCase().includes(searchTerm));
-  $("itemsCount").textContent=`${links.length.toLocaleString("fa-IR")} لینک`;
-  if(!links.length){area.innerHTML='<div class="empty-state"><strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.</div>';return;}
-  area.innerHTML="";
-  for(const link of links){
-    const card=document.createElement("article"); card.className="link-card"; card.dataset.id=link.id;
-    const icon=await IconManager.getForLink(link);
+  const area = $("linksArea");
+  let links = [...appData.links].sort(
+    (a, b) => (a.order || 0) - (b.order || 0),
+  );
+  if (activeGroup !== "all")
+    links = links.filter((l) => l.groupId === activeGroup);
+  if (searchTerm)
+    links = links.filter((l) =>
+      (l.title + " " + l.url + " " + groupName(l.groupId))
+        .toLowerCase()
+        .includes(searchTerm),
+    );
+  $("itemsCount").textContent = `${links.length.toLocaleString("fa-IR")} لینک`;
+  if (!links.length) {
+    area.innerHTML =
+      '<div class="empty-state"><strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.</div>';
+    return;
+  }
+  area.innerHTML = "";
+  for (const link of links) {
+    const card = document.createElement("article");
+    card.className = "link-card";
+    card.dataset.id = link.id;
+    const icon = await IconManager.getForLink(link);
     if (renderId !== renderSequence) return;
-    card.innerHTML=`<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
+    card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     IconManager.attachFallback(card.querySelector(".link-icon"), icon);
-    card.querySelector(".card-menu").onclick=e=>{e.stopPropagation();openEdit(link.id);};
-    card.onclick=()=>{ location.href=link.url; };
-    DragManager.attach(card,async(from,to)=>{const saved=await commitUpdate(data=>({...data,links:LinkManager.reorder(data.links,from,to)}));if(saved)render();});
+    card.querySelector(".card-menu").onclick = (e) => {
+      e.stopPropagation();
+      openEdit(link.id);
+    };
+    card.onclick = () => {
+      location.href = link.url;
+    };
+    DragManager.attach(card, async (from, to) => {
+      const saved = await commitUpdate((data) => ({
+        ...data,
+        links: LinkManager.reorder(data.links, from, to),
+      }));
+      if (saved) render();
+    });
     area.appendChild(card);
   }
 }
-function render(){renderFilters();renderLinks();}
-function resetTitleFetchState(){
-  $("titleFetchStatus").textContent="";
-  $("titleFetchStatus").className="title-fetch-status";
-  $("linkTitle").dataset.userEdited="false";
-  $("linkTitle").dataset.autoTitle="false";
-  $("linkUrl").dataset.originalUrl="";
-  $("linkUrl").dataset.fetchingUrl="";
+function render() {
+  renderFilters();
+  renderLinks();
 }
-function setTitleFetchStatus(message,type=""){
-  $("titleFetchStatus").textContent=message;
-  $("titleFetchStatus").className="title-fetch-status"+(type?" "+type:"");
+function resetTitleFetchState() {
+  $("titleFetchStatus").textContent = "";
+  $("titleFetchStatus").className = "title-fetch-status";
+  $("linkTitle").dataset.userEdited = "false";
+  $("linkTitle").dataset.autoTitle = "false";
+  $("linkUrl").dataset.originalUrl = "";
+  $("linkUrl").dataset.fetchingUrl = "";
 }
-async function fetchSiteTitle(){
-  const rawUrl=$("linkUrl").value.trim();
-  if(!LinkManager.validateUrl(rawUrl))return;
-  const requestId=++titleFetchSequence;
-  $("linkUrl").dataset.fetchingUrl=rawUrl;
+function setTitleFetchStatus(message, type = "") {
+  $("titleFetchStatus").textContent = message;
+  $("titleFetchStatus").className =
+    "title-fetch-status" + (type ? " " + type : "");
+}
+async function fetchSiteTitle() {
+  const rawUrl = $("linkUrl").value.trim();
+  if (!LinkManager.validateUrl(rawUrl)) return;
+  const requestId = ++titleFetchSequence;
+  $("linkUrl").dataset.fetchingUrl = rawUrl;
   setTitleFetchStatus("در حال دریافت عنوان سایت...");
-  try{
-    const title=await SiteTitleFetcher.fetchTitle(rawUrl);
-    if(requestId!==titleFetchSequence || $("linkUrl").value.trim()!==rawUrl)return;
-    $("linkTitle").value=title;
-    $("linkTitle").dataset.autoTitle="true";
-    $("linkTitle").dataset.userEdited="false";
-    setTitleFetchStatus("عنوان سایت دریافت شد؛ در صورت نیاز آن را ویرایش کن.","success");
-  }catch(error){
-    if(requestId===titleFetchSequence)setTitleFetchStatus(error.message||"دریافت عنوان سایت ناموفق بود؛ عنوان را دستی وارد کن.","error");
+  try {
+    const title = await SiteTitleFetcher.fetchTitle(rawUrl);
+    if (
+      requestId !== titleFetchSequence ||
+      $("linkUrl").value.trim() !== rawUrl
+    )
+      return;
+    $("linkTitle").value = title;
+    $("linkTitle").dataset.autoTitle = "true";
+    $("linkTitle").dataset.userEdited = "false";
+    setTitleFetchStatus(
+      "عنوان سایت دریافت شد؛ در صورت نیاز آن را ویرایش کن.",
+      "success",
+    );
+  } catch (error) {
+    if (requestId === titleFetchSequence)
+      setTitleFetchStatus(
+        error.message || "دریافت عنوان سایت ناموفق بود؛ عنوان را دستی وارد کن.",
+        "error",
+      );
   }
 }
-function openAdd(){
-  $("linkForm").reset();$("linkId").value="";$("linkDialogTitle").textContent="افزودن لینک";
+function openAdd() {
+  $("linkForm").reset();
+  $("linkId").value = "";
+  $("linkDialogTitle").textContent = "افزودن لینک";
   resetTitleFetchState();
-  iconDraft=null;iconDraftKind=null;iconDraftDirty=false;$("iconPreview").src="";$("deleteLinkBtn").hidden=true;fillGroupSelect("general");$("linkDialog").showModal();
-}
-async function openEdit(id){
-  const link=appData.links.find(l=>l.id===id);if(!link)return;
-  $("linkForm").reset();$("linkId").value=id;$("linkDialogTitle").textContent="ویرایش لینک";
-  resetTitleFetchState();
-  $("linkTitle").value=link.title;$("linkTitle").dataset.userEdited="true";
-  $("linkUrl").value=link.url;$("linkUrl").dataset.originalUrl=link.url;
-  fillGroupSelect(link.groupId);
-  let iconRecord=await StorageService.getIconRecord(id);
-  if(!iconRecord){
-    const fetched=await IconManager.fetchForLink(link);
-    if(fetched){
-      try{
-        await StorageService.setIcon(id,fetched.blob,fetched.kind);
-        iconRecord=await StorageService.getIconRecord(id);
-      }catch(error){toast("ذخیره آیکون ناموفق بود: "+error.message);}
-    }
-  }
-  iconDraft=iconRecord?.dataUrl||null;iconDraftKind=iconRecord?.kind||null;iconDraftDirty=false;
-  IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());$("deleteLinkBtn").hidden=false;
+  iconDraft = null;
+  iconDraftKind = null;
+  iconDraftDirty = false;
+  $("iconPreview").src = "";
+  $("deleteLinkBtn").hidden = true;
+  fillGroupSelect("general");
   $("linkDialog").showModal();
 }
-function fillGroupSelect(selected){
-  $("linkGroup").innerHTML=appData.groups.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
-  $("linkGroup").value=selected;
-}
-async function saveLink(e){
-  e.preventDefault();
-  const title=$("linkTitle").value.trim(),url=$("linkUrl").value.trim(),groupId=$("linkGroup").value,id=$("linkId").value;
-  if(!title){toast("عنوان لینک الزامی است.");return;}
-  if(!LinkManager.validateUrl(url)){toast("آدرس باید با http:// یا https:// شروع شود.");return;}
-  const existing=id?appData.links.find(item=>item.id===id):null;
-  if(id&&!existing){toast("لینک موردنظر دیگر وجود ندارد.");return;}
-  const link=id?null:LinkManager.create(title,url,groupId);
-  const targetId=id||link.id;
-  let iconMutation=null;
-  if(iconDraft&&iconDraftKind==="custom"){
-    iconMutation={id:targetId,data:iconDraft,kind:"custom"};
-  }else if(iconDraft&&iconDraftDirty){
-    iconMutation={id:targetId,data:iconDraft,kind:iconDraftKind||"auto"};
-  }else if(!id||url!==existing.url||!iconDraft){
-    const fetched=await IconManager.fetchForLink({id:targetId,url});
-    iconMutation=fetched
-      ?{id:targetId,data:fetched.blob,kind:fetched.kind}
-      :{id:targetId,data:null};
+async function openEdit(id) {
+  const link = appData.links.find((l) => l.id === id);
+  if (!link) return;
+  $("linkForm").reset();
+  $("linkId").value = id;
+  $("linkDialogTitle").textContent = "ویرایش لینک";
+  resetTitleFetchState();
+  $("linkTitle").value = link.title;
+  $("linkTitle").dataset.userEdited = "true";
+  $("linkUrl").value = link.url;
+  $("linkUrl").dataset.originalUrl = link.url;
+  fillGroupSelect(link.groupId);
+  let iconRecord = await StorageService.getIconRecord(id);
+  if (!iconRecord) {
+    const fetched = await IconManager.fetchForLink(link);
+    if (fetched) {
+      try {
+        await StorageService.setIcon(id, fetched.blob, fetched.kind);
+        iconRecord = await StorageService.getIconRecord(id);
+      } catch (error) {
+        toast("ذخیره آیکون ناموفق بود: " + error.message);
+      }
+    }
   }
-  const saved=await commitUpdate(data=>{
-    if(id){
-      const index=data.links.findIndex(item=>item.id===id);
-      if(index<0)throw new Error("لینک موردنظر دیگر وجود ندارد.");
-      data.links[index]={...data.links[index],title,url,groupId};
-    }else data.links.push(link);
+  iconDraft = iconRecord?.dataUrl || null;
+  iconDraftKind = iconRecord?.kind || null;
+  iconDraftDirty = false;
+  IconManager.attachFallback(
+    $("iconPreview"),
+    iconDraft || IconManager.defaultIcon(),
+  );
+  $("deleteLinkBtn").hidden = false;
+  $("linkDialog").showModal();
+}
+function fillGroupSelect(selected) {
+  $("linkGroup").innerHTML = appData.groups
+    .map(
+      (g) =>
+        `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`,
+    )
+    .join("");
+  $("linkGroup").value = selected;
+}
+async function saveLink(e) {
+  e.preventDefault();
+  const title = $("linkTitle").value.trim(),
+    url = $("linkUrl").value.trim(),
+    groupId = $("linkGroup").value,
+    id = $("linkId").value;
+  if (!title) {
+    toast("عنوان لینک الزامی است.");
+    return;
+  }
+  if (!LinkManager.validateUrl(url)) {
+    toast("آدرس باید با http:// یا https:// شروع شود.");
+    return;
+  }
+  const existing = id ? appData.links.find((item) => item.id === id) : null;
+  if (id && !existing) {
+    toast("لینک موردنظر دیگر وجود ندارد.");
+    return;
+  }
+  const link = id ? null : LinkManager.create(title, url, groupId);
+  const targetId = id || link.id;
+  let iconMutation = null;
+  if (iconDraft && iconDraftKind === "custom") {
+    iconMutation = { id: targetId, data: iconDraft, kind: "custom" };
+  } else if (iconDraft && iconDraftDirty) {
+    iconMutation = {
+      id: targetId,
+      data: iconDraft,
+      kind: iconDraftKind || "auto",
+    };
+  } else if (!id || url !== existing.url || !iconDraft) {
+    const fetched = await IconManager.fetchForLink({ id: targetId, url });
+    iconMutation = fetched
+      ? { id: targetId, data: fetched.blob, kind: fetched.kind }
+      : { id: targetId, data: null };
+  }
+  const saved = await commitUpdate((data) => {
+    if (id) {
+      const index = data.links.findIndex((item) => item.id === id);
+      if (index < 0) throw new Error("لینک موردنظر دیگر وجود ندارد.");
+      data.links[index] = { ...data.links[index], title, url, groupId };
+    } else data.links.push(link);
     return data;
-  },iconMutation);
-  if(!saved)return;
-  $("linkDialog").close();render();
+  }, iconMutation);
+  if (!saved) return;
+  $("linkDialog").close();
+  render();
 }
-function renderGroupList(){
-  $("groupList").innerHTML=appData.groups.map(g=>`<div class="group-row"><span>${escapeHtml(g.name)} ${g.id==="general"?"(پیش‌فرض)":""}</span>${g.id==="general"?"":`<button class="delete-group" data-delete-group="${g.id}">حذف</button>`}</div>`).join("");
-  $("groupList").querySelectorAll("[data-delete-group]").forEach(b=>b.onclick=async()=>{
-    if(!confirm("گروه حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند."))return;
-    const groupId=b.dataset.deleteGroup;
-    const saved=await commitUpdate(data=>GroupManager.remove(data,groupId));
-    if(!saved)return;
-    if(activeGroup===groupId)activeGroup="all";
-    renderGroupList();render();
-  });
+function renderGroupList() {
+  $("groupList").innerHTML = appData.groups
+    .map(
+      (g) =>
+        `<div class="group-row"><span>${escapeHtml(g.name)} ${g.id === "general" ? "(پیش‌فرض)" : ""}</span>${g.id === "general" ? "" : `<button class="delete-group" data-delete-group="${g.id}">حذف</button>`}</div>`,
+    )
+    .join("");
+  $("groupList")
+    .querySelectorAll("[data-delete-group]")
+    .forEach(
+      (b) =>
+        (b.onclick = async () => {
+          if (
+            !confirm("گروه حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.")
+          )
+            return;
+          const groupId = b.dataset.deleteGroup;
+          const saved = await commitUpdate((data) =>
+            GroupManager.remove(data, groupId),
+          );
+          if (!saved) return;
+          if (activeGroup === groupId) activeGroup = "all";
+          renderGroupList();
+          render();
+        }),
+    );
 }
-async function init(){
-  appData=await StorageService.load();
-  transactions=DataTransaction.create(StorageService,()=>appData,data=>{appData=data;});
+async function init() {
+  appData = await StorageService.load();
+  transactions = DataTransaction.create(
+    StorageService,
+    () => appData,
+    (data) => {
+      appData = data;
+    },
+  );
   applyTheme();
-  $("todayLabel").textContent=new Intl.DateTimeFormat("fa-IR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
-  $("addBtn").onclick=openAdd;
-  $("themeBtn").onclick=async()=>{
-    const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme:data.settings.theme==="dark"?"light":"dark"}}));
-    if(saved)applyTheme();
+  $("todayLabel").textContent = new Intl.DateTimeFormat("fa-IR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+  $("addBtn").onclick = openAdd;
+  $("themeBtn").onclick = async () => {
+    const saved = await commitUpdate((data) => ({
+      ...data,
+      settings: {
+        ...data.settings,
+        theme: data.settings.theme === "dark" ? "light" : "dark",
+      },
+    }));
+    if (saved) applyTheme();
   };
-  $("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderLinks();};
-  $("linkForm").onsubmit=saveLink;
-  $("linkTitle").oninput=()=>{
-    $("linkTitle").dataset.userEdited="true";
-    $("linkTitle").dataset.autoTitle="false";
+  $("searchInput").oninput = (e) => {
+    searchTerm = e.target.value.trim().toLowerCase();
+    renderLinks();
   };
-  $("linkUrl").oninput=()=>{
+  $("linkForm").onsubmit = saveLink;
+  $("linkTitle").oninput = () => {
+    $("linkTitle").dataset.userEdited = "true";
+    $("linkTitle").dataset.autoTitle = "false";
+  };
+  $("linkUrl").oninput = () => {
     titleFetchSequence++;
-    $("linkUrl").dataset.fetchingUrl="";
-    const title=$("linkTitle");
-    if($("linkUrl").value.trim()!==$("linkUrl").dataset.originalUrl){
-      title.value="";
-      title.dataset.userEdited="false";
-      title.dataset.autoTitle="false";
+    $("linkUrl").dataset.fetchingUrl = "";
+    const title = $("linkTitle");
+    if ($("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl) {
+      title.value = "";
+      title.dataset.userEdited = "false";
+      title.dataset.autoTitle = "false";
       setTitleFetchStatus("");
     }
-    if(iconDraftKind!=="custom" && $("linkUrl").value.trim()!==$("linkUrl").dataset.originalUrl){iconDraft=null;iconDraftKind=null;iconDraftDirty=false;IconManager.attachFallback($("iconPreview"),IconManager.defaultIcon());}
+    if (
+      iconDraftKind !== "custom" &&
+      $("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl
+    ) {
+      iconDraft = null;
+      iconDraftKind = null;
+      iconDraftDirty = false;
+      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
+    }
   };
-  $("linkUrl").onblur=()=>{
-    const url=$("linkUrl").value.trim();
-    const title=$("linkTitle");
-    if(title.dataset.userEdited==="true" || title.value.trim())return;
-    if(!LinkManager.validateUrl(url) || $("linkUrl").dataset.fetchingUrl===url)return;
+  $("linkUrl").onblur = () => {
+    const url = $("linkUrl").value.trim();
+    const title = $("linkTitle");
+    if (title.dataset.userEdited === "true" || title.value.trim()) return;
+    if (
+      !LinkManager.validateUrl(url) ||
+      $("linkUrl").dataset.fetchingUrl === url
+    )
+      return;
     fetchSiteTitle();
   };
-  $("deleteLinkBtn").onclick=async()=>{
-    const id=$("linkId").value;
-    const link=appData.links.find(x=>x.id===id);
-    if(!link || !confirm(`لینک «${link.title}» حذف شود؟`)) return;
-    const saved=await commitUpdate(data=>({...data,links:data.links.filter(x=>x.id!==id)}),{id,data:null});
-    if(!saved)return;
+  $("deleteLinkBtn").onclick = async () => {
+    const id = $("linkId").value;
+    const link = appData.links.find((x) => x.id === id);
+    if (!link || !confirm(`لینک «${link.title}» حذف شود؟`)) return;
+    const saved = await commitUpdate(
+      (data) => ({ ...data, links: data.links.filter((x) => x.id !== id) }),
+      { id, data: null },
+    );
+    if (!saved) return;
     $("linkDialog").close();
     render();
   };
-  $("manageGroupsBtn").onclick=()=>{renderGroupList();$("groupDialog").showModal();};
-  $("groupForm").onsubmit=async e=>{
+  $("manageGroupsBtn").onclick = () => {
+    renderGroupList();
+    $("groupDialog").showModal();
+  };
+  $("groupForm").onsubmit = async (e) => {
     e.preventDefault();
-    const name=$("newGroupName").value.trim();
-    if(!name)return;
-    if(appData.groups.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast("این گروه از قبل وجود دارد.");return;}
-    const group=GroupManager.create(name);
-    const saved=await commitUpdate(data=>({...data,groups:[...data.groups,group]}));
-    if(!saved)return;
-    $("newGroupName").value="";
-    renderGroupList();render();
+    const name = $("newGroupName").value.trim();
+    if (!name) return;
+    if (
+      appData.groups.some((g) => g.name.toLowerCase() === name.toLowerCase())
+    ) {
+      toast("این گروه از قبل وجود دارد.");
+      return;
+    }
+    const group = GroupManager.create(name);
+    const saved = await commitUpdate((data) => ({
+      ...data,
+      groups: [...data.groups, group],
+    }));
+    if (!saved) return;
+    $("newGroupName").value = "";
+    renderGroupList();
+    render();
   };
-  $("iconFile").onchange=async e=>{try{iconDraft=await IconManager.readFile(e.target.files[0]);iconDraftKind="custom";iconDraftDirty=true;IconManager.attachFallback($("iconPreview"),iconDraft);}catch(err){toast(err.message);}};
-  $("autoIconBtn").onclick=async()=>{iconDraft=null;iconDraftKind=null;iconDraftDirty=false;const url=$("linkUrl").value.trim();if(!LinkManager.validateUrl(url)){IconManager.attachFallback($("iconPreview"),IconManager.defaultIcon());return;}const fetched=await IconManager.fetchForLink({url});if(fetched){iconDraft=await IconManager.blobToDataUrl(fetched.blob);iconDraftKind=fetched.kind;iconDraftDirty=true;}IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());};
-  $("backupBtn").onclick=()=>$("backupDialog").showModal();
-  $("exportBtn").onclick=async()=>{try{await BackupManager.download(appData);}catch(error){toast("ساخت فایل پشتیبان ناموفق بود: "+error.message);}};
-  $("importFile").onchange=async e=>{
-    const file=e.target.files[0];
-    if(!file)return;
-    try{
-      if(!confirm("اطلاعات فعلی با محتوای فایل جایگزین شود؟"))return;
-      const imported=await BackupManager.read(file);
-      const iconMutations=appData.links.map(link=>({id:link.id,data:null}));
-      for(const [id,entry] of Object.entries(imported.icons))iconMutations.push({id,data:entry.data,kind:entry.kind});
-      const saved=await commitUpdate(()=>imported.data,iconMutations);
-      if(!saved)return;
-      activeGroup="all";render();$("backupDialog").close();toast("بازیابی با موفقیت انجام شد.");
-    }catch(err){toast("بازیابی ناموفق بود: "+err.message);}
-    finally{e.target.value="";}
+  $("iconFile").onchange = async (e) => {
+    try {
+      iconDraft = await IconManager.readFile(e.target.files[0]);
+      iconDraftKind = "custom";
+      iconDraftDirty = true;
+      IconManager.attachFallback($("iconPreview"), iconDraft);
+    } catch (err) {
+      toast(err.message);
+    }
   };
-  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+  $("autoIconBtn").onclick = async () => {
+    iconDraft = null;
+    iconDraftKind = null;
+    iconDraftDirty = false;
+    const url = $("linkUrl").value.trim();
+    if (!LinkManager.validateUrl(url)) {
+      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
+      return;
+    }
+    const fetched = await IconManager.fetchForLink({ url });
+    if (fetched) {
+      iconDraft = await IconManager.blobToDataUrl(fetched.blob);
+      iconDraftKind = fetched.kind;
+      iconDraftDirty = true;
+    }
+    IconManager.attachFallback(
+      $("iconPreview"),
+      iconDraft || IconManager.defaultIcon(),
+    );
+  };
+  $("backupBtn").onclick = () => $("backupDialog").showModal();
+  $("exportBtn").onclick = async () => {
+    try {
+      await BackupManager.download(appData);
+    } catch (error) {
+      toast("ساخت فایل پشتیبان ناموفق بود: " + error.message);
+    }
+  };
+  $("importFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (!confirm("اطلاعات فعلی با محتوای فایل جایگزین شود؟")) return;
+      const imported = await BackupManager.read(file);
+      const iconMutations = appData.links.map((link) => ({
+        id: link.id,
+        data: null,
+      }));
+      for (const [id, entry] of Object.entries(imported.icons))
+        iconMutations.push({ id, data: entry.data, kind: entry.kind });
+      const saved = await commitUpdate(() => imported.data, iconMutations);
+      if (!saved) return;
+      activeGroup = "all";
+      render();
+      $("backupDialog").close();
+      toast("بازیابی با موفقیت انجام شد.");
+    } catch (err) {
+      toast("بازیابی ناموفق بود: " + err.message);
+    } finally {
+      e.target.value = "";
+    }
+  };
+  document
+    .querySelectorAll("[data-close]")
+    .forEach((b) => (b.onclick = () => $(b.dataset.close).close()));
   render();
 }
-document.addEventListener("DOMContentLoaded",()=>init().catch(e=>toast("خطا در راه‌اندازی: "+e.message)));
+document.addEventListener("DOMContentLoaded", () =>
+  init().catch((e) => toast("خطا در راه‌اندازی: " + e.message)),
+);

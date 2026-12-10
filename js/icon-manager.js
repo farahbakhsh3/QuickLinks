@@ -5,15 +5,20 @@ const IconManager = {
   IMAGE_TIMEOUT_MS: 8000,
   inflight: new Map(),
 
-  favicon(url){
+  favicon(url) {
     return `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=64&alt=404`;
   },
-  directFavicon(url){
-    try { return `${new URL(url).origin}/favicon.ico`; }
-    catch { return this.defaultIcon(); }
+  directFavicon(url) {
+    try {
+      return `${new URL(url).origin}/favicon.ico`;
+    } catch {
+      return this.defaultIcon();
+    }
   },
-  defaultIcon(){ return "assets/default-icons/icon48.png"; },
-  extractFavicon(html, baseUrl){
+  defaultIcon() {
+    return "assets/default-icons/icon48.png";
+  },
+  extractFavicon(html, baseUrl) {
     const candidates = [];
     if (typeof DOMParser !== "undefined") {
       const doc = new DOMParser().parseFromString(html, "text/html");
@@ -21,17 +26,28 @@ const IconManager = {
       const documentUrl = base ? new URL(base, baseUrl).href : baseUrl;
       for (const link of doc.querySelectorAll("link[rel][href]")) {
         const rel = (link.getAttribute("rel") || "").toLowerCase().split(/\s+/);
-        if (!rel.includes("icon") && !rel.includes("apple-touch-icon") && !rel.includes("apple-touch-icon-precomposed")) continue;
+        if (
+          !rel.includes("icon") &&
+          !rel.includes("apple-touch-icon") &&
+          !rel.includes("apple-touch-icon-precomposed")
+        )
+          continue;
         candidates.push({
           href: link.getAttribute("href"),
-          size: Math.max(0, ...((link.getAttribute("sizes") || "").match(/\d+/g) || []).map(Number))
+          size: Math.max(
+            0,
+            ...((link.getAttribute("sizes") || "").match(/\d+/g) || []).map(
+              Number,
+            ),
+          ),
         });
       }
-      candidates.sort((a,b)=>b.size-a.size);
+      candidates.sort((a, b) => b.size - a.size);
       for (const candidate of candidates) {
         try {
           const resolved = new URL(candidate.href, documentUrl);
-          if (["http:","https:"].includes(resolved.protocol)) return resolved.href;
+          if (["http:", "https:"].includes(resolved.protocol))
+            return resolved.href;
         } catch {}
       }
       return null;
@@ -40,124 +56,183 @@ const IconManager = {
     const baseTag = html.match(/<base\b[^>]*>/i)?.[0] || "";
     const baseHref = baseTag.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2];
     let documentUrl = baseUrl;
-    try { if (baseHref) documentUrl = new URL(baseHref, baseUrl).href; } catch {}
+    try {
+      if (baseHref) documentUrl = new URL(baseHref, baseUrl).href;
+    } catch {}
     for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
       const attrs = {};
-      for (const match of tag[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[match[1].toLowerCase()] = match[3];
+      for (const match of tag[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gi))
+        attrs[match[1].toLowerCase()] = match[3];
       const rel = (attrs.rel || "").toLowerCase().split(/\s+/);
-      if (!attrs.href || (!rel.includes("icon") && !rel.includes("apple-touch-icon") && !rel.includes("apple-touch-icon-precomposed"))) continue;
-      const size = Math.max(0, ...((attrs.sizes || "").match(/\d+/g) || []).map(Number));
-      candidates.push({href:attrs.href,size});
+      if (
+        !attrs.href ||
+        (!rel.includes("icon") &&
+          !rel.includes("apple-touch-icon") &&
+          !rel.includes("apple-touch-icon-precomposed"))
+      )
+        continue;
+      const size = Math.max(
+        0,
+        ...((attrs.sizes || "").match(/\d+/g) || []).map(Number),
+      );
+      candidates.push({ href: attrs.href, size });
     }
-    candidates.sort((a,b)=>b.size-a.size);
+    candidates.sort((a, b) => b.size - a.size);
     for (const candidate of candidates) {
       try {
         const resolved = new URL(candidate.href, documentUrl);
-        if (["http:","https:"].includes(resolved.protocol)) return resolved.href;
+        if (["http:", "https:"].includes(resolved.protocol))
+          return resolved.href;
       } catch {}
     }
     return null;
   },
-  async fetchDeclaredFavicon(url){
+  async fetchDeclaredFavicon(url) {
     let parsed;
-    try { parsed = new URL(url); } catch { return null; }
-    if (!["http:","https:"].includes(parsed.protocol)) return null;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return null;
+    }
+    if (!["http:", "https:"].includes(parsed.protocol)) return null;
 
     const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(), this.FETCH_TIMEOUT_MS);
+    const timeout = setTimeout(() => controller.abort(), this.FETCH_TIMEOUT_MS);
     let reader;
     try {
       const response = await fetch(parsed.href, {
-        method:"GET",
-        credentials:"omit",
-        redirect:"follow",
-        signal:controller.signal,
-        headers:{Accept:"text/html,application/xhtml+xml"}
+        method: "GET",
+        credentials: "omit",
+        redirect: "follow",
+        signal: controller.signal,
+        headers: { Accept: "text/html,application/xhtml+xml" },
       });
-      if (!response.ok || !/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type") || "") || !response.body?.getReader) return null;
+      if (
+        !response.ok ||
+        !/text\/html|application\/xhtml\+xml/i.test(
+          response.headers.get("content-type") || "",
+        ) ||
+        !response.body?.getReader
+      )
+        return null;
       reader = response.body.getReader();
       const decoder = new TextDecoder();
       let html = "";
       let bytesRead = 0;
       while (bytesRead < this.MAX_HTML_BYTES) {
-        const {done,value} = await reader.read();
+        const { done, value } = await reader.read();
         if (done) break;
         const remaining = this.MAX_HTML_BYTES - bytesRead;
-        const chunk = value.byteLength > remaining ? value.subarray(0,remaining) : value;
+        const chunk =
+          value.byteLength > remaining ? value.subarray(0, remaining) : value;
         bytesRead += chunk.byteLength;
-        html += decoder.decode(chunk,{stream:true});
-        const found = this.extractFavicon(html,response.url || parsed.href);
+        html += decoder.decode(chunk, { stream: true });
+        const found = this.extractFavicon(html, response.url || parsed.href);
         if (found) return found;
-        if (/<\/head\s*>/i.test(html) || chunk.byteLength < value.byteLength) break;
+        if (/<\/head\s*>/i.test(html) || chunk.byteLength < value.byteLength)
+          break;
       }
       html += decoder.decode();
-      return this.extractFavicon(html,response.url || parsed.href);
+      return this.extractFavicon(html, response.url || parsed.href);
     } catch {
       return null;
     } finally {
       clearTimeout(timeout);
       if (reader) {
-        try { await reader.cancel(); } catch {}
-        try { reader.releaseLock(); } catch {}
+        try {
+          await reader.cancel();
+        } catch {}
+        try {
+          reader.releaseLock();
+        } catch {}
       }
     }
   },
-  async fetchImage(url){
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),this.IMAGE_TIMEOUT_MS);
-    try{
-      const response=await fetch(url,{
-        method:"GET",credentials:"omit",redirect:"follow",signal:controller.signal,
-        headers:{Accept:"image/avif,image/webp,image/png,image/svg+xml,image/*"}
+  async fetchImage(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.IMAGE_TIMEOUT_MS);
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        credentials: "omit",
+        redirect: "follow",
+        signal: controller.signal,
+        headers: {
+          Accept: "image/avif,image/webp,image/png,image/svg+xml,image/*",
+        },
       });
-      if(!response.ok)return null;
-      const contentType=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
-      if(!contentType.startsWith("image/"))return null;
-      const blob=await response.blob();
-      if(!blob.size||blob.size>this.MAX_IMAGE_BYTES)return null;
-      return new Blob([blob],{type:contentType});
-    }catch{return null;}
-    finally{clearTimeout(timeout);}
+      if (!response.ok) return null;
+      const contentType = (response.headers.get("content-type") || "")
+        .split(";")[0]
+        .trim()
+        .toLowerCase();
+      if (!contentType.startsWith("image/")) return null;
+      const blob = await response.blob();
+      if (!blob.size || blob.size > this.MAX_IMAGE_BYTES) return null;
+      return new Blob([blob], { type: contentType });
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
   },
-  async fetchForLink(link){
-    if(!link||!link.url)return null;
-    const key=link.url;
-    if(this.inflight.has(key))return this.inflight.get(key);
-    const task=(async()=>{
-      const declared=await this.fetchDeclaredFavicon(link.url);
-      const extensionDefault=typeof chrome!=="undefined"&&chrome.runtime?.getURL
-        ?chrome.runtime.getURL(this.defaultIcon()):this.defaultIcon();
-      const candidates=[declared,this.directFavicon(link.url),this.favicon(link.url),extensionDefault].filter(Boolean);
-      for(const candidate of [...new Set(candidates)]){
-        const blob=await this.fetchImage(candidate);
-        if(blob)return {blob,kind:candidate===extensionDefault?"default":"auto"};
+  async fetchForLink(link) {
+    if (!link || !link.url) return null;
+    const key = link.url;
+    if (this.inflight.has(key)) return this.inflight.get(key);
+    const task = (async () => {
+      const declared = await this.fetchDeclaredFavicon(link.url);
+      const extensionDefault =
+        typeof chrome !== "undefined" && chrome.runtime?.getURL
+          ? chrome.runtime.getURL(this.defaultIcon())
+          : this.defaultIcon();
+      const candidates = [
+        declared,
+        this.directFavicon(link.url),
+        this.favicon(link.url),
+        extensionDefault,
+      ].filter(Boolean);
+      for (const candidate of [...new Set(candidates)]) {
+        const blob = await this.fetchImage(candidate);
+        if (blob)
+          return {
+            blob,
+            kind: candidate === extensionDefault ? "default" : "auto",
+          };
       }
       return null;
     })();
-    this.inflight.set(key,task);
-    try{return await task;}
-    finally{this.inflight.delete(key);}
+    this.inflight.set(key, task);
+    try {
+      return await task;
+    } finally {
+      this.inflight.delete(key);
+    }
   },
-  attachFallback(image,initialSource){
-    if(!image)return;
-    image.onerror=()=>{
-      image.onerror=null;
-      image.src=this.defaultIcon();
+  attachFallback(image, initialSource) {
+    if (!image) return;
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = this.defaultIcon();
     };
-    image.src=initialSource||this.defaultIcon();
+    image.src = initialSource || this.defaultIcon();
   },
-  async readFile(file){
-    if(!file||!file.type.startsWith("image/"))throw new Error("فایل انتخاب‌شده تصویر معتبر نیست.");
-    if(file.size>this.MAX_IMAGE_BYTES)throw new Error("حجم تصویر باید کمتر از ۱ مگابایت باشد.");
-    return new Promise((resolve,reject)=>{
-      const reader=new FileReader();
-      reader.onload=()=>resolve(reader.result);
-      reader.onerror=()=>reject(new Error("خواندن تصویر ناموفق بود."));
+  async readFile(file) {
+    if (!file || !file.type.startsWith("image/"))
+      throw new Error("فایل انتخاب‌شده تصویر معتبر نیست.");
+    if (file.size > this.MAX_IMAGE_BYTES)
+      throw new Error("حجم تصویر باید کمتر از ۱ مگابایت باشد.");
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("خواندن تصویر ناموفق بود."));
       reader.readAsDataURL(file);
     });
   },
-  async blobToDataUrl(blob){return StorageService.blobToDataUrl(blob);},
-  async getForLink(link){
-    return await StorageService.getIcon(link.id)||this.defaultIcon();
-  }
+  async blobToDataUrl(blob) {
+    return StorageService.blobToDataUrl(blob);
+  },
+  async getForLink(link) {
+    return (await StorageService.getIcon(link.id)) || this.defaultIcon();
+  },
 };

@@ -1,97 +1,207 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QuickLinks</title>
-  <link rel="stylesheet" href="newtab.css">
-</head>
-<body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">Q</div>
-        <div><strong>QuickLinks</strong><small>دسترسی سریع به وب‌سایت‌ها</small></div>
-      </div>
-      <div class="top-actions">
-        <button id="themeBtn" class="icon-btn" title="تغییر پوسته" aria-label="تغییر پوسته">◐</button>
-        <button id="backupBtn" class="icon-btn" title="پشتیبان‌گیری و بازیابی" aria-label="پشتیبان‌گیری">⇧</button>
-        <button id="manageGroupsBtn" class="secondary-btn">مدیریت گروه‌ها</button>
-        <button id="addBtn" class="primary-btn">＋ افزودن لینک</button>
-      </div>
-    </header>
-
-    <section class="welcome">
-      <div>
-        <p class="eyebrow">فضای کاری شخصی شما</p>
-        <h1>امروز از کجا شروع می‌کنید؟</h1>
-        <p class="subheading">لینک‌های پراستفاده‌تان را مرتب و همیشه در دسترس داشته باشید.</p>
-      </div>
-      <div class="date-chip" id="todayLabel"></div>
-    </section>
-
-    <section class="toolbar">
-      <label class="search-wrap">
-        <span>⌕</span>
-        <input id="searchInput" type="search" placeholder="جستجو در لینک‌ها..." autocomplete="off">
-        <kbd>جستجو</kbd>
-      </label>
-    </section>
-
-    <section id="groupsArea" class="groups-area"></section>
-    <section id="linksArea" class="links-area"></section>
-
-    <footer class="footer">
-      <span id="itemsCount">۰ لینک</span>
-      <span>اطلاعات لینک‌ها با Chrome Sync همگام می‌شوند.</span>
-    </footer>
-  </main>
-
-  <dialog id="linkDialog" class="dialog">
-    <form id="linkForm" method="dialog">
-      <div class="dialog-head"><div><p class="eyebrow">مدیریت میانبر</p><h2 id="linkDialogTitle">افزودن لینک</h2></div><button type="button" class="close-btn" data-close="linkDialog">×</button></div>
-      <input type="hidden" id="linkId">
-      <label>آدرس وب‌سایت
-        <input id="linkUrl" required type="url" placeholder="https://example.com">
-        <div class="title-fetch-row">
-          <span id="titleFetchStatus" class="title-fetch-status" role="status" aria-live="polite"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuickLinks</title>
+    <link rel="stylesheet" href="newtab.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">Q</div>
+          <div>
+            <strong>QuickLinks</strong><small>دسترسی سریع به وب‌سایت‌ها</small>
+          </div>
         </div>
-      </label>
-      <label>عنوان لینک<input id="linkTitle" required maxlength="70" placeholder="عنوان سایت به‌صورت خودکار وارد می‌شود؛ قابل ویرایش است."></label>
-      <label>گروه<select id="linkGroup"></select></label>
-      <div class="icon-options">
-        <label class="file-label">انتخاب تصویر از دستگاه<input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
-        <button type="button" id="autoIconBtn" class="secondary-btn">استفاده از آیکون سایت</button>
-        <div class="icon-preview"><img id="iconPreview" alt="پیش‌نمایش آیکون"><span>پیش‌نمایش</span></div>
+        <div class="top-actions">
+          <button
+            id="themeBtn"
+            class="icon-btn"
+            title="تغییر پوسته"
+            aria-label="تغییر پوسته"
+          >
+            ◐
+          </button>
+          <button
+            id="backupBtn"
+            class="icon-btn"
+            title="پشتیبان‌گیری و بازیابی"
+            aria-label="پشتیبان‌گیری"
+          >
+            ⇧
+          </button>
+          <button id="manageGroupsBtn" class="secondary-btn">
+            مدیریت گروه‌ها
+          </button>
+          <button id="addBtn" class="primary-btn">＋ افزودن لینک</button>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">فضای کاری شخصی شما</p>
+          <h1>امروز از کجا شروع می‌کنید؟</h1>
+          <p class="subheading">
+            لینک‌های پراستفاده‌تان را مرتب و همیشه در دسترس داشته باشید.
+          </p>
+        </div>
+        <div class="date-chip" id="todayLabel"></div>
+      </section>
+
+      <section class="toolbar">
+        <label class="search-wrap">
+          <span>⌕</span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="جستجو در لینک‌ها..."
+            autocomplete="off"
+          />
+          <kbd>جستجو</kbd>
+        </label>
+      </section>
+
+      <section id="groupsArea" class="groups-area"></section>
+      <section id="linksArea" class="links-area"></section>
+
+      <footer class="footer">
+        <span id="itemsCount">۰ لینک</span>
+        <span>اطلاعات لینک‌ها با Chrome Sync همگام می‌شوند.</span>
+      </footer>
+    </main>
+
+    <dialog id="linkDialog" class="dialog">
+      <form id="linkForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">مدیریت میانبر</p>
+            <h2 id="linkDialogTitle">افزودن لینک</h2>
+          </div>
+          <button type="button" class="close-btn" data-close="linkDialog">
+            ×
+          </button>
+        </div>
+        <input type="hidden" id="linkId" />
+        <label
+          >آدرس وب‌سایت
+          <input
+            id="linkUrl"
+            required
+            type="url"
+            placeholder="https://example.com"
+          />
+          <div class="title-fetch-row">
+            <span
+              id="titleFetchStatus"
+              class="title-fetch-status"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </div>
+        </label>
+        <label
+          >عنوان لینک<input
+            id="linkTitle"
+            required
+            maxlength="70"
+            placeholder="عنوان سایت به‌صورت خودکار وارد می‌شود؛ قابل ویرایش است."
+        /></label>
+        <label>گروه<select id="linkGroup"></select></label>
+        <div class="icon-options">
+          <label class="file-label"
+            >انتخاب تصویر از دستگاه<input
+              id="iconFile"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          /></label>
+          <button type="button" id="autoIconBtn" class="secondary-btn">
+            استفاده از آیکون سایت
+          </button>
+          <div class="icon-preview">
+            <img id="iconPreview" alt="پیش‌نمایش آیکون" /><span>پیش‌نمایش</span>
+          </div>
+        </div>
+        <p class="hint">
+          تصاویر آیکون به‌صورت محلی در IndexedDB ذخیره می‌شوند و با Chrome Sync
+          همگام نمی‌شوند؛ فایل پشتیبان می‌تواند تصاویر را نیز منتقل کند.
+        </p>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            id="deleteLinkBtn"
+            class="secondary-btn danger-btn"
+            hidden
+          >
+            حذف لینک</button
+          ><button type="button" class="secondary-btn" data-close="linkDialog">
+            انصراف</button
+          ><button type="submit" class="primary-btn">ذخیره لینک</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="groupDialog" class="dialog">
+      <form id="groupForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">سازمان‌دهی</p>
+            <h2>مدیریت گروه‌ها</h2>
+          </div>
+          <button type="button" class="close-btn" data-close="groupDialog">
+            ×
+          </button>
+        </div>
+        <div class="inline-add">
+          <input
+            id="newGroupName"
+            maxlength="35"
+            placeholder="نام گروه جدید"
+          /><button class="primary-btn" type="submit">افزودن</button>
+        </div>
+        <div id="groupList" class="group-list"></div>
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" data-close="groupDialog">
+            بستن
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="backupDialog" class="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">انتقال اطلاعات</p>
+          <h2>پشتیبان‌گیری و بازیابی</h2>
+        </div>
+        <button type="button" class="close-btn" data-close="backupDialog">
+          ×
+        </button>
       </div>
-      <p class="hint">تصاویر آیکون به‌صورت محلی در IndexedDB ذخیره می‌شوند و با Chrome Sync همگام نمی‌شوند؛ فایل پشتیبان می‌تواند تصاویر را نیز منتقل کند.</p>
-      <div class="dialog-actions"><button type="button" id="deleteLinkBtn" class="secondary-btn danger-btn" hidden>حذف لینک</button><button type="button" class="secondary-btn" data-close="linkDialog">انصراف</button><button type="submit" class="primary-btn">ذخیره لینک</button></div>
-    </form>
-  </dialog>
+      <p class="hint">
+        فایل پشتیبان JSON شامل لینک‌ها، گروه‌ها، تنظیمات و تصاویر آیکون
+        ذخیره‌شده است.
+      </p>
+      <div class="backup-actions">
+        <button id="exportBtn" class="primary-btn">دریافت فایل پشتیبان</button
+        ><label class="file-label"
+          >بازیابی از فایل JSON<input
+            id="importFile"
+            type="file"
+            accept="application/json"
+        /></label>
+      </div>
+    </dialog>
 
-  <dialog id="groupDialog" class="dialog">
-    <form id="groupForm" method="dialog">
-      <div class="dialog-head"><div><p class="eyebrow">سازمان‌دهی</p><h2>مدیریت گروه‌ها</h2></div><button type="button" class="close-btn" data-close="groupDialog">×</button></div>
-      <div class="inline-add"><input id="newGroupName" maxlength="35" placeholder="نام گروه جدید"><button class="primary-btn" type="submit">افزودن</button></div>
-      <div id="groupList" class="group-list"></div>
-      <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="groupDialog">بستن</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="backupDialog" class="dialog">
-    <div class="dialog-head"><div><p class="eyebrow">انتقال اطلاعات</p><h2>پشتیبان‌گیری و بازیابی</h2></div><button type="button" class="close-btn" data-close="backupDialog">×</button></div>
-    <p class="hint">فایل پشتیبان JSON شامل لینک‌ها، گروه‌ها، تنظیمات و تصاویر آیکون ذخیره‌شده است.</p>
-    <div class="backup-actions"><button id="exportBtn" class="primary-btn">دریافت فایل پشتیبان</button><label class="file-label">بازیابی از فایل JSON<input id="importFile" type="file" accept="application/json"></label></div>
-  </dialog>
-
-  <script src="js/storage.js"></script>
-  <script src="js/data-transaction.js"></script>
-  <script src="js/icon-manager.js"></script>
-  <script src="js/link-manager.js"></script>
-  <script src="js/group-manager.js"></script>
-  <script src="js/drag-manager.js"></script>
-  <script src="js/backup-manager.js"></script>
-  <script src="js/site-title.js"></script>
-  <script src="newtab.js"></script>
-</body>
+    <script src="js/storage.js"></script>
+    <script src="js/data-transaction.js"></script>
+    <script src="js/icon-manager.js"></script>
+    <script src="js/link-manager.js"></script>
+    <script src="js/group-manager.js"></script>
+    <script src="js/drag-manager.js"></script>
+    <script src="js/backup-manager.js"></script>
+    <script src="js/site-title.js"></script>
+    <script src="newtab.js"></script>
+  </body>
 </html>

@@ -15,7 +15,7 @@ function loadModule(relativePath, exportExpression, extra = {}) {
     JSON,
     Date,
     crypto: { randomUUID: () => "test-uuid" },
-    ...extra
+    ...extra,
   };
   return vm.runInNewContext(`${source}\n${exportExpression}`, sandbox);
 }
@@ -32,7 +32,11 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
 
 test("LinkManager creates a normalized shortcut record", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
-  const link = manager.create("  Example  ", " https://example.com ", "general");
+  const link = manager.create(
+    "  Example  ",
+    " https://example.com ",
+    "general",
+  );
   assert.equal(link.id, "test-uuid");
   assert.equal(link.title, "Example");
   assert.equal(link.url, "https://example.com");
@@ -43,11 +47,19 @@ test("LinkManager creates a normalized shortcut record", () => {
 test("LinkManager reorders cards and preserves all records", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
   const input = [
-    {id:"a",order:1}, {id:"b",order:2}, {id:"c",order:3}
+    { id: "a", order: 1 },
+    { id: "b", order: 2 },
+    { id: "c", order: 3 },
   ];
   const result = manager.reorder(input, "a", "c");
-  assert.deepEqual(JSON.parse(JSON.stringify(result)).map(x=>x.id), ["b","c","a"]);
-  assert.deepEqual(JSON.parse(JSON.stringify(input)).map(x=>x.id), ["a","b","c"]);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result)).map((x) => x.id),
+    ["b", "c", "a"],
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(input)).map((x) => x.id),
+    ["a", "b", "c"],
+  );
 });
 
 test("GroupManager creates a group with a generated id", () => {
@@ -60,19 +72,31 @@ test("GroupManager creates a group with a generated id", () => {
 test("GroupManager moves links to General when a group is deleted", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const data = {
-    groups: [{id:"general",name:"General"},{id:"work",name:"Work"}],
-    links: [{id:"one",groupId:"work"},{id:"two",groupId:"general"}]
+    groups: [
+      { id: "general", name: "General" },
+      { id: "work", name: "Work" },
+    ],
+    links: [
+      { id: "one", groupId: "work" },
+      { id: "two", groupId: "general" },
+    ],
   };
   const result = manager.remove(data, "work");
-  assert.deepEqual(result.groups.map(g=>g.id), ["general"]);
-  assert.deepEqual(result.links.map(l=>l.groupId), ["general","general"]);
+  assert.deepEqual(
+    result.groups.map((g) => g.id),
+    ["general"],
+  );
+  assert.deepEqual(
+    result.links.map((l) => l.groupId),
+    ["general", "general"],
+  );
 });
 
 test("GroupManager prevents deleting the General group", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   assert.throws(
-    () => manager.remove({groups:[{id:"general"}],links:[]}, "general"),
-    /عمومی/
+    () => manager.remove({ groups: [{ id: "general" }], links: [] }, "general"),
+    /عمومی/,
   );
 });
 
@@ -82,25 +106,47 @@ test("StorageService saves and reloads sync data", async () => {
     storage: {
       sync: {
         async get(keys) {
-          if (keys === null) return {...store};
-          if (Array.isArray(keys)) return Object.fromEntries(keys.filter(k=>k in store).map(k=>[k,store[k]]));
+          if (keys === null) return { ...store };
+          if (Array.isArray(keys))
+            return Object.fromEntries(
+              keys.filter((k) => k in store).map((k) => [k, store[k]]),
+            );
           return {};
         },
-        async set(values) { Object.assign(store, values); },
-        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+        async set(values) {
+          Object.assign(store, values);
+        },
+        async remove(keys) {
+          for (const key of Array.isArray(keys) ? keys : [keys])
+            delete store[key];
+        },
       },
       local: {
-        async get(key) { return key in store ? {[key]:store[key]} : {}; },
-        async set(values) { Object.assign(store, values); },
-        async remove(key) { delete store[key]; }
-      }
-    }
+        async get(key) {
+          return key in store ? { [key]: store[key] } : {};
+        },
+        async set(values) {
+          Object.assign(store, values);
+        },
+        async remove(key) {
+          delete store[key];
+        },
+      },
+    },
   };
-  const service = loadModule("js/storage.js", "StorageService", {chrome});
+  const service = loadModule("js/storage.js", "StorageService", { chrome });
   const expected = {
-    links:[{id:"a",title:"A",url:"https://a.example",groupId:"general",order:1}],
-    groups:[{id:"general",name:"General"}],
-    settings:{theme:"light"}
+    links: [
+      {
+        id: "a",
+        title: "A",
+        url: "https://a.example",
+        groupId: "general",
+        order: 1,
+      },
+    ],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "light" },
   };
   await service.save(expected);
   const actual = await service.load();
@@ -112,20 +158,42 @@ test("StorageService chunks a large link collection across sync records", async 
   const chrome = {
     storage: {
       sync: {
-        async get(keys) { return keys === null ? {...store} : {}; },
-        async set(values) { Object.assign(store, values); },
-        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+        async get(keys) {
+          return keys === null ? { ...store } : {};
+        },
+        async set(values) {
+          Object.assign(store, values);
+        },
+        async remove(keys) {
+          for (const key of Array.isArray(keys) ? keys : [keys])
+            delete store[key];
+        },
       },
-      local: { async get(){return {};}, async set(){}, async remove(){} }
-    }
+      local: {
+        async get() {
+          return {};
+        },
+        async set() {},
+        async remove() {},
+      },
+    },
   };
-  const service = loadModule("js/storage.js", "StorageService", {chrome});
-  const links = Array.from({length:45},(_,i)=>({
-    id:`id-${i}`, title:`Link ${i} ${"x".repeat(180)}`,
-    url:`https://example.com/${i}`, groupId:"general", order:i
+  const service = loadModule("js/storage.js", "StorageService", { chrome });
+  const links = Array.from({ length: 45 }, (_, i) => ({
+    id: `id-${i}`,
+    title: `Link ${i} ${"x".repeat(180)}`,
+    url: `https://example.com/${i}`,
+    groupId: "general",
+    order: i,
   }));
-  await service.save({links,groups:[{id:"general",name:"General"}],settings:{theme:"dark"}});
-  const keys = Object.keys(store).filter(k=>/^quicklinks_v2_.*_links_\d+$/.test(k));
+  await service.save({
+    links,
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
+  });
+  const keys = Object.keys(store).filter((k) =>
+    /^quicklinks_v2_.*_links_\d+$/.test(k),
+  );
   assert.ok(keys.length > 1);
   const loaded = await service.load();
   assert.equal(loaded.links.length, links.length);
@@ -137,16 +205,30 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
     normalize(data) {
       return {
         links: Array.isArray(data.links) ? data.links : [],
-        groups: Array.isArray(data.groups) && data.groups.length ? data.groups : [{id:"general",name:"عمومی"}],
-        settings: {theme:"dark", ...(data.settings || {})}
+        groups:
+          Array.isArray(data.groups) && data.groups.length
+            ? data.groups
+            : [{ id: "general", name: "عمومی" }],
+        settings: { theme: "dark", ...(data.settings || {}) },
       };
-    }
+    },
   };
-  const backup = loadModule("js/backup-manager.js", "BackupManager", {StorageService:service});
-  const file = {async text(){return JSON.stringify({
-    format:"QuickLinksBackup", version:1,
-    data:{links:[],groups:[{id:"general",name:"General"}],settings:{theme:"light"}}
-  });}};
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: service,
+  });
+  const file = {
+    async text() {
+      return JSON.stringify({
+        format: "QuickLinksBackup",
+        version: 1,
+        data: {
+          links: [],
+          groups: [{ id: "general", name: "General" }],
+          settings: { theme: "light" },
+        },
+      });
+    },
+  };
   const result = await backup.read(file);
   assert.equal(result.data.settings.theme, "light");
   assert.equal(result.data.groups.length, 1);
@@ -154,11 +236,21 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
 });
 
 test("BackupManager rejects an invalid backup format", async () => {
-  const service = {normalize:x=>x};
-  const backup = loadModule("js/backup-manager.js", "BackupManager", {StorageService:service});
+  const service = { normalize: (x) => x };
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: service,
+  });
   await assert.rejects(
-    () => backup.read({async text(){return JSON.stringify({format:"Other",data:{links:[],groups:[]}});}}),
-    /ساختار یا نسخه فایل پشتیبان معتبر نیست/
+    () =>
+      backup.read({
+        async text() {
+          return JSON.stringify({
+            format: "Other",
+            data: { links: [], groups: [] },
+          });
+        },
+      }),
+    /ساختار یا نسخه فایل پشتیبان معتبر نیست/,
   );
 });
 
@@ -168,142 +260,317 @@ test("StorageService keeps the previous generation when the pointer update fails
   const chrome = {
     storage: {
       sync: {
-        async get() { return {...store}; },
+        async get() {
+          return { ...store };
+        },
         async set(values) {
-          if (failPointer && values.quicklinks_meta?.storageVersion === 2) throw new Error("simulated metadata write failure");
+          if (failPointer && values.quicklinks_meta?.storageVersion === 2)
+            throw new Error("simulated metadata write failure");
           Object.assign(store, values);
         },
-        async remove(keys) { for (const key of (Array.isArray(keys)?keys:[keys])) delete store[key]; }
+        async remove(keys) {
+          for (const key of Array.isArray(keys) ? keys : [keys])
+            delete store[key];
+        },
       },
-      local: {async get(){return {};},async set(){},async remove(){}}
-    }
+      local: {
+        async get() {
+          return {};
+        },
+        async set() {},
+        async remove() {},
+      },
+    },
   };
   let generation = 0;
-  const service = loadModule("js/storage.js", "StorageService", {chrome,crypto:{randomUUID:()=>`generation-${++generation}`}});
-  const groups = [{id:"general",name:"General"}];
-  await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  const service = loadModule("js/storage.js", "StorageService", {
+    chrome,
+    crypto: { randomUUID: () => `generation-${++generation}` },
+  });
+  const groups = [{ id: "general", name: "General" }];
+  await service.save({
+    links: [
+      {
+        id: "old",
+        title: "Old",
+        url: "https://old.example",
+        groupId: "general",
+        order: 1,
+      },
+    ],
+    groups,
+    settings: { theme: "dark" },
+  });
   failPointer = true;
   await assert.rejects(
-    () => service.save({links:[{id:"new",title:"New",url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),
-    /simulated metadata write failure/
+    () =>
+      service.save({
+        links: [
+          {
+            id: "new",
+            title: "New",
+            url: "https://new.example",
+            groupId: "general",
+            order: 1,
+          },
+        ],
+        groups,
+        settings: { theme: "light" },
+      }),
+    /simulated metadata write failure/,
   );
   const loaded = await service.load();
-  assert.equal(loaded.links[0].id,"old");
-  assert.equal(loaded.settings.theme,"dark");
+  assert.equal(loaded.links[0].id, "old");
+  assert.equal(loaded.settings.theme, "dark");
 });
 
 test("StorageService rejects a missing chunk in the active generation", async () => {
   const chrome = {
-    storage: {sync:{
-      async get(){return {quicklinks_meta:{storageVersion:2,generation:"test-uuid",chunkCount:1,groups:[{id:"general",name:"General"}],settings:{theme:"dark"}}};},
-      async set(){},async remove(){}
-    },local:{async get(){return {};},async set(){},async remove(){}}}
+    storage: {
+      sync: {
+        async get() {
+          return {
+            quicklinks_meta: {
+              storageVersion: 2,
+              generation: "test-uuid",
+              chunkCount: 1,
+              groups: [{ id: "general", name: "General" }],
+              settings: { theme: "dark" },
+            },
+          };
+        },
+        async set() {},
+        async remove() {},
+      },
+      local: {
+        async get() {
+          return {};
+        },
+        async set() {},
+        async remove() {},
+      },
+    },
   };
-  const service = loadModule("js/storage.js","StorageService",{chrome});
-  await assert.rejects(() => service.load(),/بخشی از اطلاعات لینک‌ها/);
+  const service = loadModule("js/storage.js", "StorageService", { chrome });
+  await assert.rejects(() => service.load(), /بخشی از اطلاعات لینک‌ها/);
 });
 
 test("BackupManager rejects unsafe URLs, duplicate ids and invalid group references", () => {
-  const backup = loadModule("js/backup-manager.js","BackupManager",{StorageService:{normalize:x=>x}});
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: { normalize: (x) => x },
+  });
   const base = {
-    format:"QuickLinksBackup",version:1,
-    data:{
-      groups:[{id:"general",name:"General"}],
-      links:[{id:"one",title:"Example",url:"https://example.com",groupId:"general",order:1}],
-      settings:{theme:"dark"}
-    }
+    format: "QuickLinksBackup",
+    version: 1,
+    data: {
+      groups: [{ id: "general", name: "General" }],
+      links: [
+        {
+          id: "one",
+          title: "Example",
+          url: "https://example.com",
+          groupId: "general",
+          order: 1,
+        },
+      ],
+      settings: { theme: "dark" },
+    },
   };
   const unsafe = structuredClone(base);
-  unsafe.data.links[0].url="javascript:alert(1)";
-  assert.throws(()=>backup.validate(unsafe),/HTTP و HTTPS/);
+  unsafe.data.links[0].url = "javascript:alert(1)";
+  assert.throws(() => backup.validate(unsafe), /HTTP و HTTPS/);
   const duplicate = structuredClone(base);
-  duplicate.data.links.push({...duplicate.data.links[0],title:"Duplicate"});
-  assert.throws(()=>backup.validate(duplicate),/شناسه لینک تکراری/);
+  duplicate.data.links.push({ ...duplicate.data.links[0], title: "Duplicate" });
+  assert.throws(() => backup.validate(duplicate), /شناسه لینک تکراری/);
   const missingGroup = structuredClone(base);
-  missingGroup.data.links[0].groupId="missing";
-  assert.throws(()=>backup.validate(missingGroup),/اطلاعات یکی از لینک‌ها/);
+  missingGroup.data.links[0].groupId = "missing";
+  assert.throws(() => backup.validate(missingGroup), /اطلاعات یکی از لینک‌ها/);
 });
 
 test("BackupManager rejects an unsupported theme and oversized backup", async () => {
-  const backup = loadModule("js/backup-manager.js","BackupManager",{StorageService:{normalize:x=>x}});
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: { normalize: (x) => x },
+  });
   const invalidTheme = {
-    format:"QuickLinksBackup",version:1,
-    data:{links:[],groups:[{id:"general",name:"General"}],settings:{theme:"system"}}
+    format: "QuickLinksBackup",
+    version: 1,
+    data: {
+      links: [],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "system" },
+    },
   };
-  assert.throws(()=>backup.validate(invalidTheme),/پوسته/);
+  assert.throws(() => backup.validate(invalidTheme), /پوسته/);
   await assert.rejects(
-    () => backup.read({async text(){return " ".repeat(25*1024*1024+1);}}),
-    /۲۵ مگابایت/
+    () =>
+      backup.read({
+        async text() {
+          return " ".repeat(25 * 1024 * 1024 + 1);
+        },
+      }),
+    /۲۵ مگابایت/,
   );
 });
 
 test("link rendering ignores an asynchronous result after a newer render starts", () => {
-  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("const renderId = ++renderSequence;"));
   assert.ok(source.includes("if (renderId !== renderSequence) return;"));
-  assert.ok(source.indexOf("const icon=await IconManager.getForLink(link)") < source.indexOf("if (renderId !== renderSequence) return;"));
+  assert.ok(
+    source.indexOf("const icon=await IconManager.getForLink(link)") <
+      source.indexOf("if (renderId !== renderSequence) return;"),
+  );
 });
-
 
 test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
   let data = {
-    links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],
-    groups:[{id:"general",name:"General"}],
-    settings:{theme:"dark"}
+    links: [
+      {
+        id: "old",
+        title: "Old",
+        url: "https://old.example",
+        groupId: "general",
+        order: 1,
+      },
+    ],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
   };
-  const icons = new Map([["link-1","old-icon"]]);
+  const icons = new Map([["link-1", "old-icon"]]);
   const storage = {
-    async getIcon(id){return icons.get(id) ?? null;},
-    async setIcon(id,value){icons.set(id,value);},
-    async removeIcon(id){icons.delete(id);},
-    async save(){throw new Error("sync unavailable");}
+    async getIcon(id) {
+      return icons.get(id) ?? null;
+    },
+    async setIcon(id, value) {
+      icons.set(id, value);
+    },
+    async removeIcon(id) {
+      icons.delete(id);
+    },
+    async save() {
+      throw new Error("sync unavailable");
+    },
   };
-  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
-  await assert.rejects(
-    () => coordinator.commit(next=>({...next,links:[...next.links,{id:"new",title:"New",url:"https://new.example",groupId:"general",order:2}]}),{id:"link-1",data:"new-icon"}),
-    /sync unavailable/
+  const coordinator = loadModule(
+    "js/data-transaction.js",
+    "DataTransaction",
+  ).create(
+    storage,
+    () => data,
+    (value) => {
+      data = value;
+    },
   );
-  assert.equal(data.links.length,1);
-  assert.equal(data.links[0].id,"old");
-  assert.equal(icons.get("link-1"),"old-icon");
+  await assert.rejects(
+    () =>
+      coordinator.commit(
+        (next) => ({
+          ...next,
+          links: [
+            ...next.links,
+            {
+              id: "new",
+              title: "New",
+              url: "https://new.example",
+              groupId: "general",
+              order: 2,
+            },
+          ],
+        }),
+        { id: "link-1", data: "new-icon" },
+      ),
+    /sync unavailable/,
+  );
+  assert.equal(data.links.length, 1);
+  assert.equal(data.links[0].id, "old");
+  assert.equal(icons.get("link-1"), "old-icon");
 });
 
 test("DataTransaction publishes data and icon changes only after storage succeeds", async () => {
-  let data = {links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
+  let data = {
+    links: [],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
+  };
   const icons = new Map();
   const storage = {
-    async getIcon(id){return icons.get(id) ?? null;},
-    async setIcon(id,value){icons.set(id,value);},
-    async removeIcon(id){icons.delete(id);},
-    async save(){}
+    async getIcon(id) {
+      return icons.get(id) ?? null;
+    },
+    async setIcon(id, value) {
+      icons.set(id, value);
+    },
+    async removeIcon(id) {
+      icons.delete(id);
+    },
+    async save() {},
   };
-  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
-  const result = await coordinator.commit(next=>({...next,settings:{theme:"light"}}),{id:"link-2",data:"custom-icon"});
-  assert.equal(result.settings.theme,"light");
-  assert.equal(data.settings.theme,"light");
-  assert.equal(icons.get("link-2"),"custom-icon");
+  const coordinator = loadModule(
+    "js/data-transaction.js",
+    "DataTransaction",
+  ).create(
+    storage,
+    () => data,
+    (value) => {
+      data = value;
+    },
+  );
+  const result = await coordinator.commit(
+    (next) => ({ ...next, settings: { theme: "light" } }),
+    { id: "link-2", data: "custom-icon" },
+  );
+  assert.equal(result.settings.theme, "light");
+  assert.equal(data.settings.theme, "light");
+  assert.equal(icons.get("link-2"), "custom-icon");
 });
 
 test("DataTransaction serializes concurrent updates against the latest committed state", async () => {
-  let data = {links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
+  let data = {
+    links: [],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
+  };
   let saveCount = 0;
   const storage = {
-    async getIcon(){return null;},async setIcon(){},async removeIcon(){},
-    async save(){
+    async getIcon() {
+      return null;
+    },
+    async setIcon() {},
+    async removeIcon() {},
+    async save() {
       saveCount++;
-      if(saveCount===1) await new Promise(resolve=>setTimeout(resolve,20));
-    }
+      if (saveCount === 1)
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    },
   };
-  const coordinator = loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,value=>{data=value;});
-  const first = coordinator.commit(next=>({...next,links:[...next.links,{id:"a"}]}));
-  const second = coordinator.commit(next=>({...next,links:[...next.links,{id:"b"}]}));
-  await Promise.all([first,second]);
-  assert.deepEqual(data.links.map(link=>link.id),["a","b"]);
-  assert.equal(saveCount,2);
+  const coordinator = loadModule(
+    "js/data-transaction.js",
+    "DataTransaction",
+  ).create(
+    storage,
+    () => data,
+    (value) => {
+      data = value;
+    },
+  );
+  const first = coordinator.commit((next) => ({
+    ...next,
+    links: [...next.links, { id: "a" }],
+  }));
+  const second = coordinator.commit((next) => ({
+    ...next,
+    links: [...next.links, { id: "b" }],
+  }));
+  await Promise.all([first, second]);
+  assert.deepEqual(
+    data.links.map((link) => link.id),
+    ["a", "b"],
+  );
+  assert.equal(saveCount, 2);
 });
 
 test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
-  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("transactions.commit(update, iconMutation)"));
   assert.ok(source.includes("DataTransaction.create(StorageService"));
   assert.ok(!source.includes("await persist()"));
@@ -311,22 +578,27 @@ test("UI data mutations use the transaction coordinator instead of mutating appD
   assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
 
-
 test("SiteTitleFetcher prefers Open Graph title and decodes HTML entities", () => {
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
-  const title = fetcher.extractTitle('<html><head><meta property="og:title" content="GitHub &amp; Open Source"><title>Fallback</title></head></html>');
+  const title = fetcher.extractTitle(
+    '<html><head><meta property="og:title" content="GitHub &amp; Open Source"><title>Fallback</title></head></html>',
+  );
   assert.equal(title, "GitHub & Open Source");
 });
 
 test("SiteTitleFetcher falls back to the document title and normalizes whitespace", () => {
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher");
-  const title = fetcher.extractTitle("<html><head><title>  Example   Website  </title></head></html>");
+  const title = fetcher.extractTitle(
+    "<html><head><title>  Example   Website  </title></head></html>",
+  );
   assert.equal(title, "Example Website");
 });
 
 test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large response", async () => {
   const encoder = new TextEncoder();
-  const firstChunk = encoder.encode('<html><head><title>Fast title</title></head><body>');
+  const firstChunk = encoder.encode(
+    "<html><head><title>Fast title</title></head><body>",
+  );
   let reads = 0;
   let cancelled = false;
   const response = {
@@ -336,20 +608,25 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
       getReader: () => ({
         async read() {
           reads++;
-          if (reads === 1) return {done:false,value:firstChunk};
-          return {done:false,value:encoder.encode("x".repeat(1024 * 1024))};
+          if (reads === 1) return { done: false, value: firstChunk };
+          return {
+            done: false,
+            value: encoder.encode("x".repeat(1024 * 1024)),
+          };
         },
-        async cancel() { cancelled = true; },
-        releaseLock() {}
-      })
-    }
+        async cancel() {
+          cancelled = true;
+        },
+        releaseLock() {},
+      }),
+    },
   };
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
     fetch: async () => response,
     TextDecoder,
     AbortController,
     setTimeout,
-    clearTimeout
+    clearTimeout,
   });
   assert.equal(await fetcher.fetchTitle("https://example.com"), "Fast title");
   assert.equal(reads, 1);
@@ -357,38 +634,44 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
 });
 
 test("New link form automatically fetches editable titles with required HTTP/HTTPS host access", () => {
-  const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
-  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot,"manifest.json"),"utf8"));
-  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
+  );
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const urlIndex = html.indexOf('id="linkUrl"');
   const titleIndex = html.indexOf('id="linkTitle"');
   assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
   assert.ok(html.includes('id="titleFetchStatus"'));
   assert.ok(!html.includes('id="fetchTitleBtn"'));
-  assert.deepEqual(manifest.host_permissions,["http://*/*","https://*/*"]);
-  assert.equal(manifest.optional_host_permissions,undefined);
-  assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src"));
+  assert.deepEqual(manifest.host_permissions, ["http://*/*", "https://*/*"]);
+  assert.equal(manifest.optional_host_permissions, undefined);
+  assert.ok(
+    manifest.content_security_policy.extension_pages.includes("connect-src"),
+  );
   assert.ok(source.includes('$("linkUrl").onblur=()=>{'));
   assert.match(source, /fetchSiteTitle\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
-
 test("Group filter UI uses an All Groups button and places group management beside Add Link", () => {
-  const html = fs.readFileSync(path.join(projectRoot,"newtab.html"),"utf8");
-  const source = fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   const manageIndex = html.indexOf('id="manageGroupsBtn"');
   const addIndex = html.indexOf('id="addBtn"');
   assert.equal(html.includes('id="groupFilter"'), false);
-  assert.ok(topActionsStart >= 0 && manageIndex > topActionsStart && addIndex > manageIndex);
+  assert.ok(
+    topActionsStart >= 0 &&
+      manageIndex > topActionsStart &&
+      addIndex > manageIndex,
+  );
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.ok(source.includes('const groupButtons = appData.groups.map'));
-  assert.ok(source.includes('activeGroup=b.dataset.group;render();'));
-  assert.equal(source.includes('groupFilter'), false);
+  assert.ok(source.includes("const groupButtons = appData.groups.map"));
+  assert.ok(source.includes("activeGroup=b.dataset.group;render();"));
+  assert.equal(source.includes("groupFilter"), false);
 });
-
 
 test("SiteTitleFetcher extracts a title as soon as its chunk arrives without waiting for the end of head", async () => {
   const encoder = new TextEncoder();
@@ -397,257 +680,453 @@ test("SiteTitleFetcher extracts a title as soon as its chunk arrives without wai
   const response = {
     ok: true,
     headers: { get: () => "text/html; charset=utf-8" },
-    body: { getReader: () => ({
-      async read() {
-        reads++;
-        if (reads === 1) return {done:false,value:encoder.encode('<html><head><title>Early title</title>')};
-        return {done:false,value:encoder.encode("delayed content")};
-      },
-      async cancel() { cancelled = true; },
-      releaseLock() {}
-    })}
+    body: {
+      getReader: () => ({
+        async read() {
+          reads++;
+          if (reads === 1)
+            return {
+              done: false,
+              value: encoder.encode("<html><head><title>Early title</title>"),
+            };
+          return { done: false, value: encoder.encode("delayed content") };
+        },
+        async cancel() {
+          cancelled = true;
+        },
+        releaseLock() {},
+      }),
+    },
   };
-  const fetcher = loadModule("js/site-title.js","SiteTitleFetcher",{
-    fetch: async () => response, TextDecoder, AbortController, setTimeout, clearTimeout
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
+    fetch: async () => response,
+    TextDecoder,
+    AbortController,
+    setTimeout,
+    clearTimeout,
   });
-  assert.equal(await fetcher.fetchTitle("https://example.com"),"Early title");
-  assert.equal(reads,1);
-  assert.equal(cancelled,true);
+  assert.equal(await fetcher.fetchTitle("https://example.com"), "Early title");
+  assert.equal(reads, 1);
+  assert.equal(cancelled, true);
 });
 
 test("SiteTitleFetcher uses separate connection and response-body timeout windows", async () => {
   const delays = [];
   let nextTimer = 0;
-  const fetcher = loadModule("js/site-title.js","SiteTitleFetcher",{
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
     fetch: async () => ({
-      ok:true,
-      headers:{get:()=>"text/html"},
-      body:{getReader:()=>({
-        async read(){return {done:false,value:new TextEncoder().encode("<title>Timed title</title>")};},
-        async cancel(){},releaseLock(){}
-      })}
+      ok: true,
+      headers: { get: () => "text/html" },
+      body: {
+        getReader: () => ({
+          async read() {
+            return {
+              done: false,
+              value: new TextEncoder().encode("<title>Timed title</title>"),
+            };
+          },
+          async cancel() {},
+          releaseLock() {},
+        }),
+      },
     }),
-    TextDecoder, AbortController,
-    setTimeout:(_callback,delay)=>{delays.push(delay);return ++nextTimer;},
-    clearTimeout:()=>{}
+    TextDecoder,
+    AbortController,
+    setTimeout: (_callback, delay) => {
+      delays.push(delay);
+      return ++nextTimer;
+    },
+    clearTimeout: () => {},
   });
-  assert.equal(await fetcher.fetchTitle("https://example.com"),"Timed title");
-  assert.deepEqual(delays,[12000,8000]);
+  assert.equal(await fetcher.fetchTitle("https://example.com"), "Timed title");
+  assert.deepEqual(delays, [12000, 8000]);
 });
 
-
 test("IconManager uses only the saved image while rendering and falls back locally", async () => {
-  let fetchCalls=0;
+  let fetchCalls = 0;
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return "data:image/png;base64,YQ=="; } },
-    fetch:async()=>{fetchCalls++;throw new Error("network must not be used during rendering");}
+    StorageService: {
+      async getIcon() {
+        return "data:image/png;base64,YQ==";
+      },
+    },
+    fetch: async () => {
+      fetchCalls++;
+      throw new Error("network must not be used during rendering");
+    },
   });
-  const image={src:"",onerror:null};
-  const icon=await manager.getForLink({id:"one",url:"https://example.com"});
-  manager.attachFallback(image,icon);
-  assert.equal(image.src,"data:image/png;base64,YQ==");
+  const image = { src: "", onerror: null };
+  const icon = await manager.getForLink({
+    id: "one",
+    url: "https://example.com",
+  });
+  manager.attachFallback(image, icon);
+  assert.equal(image.src, "data:image/png;base64,YQ==");
   image.onerror();
-  assert.equal(image.src,"assets/default-icons/icon48.png");
-  assert.equal(fetchCalls,0);
+  assert.equal(image.src, "assets/default-icons/icon48.png");
+  assert.equal(fetchCalls, 0);
 });
 
 test("IconManager uses the default icon when the website URL is invalid", () => {
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return null; } }
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
   });
-  assert.equal(manager.directFavicon("not a url"), "assets/default-icons/icon48.png");
+  assert.equal(
+    manager.directFavicon("not a url"),
+    "assets/default-icons/icon48.png",
+  );
 });
 
 test("Favicon fallback integration is applied to shortcut cards and icon previews", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
-  assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), icon);'));
-  assert.ok(source.includes('IconManager.fetchForLink({id:targetId,url})'));
-  assert.ok(!source.includes('await IconManager.fetchDeclaredFavicon(link.url)'));
-  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());'));
-  assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
+  );
+  assert.ok(
+    source.includes(
+      'IconManager.attachFallback(card.querySelector(".link-icon"), icon);',
+    ),
+  );
+  assert.ok(source.includes("IconManager.fetchForLink({id:targetId,url})"));
+  assert.ok(
+    !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
+  );
+  assert.ok(
+    source.includes(
+      'IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());',
+    ),
+  );
+  assert.match(
+    manifest.content_security_policy.extension_pages,
+    /img-src 'self' data: http: https:/,
+  );
 });
-
 
 test("IconManager discovers a declared favicon from HTML and resolves relative paths", () => {
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return null; } }
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
   });
-  const html = '<html><head><base href="/portal/"><link rel="icon" type="image/png" sizes="32x32" href="assets/site-icon.png"><link rel="apple-touch-icon" href="/touch.png"></head></html>';
-  assert.equal(manager.extractFavicon(html,"https://bustan.tvu.ac.ir/student/home"),"https://bustan.tvu.ac.ir/portal/assets/site-icon.png");
+  const html =
+    '<html><head><base href="/portal/"><link rel="icon" type="image/png" sizes="32x32" href="assets/site-icon.png"><link rel="apple-touch-icon" href="/touch.png"></head></html>';
+  assert.equal(
+    manager.extractFavicon(html, "https://bustan.tvu.ac.ir/student/home"),
+    "https://bustan.tvu.ac.ir/portal/assets/site-icon.png",
+  );
 });
 
 test("IconManager prefers the largest declared icon and rejects unsafe schemes", () => {
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return null; } }
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
   });
-  const html = '<link rel="icon" sizes="16x16" href="/small.png"><link rel="icon" sizes="128x128" href="/large.png"><link rel="icon" href="javascript:alert(1)">';
-  assert.equal(manager.extractFavicon(html,"https://example.com/"),"https://example.com/large.png");
+  const html =
+    '<link rel="icon" sizes="16x16" href="/small.png"><link rel="icon" sizes="128x128" href="/large.png"><link rel="icon" href="javascript:alert(1)">';
+  assert.equal(
+    manager.extractFavicon(html, "https://example.com/"),
+    "https://example.com/large.png",
+  );
 });
 
 test("IconManager returns null when HTML has no declared favicon", () => {
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return null; } }
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
   });
-  assert.equal(manager.extractFavicon("<html><head><title>Site</title></head></html>","https://example.com/"),null);
+  assert.equal(
+    manager.extractFavicon(
+      "<html><head><title>Site</title></head></html>",
+      "https://example.com/",
+    ),
+    null,
+  );
 });
 
 test("IconManager requests HTML to discover the declared favicon and stops after the head", async () => {
   const encoder = new TextEncoder();
-  let reads = 0, cancelled = false;
+  let reads = 0,
+    cancelled = false;
   const response = {
-    ok:true,
-    url:"https://example.com/final/",
-    headers:{get:()=>"text/html"},
-    body:{getReader:()=>({
-      async read(){
-        reads++;
-        if(reads===1) return {done:false,value:encoder.encode('<html><head><link rel="icon" href="/brand.png">')};
-        return {done:false,value:encoder.encode('</head><body>large body')};
-      },
-      async cancel(){cancelled=true;},
-      releaseLock(){}
-    })}
+    ok: true,
+    url: "https://example.com/final/",
+    headers: { get: () => "text/html" },
+    body: {
+      getReader: () => ({
+        async read() {
+          reads++;
+          if (reads === 1)
+            return {
+              done: false,
+              value: encoder.encode(
+                '<html><head><link rel="icon" href="/brand.png">',
+              ),
+            };
+          return {
+            done: false,
+            value: encoder.encode("</head><body>large body"),
+          };
+        },
+        async cancel() {
+          cancelled = true;
+        },
+        releaseLock() {},
+      }),
+    },
   };
-  const manager = loadModule("js/icon-manager.js","IconManager",{
-    StorageService:{async getIcon(){return null;}},
-    fetch:async()=>response,
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
+    fetch: async () => response,
     AbortController,
     setTimeout,
     clearTimeout,
     TextDecoder,
-    URL
+    URL,
   });
-  assert.equal(await manager.fetchDeclaredFavicon("https://example.com/start"),"https://example.com/brand.png");
-  assert.equal(reads,1);
-  assert.equal(cancelled,true);
+  assert.equal(
+    await manager.fetchDeclaredFavicon("https://example.com/start"),
+    "https://example.com/brand.png",
+  );
+  assert.equal(reads, 1);
+  assert.equal(cancelled, true);
 });
 
 test("Google favicon fallback asks the service to return 404 instead of a generic missing-icon image", () => {
-  const manager = loadModule("js/icon-manager.js","IconManager",{
-    StorageService:{async getIcon(){return null;}}
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
   });
-  assert.match(manager.favicon("https://example.com/"),/alt=404/);
+  assert.match(manager.favicon("https://example.com/"), /alt=404/);
 });
 
-
 test("IconManager downloads a favicon image as a Blob during icon acquisition", async () => {
-  let requests=0;
-  const manager=loadModule("js/icon-manager.js","IconManager",{
-    StorageService:{async getIcon(){return null;}},
-    fetch:async()=>{requests++;return {ok:true,headers:{get:()=>"image/png"},blob:async()=>new Blob([new Uint8Array([1,2,3])],{type:"image/png"})};},
-    AbortController,setTimeout,clearTimeout,URL
+  let requests = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: {
+      async getIcon() {
+        return null;
+      },
+    },
+    fetch: async () => {
+      requests++;
+      return {
+        ok: true,
+        headers: { get: () => "image/png" },
+        blob: async () =>
+          new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      };
+    },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    URL,
   });
-  manager.fetchDeclaredFavicon=async()=>"https://example.com/brand.png";
-  const result=await manager.fetchForLink({url:"https://example.com"});
-  assert.equal(requests,1);
-  assert.equal(result.kind,"auto");
-  assert.equal(result.blob.type,"image/png");
-  assert.equal(result.blob.size,3);
+  manager.fetchDeclaredFavicon = async () => "https://example.com/brand.png";
+  const result = await manager.fetchForLink({ url: "https://example.com" });
+  assert.equal(requests, 1);
+  assert.equal(result.kind, "auto");
+  assert.equal(result.blob.type, "image/png");
+  assert.equal(result.blob.size, 3);
 });
 
 test("DataTransaction rolls back a batch of icon cache changes if sync save fails", async () => {
-  const data={links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
-  const icons=new Map([["old",{dataUrl:"old-icon",kind:"custom"}]]);
-  const storage={
-    async getIconRecord(id){return icons.get(id)||null;},
-    async setIcon(id,value,kind){icons.set(id,{dataUrl:value,kind});},
-    async removeIcon(id){icons.delete(id);},
-    async save(){throw new Error("sync failed");}
+  const data = {
+    links: [],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
   };
-  const coordinator=loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,()=>{});
-  await assert.rejects(()=>coordinator.commit(next=>next,[
-    {id:"old",data:null},
-    {id:"new",data:"new-icon",kind:"auto"}
-  ]),/sync failed/);
-  assert.deepEqual(icons.get("old"),{dataUrl:"old-icon",kind:"custom"});
-  assert.equal(icons.has("new"),false);
+  const icons = new Map([["old", { dataUrl: "old-icon", kind: "custom" }]]);
+  const storage = {
+    async getIconRecord(id) {
+      return icons.get(id) || null;
+    },
+    async setIcon(id, value, kind) {
+      icons.set(id, { dataUrl: value, kind });
+    },
+    async removeIcon(id) {
+      icons.delete(id);
+    },
+    async save() {
+      throw new Error("sync failed");
+    },
+  };
+  const coordinator = loadModule(
+    "js/data-transaction.js",
+    "DataTransaction",
+  ).create(
+    storage,
+    () => data,
+    () => {},
+  );
+  await assert.rejects(
+    () =>
+      coordinator.commit(
+        (next) => next,
+        [
+          { id: "old", data: null },
+          { id: "new", data: "new-icon", kind: "auto" },
+        ],
+      ),
+    /sync failed/,
+  );
+  assert.deepEqual(icons.get("old"), { dataUrl: "old-icon", kind: "custom" });
+  assert.equal(icons.has("new"), false);
 });
 
 test("BackupManager includes cached icon records in version 2 exports and validates them", async () => {
-  const service={
-    normalize:data=>data,
-    async getIconRecord(id){return {dataUrl:"data:image/png;base64,YQ==",kind:"auto"};}
+  const service = {
+    normalize: (data) => data,
+    async getIconRecord(id) {
+      return { dataUrl: "data:image/png;base64,YQ==", kind: "auto" };
+    },
   };
-  const backup=loadModule("js/backup-manager.js","BackupManager",{StorageService:service});
-  const payload={
-    format:"QuickLinksBackup",version:2,
-    data:{links:[{id:"a",title:"A",url:"https://a.example",groupId:"general",order:1}],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}},
-    icons:{a:{data:"data:image/png;base64,YQ==",kind:"custom"}}
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: service,
+  });
+  const payload = {
+    format: "QuickLinksBackup",
+    version: 2,
+    data: {
+      links: [
+        {
+          id: "a",
+          title: "A",
+          url: "https://a.example",
+          groupId: "general",
+          order: 1,
+        },
+      ],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark" },
+    },
+    icons: { a: { data: "data:image/png;base64,YQ==", kind: "custom" } },
   };
-  const result=backup.validate(payload);
-  assert.equal(result.icons.a.kind,"custom");
-  assert.equal(result.icons.a.data,"data:image/png;base64,YQ==");
+  const result = backup.validate(payload);
+  assert.equal(result.icons.a.kind, "custom");
+  assert.equal(result.icons.a.data, "data:image/png;base64,YQ==");
 });
 
-
 test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom icons", async () => {
-  const records=new Map();
-  const local={};
+  const records = new Map();
+  const local = {};
   let database;
-  const indexedDB={
-    open(){
-      const request={};
-      queueMicrotask(()=>{
-        request.result=database;
+  const indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = database;
         request.onupgradeneeded?.();
         request.onsuccess?.();
       });
       return request;
-    }
+    },
   };
-  database={
-    objectStoreNames:{contains:()=>true},
-    createObjectStore(){},
-    transaction(){
-      const transaction={};
-      transaction.objectStore=()=>({
-        get(id){return makeRequest(()=>records.get(id));},
-        put(record){return makeRequest(()=>{records.set(record.id,record);return record.id;});},
-        delete(id){return makeRequest(()=>records.delete(id));},
-        getAll(){return makeRequest(()=>Array.from(records.values()));}
+  database = {
+    objectStoreNames: { contains: () => true },
+    createObjectStore() {},
+    transaction() {
+      const transaction = {};
+      transaction.objectStore = () => ({
+        get(id) {
+          return makeRequest(() => records.get(id));
+        },
+        put(record) {
+          return makeRequest(() => {
+            records.set(record.id, record);
+            return record.id;
+          });
+        },
+        delete(id) {
+          return makeRequest(() => records.delete(id));
+        },
+        getAll() {
+          return makeRequest(() => Array.from(records.values()));
+        },
       });
-      function makeRequest(action){
-        const request={};
-        queueMicrotask(()=>{
-          try{
-            request.result=action();
+      function makeRequest(action) {
+        const request = {};
+        queueMicrotask(() => {
+          try {
+            request.result = action();
             request.onsuccess?.();
-            queueMicrotask(()=>transaction.oncomplete?.());
-          }catch(error){request.error=error;request.onerror?.();}
+            queueMicrotask(() => transaction.oncomplete?.());
+          } catch (error) {
+            request.error = error;
+            request.onerror?.();
+          }
         });
         return request;
       }
       return transaction;
-    }
+    },
   };
-  const chrome={storage:{local:{
-    async get(key){return key in local?{[key]:local[key]}:{};},
-    async set(values){Object.assign(local,values);},
-    async remove(key){delete local[key];}
-  }}};
-  const service=loadModule("js/storage.js","StorageService",{indexedDB,chrome,Blob,atob,btoa});
-  const image=new Blob([new Uint8Array([1,2,3])],{type:"image/png"});
-  await service.setIcon("automatic",image,"auto");
-  const automatic=await service.getIconRecord("automatic");
-  assert.equal(automatic.kind,"auto");
-  assert.match(automatic.dataUrl,/^data:image\/png;base64,/);
+  const chrome = {
+    storage: {
+      local: {
+        async get(key) {
+          return key in local ? { [key]: local[key] } : {};
+        },
+        async set(values) {
+          Object.assign(local, values);
+        },
+        async remove(key) {
+          delete local[key];
+        },
+      },
+    },
+  };
+  const service = loadModule("js/storage.js", "StorageService", {
+    indexedDB,
+    chrome,
+    Blob,
+    atob,
+    btoa,
+  });
+  const image = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
+  await service.setIcon("automatic", image, "auto");
+  const automatic = await service.getIconRecord("automatic");
+  assert.equal(automatic.kind, "auto");
+  assert.match(automatic.dataUrl, /^data:image\/png;base64,/);
 
-  local.icon_legacy="data:image/png;base64,AQID";
-  const legacy=await service.getIconRecord("legacy");
-  assert.equal(legacy.kind,"custom");
-  assert.equal(local.icon_legacy,undefined);
-  assert.equal(records.get("legacy").kind,"custom");
+  local.icon_legacy = "data:image/png;base64,AQID";
+  const legacy = await service.getIconRecord("legacy");
+  assert.equal(legacy.kind, "custom");
+  assert.equal(local.icon_legacy, undefined);
+  assert.equal(records.get("legacy").kind, "custom");
 
   await service.removeIcon("automatic");
-  assert.equal(await service.getIcon("automatic"),null);
+  assert.equal(await service.getIcon("automatic"), null);
 });
 
-
 test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
-  const source=fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("if(!iconRecord){"));
-  assert.ok(source.includes("const fetched=await IconManager.fetchForLink(link);"));
-  assert.ok(source.includes("await StorageService.setIcon(id,fetched.blob,fetched.kind);"));
+  assert.ok(
+    source.includes("const fetched=await IconManager.fetchForLink(link);"),
+  );
+  assert.ok(
+    source.includes(
+      "await StorageService.setIcon(id,fetched.blob,fetched.kind);",
+    ),
+  );
   assert.ok(source.includes("iconDraft=iconRecord?.dataUrl||null;"));
 });
