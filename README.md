@@ -4,9 +4,9 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.2.0.
+> **Version:** 1.2.1.
 >
-> This release caches favicon images locally when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
+> Version 1.2.1 also makes source-level regression checks compatible with Prettier formatting. This release continues to cache favicon images locally when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
 
 ## Features
 
