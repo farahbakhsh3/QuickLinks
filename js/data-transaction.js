@@ -3,10 +3,9 @@
 const DataTransaction = {
   create(storage, readData, writeData) {
     let queue = Promise.resolve();
-
     const clone = value => JSON.parse(JSON.stringify(value));
 
-    function commit(update, iconMutation = null) {
+    function commit(update, iconMutations = null) {
       const execute = async () => {
         const previous = clone(readData());
         const next = update(clone(previous));
@@ -14,35 +13,28 @@ const DataTransaction = {
           throw new Error("ساختار اطلاعات جدید معتبر نیست.");
         }
 
-        let previousIcon = null;
-        let iconTouched = false;
+        const mutations = !iconMutations ? [] : Array.isArray(iconMutations) ? iconMutations : [iconMutations];
+        const previousIcons = [];
         try {
-          if (iconMutation) {
-            if (typeof iconMutation.id !== "string" || !iconMutation.id) {
+          for (const mutation of mutations) {
+            if (!mutation || typeof mutation.id !== "string" || !mutation.id) {
               throw new Error("شناسه آیکون معتبر نیست.");
             }
-            previousIcon = await storage.getIcon(iconMutation.id);
-            iconTouched = true;
-            if (iconMutation.data == null) {
-              await storage.removeIcon(iconMutation.id);
-            } else {
-              await storage.setIcon(iconMutation.id, iconMutation.data);
-            }
+            const record = storage.getIconRecord
+              ? await storage.getIconRecord(mutation.id)
+              : {dataUrl:await storage.getIcon(mutation.id),kind:"custom"};
+            previousIcons.push({id:mutation.id,record});
+            if (mutation.data == null) await storage.removeIcon(mutation.id);
+            else await storage.setIcon(mutation.id,mutation.data,mutation.kind || "auto");
           }
-
           await storage.save(next);
         } catch (error) {
-          if (iconTouched) {
+          for (const previousIcon of previousIcons.reverse()) {
             try {
-              if (previousIcon == null) {
-                await storage.removeIcon(iconMutation.id);
-              } else {
-                await storage.setIcon(iconMutation.id, previousIcon);
-              }
+              if (!previousIcon.record?.dataUrl) await storage.removeIcon(previousIcon.id);
+              else await storage.setIcon(previousIcon.id,previousIcon.record.dataUrl,previousIcon.record.kind || "custom");
             } catch (rollbackError) {
-              throw new Error(
-                error.message + "؛ بازگردانی آیکون نیز ناموفق بود: " + rollbackError.message
-              );
+              throw new Error(error.message + "؛ بازگردانی آیکون نیز ناموفق بود: " + rollbackError.message);
             }
           }
           throw error;
@@ -56,7 +48,6 @@ const DataTransaction = {
       queue = task.catch(() => undefined);
       return task;
     }
-
-    return { commit };
+    return {commit};
   }
 };
