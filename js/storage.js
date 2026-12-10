@@ -3,6 +3,53 @@ const DEFAULT_DATA = {
   groups: [{id:"general", name:"عمومی"}],
   settings: {theme:"dark"}
 };
+
+const IconDatabase = {
+  DB_NAME: "quicklinks-icons",
+  STORE_NAME: "icons",
+  VERSION: 1,
+  dbPromise: null,
+  open() {
+    if (typeof indexedDB === "undefined") return Promise.reject(new Error("IndexedDB is not available."));
+    if (!this.dbPromise) {
+      this.dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(this.DB_NAME, this.VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(this.STORE_NAME)) db.createObjectStore(this.STORE_NAME, {keyPath:"id"});
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Could not open the icon database."));
+        request.onblocked = () => reject(new Error("The icon database upgrade is blocked."));
+      }).catch(error => {
+        this.dbPromise = null;
+        throw error;
+      });
+    }
+    return this.dbPromise;
+  },
+  async request(mode, operation) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(this.STORE_NAME, mode);
+      const store = transaction.objectStore(this.STORE_NAME);
+      let result;
+      let request;
+      try { request = operation(store); }
+      catch (error) { reject(error); return; }
+      request.onsuccess = () => { result = request.result; };
+      request.onerror = () => reject(request.error || new Error("Icon database request failed."));
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error || new Error("Icon database transaction failed."));
+      transaction.onabort = () => reject(transaction.error || new Error("Icon database transaction was aborted."));
+    });
+  },
+  get(id) { return this.request("readonly", store => store.get(id)); },
+  getAll() { return this.request("readonly", store => store.getAll()); },
+  put(record) { return this.request("readwrite", store => store.put(record)); },
+  delete(id) { return this.request("readwrite", store => store.delete(id)); }
+};
+
 const StorageService = {
   async load(){
     const all = await chrome.storage.sync.get(null);
@@ -14,23 +61,19 @@ const StorageService = {
       }
       const links = [];
       for (let i = 0; i < meta.chunkCount; i++) {
-        const chunk = all[`quicklinks_v2_${meta.generation}_links_${i}`];
-        if (!Array.isArray(chunk)) {
-          throw new Error("بخشی از اطلاعات لینک‌ها در Chrome Sync موجود نیست.");
-        }
+        const chunk = all["quicklinks_v2_" + meta.generation + "_links_" + i];
+        if (!Array.isArray(chunk)) throw new Error("بخشی از اطلاعات لینک‌ها در Chrome Sync موجود نیست.");
         links.push(...chunk);
       }
       return this.normalize({...meta, links});
     }
     if (meta) {
       const links = [];
-      const keys = Object.keys(all)
-        .filter(k => /^quicklinks_links_\d+$/.test(k))
+      const keys = Object.keys(all).filter(k => /^quicklinks_links_\d+$/.test(k))
         .sort((a,b) => Number(a.split("_").pop()) - Number(b.split("_").pop()));
       for (const key of keys) if (Array.isArray(all[key])) links.push(...all[key]);
       return this.normalize({...meta, links});
     }
-    // Migrate data saved by the first prototype format.
     return this.normalize(all.quicklinksData || DEFAULT_DATA);
   },
   normalize(data){
@@ -50,9 +93,7 @@ const StorageService = {
       if (new Blob([JSON.stringify(candidate)]).size > chunkLimit && current.length) {
         chunks.push(current);
         current = [link];
-      } else {
-        current = candidate;
-      }
+      } else current = candidate;
       if (new Blob([JSON.stringify(current)]).size > chunkLimit) {
         throw new Error("اطلاعات یک لینک بیش از ظرفیت مجاز Chrome Sync است.");
       }
@@ -61,42 +102,76 @@ const StorageService = {
     const metaSize = new Blob([JSON.stringify({groups:clean.groups,settings:clean.settings})]).size;
     if (metaSize > chunkLimit) throw new Error("اطلاعات گروه‌ها و تنظیمات بیش از ظرفیت مجاز است.");
 
-    // Write immutable chunks first. The metadata pointer is switched only after
-    // every chunk has been accepted, so a failed write leaves the old dataset live.
     const generation = crypto.randomUUID();
     const chunkPayload = {};
-    chunks.forEach((chunk,i)=>chunkPayload[`quicklinks_v2_${generation}_links_${i}`]=chunk);
+    chunks.forEach((chunk,i)=>chunkPayload["quicklinks_v2_" + generation + "_links_" + i]=chunk);
     await chrome.storage.sync.set(chunkPayload);
-    const meta = {
-      storageVersion: 2,
-      generation,
-      chunkCount: chunks.length,
-      groups: clean.groups,
-      settings: clean.settings
-    };
+    const meta = {storageVersion:2,generation,chunkCount:chunks.length,groups:clean.groups,settings:clean.settings};
     await chrome.storage.sync.set({quicklinks_meta:meta});
-
-    // Cleanup is deliberately best-effort and happens only after the pointer switch.
-    // A cleanup failure must not report a failed save when the new data is already live.
     try {
       const old = await chrome.storage.sync.get(null);
       const obsolete = Object.keys(old).filter(key =>
-        (/^quicklinks_links_\d+$/.test(key) ||
-         /^quicklinks_v2_[a-z0-9-]{1,64}_links_\d+$/.test(key)) &&
-        !key.startsWith(`quicklinks_v2_${generation}_links_`)
+        (/^quicklinks_links_\d+$/.test(key) || /^quicklinks_v2_[a-z0-9-]{1,64}_links_\d+$/.test(key)) &&
+        !key.startsWith("quicklinks_v2_" + generation + "_links_")
       );
       if (obsolete.length) await chrome.storage.sync.remove(obsolete);
       if (old.quicklinksData !== undefined) await chrome.storage.sync.remove("quicklinksData");
-    } catch (_) {
-      // Stale records are harmless; the active generation remains authoritative.
+    } catch (_) {}
+  },
+  dataUrlToBlob(dataUrl) {
+    const match = /^data:(image\/[a-z0-9.+-]+);base64,([a-z0-9+/=]+)$/i.exec(dataUrl || "");
+    if (!match) throw new Error("قالب تصویر ذخیره‌شده معتبر نیست.");
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return new Blob([bytes],{type:match[1].toLowerCase()});
+  },
+  async blobToDataUrl(blob) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    const step = 0x8000;
+    for (let i=0;i<bytes.length;i+=step) binary += String.fromCharCode(...bytes.subarray(i,i+step));
+    return "data:" + (blob.type || "image/png") + ";base64," + btoa(binary);
+  },
+  async getIconRecord(id) {
+    if (!id) return null;
+    if (typeof indexedDB !== "undefined") {
+      try {
+        const record = await IconDatabase.get(id);
+        if (record?.blob instanceof Blob) return {dataUrl:await this.blobToDataUrl(record.blob),kind:record.kind || "auto"};
+      } catch (_) {}
     }
+    const legacy = await chrome.storage.local.get("icon_" + id);
+    const dataUrl = legacy["icon_" + id];
+    if (!dataUrl) return null;
+    if (typeof indexedDB !== "undefined") {
+      try {
+        await this.setIcon(id,dataUrl,"custom");
+        await chrome.storage.local.remove("icon_" + id);
+      } catch (_) {}
+    }
+    return {dataUrl,kind:"custom"};
   },
-  async getIcon(id){
-    const result = await chrome.storage.local.get(`icon_${id}`);
-    return result[`icon_${id}`] || null;
+  async getIcon(id) {
+    const record = await this.getIconRecord(id);
+    return record?.dataUrl || null;
   },
-  async setIcon(id, dataUrl){
-    await chrome.storage.local.set({[`icon_${id}`]: dataUrl});
+  async setIcon(id, image, kind = "auto") {
+    if (!id || !image) throw new Error("اطلاعات آیکون معتبر نیست.");
+    const blob = image instanceof Blob ? image : this.dataUrlToBlob(image);
+    if (!/^image\//i.test(blob.type) || blob.size < 1 || blob.size > 1024 * 1024) {
+      throw new Error("حجم یا قالب تصویر آیکون معتبر نیست (حداکثر ۱ مگابایت).");
+    }
+    const safeKind = ["auto","custom","default"].includes(kind) ? kind : "auto";
+    if (typeof indexedDB !== "undefined") {
+      await IconDatabase.put({id,blob,kind:safeKind,updatedAt:Date.now()});
+      await chrome.storage.local.remove("icon_" + id);
+      return;
+    }
+    await chrome.storage.local.set({["icon_" + id]:await this.blobToDataUrl(blob)});
   },
-  async removeIcon(id){ await chrome.storage.local.remove(`icon_${id}`); }
+  async removeIcon(id) {
+    if (typeof indexedDB !== "undefined") await IconDatabase.delete(id);
+    await chrome.storage.local.remove("icon_" + id);
+  }
 };

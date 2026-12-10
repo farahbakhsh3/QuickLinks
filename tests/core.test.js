@@ -148,8 +148,9 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
     data:{links:[],groups:[{id:"general",name:"General"}],settings:{theme:"light"}}
   });}};
   const result = await backup.read(file);
-  assert.equal(result.settings.theme, "light");
-  assert.equal(result.groups.length, 1);
+  assert.equal(result.data.settings.theme, "light");
+  assert.equal(result.data.groups.length, 1);
+  assert.equal(Object.keys(result.icons).length, 0);
 });
 
 test("BackupManager rejects an invalid backup format", async () => {
@@ -231,8 +232,8 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   };
   assert.throws(()=>backup.validate(invalidTheme),/پوسته/);
   await assert.rejects(
-    () => backup.read({async text(){return " ".repeat(5*1024*1024+1);}}),
-    /۵ مگابایت/
+    () => backup.read({async text(){return " ".repeat(25*1024*1024+1);}}),
+    /۲۵ مگابایت/
   );
 });
 
@@ -435,27 +436,19 @@ test("SiteTitleFetcher uses separate connection and response-body timeout window
 });
 
 
-test("IconManager falls back from the selected icon to the site favicon, Google, and the bundled default", async () => {
+test("IconManager uses only the saved image while rendering and falls back locally", async () => {
+  let fetchCalls=0;
   const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: { async getIcon(){ return null; } }
+    StorageService: { async getIcon(){ return "data:image/png;base64,YQ=="; } },
+    fetch:async()=>{fetchCalls++;throw new Error("network must not be used during rendering");}
   });
-  const image = {
-    src: "",
-    onerror: null,
-    removeAttribute(name){ if(name === "src") this.src = ""; }
-  };
-  const url = "https://bustan.tvu.ac.ir/student";
-  const customSource = "data:image/png;base64,custom";
-  manager.attachFallback(image, url, customSource);
-  assert.equal(image.src, customSource);
+  const image={src:"",onerror:null};
+  const icon=await manager.getForLink({id:"one",url:"https://example.com"});
+  manager.attachFallback(image,icon);
+  assert.equal(image.src,"data:image/png;base64,YQ==");
   image.onerror();
-  assert.equal(image.src, "https://bustan.tvu.ac.ir/favicon.ico");
-  image.onerror();
-  assert.equal(image.src, manager.favicon(url));
-  image.onerror();
-  assert.equal(image.src, "assets/default-icons/icon48.png");
-  image.onerror();
-  assert.equal(typeof image.onerror, "object");
+  assert.equal(image.src,"assets/default-icons/icon48.png");
+  assert.equal(fetchCalls,0);
 });
 
 test("IconManager uses the default icon when the website URL is invalid", () => {
@@ -468,9 +461,10 @@ test("IconManager uses the default icon when the website URL is invalid", () => 
 test("Favicon fallback integration is applied to shortcut cards and icon previews", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
-  assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), link.url, icon);'));
-  assert.ok(source.includes('await IconManager.fetchDeclaredFavicon(link.url)'));
-  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),url,LinkManager.validateUrl(url)?IconManager.directFavicon(url):"");'));
+  assert.ok(source.includes('IconManager.attachFallback(card.querySelector(".link-icon"), icon);'));
+  assert.ok(source.includes('IconManager.fetchForLink({id:targetId,url})'));
+  assert.ok(!source.includes('await IconManager.fetchDeclaredFavicon(link.url)'));
+  assert.ok(source.includes('IconManager.attachFallback($("iconPreview"),iconDraft||IconManager.defaultIcon());'));
   assert.match(manifest.content_security_policy.extension_pages, /img-src 'self' data: http: https:/);
 });
 
@@ -534,4 +528,126 @@ test("Google favicon fallback asks the service to return 404 instead of a generi
     StorageService:{async getIcon(){return null;}}
   });
   assert.match(manager.favicon("https://example.com/"),/alt=404/);
+});
+
+
+test("IconManager downloads a favicon image as a Blob during icon acquisition", async () => {
+  let requests=0;
+  const manager=loadModule("js/icon-manager.js","IconManager",{
+    StorageService:{async getIcon(){return null;}},
+    fetch:async()=>{requests++;return {ok:true,headers:{get:()=>"image/png"},blob:async()=>new Blob([new Uint8Array([1,2,3])],{type:"image/png"})};},
+    AbortController,setTimeout,clearTimeout,URL
+  });
+  manager.fetchDeclaredFavicon=async()=>"https://example.com/brand.png";
+  const result=await manager.fetchForLink({url:"https://example.com"});
+  assert.equal(requests,1);
+  assert.equal(result.kind,"auto");
+  assert.equal(result.blob.type,"image/png");
+  assert.equal(result.blob.size,3);
+});
+
+test("DataTransaction rolls back a batch of icon cache changes if sync save fails", async () => {
+  const data={links:[],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}};
+  const icons=new Map([["old",{dataUrl:"old-icon",kind:"custom"}]]);
+  const storage={
+    async getIconRecord(id){return icons.get(id)||null;},
+    async setIcon(id,value,kind){icons.set(id,{dataUrl:value,kind});},
+    async removeIcon(id){icons.delete(id);},
+    async save(){throw new Error("sync failed");}
+  };
+  const coordinator=loadModule("js/data-transaction.js","DataTransaction").create(storage,()=>data,()=>{});
+  await assert.rejects(()=>coordinator.commit(next=>next,[
+    {id:"old",data:null},
+    {id:"new",data:"new-icon",kind:"auto"}
+  ]),/sync failed/);
+  assert.deepEqual(icons.get("old"),{dataUrl:"old-icon",kind:"custom"});
+  assert.equal(icons.has("new"),false);
+});
+
+test("BackupManager includes cached icon records in version 2 exports and validates them", async () => {
+  const service={
+    normalize:data=>data,
+    async getIconRecord(id){return {dataUrl:"data:image/png;base64,YQ==",kind:"auto"};}
+  };
+  const backup=loadModule("js/backup-manager.js","BackupManager",{StorageService:service});
+  const payload={
+    format:"QuickLinksBackup",version:2,
+    data:{links:[{id:"a",title:"A",url:"https://a.example",groupId:"general",order:1}],groups:[{id:"general",name:"General"}],settings:{theme:"dark"}},
+    icons:{a:{data:"data:image/png;base64,YQ==",kind:"custom"}}
+  };
+  const result=backup.validate(payload);
+  assert.equal(result.icons.a.kind,"custom");
+  assert.equal(result.icons.a.data,"data:image/png;base64,YQ==");
+});
+
+
+test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom icons", async () => {
+  const records=new Map();
+  const local={};
+  let database;
+  const indexedDB={
+    open(){
+      const request={};
+      queueMicrotask(()=>{
+        request.result=database;
+        request.onupgradeneeded?.();
+        request.onsuccess?.();
+      });
+      return request;
+    }
+  };
+  database={
+    objectStoreNames:{contains:()=>true},
+    createObjectStore(){},
+    transaction(){
+      const transaction={};
+      transaction.objectStore=()=>({
+        get(id){return makeRequest(()=>records.get(id));},
+        put(record){return makeRequest(()=>{records.set(record.id,record);return record.id;});},
+        delete(id){return makeRequest(()=>records.delete(id));},
+        getAll(){return makeRequest(()=>Array.from(records.values()));}
+      });
+      function makeRequest(action){
+        const request={};
+        queueMicrotask(()=>{
+          try{
+            request.result=action();
+            request.onsuccess?.();
+            queueMicrotask(()=>transaction.oncomplete?.());
+          }catch(error){request.error=error;request.onerror?.();}
+        });
+        return request;
+      }
+      return transaction;
+    }
+  };
+  const chrome={storage:{local:{
+    async get(key){return key in local?{[key]:local[key]}:{};},
+    async set(values){Object.assign(local,values);},
+    async remove(key){delete local[key];}
+  }}};
+  const service=loadModule("js/storage.js","StorageService",{indexedDB,chrome,Blob,atob,btoa});
+  const image=new Blob([new Uint8Array([1,2,3])],{type:"image/png"});
+  await service.setIcon("automatic",image,"auto");
+  const automatic=await service.getIconRecord("automatic");
+  assert.equal(automatic.kind,"auto");
+  assert.match(automatic.dataUrl,/^data:image\/png;base64,/);
+
+  local.icon_legacy="data:image/png;base64,AQID";
+  const legacy=await service.getIconRecord("legacy");
+  assert.equal(legacy.kind,"custom");
+  assert.equal(local.icon_legacy,undefined);
+  assert.equal(records.get("legacy").kind,"custom");
+
+  await service.removeIcon("automatic");
+  assert.equal(await service.getIcon("automatic"),null);
+});
+
+
+test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
+  const source=fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  assert.ok(source.includes("if(!iconRecord){"));
+  assert.ok(source.includes("const fetched=await IconManager.fetchForLink(link);"));
+  assert.ok(source.includes("await StorageService.setIcon(id,fetched.blob,fetched.kind);"));
+  assert.ok(source.includes("iconDraft=iconRecord?.dataUrl||null;"));
 });

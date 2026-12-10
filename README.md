@@ -4,21 +4,21 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** `1.0.2` — next patch release.
+> **Version:** 1.2.0.
 >
-> This release includes automated tests. Browser-specific behavior such as live website-title fetching and Chrome Sync should also be verified in Chrome.
+> This release caches favicon images locally when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
 
 ## Features
 
 - **New Tab dashboard:** Opens whenever a new Chrome tab is created.
 - **Shortcut management:** Add, edit, and delete links.
 - **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
-- **Icon choices:** Use a website favicon or upload a custom image.
+- **Icon choices:** Automatically discover and download the website favicon once when adding a shortcut or changing its URL, or upload a custom image. Cached images are reused on subsequent New Tab renders.
 - **Groups:** Organize links and filter the dashboard by group.
 - **Search:** Search shortcut titles, URLs, and group names.
 - **Drag and drop:** Change shortcut order.
 - **Themes:** Dark and light themes.
-- **Backup and restore:** Export and import dashboard data as JSON.
+- **Backup and restore:** Export and import dashboard data, including cached automatic and custom icon images, as JSON.
 - **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
 - **Sync:** Shortcut data, groups, and settings are stored with `chrome.storage.sync`.
 
@@ -77,17 +77,17 @@ Use the backup control in the top bar to export a JSON backup or restore from a 
 
 ## Data and synchronization
 
-QuickLinks uses two Chrome storage areas:
+QuickLinks stores synchronized shortcut metadata in Chrome Sync and icon image blobs in IndexedDB:
 
 | Data | Storage | Synchronizes between signed-in Chrome profiles? |
 |---|---|---|
 | Shortcut titles, URLs, groups, order | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
 | Groups and theme settings | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
-| Uploaded custom icon images | `chrome.storage.local` | No; local to this Chrome profile/device |
+| Automatic and uploaded icon images | IndexedDB | No; local to this Chrome profile/device |
 
 The sync implementation splits shortcut records into multiple storage items to stay below the per-item size limit. Chrome still enforces overall storage quotas and write-rate limits. A save can fail if the profile reaches those limits; the extension displays the resulting error.
 
-**Important:** JSON backup files currently include shortcut records, groups, and settings, but do not embed uploaded custom icon images. After restoring on another device, choose custom images again if needed.
+**Important:** Icon images are stored locally in IndexedDB and are not synchronized through Chrome Sync. Version 2 JSON backups embed cached icon images, so they can be restored on another device. Version 1 backups remain supported but do not contain icons.
 
 ## Project structure
 
@@ -141,7 +141,7 @@ The unit tests cover:
 - Group creation and deletion behavior.
 - Sync-storage save/load and chunking.
 - Backup JSON validation and normalization.
-- Transactional state updates, failed-save handling, and custom-icon rollback.
+- Transactional state updates, failed-save handling, and rollback of automatic/custom icon cache mutations.
 - Website-title extraction, early streaming extraction, timeout phases, fallback behavior, and form/permission configuration.
 
 These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon fallback loading, file upload, dialogs, and drag-and-drop in the browser.
@@ -150,17 +150,17 @@ These tests do not replace end-to-end testing in Chrome. In particular, verify N
 
 The extension requests `storage` and required HTTP/HTTPS host permissions.
 
-- `storage` is used for synchronized dashboard data and locally stored custom icons.
+- `storage` is used for synchronized shortcut metadata and legacy custom-icon migration. IndexedDB stores automatic and custom icon image blobs locally.
 - `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
 - Required HTTP/HTTPS host access is declared at installation so title fetching does not trigger a separate permission prompt for each website. Chrome displays a broad site-access warning when the extension is installed or updated.
 - The page HTML is fetched directly by the extension without sending cookies or credentials. The title is extracted locally; QuickLinks does not send the page content to a third-party title service.
 
-The favicon service is requested as an image by the dashboard.
+Favicon HTML and image resources are requested only during icon acquisition (new shortcut, changed URL, or explicit automatic-icon selection). They are not requested again during ordinary card rendering.
 
 ## Known limitations
 
-- Custom uploaded icons are stored locally and are not synchronized or included in JSON backups.
-- Automatic favicon retrieval first reads the website HTML for its declared favicon (including relative icon paths), then tries `/favicon.ico`, the Google favicon service with missing-icon detection, and finally the bundled QuickLinks default icon. Custom uploaded icons remain the first choice. External favicon retrieval still depends on network availability and the target site's icon configuration.
+- Icon images are stored locally in IndexedDB and are not synchronized through Chrome Sync. Version 2 JSON backups include cached icons; older version 1 backups remain importable without icons.
+- A favicon is downloaded when a shortcut is created, its URL changes, an uncached shortcut is opened for editing, or the user explicitly selects the automatic icon action. The resulting image is stored in IndexedDB. Rendering cards and opening the edit dialog use the local cache and do not request remote favicons. If all remote sources fail, the bundled default icon is used.
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
