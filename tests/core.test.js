@@ -668,7 +668,7 @@ test("Group filter UI uses an All Groups button and places group management besi
       addIndex > manageIndex,
   );
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\.map/);
+  assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
   assert.match(source, /activeGroup\s*=\s*b\.dataset\.group/);
   assert.equal(source.includes("groupFilter"), false);
 });
@@ -797,7 +797,7 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   );
   assert.match(
     source,
-    /IconManager\.attachFallback\(\s*\$\("iconPreview"\),\s*iconDraft\s*\|\|\s*IconManager\.defaultIcon\(\)\s*\)/,
+    /IconManager\.attachFallback\(\s*\$\("iconPreview"\),\s*iconDraft\s*\|\|\s*IconManager\.defaultIcon\(\)\s*,?\s*\)/,
   );
   assert.match(
     manifest.content_security_policy.extension_pages,
