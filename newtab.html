@@ -64,7 +64,7 @@
         <button type="button" id="autoIconBtn" class="secondary-btn">استفاده از آیکون سایت</button>
         <div class="icon-preview"><img id="iconPreview" alt="پیش‌نمایش آیکون"><span>پیش‌نمایش</span></div>
       </div>
-      <p class="hint">تصویر سفارشی فقط روی همین دستگاه ذخیره می‌شود؛ عنوان، آدرس و گروه با Chrome Sync همگام می‌شوند.</p>
+      <p class="hint">تصاویر آیکون به‌صورت محلی در IndexedDB ذخیره می‌شوند و با Chrome Sync همگام نمی‌شوند؛ فایل پشتیبان می‌تواند تصاویر را نیز منتقل کند.</p>
       <div class="dialog-actions"><button type="button" id="deleteLinkBtn" class="secondary-btn danger-btn" hidden>حذف لینک</button><button type="button" class="secondary-btn" data-close="linkDialog">انصراف</button><button type="submit" class="primary-btn">ذخیره لینک</button></div>
     </form>
   </dialog>
@@ -80,7 +80,7 @@
 
   <dialog id="backupDialog" class="dialog">
     <div class="dialog-head"><div><p class="eyebrow">انتقال اطلاعات</p><h2>پشتیبان‌گیری و بازیابی</h2></div><button type="button" class="close-btn" data-close="backupDialog">×</button></div>
-    <p class="hint">خروجی JSON شامل لینک‌ها، گروه‌ها و تنظیمات است. برای انتقال تصاویر سفارشی بین دستگاه‌ها، فعلاً باید آن‌ها را دوباره انتخاب کنید.</p>
+    <p class="hint">فایل پشتیبان JSON شامل لینک‌ها، گروه‌ها، تنظیمات و تصاویر آیکون ذخیره‌شده است.</p>
     <div class="backup-actions"><button id="exportBtn" class="primary-btn">دریافت فایل پشتیبان</button><label class="file-label">بازیابی از فایل JSON<input id="importFile" type="file" accept="application/json"></label></div>
   </dialog>
 
