@@ -1,21 +1,18 @@
 const IconManager = {
   MAX_HTML_BYTES: 256 * 1024,
+  MAX_IMAGE_BYTES: 1024 * 1024,
   FETCH_TIMEOUT_MS: 7000,
+  IMAGE_TIMEOUT_MS: 8000,
+  inflight: new Map(),
 
   favicon(url){
     return `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=64&alt=404`;
   },
   directFavicon(url){
-    try {
-      const parsed = new URL(url);
-      return `${parsed.origin}/favicon.ico`;
-    } catch {
-      return this.defaultIcon();
-    }
+    try { return `${new URL(url).origin}/favicon.ico`; }
+    catch { return this.defaultIcon(); }
   },
-  defaultIcon(){
-    return "assets/default-icons/icon48.png";
-  },
+  defaultIcon(){ return "assets/default-icons/icon48.png"; },
   extractFavicon(html, baseUrl){
     const candidates = [];
     if (typeof DOMParser !== "undefined") {
@@ -105,35 +102,62 @@ const IconManager = {
       }
     }
   },
-  attachFallback(image,url,initialSource){
-    if (!image) return;
-    if (!url || !initialSource) {
-      image.onerror=null;
-      image.removeAttribute("src");
-      return;
-    }
-    const candidates=[...new Set([initialSource,this.directFavicon(url),this.favicon(url),this.defaultIcon()])];
-    let index=0;
+  async fetchImage(url){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),this.IMAGE_TIMEOUT_MS);
+    try{
+      const response=await fetch(url,{
+        method:"GET",credentials:"omit",redirect:"follow",signal:controller.signal,
+        headers:{Accept:"image/avif,image/webp,image/png,image/svg+xml,image/*"}
+      });
+      if(!response.ok)return null;
+      const contentType=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+      if(!contentType.startsWith("image/"))return null;
+      const blob=await response.blob();
+      if(!blob.size||blob.size>this.MAX_IMAGE_BYTES)return null;
+      return new Blob([blob],{type:contentType});
+    }catch{return null;}
+    finally{clearTimeout(timeout);}
+  },
+  async fetchForLink(link){
+    if(!link||!link.url)return null;
+    const key=link.url;
+    if(this.inflight.has(key))return this.inflight.get(key);
+    const task=(async()=>{
+      const declared=await this.fetchDeclaredFavicon(link.url);
+      const extensionDefault=typeof chrome!=="undefined"&&chrome.runtime?.getURL
+        ?chrome.runtime.getURL(this.defaultIcon()):this.defaultIcon();
+      const candidates=[declared,this.directFavicon(link.url),this.favicon(link.url),extensionDefault].filter(Boolean);
+      for(const candidate of [...new Set(candidates)]){
+        const blob=await this.fetchImage(candidate);
+        if(blob)return {blob,kind:candidate===extensionDefault?"default":"auto"};
+      }
+      return null;
+    })();
+    this.inflight.set(key,task);
+    try{return await task;}
+    finally{this.inflight.delete(key);}
+  },
+  attachFallback(image,initialSource){
+    if(!image)return;
     image.onerror=()=>{
-      index++;
-      if(index<candidates.length) image.src=candidates[index];
-      else image.onerror=null;
+      image.onerror=null;
+      image.src=this.defaultIcon();
     };
-    image.src=candidates[0];
+    image.src=initialSource||this.defaultIcon();
   },
   async readFile(file){
-    if (!file || !file.type.startsWith("image/")) throw new Error("فایل انتخاب‌شده تصویر معتبر نیست.");
-    if (file.size > 1024 * 1024) throw new Error("حجم تصویر باید کمتر از ۱ مگابایت باشد.");
+    if(!file||!file.type.startsWith("image/"))throw new Error("فایل انتخاب‌شده تصویر معتبر نیست.");
+    if(file.size>this.MAX_IMAGE_BYTES)throw new Error("حجم تصویر باید کمتر از ۱ مگابایت باشد.");
     return new Promise((resolve,reject)=>{
-      const reader = new FileReader();
+      const reader=new FileReader();
       reader.onload=()=>resolve(reader.result);
       reader.onerror=()=>reject(new Error("خواندن تصویر ناموفق بود."));
       reader.readAsDataURL(file);
     });
   },
+  async blobToDataUrl(blob){return StorageService.blobToDataUrl(blob);},
   async getForLink(link){
-    const saved=await StorageService.getIcon(link.id);
-    if(saved) return saved;
-    return await this.fetchDeclaredFavicon(link.url) || this.directFavicon(link.url);
+    return await StorageService.getIcon(link.id)||this.defaultIcon();
   }
 };
