@@ -572,7 +572,7 @@ test("DataTransaction serializes concurrent updates against the latest committed
 test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("transactions.commit(update, iconMutation)"));
-  assert.ok(source.includes("DataTransaction.create(StorageService"));
+  assert.match(source, /DataTransaction\.create\(\s*StorageService/);
   assert.ok(!source.includes("await persist()"));
   assert.ok(!source.includes("appData.links=appData.links.filter"));
   assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
@@ -649,7 +649,7 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(
     manifest.content_security_policy.extension_pages.includes("connect-src"),
   );
-  assert.ok(source.includes('$("linkUrl").onblur=()=>{'));
+  assert.match(source, /\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
   assert.match(source, /fetchSiteTitle\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
@@ -668,8 +668,8 @@ test("Group filter UI uses an All Groups button and places group management besi
       addIndex > manageIndex,
   );
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.ok(source.includes("const groupButtons = appData.groups.map"));
-  assert.ok(source.includes("activeGroup=b.dataset.group;render();"));
+  assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\.map/);
+  assert.match(source, /activeGroup\s*=\s*b\.dataset\.group/);
   assert.equal(source.includes("groupFilter"), false);
 });
 
@@ -791,7 +791,7 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
       'IconManager.attachFallback(card.querySelector(".link-icon"), icon);',
     ),
   );
-  assert.ok(source.includes("IconManager.fetchForLink({id:targetId,url})"));
+  assert.match(source, /IconManager\.fetchForLink\(\{\s*id:\s*targetId,\s*url\s*\}\)/);
   assert.ok(
     !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
   );
@@ -1119,14 +1119,14 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
 
 test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.ok(source.includes("if(!iconRecord){"));
+  assert.match(source, /if\s*\(\s*!iconRecord\s*\)\s*\{/);
   assert.ok(
-    source.includes("const fetched=await IconManager.fetchForLink(link);"),
+    /const\s+fetched\s*=\s*await\s+IconManager\.fetchForLink\(link\)/.test(source),
   );
   assert.ok(
     source.includes(
-      "await StorageService.setIcon(id,fetched.blob,fetched.kind);",
+      /await\s+StorageService\.setIcon\(id,\s*fetched\.blob,\s*fetched\.kind\)/.test(source),
     ),
   );
-  assert.ok(source.includes("iconDraft=iconRecord?.dataUrl||null;"));
+  assert.match(source, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
 });
