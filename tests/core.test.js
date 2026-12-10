@@ -150,7 +150,7 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
   const result = await backup.read(file);
   assert.equal(result.data.settings.theme, "light");
   assert.equal(result.data.groups.length, 1);
-  assert.deepEqual(result.icons, {});
+  assert.equal(Object.keys(result.icons).length, 0);
 });
 
 test("BackupManager rejects an invalid backup format", async () => {
@@ -232,8 +232,8 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   };
   assert.throws(()=>backup.validate(invalidTheme),/پوسته/);
   await assert.rejects(
-    () => backup.read({async text(){return " ".repeat(5*1024*1024+1);}}),
-    /۵ مگابایت/
+    () => backup.read({async text(){return " ".repeat(25*1024*1024+1);}}),
+    /۲۵ مگابایت/
   );
 });
 
