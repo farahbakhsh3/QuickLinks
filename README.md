@@ -77,7 +77,7 @@ Use the backup control in the top bar to export a JSON backup or restore from a 
 
 ## Data and synchronization
 
-QuickLinks uses two Chrome storage areas:
+QuickLinks stores synchronized shortcut metadata in Chrome Sync and icon image blobs in IndexedDB:
 
 | Data | Storage | Synchronizes between signed-in Chrome profiles? |
 |---|---|---|
