@@ -168,7 +168,7 @@ const StorageService = {
       await chrome.storage.local.remove("icon_" + id);
       return;
     }
-    await chrome.storage.local.set({"icon_" + id:await this.blobToDataUrl(blob)});
+    await chrome.storage.local.set({["icon_" + id]:await this.blobToDataUrl(blob)});
   },
   async removeIcon(id) {
     if (typeof indexedDB !== "undefined") await IconDatabase.delete(id);
