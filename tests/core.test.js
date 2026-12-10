@@ -579,3 +579,66 @@ test("BackupManager includes cached icon records in version 2 exports and valida
   assert.equal(result.icons.a.kind,"custom");
   assert.equal(result.icons.a.data,"data:image/png;base64,YQ==");
 });
+
+
+test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom icons", async () => {
+  const records=new Map();
+  const local={};
+  let database;
+  const indexedDB={
+    open(){
+      const request={};
+      queueMicrotask(()=>{
+        request.result=database;
+        request.onupgradeneeded?.();
+        request.onsuccess?.();
+      });
+      return request;
+    }
+  };
+  database={
+    objectStoreNames:{contains:()=>true},
+    createObjectStore(){},
+    transaction(){
+      const transaction={};
+      transaction.objectStore=()=>({
+        get(id){return makeRequest(()=>records.get(id));},
+        put(record){return makeRequest(()=>{records.set(record.id,record);return record.id;});},
+        delete(id){return makeRequest(()=>records.delete(id));},
+        getAll(){return makeRequest(()=>Array.from(records.values()));}
+      });
+      function makeRequest(action){
+        const request={};
+        queueMicrotask(()=>{
+          try{
+            request.result=action();
+            request.onsuccess?.();
+            queueMicrotask(()=>transaction.oncomplete?.());
+          }catch(error){request.error=error;request.onerror?.();}
+        });
+        return request;
+      }
+      return transaction;
+    }
+  };
+  const chrome={storage:{local:{
+    async get(key){return key in local?{[key]:local[key]}:{};},
+    async set(values){Object.assign(local,values);},
+    async remove(key){delete local[key];}
+  }}};
+  const service=loadModule("js/storage.js","StorageService",{indexedDB,chrome,Blob,atob,btoa});
+  const image=new Blob([new Uint8Array([1,2,3])],{type:"image/png"});
+  await service.setIcon("automatic",image,"auto");
+  const automatic=await service.getIconRecord("automatic");
+  assert.equal(automatic.kind,"auto");
+  assert.match(automatic.dataUrl,/^data:image\/png;base64,/);
+
+  local.icon_legacy="data:image/png;base64,AQID";
+  const legacy=await service.getIconRecord("legacy");
+  assert.equal(legacy.kind,"custom");
+  assert.equal(local.icon_legacy,undefined);
+  assert.equal(records.get("legacy").kind,"custom");
+
+  await service.removeIcon("automatic");
+  assert.equal(await service.getIcon("automatic"),null);
+});
