@@ -8,6 +8,11 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.2.1] - 2026-12-10
+
+### Fixed
+- Make source-level regression tests resilient to Prettier whitespace and line-wrapping changes without weakening the behavior checks.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
