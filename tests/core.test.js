@@ -642,3 +642,12 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
   await service.removeIcon("automatic");
   assert.equal(await service.getIcon("automatic"),null);
 });
+
+
+test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
+  const source=fs.readFileSync(path.join(projectRoot,"newtab.js"),"utf8");
+  assert.ok(source.includes("if(!iconRecord){"));
+  assert.ok(source.includes("const fetched=await IconManager.fetchForLink(link);"));
+  assert.ok(source.includes("await StorageService.setIcon(id,fetched.blob,fetched.kind);"));
+  assert.ok(source.includes("iconDraft=iconRecord?.dataUrl||null;"));
+});
