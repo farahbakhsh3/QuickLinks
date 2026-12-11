@@ -71,12 +71,14 @@ async function renderLinks() {
         .includes(searchTerm),
     );
   $("itemsCount").textContent = `${links.length.toLocaleString("fa-IR")} لینک`;
-  if (!links.length) {
-    area.innerHTML =
-      '<div class="empty-state"><strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.</div>';
-    return;
-  }
   area.innerHTML = "";
+  if (!links.length) {
+    const emptyState = document.createElement("div");
+    emptyState.className = "empty-state";
+    emptyState.innerHTML =
+      '<strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.';
+    area.appendChild(emptyState);
+  }
   for (const link of links) {
     const card = document.createElement("article");
     card.className = "link-card";
@@ -101,6 +103,18 @@ async function renderLinks() {
     });
     area.appendChild(card);
   }
+  if (renderId === renderSequence) area.appendChild(createAddLinkCard());
+}
+function createAddLinkCard() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "link-card add-link-card";
+  button.setAttribute("aria-label", "افزودن لینک جدید");
+  button.title = "افزودن لینک جدید";
+  button.innerHTML =
+    '<span class="add-link-icon" aria-hidden="true">＋</span><span class="add-link-label">افزودن لینک جدید</span>';
+  button.onclick = openAdd;
+  return button;
 }
 function render() {
   renderFilters();
@@ -147,6 +161,9 @@ async function fetchSiteTitle() {
       );
   }
 }
+function getNewLinkGroupSelection() {
+  return activeGroup === "all" ? "" : activeGroup;
+}
 function openAdd() {
   $("linkForm").reset();
   $("linkId").value = "";
@@ -157,7 +174,7 @@ function openAdd() {
   iconDraftDirty = false;
   $("iconPreview").src = "";
   $("deleteLinkBtn").hidden = true;
-  fillGroupSelect("general");
+  fillGroupSelect(getNewLinkGroupSelection());
   $("linkDialog").showModal();
 }
 async function openEdit(id) {
@@ -195,13 +212,15 @@ async function openEdit(id) {
   $("linkDialog").showModal();
 }
 function fillGroupSelect(selected) {
-  $("linkGroup").innerHTML = appData.groups
-    .map(
-      (g) =>
-        `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`,
-    )
-    .join("");
-  $("linkGroup").value = selected;
+  $("linkGroup").innerHTML =
+    '<option value="">انتخاب گروه...</option>' +
+    appData.groups
+      .map(
+        (g) =>
+          `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`,
+      )
+      .join("");
+  $("linkGroup").value = selected || "";
 }
 async function saveLink(e) {
   e.preventDefault();
@@ -215,6 +234,10 @@ async function saveLink(e) {
   }
   if (!LinkManager.validateUrl(url)) {
     toast("آدرس باید با http:// یا https:// شروع شود.");
+    return;
+  }
+  if (!groupId || !appData.groups.some((group) => group.id === groupId)) {
+    toast("لطفاً گروه لینک را انتخاب کنید.");
     return;
   }
   const existing = id ? appData.links.find((item) => item.id === id) : null;
@@ -293,7 +316,6 @@ async function init() {
     day: "numeric",
     month: "long",
   }).format(new Date());
-  $("addBtn").onclick = openAdd;
   $("themeBtn").onclick = async () => {
     const saved = await commitUpdate((data) => ({
       ...data,
