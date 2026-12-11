@@ -157,7 +157,11 @@ async function fetchIconPreview() {
       return;
     IconManager.attachFallback($("iconPreview"), preview);
   } catch {
-    if (requestId === iconPreviewSequence)
+    if (
+      requestId === iconPreviewSequence &&
+      $("linkUrl").value.trim() === url &&
+      iconDraftKind !== "custom"
+    )
       IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
   }
 }
