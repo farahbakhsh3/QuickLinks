@@ -7,6 +7,7 @@ let iconDraftDirty = false;
 let renderSequence = 0;
 let transactions;
 let titleFetchSequence = 0;
+let iconPreviewSequence = 0;
 const $ = (id) => document.getElementById(id);
 const dialogs = ["linkDialog", "groupDialog", "backupDialog"];
 
@@ -133,6 +134,33 @@ function setTitleFetchStatus(message, type = "") {
   $("titleFetchStatus").className =
     "title-fetch-status" + (type ? " " + type : "");
 }
+async function fetchIconPreview() {
+  const url = $("linkUrl").value.trim();
+  if (!LinkManager.validateUrl(url) || iconDraftKind === "custom") return;
+  const requestId = ++iconPreviewSequence;
+  try {
+    const fetched = await IconManager.fetchForLink({ url });
+    if (
+      requestId !== iconPreviewSequence ||
+      $("linkUrl").value.trim() !== url ||
+      iconDraftKind === "custom"
+    )
+      return;
+    const preview = fetched
+      ? await IconManager.blobToDataUrl(fetched.blob)
+      : IconManager.defaultIcon();
+    if (
+      requestId !== iconPreviewSequence ||
+      $("linkUrl").value.trim() !== url ||
+      iconDraftKind === "custom"
+    )
+      return;
+    IconManager.attachFallback($("iconPreview"), preview);
+  } catch {
+    if (requestId === iconPreviewSequence)
+      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
+  }
+}
 async function fetchSiteTitle() {
   const rawUrl = $("linkUrl").value.trim();
   if (!LinkManager.validateUrl(rawUrl)) return;
@@ -172,7 +200,8 @@ function openAdd() {
   iconDraft = null;
   iconDraftKind = null;
   iconDraftDirty = false;
-  $("iconPreview").src = "";
+  iconPreviewSequence++;
+  IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
   $("deleteLinkBtn").hidden = true;
   fillGroupSelect(getNewLinkGroupSelection());
   $("linkDialog").showModal();
@@ -225,9 +254,10 @@ function fillGroupSelect(selected) {
 async function saveLink(e) {
   e.preventDefault();
   const title = $("linkTitle").value.trim(),
-    url = $("linkUrl").value.trim(),
+    url = LinkManager.normalizeUrl($("linkUrl").value),
     groupId = $("linkGroup").value,
     id = $("linkId").value;
+  $("linkUrl").value = url;
   if (!title) {
     toast("عنوان لینک الزامی است.");
     return;
@@ -337,6 +367,7 @@ async function init() {
   };
   $("linkUrl").oninput = () => {
     titleFetchSequence++;
+    iconPreviewSequence++;
     $("linkUrl").dataset.fetchingUrl = "";
     const title = $("linkTitle");
     if ($("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl) {
@@ -356,7 +387,10 @@ async function init() {
     }
   };
   $("linkUrl").onblur = () => {
-    const url = $("linkUrl").value.trim();
+    const normalizedUrl = LinkManager.normalizeUrl($("linkUrl").value);
+    $("linkUrl").value = normalizedUrl;
+    fetchIconPreview();
+    const url = normalizedUrl;
     const title = $("linkTitle");
     if (title.dataset.userEdited === "true" || title.value.trim()) return;
     if (
