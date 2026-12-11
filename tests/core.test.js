@@ -30,6 +30,25 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   assert.equal(manager.validateUrl(""), false);
 });
 
+test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefixes", () => {
+  const manager = loadModule("js/link-manager.js", "LinkManager");
+  assert.equal(manager.normalizeUrl("example.com"), "https://example.com");
+  assert.equal(manager.normalizeUrl("  example.com/path  "), "https://example.com/path");
+  assert.equal(manager.normalizeUrl("http://example.com"), "http://example.com");
+  assert.equal(manager.normalizeUrl("HTTPS://example.com"), "HTTPS://example.com");
+  assert.equal(manager.normalizeUrl("example.com:8080/path"), "https://example.com:8080/path");
+  assert.equal(manager.normalizeUrl(""), "");
+});
+
+test("Add-link form uses a local default icon and guards asynchronous preview results", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  assert.match(source, /IconManager\.attachFallback\(\$\("iconPreview"\),\s*IconManager\.defaultIcon\(\)\)/);
+  assert.match(source, /async function fetchIconPreview\(\)/);
+  assert.match(source, /requestId !== iconPreviewSequence/);
+  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== url/);
+  assert.match(source, /fetchIconPreview\(\)/);
+});
+
 test("LinkManager creates a normalized shortcut record", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
   const link = manager.create(
