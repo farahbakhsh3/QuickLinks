@@ -8,6 +8,17 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.3.1] - 2026-12-11
+
+### Fixed
+- Show the bundled default icon immediately when opening the add-link form, without requiring network access.
+- Add an HTTPS prefix to entered website addresses that do not already begin with HTTP or HTTPS, without duplicating an existing prefix.
+- Fetch and preview a valid website favicon asynchronously; keep the local default icon on failure and ignore stale results when the URL changes.
+- Add regression tests for URL normalization and asynchronous icon-preview safeguards.
+
+### Changed
+- Upgrade the extension and package versions to 1.3.1.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added
