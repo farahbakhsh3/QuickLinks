@@ -4,14 +4,14 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.2.1.
+> **Version:** 1.3.0.
 >
-> Version 1.2.1 also makes source-level regression checks compatible with Prettier formatting. This release continues to cache favicon images locally when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing. New Tab rendering reads the local icon cache instead of repeatedly requesting remote favicons.
+> Version 1.3.0 adds an explicit **＋ Add new link** tile at the end of the shortcut grid. When a specific group is active, the new-link form preselects that group. With **All groups** active, the group field starts empty and requires an explicit choice.
 
 ## Features
 
 - **New Tab dashboard:** Opens whenever a new Chrome tab is created.
-- **Shortcut management:** Add, edit, and delete links.
+- **Shortcut management:** Add, edit, and delete links. A dedicated dashed **＋ Add new link** tile appears after the visible shortcuts.
 - **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
 - **Icon choices:** Automatically discover and download the website favicon once when adding a shortcut or changing its URL, or upload a custom image. Cached images are reused on subsequent New Tab renders.
 - **Groups:** Organize links and filter the dashboard by group.
@@ -54,18 +54,19 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 
 ### Add or edit a shortcut
 
-1. Select **Add link**.
+1. Select the dashed **＋ Add new link** tile at the end of the shortcut grid.
 2. Enter a complete website URL beginning with `https://` or `http://`.
-3. Leave the URL field. QuickLinks automatically attempts to retrieve the website title; no separate per-site permission prompt is used.
-4. The request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually.
-5. Edit the retrieved title if needed. The title remains editable.
-6. Choose a group, keep the automatic favicon or upload a custom image, then save the shortcut.
+3. If a specific group filter is active, that group is preselected. With **All groups** active, choose a group explicitly; the group field starts empty.
+4. Leave the URL field. QuickLinks automatically attempts to retrieve the website title; no separate per-site permission prompt is used.
+5. The request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually.
+6. Edit the retrieved title if needed. The title remains editable.
+7. Confirm the group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it.
 
 ### Groups
 
-Use the group filter buttons to view **All groups** or a specific group. Select **Manage groups** beside **Add link** to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
+Use the group filter buttons to view **All groups** or a specific group. Select **Manage groups** in the top bar to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
 
 ### Reorder shortcuts
 

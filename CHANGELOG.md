@@ -8,6 +8,17 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.3.0] - 2026-12-11
+
+### Added
+- Replace the top-bar Add link button with a dedicated dashed **＋ Add new link** tile at the end of the visible shortcut grid.
+- Preselect the currently active group when adding a link from a specific group filter.
+- Leave the group field unselected under **All groups** and require an explicit group choice before saving.
+
+### Changed
+- Keep the add-link tile available when the current group or search filter has no matching shortcuts.
+- Update the add/edit form and usage documentation for explicit group selection.
+
 ## [1.2.1] - 2026-12-10
 
 ### Fixed

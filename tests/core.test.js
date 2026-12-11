@@ -655,18 +655,14 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
-test("Group filter UI uses an All Groups button and places group management beside Add Link", () => {
+test("Group filter UI uses an All Groups button and keeps group management in the top bar", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   const manageIndex = html.indexOf('id="manageGroupsBtn"');
-  const addIndex = html.indexOf('id="addBtn"');
   assert.equal(html.includes('id="groupFilter"'), false);
-  assert.ok(
-    topActionsStart >= 0 &&
-      manageIndex > topActionsStart &&
-      addIndex > manageIndex,
-  );
+  assert.ok(topActionsStart >= 0 && manageIndex > topActionsStart);
+  assert.equal(html.includes('id="addBtn"'), false);
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
   assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
   assert.match(source, /activeGroup\s*=\s*b\.dataset\.group/);
@@ -1114,6 +1110,33 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
 
   await service.removeIcon("automatic");
   assert.equal(await service.getIcon("automatic"), null);
+});
+
+test("New-link form selects the active group, and leaves group blank for All groups", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const api = vm.runInNewContext(
+    `${source}\n({ setActiveGroup(value) { activeGroup = value; }, selectedGroup() { return getNewLinkGroupSelection(); } })`,
+    { document: { addEventListener() {} } },
+  );
+  api.setActiveGroup("work");
+  assert.equal(api.selectedGroup(), "work");
+  api.setActiveGroup("all");
+  assert.equal(api.selectedGroup(), "");
+});
+
+test("Add-link tile is appended after visible links and is clearly identifiable", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
+  assert.match(source, /function createAddLinkCard\(\)/);
+  assert.match(source, /button\.className\s*=\s*"link-card add-link-card"/);
+  assert.match(source, /button\.onclick\s*=\s*openAdd/);
+  assert.match(source, /area\.appendChild\(createAddLinkCard\(\)\)/);
+  assert.match(source, /fillGroupSelect\(getNewLinkGroupSelection\(\)\)/);
+  assert.match(html, /<select id="linkGroup" required>/);
+  assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
+  assert.doesNotMatch(html, /id="addBtn"/);
+  assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appData\.groups\.some/);
 });
 
 test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
