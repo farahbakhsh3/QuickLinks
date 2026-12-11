@@ -1,7 +1,7 @@
 const LinkManager = {
   normalizeUrl(value) {
     const url = String(value || "").trim();
-    if (!url || /^https?:\\/\\//i.test(url) || /^[a-z][a-z\\d+.-]*:/i.test(url)) return url;
+    if (!url || /^[a-z][a-z\\d+.-]*:/i.test(url)) return url;
     return "https://" + url;
   },
   create(title, url, groupId) {
