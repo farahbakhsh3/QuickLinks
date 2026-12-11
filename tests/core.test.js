@@ -655,18 +655,14 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
-test("Group filter UI uses an All Groups button and places group management beside Add Link", () => {
+test("Group filter UI uses an All Groups button and keeps group management in the top bar", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   const manageIndex = html.indexOf('id="manageGroupsBtn"');
-  const addIndex = html.indexOf('id="addBtn"');
   assert.equal(html.includes('id="groupFilter"'), false);
-  assert.ok(
-    topActionsStart >= 0 &&
-      manageIndex > topActionsStart &&
-      addIndex > manageIndex,
-  );
+  assert.ok(topActionsStart >= 0 && manageIndex > topActionsStart);
+  assert.equal(html.includes('id="addBtn"'), false);
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
   assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
   assert.match(source, /activeGroup\s*=\s*b\.dataset\.group/);
