@@ -4,7 +4,9 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.3.0.
+> **Version:** 1.3.1.
+>
+> Version 1.3.1 fixes the add-link icon preview, automatically adds `https://` to addresses without an HTTP(S) scheme, and previews the fetched favicon asynchronously.
 >
 > Version 1.3.0 adds an explicit **＋ Add new link** tile at the end of the shortcut grid. When a specific group is active, the new-link form preselects that group. With **All groups** active, the group field starts empty and requires an explicit choice.
 
@@ -55,9 +57,9 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 ### Add or edit a shortcut
 
 1. Select the dashed **＋ Add new link** tile at the end of the shortcut grid.
-2. Enter a complete website URL beginning with `https://` or `http://`.
+2. Enter a website address. If it does not begin with `http://` or `https://`, QuickLinks automatically adds `https://` when you leave the field.
 3. If a specific group filter is active, that group is preselected. With **All groups** active, choose a group explicitly; the group field starts empty.
-4. Leave the URL field. QuickLinks automatically attempts to retrieve the website title; no separate per-site permission prompt is used.
+4. After entering a valid address, QuickLinks asynchronously attempts to load the favicon for the form preview. When you leave the URL field, it also attempts to retrieve the website title; no separate per-site permission prompt is used.
 5. The request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually.
 6. Edit the retrieved title if needed. The title remains editable.
 7. Confirm the group, keep the automatic favicon or upload a custom image, then save the shortcut.

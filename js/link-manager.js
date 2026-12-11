@@ -1,4 +1,10 @@
 const LinkManager = {
+  normalizeUrl(value) {
+    const url = String(value || "").trim();
+    const lowerUrl = url.toLowerCase();
+    if (!url || lowerUrl.startsWith("http://") || lowerUrl.startsWith("https://")) return url;
+    return "https://" + url;
+  },
   create(title, url, groupId) {
     return {
       id: crypto.randomUUID(),
