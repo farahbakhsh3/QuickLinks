@@ -250,6 +250,34 @@ select {
 .link-card.dragging {
   opacity: 0.35;
 }
+.add-link-card {
+  border: 1px dashed var(--muted);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  width: 100%;
+  box-shadow: none;
+}
+.add-link-card:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+}
+.add-link-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed currentColor;
+  border-radius: 14px;
+  font-size: 30px;
+  line-height: 1;
+}
+.add-link-label {
+  font-size: 11px;
+  font-weight: 600;
+}
 .link-card.drag-over {
   outline: 2px dashed var(--accent);
   outline-offset: 3px;
