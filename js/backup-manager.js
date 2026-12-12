@@ -118,9 +118,6 @@ const BackupManager = {
         iconSourceUrl,
       };
     });
-    for (const link of cleanLinks) {
-      if (!link.iconType) link.iconType = "auto";
-    }
     const theme = parsed.data.settings?.theme ?? "dark";
     if (!["dark", "light"].includes(theme))
       fail("پوسته فایل پشتیبان معتبر نیست.");
@@ -151,6 +148,10 @@ const BackupManager = {
           fail("حجم کل آیکون‌های فایل پشتیبان بیش از حد مجاز است.");
         cleanIcons[id] = { data: entry.data, kind: entry.kind || "auto" };
       }
+    }
+    for (const link of cleanLinks) {
+      if (!link.iconType)
+        link.iconType = cleanIcons[link.id]?.kind || "auto";
     }
     const cleanData = StorageService.normalize({
       links: cleanLinks,
