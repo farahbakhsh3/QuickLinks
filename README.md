@@ -4,7 +4,7 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.5.0.
+> **Version:** 1.6.0.
 >
 > Version 1.4.0 synchronizes automatic favicon source metadata and lazily downloads missing icons once per device. Cached images are reused locally; failed attempts are throttled for six hours.
 >
@@ -34,6 +34,27 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 - Google Chrome with Manifest V3 support.
 - Node.js 18 or newer to run the automated tests (the tests use Node's built-in test runner).
 - No build step, package installation, framework, or bundler is required to run the extension.
+
+## Stable extension identity
+
+QuickLinks 1.6.0 pins its Chrome extension identity with the public key in `manifest.json`. This keeps the Extension ID identical when the unpacked extension is loaded on different devices. The expected ID for this release is:
+
+```text
+hlemnomoachckgioealmjnlejpinebmb
+```
+
+The matching private key is **not stored in this repository**. Keep the separately supplied `quicklinks-extension-private-key.pem` in a secure backup. Never commit or share it publicly. The public key in `manifest.json` is sufficient for the same ID when using **Load unpacked**; the private key is needed when packaging/signing a CRX and must be preserved for future releases.
+
+### Install on another device
+
+1. Update the existing QuickLinks installation to this 1.6.0 source, or remove the old unpacked installation after exporting its data.
+2. Download or clone this repository at the same release/branch.
+3. Open `chrome://extensions` and enable **Developer mode**.
+4. Select **Load unpacked** and choose the directory containing this `manifest.json`.
+5. Confirm that Chrome shows Extension ID `hlemnomoachckgioealmjnlejpinebmb` on every device.
+6. Ensure Chrome Sync and extension sync are enabled in the signed-in Chrome profile.
+
+**Important data migration:** Chrome treats the previous, differently identified unpacked installations as separate extensions. Their existing Sync records do not automatically move into the new fixed-ID extension. Export a JSON backup from the old installation and import it into the 1.6.0 installation. If both devices contain different link sets, export both before migration and reconcile/import them deliberately; importing a backup replaces the currently synchronized dashboard data.
 
 ## Installation (unpacked extension)
 
