@@ -15,3 +15,7 @@ node_modules/
 # Local test / coverage output
 coverage/
 .nyc_output/
+
+# Chrome extension signing credentials (never commit private keys)
+*.pem
+/keys/
