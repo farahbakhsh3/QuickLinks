@@ -221,6 +221,20 @@ const StorageService = {
     const record = await this.getIconRecord(id);
     return record?.dataUrl || null;
   },
+  async getIconFetchState(id) {
+    if (!id) return null;
+    const key = "icon_fetch_" + id;
+    const stored = await chrome.storage.local.get(key);
+    return stored[key] || null;
+  },
+  async setIconFetchState(id, state) {
+    if (!id) return;
+    await chrome.storage.local.set({ ["icon_fetch_" + id]: state });
+  },
+  async clearIconFetchState(id) {
+    if (!id) return;
+    await chrome.storage.local.remove("icon_fetch_" + id);
+  },
   async setIcon(id, image, kind = "auto") {
     if (!id || !image) throw new Error("اطلاعات آیکون معتبر نیست.");
     const blob = image instanceof Blob ? image : this.dataUrlToBlob(image);
@@ -250,6 +264,6 @@ const StorageService = {
   },
   async removeIcon(id) {
     if (typeof indexedDB !== "undefined") await IconDatabase.delete(id);
-    await chrome.storage.local.remove("icon_" + id);
+    await chrome.storage.local.remove(["icon_" + id, "icon_fetch_" + id]);
   },
 };

@@ -3,6 +3,7 @@ let activeGroup = "all";
 let searchTerm = "";
 let iconDraft = null;
 let iconDraftKind = null;
+let iconDraftSourceUrl = null;
 let iconDraftDirty = false;
 let renderSequence = 0;
 let transactions;
@@ -87,7 +88,8 @@ async function renderLinks() {
     const icon = await IconManager.getForLink(link);
     if (renderId !== renderSequence) return;
     card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
-    IconManager.attachFallback(card.querySelector(".link-icon"), icon);
+    const iconImage = card.querySelector(".link-icon");
+    IconManager.attachFallback(iconImage, icon);
     card.querySelector(".card-menu").onclick = (e) => {
       e.stopPropagation();
       openEdit(link.id);
@@ -103,6 +105,23 @@ async function renderLinks() {
       if (saved) render();
     });
     area.appendChild(card);
+    if (!icon || icon === IconManager.defaultIcon()) {
+      IconManager.ensureForLink(link).then(async (fetched) => {
+        if (!fetched || renderId !== renderSequence || !iconImage.isConnected) return;
+        const current = appData.links.find((item) => item.id === link.id);
+        if (!current || current.url !== link.url || current.iconType === "custom") return;
+        IconManager.attachFallback(iconImage, await IconManager.blobToDataUrl(fetched.blob));
+        if (fetched.kind === "auto" && fetched.sourceUrl &&
+          (current.iconType !== "auto" || current.iconSourceUrl !== fetched.sourceUrl)) {
+          await commitUpdate((data) => ({
+            ...data,
+            links: data.links.map((item) => item.id === link.id
+              ? { ...item, iconType: "auto", iconSourceUrl: fetched.sourceUrl }
+              : item),
+          }));
+        }
+      });
+    }
   }
   if (renderId === renderSequence) area.appendChild(createAddLinkCard());
 }
@@ -203,6 +222,7 @@ function openAdd() {
   resetTitleFetchState();
   iconDraft = null;
   iconDraftKind = null;
+  iconDraftSourceUrl = null;
   iconDraftDirty = false;
   iconPreviewSequence++;
   IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
@@ -222,20 +242,10 @@ async function openEdit(id) {
   $("linkUrl").value = link.url;
   $("linkUrl").dataset.originalUrl = link.url;
   fillGroupSelect(link.groupId);
-  let iconRecord = await StorageService.getIconRecord(id);
-  if (!iconRecord) {
-    const fetched = await IconManager.fetchForLink(link);
-    if (fetched) {
-      try {
-        await StorageService.setIcon(id, fetched.blob, fetched.kind);
-        iconRecord = await StorageService.getIconRecord(id);
-      } catch (error) {
-        toast("ذخیره آیکون ناموفق بود: " + error.message);
-      }
-    }
-  }
+  const iconRecord = await StorageService.getIconRecord(id);
   iconDraft = iconRecord?.dataUrl || null;
-  iconDraftKind = iconRecord?.kind || null;
+  iconDraftKind = iconRecord?.kind || link.iconType || null;
+  iconDraftSourceUrl = link.iconSourceUrl || null;
   iconDraftDirty = false;
   IconManager.attachFallback(
     $("iconPreview"),
@@ -282,26 +292,29 @@ async function saveLink(e) {
   const link = id ? null : LinkManager.create(title, url, groupId);
   const targetId = id || link.id;
   let iconMutation = null;
+  let iconType = existing?.iconType || "auto";
+  let iconSourceUrl = existing?.iconSourceUrl || null;
   if (iconDraft && iconDraftKind === "custom") {
     iconMutation = { id: targetId, data: iconDraft, kind: "custom" };
+    iconType = "custom";
+    iconSourceUrl = null;
   } else if (iconDraft && iconDraftDirty) {
-    iconMutation = {
-      id: targetId,
-      data: iconDraft,
-      kind: iconDraftKind || "auto",
-    };
-  } else if (!id || url !== existing.url || !iconDraft) {
+    iconMutation = { id: targetId, data: iconDraft, kind: iconDraftKind || "auto" };
+    iconType = iconDraftKind || "auto";
+    iconSourceUrl = iconType === "auto" ? iconDraftSourceUrl : null;
+  } else if (!id || (url !== existing.url && iconType !== "custom" && iconType !== "default") ||
+    (!iconDraft && iconType !== "custom" && iconType !== "default")) {
     const fetched = await IconManager.fetchForLink({ id: targetId, url });
-    iconMutation = fetched
-      ? { id: targetId, data: fetched.blob, kind: fetched.kind }
-      : { id: targetId, data: null };
+    iconMutation = fetched ? { id: targetId, data: fetched.blob, kind: fetched.kind } : { id: targetId, data: null };
+    iconType = fetched?.kind || "auto";
+    iconSourceUrl = fetched?.sourceUrl || null;
   }
   const saved = await commitUpdate((data) => {
     if (id) {
       const index = data.links.findIndex((item) => item.id === id);
       if (index < 0) throw new Error("لینک موردنظر دیگر وجود ندارد.");
-      data.links[index] = { ...data.links[index], title, url, groupId };
-    } else data.links.push(link);
+      data.links[index] = { ...data.links[index], title, url, groupId, iconType, iconSourceUrl };
+    } else data.links.push({ ...link, iconType, iconSourceUrl });
     return data;
   }, iconMutation);
   if (!saved) return;
@@ -444,6 +457,7 @@ async function init() {
     try {
       iconDraft = await IconManager.readFile(e.target.files[0]);
       iconDraftKind = "custom";
+      iconDraftSourceUrl = null;
       iconDraftDirty = true;
       IconManager.attachFallback($("iconPreview"), iconDraft);
     } catch (err) {
@@ -463,6 +477,7 @@ async function init() {
     if (fetched) {
       iconDraft = await IconManager.blobToDataUrl(fetched.blob);
       iconDraftKind = fetched.kind;
+      iconDraftSourceUrl = fetched.sourceUrl || null;
       iconDraftDirty = true;
     }
     IconManager.attachFallback(

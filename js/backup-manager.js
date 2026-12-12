@@ -98,12 +98,24 @@ const BackupManager = {
         fail("فقط آدرس‌های HTTP و HTTPS مجاز هستند.");
       if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
       linkIds.add(link.id);
+      let iconSourceUrl = null;
+      if (typeof link.iconSourceUrl === "string") {
+        try {
+          const source = new URL(link.iconSourceUrl);
+          if (["http:", "https:"].includes(source.protocol))
+            iconSourceUrl = source.href;
+        } catch {}
+      }
       return {
         id: link.id,
         title: link.title.trim(),
         url: parsedUrl.href,
         groupId: link.groupId,
         order: link.order,
+        iconType: ["auto", "custom", "default"].includes(link.iconType)
+          ? link.iconType
+          : null,
+        iconSourceUrl,
       };
     });
     const theme = parsed.data.settings?.theme ?? "dark";
@@ -136,6 +148,10 @@ const BackupManager = {
           fail("حجم کل آیکون‌های فایل پشتیبان بیش از حد مجاز است.");
         cleanIcons[id] = { data: entry.data, kind: entry.kind || "auto" };
       }
+    }
+    for (const link of cleanLinks) {
+      if (!link.iconType)
+        link.iconType = cleanIcons[link.id]?.kind || "auto";
     }
     const cleanData = StorageService.normalize({
       links: cleanLinks,

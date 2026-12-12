@@ -182,22 +182,22 @@ const IconManager = {
     if (this.inflight.has(key)) return this.inflight.get(key);
     const task = (async () => {
       const declared = await this.fetchDeclaredFavicon(link.url);
-      const extensionDefault =
-        typeof chrome !== "undefined" && chrome.runtime?.getURL
-          ? chrome.runtime.getURL(this.defaultIcon())
-          : this.defaultIcon();
+      const preferred = this.isSafeSource(link.iconSourceUrl)
+        ? link.iconSourceUrl
+        : null;
       const candidates = [
+        preferred,
         declared,
         this.directFavicon(link.url),
         this.favicon(link.url),
-        extensionDefault,
       ].filter(Boolean);
       for (const candidate of [...new Set(candidates)]) {
         const blob = await this.fetchImage(candidate);
         if (blob)
           return {
             blob,
-            kind: candidate === extensionDefault ? "default" : "auto",
+            kind: "auto",
+            sourceUrl: candidate,
           };
       }
       return null;
@@ -232,8 +232,43 @@ const IconManager = {
   async blobToDataUrl(blob) {
     return StorageService.blobToDataUrl(blob);
   },
+  isSafeSource(value) {
+    try {
+      return ["http:", "https:"].includes(new URL(value).protocol);
+    } catch {
+      return false;
+    }
+  },
   async getForLink(link) {
     return (await StorageService.getIcon(link.id)) || this.defaultIcon();
+  },
+  async ensureForLink(link) {
+    if (!link?.id || !link.url || ["custom", "default"].includes(link.iconType))
+      return null;
+    const cached = await StorageService.getIconRecord(link.id);
+    if (cached) return null;
+    const state = await StorageService.getIconFetchState(link.id);
+    const sameTarget = state?.url === link.url;
+    const retryDelay = 6 * 60 * 60 * 1000;
+    if (
+      sameTarget &&
+      Number.isFinite(state.attemptedAt) &&
+      Date.now() - state.attemptedAt < retryDelay
+    )
+      return null;
+    await StorageService.setIconFetchState(link.id, {
+      url: link.url,
+      attemptedAt: Date.now(),
+    });
+    try {
+      const fetched = await this.fetchForLink(link);
+      if (!fetched) return null;
+      await StorageService.setIcon(link.id, fetched.blob, fetched.kind);
+      await StorageService.clearIconFetchState(link.id);
+      return fetched;
+    } catch (_) {
+      return null;
+    }
   },
 };
 

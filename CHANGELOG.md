@@ -8,6 +8,23 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.4.0] - 2026-12-12
+
+### Added
+- Synchronize automatic-icon type and discovered favicon source URLs as part of each shortcut record in Chrome Sync.
+- Acquire missing automatic icons lazily on each device, store downloaded images in that device's IndexedDB, and update synchronized source metadata when a source is discovered.
+- Persist per-link failed-fetch timestamps locally and retry after six hours instead of repeating network requests on every New Tab opening.
+- Keep shortcut rendering local-first: cached icons are displayed immediately and network acquisition runs only for missing automatic icons.
+
+### Changed
+- Stop fetching missing icons when opening the edit dialog; the dialog now uses the local cache and the bundled default icon.
+- Keep custom icon image files local to each device and preserve them through JSON backup/restore.
+- Upgrade the extension and package versions to 1.4.0.
+
+### Compatibility
+- Existing 1.3.x shortcut records without icon metadata remain valid and are treated as automatic icons when no local image exists.
+- Backup format versions 1 and 2 remain unchanged.
+
 ## [1.3.1] - 2026-12-11
 
 ### Fixed
