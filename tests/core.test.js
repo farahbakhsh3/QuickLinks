@@ -1250,3 +1250,21 @@ test("BackupManager preserves automatic icon source metadata and custom icon typ
   assert.equal(result.data.links[0].iconType, "auto");
   assert.equal(result.data.links[1].iconType, "custom");
 });
+
+
+test("Manifest pins the stable Chrome extension identity for all unpacked installations", () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
+  );
+  assert.equal(manifest.version, "1.6.0");
+  assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
+  const digest = require("node:crypto")
+    .createHash("sha256")
+    .update(Buffer.from(manifest.key, "base64"))
+    .digest();
+  const extensionId = [...digest.subarray(0, 16)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .replace(/[0-9a-f]/g, (digit) => String.fromCharCode(97 + Number.parseInt(digit, 16)));
+  assert.equal(extensionId, "hlemnomoachckgioealmjnlejpinebmb");
+});
