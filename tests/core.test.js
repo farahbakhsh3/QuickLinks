@@ -1225,3 +1225,31 @@ test("IconManager prefers a synchronized favicon source URL and returns it with 
   assert.equal(requested[0], "https://cdn.example.com/icon.png");
   assert.equal(result.sourceUrl, "https://cdn.example.com/icon.png");
 });
+
+
+test("BackupManager preserves automatic icon source metadata and custom icon type", () => {
+  const service = { normalize: (data) => data };
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: service,
+    URL,
+  });
+  const result = backup.validate({
+    format: "QuickLinksBackup",
+    version: 2,
+    data: {
+      links: [
+        { id: "auto", title: "Auto", url: "https://auto.example", groupId: "general", order: 1,
+          iconType: "auto", iconSourceUrl: "https://cdn.example/auto.png" },
+        { id: "custom", title: "Custom", url: "https://custom.example", groupId: "general", order: 2 },
+      ],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark" },
+    },
+    icons: {
+      custom: { data: "data:image/png;base64,YQ==", kind: "custom" },
+    },
+  });
+  assert.equal(result.data.links[0].iconSourceUrl, "https://cdn.example/auto.png");
+  assert.equal(result.data.links[0].iconType, "auto");
+  assert.equal(result.data.links[1].iconType, "custom");
+});
