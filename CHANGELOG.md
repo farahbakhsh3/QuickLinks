@@ -8,6 +8,19 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.6.0] - 2026-12-12
+
+### Added
+- Pin a stable Chrome Extension ID using a generated RSA public key in `manifest.json`, so unpacked installations on different devices share the same extension identity.
+- Document secure private-key handling and cross-device installation/migration steps.
+
+### Changed
+- Upgrade extension and package versions to 1.6.0.
+- Ignore local PEM private-key files so signing credentials are not accidentally committed.
+
+### Security
+- Keep the matching private key outside the public repository. The public manifest key is safe to publish; the private key must be retained securely for future CRX signing.
+
 ## [1.5.1] - 2026-12-12
 
 ### Changed
