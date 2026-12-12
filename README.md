@@ -104,7 +104,17 @@ The sync implementation splits shortcut records into multiple storage items to s
 QuickLinks/
 ├── assets/
 │   └── default-icons/
+├── data/
+│   └── calendar/
+│       ├── 1405.json
+│       ├── ATTRIBUTION.md
+│       └── LICENSE-MIT.txt
 ├── js/
+│   ├── calendar/
+│   │   ├── calendar-data-manager.js
+│   │   ├── calendar-widget.js
+│   │   ├── clock-manager.js
+│   │   └── jalali-date.js
 │   ├── backup-manager.js
 │   ├── drag-manager.js
 │   ├── group-manager.js
@@ -184,7 +194,7 @@ Favicon HTML and image resources are requested only when an automatic icon is mi
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
-- Future-year event coverage depends on publication by the upstream data source. Daily lunar dates are not shown unless a verified source field is available.
+- Future-year event coverage depends on publication by the upstream data source. Lunar dates are shown only when the monthly API marks them as officially confirmed; estimated dates are explicitly not labeled official.
 - Chrome storage quotas apply; this is not an unlimited bookmark database.
 
 ## License
