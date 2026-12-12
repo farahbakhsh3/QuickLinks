@@ -182,10 +182,6 @@ const IconManager = {
     if (this.inflight.has(key)) return this.inflight.get(key);
     const task = (async () => {
       const declared = await this.fetchDeclaredFavicon(link.url);
-      const extensionDefault =
-        typeof chrome !== "undefined" && chrome.runtime?.getURL
-          ? chrome.runtime.getURL(this.defaultIcon())
-          : this.defaultIcon();
       const preferred = this.isSafeSource(link.iconSourceUrl)
         ? link.iconSourceUrl
         : null;
@@ -194,15 +190,14 @@ const IconManager = {
         declared,
         this.directFavicon(link.url),
         this.favicon(link.url),
-        extensionDefault,
       ].filter(Boolean);
       for (const candidate of [...new Set(candidates)]) {
         const blob = await this.fetchImage(candidate);
         if (blob)
           return {
             blob,
-            kind: candidate === extensionDefault ? "default" : "auto",
-            sourceUrl: candidate === extensionDefault ? null : candidate,
+            kind: "auto",
+            sourceUrl: candidate,
           };
       }
       return null;
