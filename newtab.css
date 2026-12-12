@@ -540,3 +540,35 @@ select {
 @media(max-width:760px){.calendar-widget{grid-template-columns:1fr;gap:15px;padding:15px}.calendar-clock{border-inline-end:0;border-bottom:1px solid var(--line);padding:8px 5px 17px}.calendar-clock-time{font-size:38px}.calendar-day{min-height:34px}}
 
 .calendar-source-link{display:inline-block;margin-top:3px;color:var(--muted);font-size:9px;text-decoration:none}.calendar-source-link:hover{color:var(--accent);text-decoration:underline}
+
+/* Compact calendar layout: keep the clock and calendar in a narrow left column. */
+.calendar-widget {
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+  padding: 14px;
+}
+.calendar-clock {
+  grid-column: 1;
+  grid-row: 1;
+  border-inline-end: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 8px 14px;
+}
+.calendar-main {
+  grid-column: 1;
+  grid-row: 2;
+}
+.calendar-clock-time { font-size: 32px; }
+.calendar-clock-date { font-size: 12px; margin-top: 6px; }
+.calendar-weekdays, .calendar-days { gap: 2px; }
+.calendar-weekdays span { font-size: 10px; padding: 3px 0; }
+.calendar-day { min-height: 29px; font-size: 11px; }
+.calendar-selected-day { margin-top: 9px; padding: 9px 10px; min-height: 55px; }
+.calendar-monthbar { gap: 6px; margin-bottom: 9px; }
+@media (max-width: 760px) {
+  .calendar-widget { grid-template-columns: minmax(0, 1fr); }
+  .calendar-clock, .calendar-main { grid-column: 1; }
+  .calendar-clock { grid-row: 1; }
+  .calendar-main { grid-row: 2; }
+}
