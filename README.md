@@ -25,7 +25,7 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 - **Backup and restore:** Export and import dashboard data, including cached automatic and custom icon images, as JSON.
 - **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
 - **Sync:** Shortcut data, groups, settings, and automatic-icon source metadata are stored with `chrome.storage.sync`.
-- **Persian clock and calendar:** Live local time and Jalali date, with a compact Saturday-first Jalali monthly calendar, Persian numerals, day selection, official holidays, and event details.
+- **Persian clock and calendar:** Live local time and Jalali date, with a ultra-compact Jalali monthly calendar, Persian numerals, day selection, official holidays, and event details.
 - **Offline-first calendar data:** The bundled 1405 dataset remains available offline; supported annual data can be refreshed from FarsiUI and cached locally. Gregorian and Hijri date labels are not displayed.
 
 ## Requirements
