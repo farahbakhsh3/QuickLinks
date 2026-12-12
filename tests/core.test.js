@@ -725,7 +725,7 @@ test("Group filter UI uses an All Groups button and removes the top-bar group ma
   assert.equal(html.includes('id="addBtn"'), false);
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
   assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
-  assert.match(source, /activeGroup\\s*=\\s*button\\.dataset\\.group/);
+  assert.ok(source.includes("activeGroup = button.dataset.group"));
   assert.equal(source.includes("groupFilter"), false);
 });
 
