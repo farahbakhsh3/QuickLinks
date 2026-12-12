@@ -1,6 +1,21 @@
 const GroupManager = {
-  create(name) {
-    return { id: crypto.randomUUID(), name: name.trim() };
+  MAX_GROUPS: 7,
+  create(name, groups = []) {
+    const normalizedName = String(name || "").trim();
+    if (!normalizedName) throw new Error("نام گروه الزامی است.");
+    if (groups.filter((group) => group.id !== "general").length >= this.MAX_GROUPS)
+      throw new Error("حداکثر ۷ گروه قابل ایجاد است.");
+    if (groups.some((group) => group.name.toLowerCase() === normalizedName.toLowerCase()))
+      throw new Error("این گروه از قبل وجود دارد.");
+    return { id: crypto.randomUUID(), name: normalizedName };
+  },
+  rename(group, name, groups = []) {
+    if (!group || group.id === "general") throw new Error("نام گروه عمومی قابل تغییر نیست.");
+    const normalizedName = String(name || "").trim();
+    if (!normalizedName) throw new Error("نام گروه الزامی است.");
+    if (groups.some((item) => item.id !== group.id && item.name.toLowerCase() === normalizedName.toLowerCase()))
+      throw new Error("این نام گروه از قبل وجود دارد.");
+    return { ...group, name: normalizedName };
   },
   remove(data, groupId) {
     if (groupId === "general") throw new Error("گروه عمومی قابل حذف نیست.");
@@ -11,4 +26,3 @@ const GroupManager = {
     return data;
   },
 };
-

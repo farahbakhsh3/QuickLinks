@@ -88,6 +88,42 @@ test("GroupManager creates a group with a generated id", () => {
   assert.equal(group.name, "Work");
 });
 
+test("GroupManager enforces the seven custom-group limit", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" },
+    ...Array.from({ length: 7 }, (_, index) => ({ id: String(index), name: `Group ${index}` }))];
+  assert.equal(manager.MAX_GROUPS, 7);
+  assert.throws(() => manager.create("One more", groups), /۷ گروه/);
+  assert.equal(manager.create("Seventh", groups.slice(0, 7)).name, "Seventh");
+});
+
+test("GroupManager rejects empty and duplicate group names", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  assert.throws(() => manager.create("  ", groups), /نام گروه/);
+  assert.throws(() => manager.create("work", groups), /از قبل/);
+});
+
+test("GroupManager renames a custom group without changing its id", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  const renamed = manager.rename(groups[1], "  Projects  ", groups);
+  assert.deepEqual(JSON.parse(JSON.stringify(renamed)), { id: "work", name: "Projects" });
+  assert.throws(() => manager.rename(groups[1], "General", groups), /از قبل/);
+  assert.throws(() => manager.rename(groups[0], "Default", groups), /عمومی/);
+});
+
+test("Group filter controls provide inline actions and an add-group control", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  assert.match(source, /data-group-menu-toggle/);
+  assert.match(source, /data-rename-group/);
+  assert.match(source, /data-delete-group/);
+  assert.match(source, /id="addGroupBtn"/);
+  assert.match(source, /GroupManager\.MAX_GROUPS/);
+  assert.doesNotMatch(html, /manageGroupsBtn|groupDialog|groupForm/);
+});
+
 test("GroupManager moves links to General when a group is deleted", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const data = {
@@ -674,17 +710,22 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
-test("Group filter UI uses an All Groups button and keeps group management in the top bar", () => {
+test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
-  const manageIndex = html.indexOf('id="manageGroupsBtn"');
   assert.equal(html.includes('id="groupFilter"'), false);
-  assert.ok(topActionsStart >= 0 && manageIndex > topActionsStart);
+  assert.ok(topActionsStart >= 0);
+  assert.equal(html.includes('id="manageGroupsBtn"'), false);
+  assert.equal(html.includes('id="groupDialog"'), false);
+  assert.match(source, /data-group-menu-toggle/);
+  assert.match(source, /data-rename-group/);
+  assert.match(source, /data-delete-group/);
+  assert.match(source, /id="addGroupBtn"/);
   assert.equal(html.includes('id="addBtn"'), false);
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
   assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
-  assert.match(source, /activeGroup\s*=\s*b\.dataset\.group/);
+  assert.ok(source.includes("activeGroup = button.dataset.group"));
   assert.equal(source.includes("groupFilter"), false);
 });
 
@@ -1256,7 +1297,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "1.6.0");
+  assert.equal(manifest.version, "1.7.0");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")
