@@ -732,3 +732,96 @@ select {
     gap: 14px;
   }
 }
+
+
+/* Shared dashboard layout for compact, reusable widget cards. */
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  direction: ltr;
+}
+.widget-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  direction: rtl;
+}
+.widget-box {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--surface), var(--surface2));
+  box-shadow: none;
+  direction: rtl;
+}
+.clock-widget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.clock-widget .calendar-clock {
+  width: 100%;
+  padding: 2px 2px;
+  border: 0;
+}
+.clock-widget .calendar-clock-time {
+  font-size: 23px;
+  line-height: 1.25;
+}
+.clock-widget .calendar-clock-date {
+  margin-top: 2px;
+  font-size: 10px;
+}
+.dashboard-content .calendar-widget {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.calendar-widget .calendar-main {
+  width: 100%;
+}
+.links-panel {
+  padding: 12px;
+  direction: rtl;
+}
+.links-panel .toolbar {
+  margin: 0 0 10px;
+}
+.links-panel .search-wrap {
+  max-width: none;
+}
+.links-panel .groups-area {
+  margin: 0 0 12px;
+}
+.links-panel .links-area {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .dashboard-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .widget-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .dashboard-content .calendar-widget {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .widget-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
