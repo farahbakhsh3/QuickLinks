@@ -133,7 +133,7 @@ QuickLinks/
 
 QuickLinks bundles the 1405 Iranian calendar dataset so the calendar remains usable offline. Jalali date calculations use the browser's built-in ICU Persian calendar support; no date-conversion CDN is required.
 
-The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. The current upstream files do not provide a complete verified daily lunar-date field, so QuickLinks does not invent or label calculated lunar dates as official. Religious observances are shown on the dates supplied by the source calendar. Future years are shown without event markers until their data is published.
+The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. Official lunar dates are requested month-by-month from Persian-Calendar.com. Only records explicitly marked as non-estimated are displayed as official; estimated future dates are labeled as not yet officially confirmed. Lunar data is cached locally for 24 hours. Future years are shown without event markers until their data is published.
 
 Source and license details: [data/calendar/ATTRIBUTION.md](data/calendar/ATTRIBUTION.md).
 
