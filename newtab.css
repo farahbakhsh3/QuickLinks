@@ -583,7 +583,7 @@ select {
   max-width: 100%;
   min-height: 0;
   gap: 5px;
-  margin: 0 0 22px auto;
+  margin: 0 auto 22px 0;
   padding: 8px;
   border-radius: 12px;
   box-shadow: none;
