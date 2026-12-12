@@ -359,11 +359,6 @@ async function init() {
   );
   applyTheme();
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init();
-  $("todayLabel").textContent = new Intl.DateTimeFormat("fa-IR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
   $("themeBtn").onclick = async () => {
     const saved = await commitUpdate((data) => ({
       ...data,
