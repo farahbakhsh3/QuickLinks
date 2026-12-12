@@ -801,11 +801,8 @@ test("Favicon fallback integration is applied to shortcut cards and icon preview
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.ok(
-    source.includes(
-      'IconManager.attachFallback(card.querySelector(".link-icon"), icon);',
-    ),
-  );
+  assert.ok(source.includes("IconManager.attachFallback(iconImage, icon);"));
+  assert.ok(source.includes("IconManager.ensureForLink(link).then"));
   assert.match(source, /IconManager\.fetchForLink\(\{\s*id:\s*targetId,\s*url\s*\}\)/);
   assert.ok(
     !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
