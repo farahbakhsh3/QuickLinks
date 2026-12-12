@@ -181,3 +181,4 @@ QuickLinks is distributed under the GNU General Public License v3.0. See [LICENS
 Copyright (C) 2026 QuickLinks contributors.
 
 Unless required by applicable law or agreed to in writing, this program is distributed without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose.
+.
