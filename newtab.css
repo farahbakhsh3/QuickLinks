@@ -709,3 +709,26 @@ select {
     min-height: 23px;
   }
 }
+
+
+/* Keep the compact calendar in a right-hand rail beside the shortcut cards. */
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  direction: rtl;
+}
+.dashboard-content .calendar-widget {
+  width: 232px;
+  margin: 0;
+}
+.dashboard-content .links-area {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .dashboard-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
