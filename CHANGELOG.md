@@ -11,12 +11,14 @@ _No changes yet._
 ## [1.5.0] - 2026-12-12
 
 ### Added
-- Add a combined local clock and Jalali monthly calendar with Persian numerals, Gregorian date, Saturday-first layout, month navigation, day selection, official holidays, and event details.
+- Add a combined local clock and Jalali monthly calendar with Persian numerals, Saturday-first layout, month navigation, day selection, official holidays, and event details.
 - Bundle the 1405 calendar dataset for offline use and refresh annual holiday/event data from FarsiUI when available.
 - Cache validated annual calendar data locally and preserve valid bundled data when remote refresh is unavailable.
-- Retrieve daily Hijri dates from Persian-Calendar.com by month, display only non-estimated official dates, and cache monthly responses locally for 24 hours.
 
 ### Changed
+- Show only Jalali dates and Persian calendar numerals; remove Gregorian and Hijri date labels from the widget.
+- Place the clock above the calendar in a compact left-side column, preserving the adjacent dashboard space.
+- Stop requesting Hijri calendar data that is no longer displayed.
 - Upgrade extension and package versions to 1.5.0.
 
 ### Data attribution
