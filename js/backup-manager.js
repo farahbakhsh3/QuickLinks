@@ -98,14 +98,29 @@ const BackupManager = {
         fail("فقط آدرس‌های HTTP و HTTPS مجاز هستند.");
       if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
       linkIds.add(link.id);
+      let iconSourceUrl = null;
+      if (typeof link.iconSourceUrl === "string") {
+        try {
+          const source = new URL(link.iconSourceUrl);
+          if (["http:", "https:"].includes(source.protocol))
+            iconSourceUrl = source.href;
+        } catch {}
+      }
       return {
         id: link.id,
         title: link.title.trim(),
         url: parsedUrl.href,
         groupId: link.groupId,
         order: link.order,
+        iconType: ["auto", "custom", "default"].includes(link.iconType)
+          ? link.iconType
+          : null,
+        iconSourceUrl,
       };
     });
+    for (const link of cleanLinks) {
+      if (!link.iconType) link.iconType = "auto";
+    }
     const theme = parsed.data.settings?.theme ?? "dark";
     if (!["dark", "light"].includes(theme))
       fail("پوسته فایل پشتیبان معتبر نیست.");
