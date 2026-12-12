@@ -19,13 +19,14 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 - **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
 - **Icon choices:** Discover website favicons automatically or upload a custom image. Automatic icon images are cached locally and are not downloaded again while the cache exists.
 - **Groups:** Organize links and filter the dashboard by group.
-- **Search:** Search shortcut titles, URLs, and group names.
+- **Search:** Search shortcut titles, URLs, and group names from the central links panel.
+- **Dashboard layout:** Keep search, group filters, and shortcut cards together in one central panel; show the clock and calendar as separate compact widgets on the left.
 - **Drag and drop:** Change shortcut order.
 - **Themes:** Dark and light themes.
 - **Backup and restore:** Export and import dashboard data, including cached automatic and custom icon images, as JSON.
 - **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
 - **Sync:** Shortcut data, groups, settings, and automatic-icon source metadata are stored with `chrome.storage.sync`.
-- **Persian clock and calendar:** Live local time and a compact Jalali calendar in a right-hand column beside the shortcut grid, with Persian numerals, day selection, official holidays, and event details.
+- **Persian clock and calendar:** Live local time and a compact Jalali calendar in separate, reusable widget cards in a left-hand rail beside the central shortcut panel, with Persian numerals, day selection, official holidays, and event details.
 - **Offline-first calendar data:** The bundled 1405 dataset remains available offline; supported annual data can be refreshed from FarsiUI and cached locally. Gregorian and Hijri date labels are not displayed.
 
 ## Requirements
@@ -143,7 +144,7 @@ QuickLinks/
 
 QuickLinks bundles the 1405 Iranian calendar dataset so the calendar remains usable offline. Jalali date calculations use the browser's built-in ICU Persian calendar support; no date-conversion CDN is required.
 
-The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. Official lunar dates are requested month-by-month from Persian-Calendar.com. Only records explicitly marked as non-estimated are displayed as official; estimated future dates are labeled as not yet officially confirmed. Lunar data is cached locally for 24 hours. Future years are shown without event markers until their data is published.
+The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. Future years are shown without event markers until their data is published.
 
 Source and license details: [data/calendar/ATTRIBUTION.md](data/calendar/ATTRIBUTION.md).
 
@@ -194,7 +195,7 @@ Favicon HTML and image resources are requested only when an automatic icon is mi
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
-- Future-year event coverage depends on publication by the upstream data source. Lunar dates are shown only when the monthly API marks them as officially confirmed; estimated dates are explicitly not labeled official.
+- Future-year event coverage depends on publication by the upstream data source.
 - Chrome storage quotas apply; this is not an unlimited bookmark database.
 
 ## License
