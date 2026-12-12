@@ -17,7 +17,7 @@ _No changes yet._
 
 ### Changed
 - Show only Jalali dates and Persian calendar numerals; remove Gregorian and Hijri date labels from the widget.
-- Place the clock above the calendar in a very small, minimalist card, preserving the adjacent dashboard space.
+- Place the compact clock and calendar in a right-hand column beside the shortcut cards.
 - Stop requesting Hijri calendar data that is no longer displayed.
 - Upgrade extension and package versions to 1.5.0.
 
