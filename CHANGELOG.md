@@ -8,6 +8,20 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.5.0] - 2026-12-12
+
+### Added
+- Add a combined local clock and Jalali monthly calendar with Persian numerals, Gregorian date, Saturday-first layout, month navigation, day selection, official holidays, and event details.
+- Bundle the 1405 calendar dataset for offline use and refresh annual holiday/event data from FarsiUI when available.
+- Cache validated annual calendar data locally and preserve valid bundled data when remote refresh is unavailable.
+
+### Changed
+- Upgrade extension and package versions to 1.5.0.
+
+### Data attribution
+- Calendar data for 1405 is adapted from FarsiUI; see data/calendar/ATTRIBUTION.md and LICENSE-MIT.txt.
+
+
 ## [1.4.0] - 2026-12-12
 
 ### Added

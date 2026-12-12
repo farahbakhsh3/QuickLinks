@@ -25,6 +25,8 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 - **Backup and restore:** Export and import dashboard data, including cached automatic and custom icon images, as JSON.
 - **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
 - **Sync:** Shortcut data, groups, settings, and automatic-icon source metadata are stored with `chrome.storage.sync`.
+- **Persian clock and calendar:** Live local time, Jalali and Gregorian dates, a Saturday-first monthly calendar, day selection, official holidays, and event details.
+- **Offline-first calendar data:** The bundled 1405 dataset remains available offline; supported annual data can be refreshed from FarsiUI and cached locally.
 
 ## Requirements
 
@@ -127,6 +129,14 @@ QuickLinks/
 └── LICENSE
 ```
 
+## Persian calendar data
+
+QuickLinks bundles the 1405 Iranian calendar dataset so the calendar remains usable offline. Jalali date calculations use the browser's built-in ICU Persian calendar support; no date-conversion CDN is required.
+
+The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. The current upstream files do not provide a complete verified daily lunar-date field, so QuickLinks does not invent or label calculated lunar dates as official. Religious observances are shown on the dates supplied by the source calendar. Future years are shown without event markers until their data is published.
+
+Source and license details: [data/calendar/ATTRIBUTION.md](data/calendar/ATTRIBUTION.md).
+
 ## Automated tests
 
 The project uses Node.js's built-in test runner. No third-party test dependencies are required.
@@ -144,6 +154,8 @@ node --test tests/*.test.js
 The unit tests cover:
 
 - URL validation and shortcut creation.
+- Jalali/Gregorian conversion, month lengths, Saturday-first grids, and month navigation.
+- Calendar event dataset validation and offline/remote data fallback.
 - Shortcut reordering.
 - Group creation and deletion behavior.
 - Sync-storage save/load and chunking.
@@ -172,6 +184,7 @@ Favicon HTML and image resources are requested only when an automatic icon is mi
 - Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
 - The extension has not yet undergone full manual cross-device Chrome Sync testing.
 - The current interface is Persian (RTL).
+- Future-year event coverage depends on publication by the upstream data source. Daily lunar dates are not shown unless a verified source field is available.
 - Chrome storage quotas apply; this is not an unlimited bookmark database.
 
 ## License
