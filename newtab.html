@@ -50,27 +50,15 @@
 
 
 
-      <section class="toolbar">
-        <label class="search-wrap">
-          <span>⌕</span>
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="جستجو در لینک‌ها..."
-            autocomplete="off"
-          />
-          <kbd>جستجو</kbd>
-        </label>
-      </section>
-
-      <section id="groupsArea" class="groups-area"></section>
-
       <section class="dashboard-content">
-        <section id="calendarWidget" class="calendar-widget" aria-label="ساعت و تقویم">
-          <div class="calendar-clock">
-            <div class="calendar-clock-time" id="calendarClockTime" aria-label="ساعت محلی">--:--:--</div>
-            <div class="calendar-clock-date" id="calendarClockJalali"></div>
-          </div>
+        <aside class="widget-rail" aria-label="ابزارک‌ها">
+          <section class="widget-box clock-widget" aria-label="ساعت">
+            <div class="calendar-clock">
+              <div class="calendar-clock-time" id="calendarClockTime" aria-label="ساعت محلی">--:--:--</div>
+              <div class="calendar-clock-date" id="calendarClockJalali"></div>
+            </div>
+          </section>
+          <section id="calendarWidget" class="widget-box calendar-widget" aria-label="تقویم">
           <div class="calendar-main">
             <div class="calendar-monthbar">
               <button type="button" class="calendar-nav-btn" id="calendarPrevMonth" aria-label="ماه قبل">›</button>
@@ -83,8 +71,24 @@
             <div class="calendar-selected-day" id="calendarSelectedDay" aria-live="polite"></div>
             <div class="calendar-data-status" id="calendarDataStatus" role="status" aria-live="polite"></div>
           </div>
+          </section>
+        </aside>
+        <section class="links-panel widget-box" aria-label="لینک‌ها">
+          <section class="toolbar">
+            <label class="search-wrap">
+              <span>⌕</span>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="جستجو در لینک‌ها..."
+                autocomplete="off"
+              />
+              <kbd>جستجو</kbd>
+            </label>
+          </section>
+          <section id="groupsArea" class="groups-area"></section>
+          <section id="linksArea" class="links-area"></section>
         </section>
-        <section id="linksArea" class="links-area"></section>
       </section>
 
       <footer class="footer">
