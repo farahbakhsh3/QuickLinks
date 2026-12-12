@@ -91,10 +91,10 @@ test("GroupManager creates a group with a generated id", () => {
 test("GroupManager enforces the seven custom-group limit", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const groups = [{ id: "general", name: "General" },
-    ...Array.from({ length: 6 }, (_, index) => ({ id: String(index), name: `Group ${index}` }))];
+    ...Array.from({ length: 7 }, (_, index) => ({ id: String(index), name: `Group ${index}` }))];
   assert.equal(manager.MAX_GROUPS, 7);
   assert.throws(() => manager.create("One more", groups), /۷ گروه/);
-  assert.equal(manager.create("Seventh", groups.slice(0, 6),).name, "Seventh");
+  assert.equal(manager.create("Seventh", groups.slice(0, 7)).name, "Seventh");
 });
 
 test("GroupManager rejects empty and duplicate group names", () => {
