@@ -8,6 +8,14 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.5.1] - 2026-12-12
+
+### Changed
+- Move the clock and Jalali calendar into separate compact widget cards in a left-hand rail.
+- Group search, group filters, and shortcut cards inside one central links panel.
+- Add reusable shared styling for dashboard widget cards.
+- Upgrade extension and package versions to 1.5.1.
+
 ## [1.5.0] - 2026-12-12
 
 ### Added
