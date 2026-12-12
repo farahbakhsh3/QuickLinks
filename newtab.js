@@ -10,7 +10,7 @@ let transactions;
 let titleFetchSequence = 0;
 let iconPreviewSequence = 0;
 const $ = (id) => document.getElementById(id);
-const dialogs = ["linkDialog", "groupDialog", "backupDialog"];
+const dialogs = ["linkDialog", "backupDialog"];
 
 function toast(message) {
   alert(message);
@@ -40,23 +40,97 @@ function groupName(id) {
   return appData.groups.find((g) => g.id === id)?.name || "عمومی";
 }
 function renderFilters() {
-  const allGroupsButton = `<button class="group-chip ${activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
+  const allGroupsButton = `<button type="button" class="group-chip ${activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
   const groupButtons = appData.groups
-    .map(
-      (g) =>
-        `<button class="group-chip ${activeGroup === g.id ? "active" : ""}" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`,
-    )
+    .map((group) => {
+      const filterButton = `<button type="button" class="group-chip ${activeGroup === group.id ? "active" : ""}" data-group="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button>`;
+      if (group.id === "general") return filterButton;
+      return `<div class="group-chip-wrap">
+        ${filterButton}
+        <button type="button" class="group-more-btn" data-group-menu-toggle="${escapeHtml(group.id)}" aria-label="مدیریت گروه ${escapeHtml(group.name)}" aria-haspopup="true" aria-expanded="false" title="عملیات گروه">...</button>
+        <div class="group-actions-menu" data-group-menu="${escapeHtml(group.id)}" hidden>
+          <button type="button" data-rename-group="${escapeHtml(group.id)}">تغییر نام</button>
+          <button type="button" class="danger" data-delete-group="${escapeHtml(group.id)}">حذف گروه</button>
+        </div>
+      </div>`;
+    })
     .join("");
-  $("groupsArea").innerHTML = allGroupsButton + groupButtons;
-  $("groupsArea")
-    .querySelectorAll("[data-group]")
-    .forEach(
-      (b) =>
-        (b.onclick = () => {
-          activeGroup = b.dataset.group;
-          render();
-        }),
-    );
+  const canCreateGroup = appData.groups.filter((group) => group.id !== "general").length < GroupManager.MAX_GROUPS;
+  const addButton = `<button type="button" class="add-group-btn" id="addGroupBtn" title="${canCreateGroup ? "ایجاد گروه جدید" : "حداکثر ۷ گروه قابل ایجاد است"}" aria-label="ایجاد گروه جدید" ${canCreateGroup ? "" : "disabled"}>+</button>`;
+  $("groupsArea").innerHTML = allGroupsButton + groupButtons + addButton;
+
+  $("groupsArea").querySelectorAll("[data-group]").forEach((button) => {
+    button.onclick = () => {
+      activeGroup = button.dataset.group;
+      render();
+    };
+  });
+  $("groupsArea").querySelectorAll("[data-group-menu-toggle]").forEach((button) => {
+    button.onclick = (event) => {
+      event.stopPropagation();
+      const groupId = button.dataset.groupMenuToggle;
+      const menu = $("groupsArea").querySelector(`[data-group-menu="${CSS.escape(groupId)}"]`);
+      const shouldOpen = menu.hidden;
+      closeGroupMenus();
+      menu.hidden = !shouldOpen;
+      button.setAttribute("aria-expanded", String(shouldOpen));
+    };
+  });
+  $("groupsArea").querySelectorAll("[data-rename-group]").forEach((button) => {
+    button.onclick = () => renameGroup(button.dataset.renameGroup);
+  });
+  $("groupsArea").querySelectorAll("[data-delete-group]").forEach((button) => {
+    button.onclick = () => deleteGroup(button.dataset.deleteGroup);
+  });
+  $("addGroupBtn").onclick = createGroup;
+}
+function closeGroupMenus() {
+  $("groupsArea").querySelectorAll("[data-group-menu]").forEach((menu) => {
+    menu.hidden = true;
+  });
+  $("groupsArea").querySelectorAll("[data-group-menu-toggle]").forEach((button) => {
+    button.setAttribute("aria-expanded", "false");
+  });
+}
+async function createGroup() {
+  const name = prompt("نام گروه جدید را وارد کنید:");
+  if (name === null) return;
+  try {
+    const group = GroupManager.create(name, appData.groups);
+    const saved = await commitUpdate((data) => ({
+      ...data,
+      groups: [...data.groups, group],
+    }));
+    if (saved) render();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+async function renameGroup(groupId) {
+  const group = appData.groups.find((item) => item.id === groupId);
+  if (!group || groupId === "general") return;
+  const name = prompt("نام جدید گروه را وارد کنید:", group.name);
+  if (name === null) return;
+  try {
+    const saved = await commitUpdate((data) => ({
+      ...data,
+      groups: data.groups.map((item) =>
+        item.id === groupId ? GroupManager.rename(item, name, data.groups) : item,
+      ),
+    }));
+    if (saved) render();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+async function deleteGroup(groupId) {
+  const group = appData.groups.find((item) => item.id === groupId);
+  if (!group || groupId === "general") return;
+  if (!confirm(`گروه «${group.name}» حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.`)) return;
+  const saved = await commitUpdate((data) => GroupManager.remove(data, groupId));
+  if (!saved) return;
+  if (activeGroup === groupId) activeGroup = "all";
+  render();
 }
 async function renderLinks() {
   const renderId = ++renderSequence;
@@ -321,33 +395,6 @@ async function saveLink(e) {
   $("linkDialog").close();
   render();
 }
-function renderGroupList() {
-  $("groupList").innerHTML = appData.groups
-    .map(
-      (g) =>
-        `<div class="group-row"><span>${escapeHtml(g.name)} ${g.id === "general" ? "(پیش‌فرض)" : ""}</span>${g.id === "general" ? "" : `<button class="delete-group" data-delete-group="${g.id}">حذف</button>`}</div>`,
-    )
-    .join("");
-  $("groupList")
-    .querySelectorAll("[data-delete-group]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          if (
-            !confirm("گروه حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.")
-          )
-            return;
-          const groupId = b.dataset.deleteGroup;
-          const saved = await commitUpdate((data) =>
-            GroupManager.remove(data, groupId),
-          );
-          if (!saved) return;
-          if (activeGroup === groupId) activeGroup = "all";
-          renderGroupList();
-          render();
-        }),
-    );
-}
 async function init() {
   appData = await StorageService.load();
   transactions = DataTransaction.create(
@@ -358,6 +405,7 @@ async function init() {
     },
   );
   applyTheme();
+  document.addEventListener("click", closeGroupMenus);
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init();
   $("themeBtn").onclick = async () => {
     const saved = await commitUpdate((data) => ({
@@ -423,30 +471,6 @@ async function init() {
     );
     if (!saved) return;
     $("linkDialog").close();
-    render();
-  };
-  $("manageGroupsBtn").onclick = () => {
-    renderGroupList();
-    $("groupDialog").showModal();
-  };
-  $("groupForm").onsubmit = async (e) => {
-    e.preventDefault();
-    const name = $("newGroupName").value.trim();
-    if (!name) return;
-    if (
-      appData.groups.some((g) => g.name.toLowerCase() === name.toLowerCase())
-    ) {
-      toast("این گروه از قبل وجود دارد.");
-      return;
-    }
-    const group = GroupManager.create(name);
-    const saved = await commitUpdate((data) => ({
-      ...data,
-      groups: [...data.groups, group],
-    }));
-    if (!saved) return;
-    $("newGroupName").value = "";
-    renderGroupList();
     render();
   };
   $("iconFile").onchange = async (e) => {
