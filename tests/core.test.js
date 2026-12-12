@@ -88,6 +88,42 @@ test("GroupManager creates a group with a generated id", () => {
   assert.equal(group.name, "Work");
 });
 
+test("GroupManager enforces the seven custom-group limit", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" },
+    ...Array.from({ length: 6 }, (_, index) => ({ id: String(index), name: `Group ${index}` }))];
+  assert.equal(manager.MAX_GROUPS, 7);
+  assert.throws(() => manager.create("One more", groups), /۷ گروه/);
+  assert.equal(manager.create("Seventh", groups.slice(0, 6),).name, "Seventh");
+});
+
+test("GroupManager rejects empty and duplicate group names", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  assert.throws(() => manager.create("  ", groups), /نام گروه/);
+  assert.throws(() => manager.create("work", groups), /از قبل/);
+});
+
+test("GroupManager renames a custom group without changing its id", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  const renamed = manager.rename(groups[1], "  Projects  ", groups);
+  assert.deepEqual(renamed, { id: "work", name: "Projects" });
+  assert.throws(() => manager.rename(groups[1], "General", groups), /از قبل/);
+  assert.throws(() => manager.rename(groups[0], "Default", groups), /عمومی/);
+});
+
+test("Group filter controls provide inline actions and an add-group control", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  assert.match(source, /data-group-menu-toggle/);
+  assert.match(source, /data-rename-group/);
+  assert.match(source, /data-delete-group/);
+  assert.match(source, /id="addGroupBtn"/);
+  assert.match(source, /GroupManager\.MAX_GROUPS/);
+  assert.doesNotMatch(html, /manageGroupsBtn|groupDialog|groupForm/);
+});
+
 test("GroupManager moves links to General when a group is deleted", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const data = {
