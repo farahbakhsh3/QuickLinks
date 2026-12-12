@@ -8,6 +8,17 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 _No changes yet._
 
+## [1.7.0] - 2026-12-12
+
+### Added
+- Add an inline three-dot menu to each custom group for rename and delete actions.
+- Add a plus button after the group filters to create a group, with a maximum of seven custom groups.
+- Enforce the group limit and validate empty or duplicate names in GroupManager.
+
+### Changed
+- Remove the separate Manage Groups button and its management dialog; group operations are now available beside each group filter.
+- Upgrade extension and package versions to 1.7.0.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added
