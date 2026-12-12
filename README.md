@@ -4,7 +4,7 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.6.0.
+> **Version:** 1.7.0.
 >
 > Version 1.4.0 synchronizes automatic favicon source metadata and lazily downloads missing icons once per device. Cached images are reused locally; failed attempts are throttled for six hours.
 >
@@ -18,7 +18,7 @@ QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add
 - **Shortcut management:** Add, edit, and delete links. A dedicated dashed **＋ Add new link** tile appears after the visible shortcuts.
 - **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
 - **Icon choices:** Discover website favicons automatically or upload a custom image. Automatic icon images are cached locally and are not downloaded again while the cache exists.
-- **Groups:** Organize links and filter the dashboard by group.
+- **Groups:** Organize and filter links with inline group controls. Use each custom group's three-dot menu to rename or delete it, and the `+` button to add groups (maximum seven custom groups; the General group is not counted).
 - **Search:** Search shortcut titles, URLs, and group names from the central links panel.
 - **Dashboard layout:** Keep search, group filters, and shortcut cards together in one central panel; show the clock and calendar as separate compact widgets on the left.
 - **Drag and drop:** Change shortcut order.
@@ -94,7 +94,7 @@ Use the small menu on a shortcut card to edit or delete it. Opening the edit dia
 
 ### Groups
 
-Use the group filter buttons to view **All groups** or a specific group. Select **Manage groups** in the top bar to add or remove groups. The default **General** group cannot be deleted. When another group is deleted, its shortcuts are moved to General.
+Use the group filter buttons to view **All groups** or a specific group. Each custom group has a three-dot menu for renaming or deleting it. Use the `+` button after the group filters to create a group. Up to seven custom groups can be created; **General** is a built-in group and does not count toward this limit. The General group cannot be renamed or deleted. When another group is deleted, its shortcuts are moved to General.
 
 ### Reorder shortcuts
 
