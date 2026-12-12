@@ -1158,16 +1158,70 @@ test("Add-link tile is appended after visible links and is clearly identifiable"
   assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appData\.groups\.some/);
 });
 
-test("Opening an uncached shortcut for editing acquires and stores its icon once", () => {
+test("Opening an uncached shortcut for editing uses the local default without fetching", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.match(source, /if\s*\(\s*!iconRecord\s*\)\s*\{/);
-  assert.ok(
-    /const\s+fetched\s*=\s*await\s+IconManager\.fetchForLink\(link\)/.test(source),
-  );
-  assert.ok(
-    source.includes(
-      /await\s+StorageService\.setIcon\(id,\s*fetched\.blob,\s*fetched\.kind\)/.test(source),
-    ),
-  );
-  assert.match(source, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
+  const editStart = source.indexOf("async function openEdit(id)");
+  const editEnd = source.indexOf("function fillGroupSelect", editStart);
+  const editSource = source.slice(editStart, editEnd);
+  assert.ok(editStart >= 0 && editEnd > editStart);
+  assert.match(editSource, /StorageService\.getIconRecord\(id\)/);
+  assert.doesNotMatch(editSource, /IconManager\.fetchForLink/);
+  assert.match(editSource, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
+});
+
+test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
+  let now = 1000000, attempts = 0;
+  const states = new Map();
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    Date: { now: () => now },
+    StorageService: {
+      async getIconRecord() { return null; },
+      async getIconFetchState(id) { return states.get(id) || null; },
+      async setIconFetchState(id, state) { states.set(id, state); },
+      async clearIconFetchState(id) { states.delete(id); },
+      async setIcon() {},
+    },
+  });
+  manager.fetchForLink = async () => { attempts++; return null; };
+  const link = { id: "retry", url: "https://example.com", iconType: "auto" };
+  await manager.ensureForLink(link);
+  await manager.ensureForLink(link);
+  assert.equal(attempts, 1);
+  now += 6 * 60 * 60 * 1000;
+  await manager.ensureForLink(link);
+  assert.equal(attempts, 2);
+});
+
+test("IconManager skips remote acquisition for custom and default icon types", async () => {
+  let attempts = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: {
+      async getIconRecord() { return null; },
+      async getIconFetchState() { return null; },
+      async setIconFetchState() {},
+      async clearIconFetchState() {},
+    },
+  });
+  manager.fetchForLink = async () => { attempts++; return null; };
+  await manager.ensureForLink({ id: "custom", url: "https://example.com", iconType: "custom" });
+  await manager.ensureForLink({ id: "default", url: "https://example.com", iconType: "default" });
+  assert.equal(attempts, 0);
+});
+
+test("IconManager prefers a synchronized favicon source URL and returns it with the downloaded image", async () => {
+  const requested = [];
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: { async getIcon() { return null; } },
+    fetch: async (url) => {
+      requested.push(url);
+      return { ok: true, headers: { get: () => "image/png" },
+        blob: async () => new Blob([new Uint8Array([1])], { type: "image/png" }) };
+    },
+    AbortController, setTimeout, clearTimeout, URL,
+  });
+  manager.fetchDeclaredFavicon = async () => "https://example.com/discovered.png";
+  const result = await manager.fetchForLink({ url: "https://example.com",
+    iconSourceUrl: "https://cdn.example.com/icon.png" });
+  assert.equal(requested[0], "https://cdn.example.com/icon.png");
+  assert.equal(result.sourceUrl, "https://cdn.example.com/icon.png");
 });
