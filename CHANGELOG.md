@@ -6,7 +6,9 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
-_No changes yet._
+### Improved
+- Show a loading indicator while the new-link form retrieves website title and favicon metadata.
+- Treat incomplete metadata retrieval as a failure, keep the title empty, and use the bundled default icon without retrying during save.
 
 ## [1.7.0] - 2026-12-12
 
