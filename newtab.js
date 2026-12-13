@@ -322,7 +322,7 @@ async function fetchSiteMetadata() {
     return;
   }
 
-  if (shouldFetchTitle) {
+  if (shouldFetchTitle && title.dataset.userEdited !== "true") {
     title.value = fetchedTitle;
     title.dataset.autoTitle = "true";
     title.dataset.userEdited = "false";
