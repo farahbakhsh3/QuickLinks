@@ -710,6 +710,23 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
+test("New-link metadata loading waits for title and icon and falls back on partial failure", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
+  assert.match(source, /async function fetchSiteMetadata\(\)/);
+  assert.match(source, /Promise\.allSettled\(\[\s*titleRequest,\s*iconRequest/);
+  assert.match(source, /"loading"/);
+  assert.match(source, /"error"/);
+  assert.match(source, /title\.value = ""/);
+  assert.match(source, /IconManager\.defaultIcon\(\)/);
+  assert.match(source, /iconDraftKind = "default"/);
+  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(css, /\.title-fetch-status\.loading::before/);
+  assert.match(css, /@keyframes title-fetch-spin/);
+  assert.match(html, /id="titleFetchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+});
+
 test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
