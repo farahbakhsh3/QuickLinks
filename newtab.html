@@ -16,6 +16,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button id="weatherBtn" class="icon-btn" title="تنظیمات آب‌وهوا" aria-label="تنظیمات آب‌وهوا">☁</button>
           <button
             id="themeBtn"
             class="icon-btn"
@@ -68,6 +69,17 @@
             <div class="calendar-selected-day" id="calendarSelectedDay" aria-live="polite"></div>
             <div class="calendar-data-status" id="calendarDataStatus" role="status" aria-live="polite"></div>
           </div>
+          </section>
+          <section id="weatherWidget" class="widget-box weather-widget" aria-label="آب‌وهوا">
+            <div class="weather-header">
+              <div class="weather-heading"><strong>آب‌وهوا</strong><span id="weatherCityName">شهر انتخاب نشده</span></div>
+              <div class="weather-actions">
+                <button type="button" id="weatherRefreshBtn" class="weather-icon-btn" title="به‌روزرسانی" aria-label="به‌روزرسانی آب‌وهوا">↻</button>
+                <button type="button" id="weatherSettingsBtn" class="weather-icon-btn" title="تنظیمات" aria-label="تنظیمات آب‌وهوا">⚙</button>
+              </div>
+            </div>
+            <div id="weatherContent" class="weather-content" aria-live="polite"></div>
+            <div id="weatherStatus" class="weather-status" role="status" aria-live="polite"></div>
           </section>
         </aside>
         <section class="links-panel widget-box" aria-label="لینک‌ها">
@@ -194,6 +206,25 @@
       </div>
     </dialog>
 
+    <dialog id="weatherSettingsDialog" class="dialog weather-dialog">
+      <div class="dialog-head"><div><p class="eyebrow">شخصی‌سازی ابزارک</p><h2>تنظیمات آب‌وهوا</h2></div>
+        <button type="button" class="close-btn" data-close="weatherSettingsDialog" aria-label="بستن">×</button></div>
+      <label class="weather-setting-toggle"><input id="weatherEnabled" type="checkbox" /> نمایش ویجت آب‌وهوا</label>
+      <label class="weather-setting-label" for="weatherCitySearch">جستجوی شهر</label>
+      <div class="weather-city-search"><input id="weatherCitySearch" type="search" maxlength="100" placeholder="نام شهر، مثلاً Kassel" autocomplete="off" />
+        <button type="button" id="weatherSearchBtn" class="secondary-btn">جستجو</button></div>
+      <div id="weatherLocationResults" class="weather-location-results" role="listbox" aria-label="نتایج شهرها"></div>
+      <p id="weatherSelectedLocation" class="weather-selected-location">هنوز شهری انتخاب نشده است.</p>
+      <div class="weather-unit-grid">
+        <label class="weather-setting-label" for="weatherTemperatureUnit">واحد دما
+          <select id="weatherTemperatureUnit"><option value="celsius">سانتی‌گراد (°C)</option><option value="fahrenheit">فارنهایت (°F)</option></select></label>
+        <label class="weather-setting-label" for="weatherWindUnit">واحد سرعت باد
+          <select id="weatherWindUnit"><option value="kmh">کیلومتر بر ساعت</option><option value="ms">متر بر ثانیه</option><option value="mph">مایل بر ساعت</option><option value="kn">گره</option></select></label>
+      </div>
+      <div id="weatherSettingsStatus" class="weather-settings-status" role="status" aria-live="polite"></div>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="weatherSettingsDialog">انصراف</button>
+        <button type="button" id="weatherSaveBtn" class="primary-btn">ذخیره تنظیمات</button></div>
+    </dialog>
     <script src="js/storage.js"></script>
     <script src="js/data-transaction.js"></script>
     <script src="js/icon-manager.js"></script>
@@ -206,6 +237,9 @@
     <script src="js/calendar/clock-manager.js"></script>
     <script src="js/calendar/calendar-data-manager.js"></script>
     <script src="js/calendar/calendar-widget.js"></script>
+    <script src="js/weather/weather-api.js"></script>
+    <script src="js/weather/weather-cache.js"></script>
+    <script src="js/weather/weather-widget.js"></script>
     <script src="newtab.js"></script>
   </body>
 </html>

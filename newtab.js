@@ -484,6 +484,15 @@ async function init() {
   applyTheme();
   document.addEventListener("click", closeGroupMenus);
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init();
+  if (typeof WeatherWidget !== "undefined") WeatherWidget.init({
+    getSettings: () => appData.settings.weather,
+    saveSettings: async (weather) => {
+      const saved = await commitUpdate((data) => ({
+        ...data, settings: { ...data.settings, weather },
+      }));
+      return Boolean(saved);
+    },
+  });
   $("themeBtn").onclick = async () => {
     const saved = await commitUpdate((data) => ({
       ...data,

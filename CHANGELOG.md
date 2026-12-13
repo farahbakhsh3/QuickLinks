@@ -1,12 +1,31 @@
 # Changelog
 
-All notable changes to QuickLinks from the first stable release through version 1.7.1 are documented here.
+All notable changes to QuickLinks from the first stable release through version 1.8.0 are documented here.
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
 _No changes recorded._
+
+## [1.8.0] - 2026-12-14
+
+### Added
+- Add a compact weather widget to the existing dashboard side rail without changing the central shortcut panel.
+- Show current conditions, apparent temperature, humidity, precipitation probability, wind speed, and a compact hourly forecast.
+- Add an expandable five-day forecast.
+- Allow users to search for and select a city manually, enable or disable the widget, and configure temperature and wind-speed units.
+- Persist weather preferences and the selected city in Chrome Sync settings; keep forecast cache local to each device.
+- Add request timeouts, stale-cache fallback, manual refresh, and safe handling for unavailable or invalid weather data.
+- Retrieve weather and geocoding data from Open-Meteo without embedding an API key or requesting browser geolocation.
+- Add weather API, cache, settings-normalization, and UI integration regression tests.
+
+### Changed
+- Upgrade the extension and package versions to 1.8.0.
+- Update README feature, configuration, privacy, and version-history documentation.
+
+### Validation
+- GitHub Actions validation is triggered by commits to this branch.
 
 ## [1.7.1] - 2026-12-13
 

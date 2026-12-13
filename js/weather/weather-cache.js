@@ -1,0 +1,1 @@
+(function(global){"use strict";const KEY="quicklinks_weather_cache";global.WeatherCache={async load(){try{const r=await chrome.storage.local.get(KEY);return r[KEY]||null;}catch{return null;}},async save(record){try{await chrome.storage.local.set({[KEY]:record});return true;}catch{return false;}},async clear(){try{await chrome.storage.local.remove(KEY);}catch{}}};})(globalThis);

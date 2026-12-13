@@ -159,7 +159,7 @@ const BackupManager = {
         id: group.id,
         name: group.name.trim(),
       })),
-      settings: { theme },
+      settings: { theme, weather: parsed.data.settings?.weather },
     });
     return { data: cleanData, icons: cleanIcons };
   },
