@@ -6,9 +6,22 @@ This project follows a simple versioning convention. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
-### Improved
+_No changes yet._
+
+## [1.7.1] - 2026-12-13
+
+### Added
+- Disable **Save link** while the website title and favicon are being retrieved.
+- Show a hover explanation while saving is temporarily unavailable.
+
+### Fixed
+- Re-enable saving after both metadata requests finish, whether they succeed or fail.
+- Prevent stale metadata requests from changing the save-button state after the URL or dialog changes.
+- Keep the title empty and use the bundled default icon when metadata retrieval fails; do not repeat the failed icon request during save.
+
+### Changed
 - Show a loading indicator while the new-link form retrieves website title and favicon metadata.
-- Treat incomplete metadata retrieval as a failure, keep the title empty, and use the bundled default icon without retrying during save.
+- Upgrade extension and package versions to 1.7.1.
 
 ## [1.7.0] - 2026-12-12
 
