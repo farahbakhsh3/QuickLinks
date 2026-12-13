@@ -4,7 +4,8 @@ A lightweight, customizable Chrome New Tab dashboard for managing website shortc
 
 QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
 
-> **Version:** 1.7.0.
+> **Version:** 1.7.1.
+> Version 1.7.1 keeps **Save link** disabled while the website title and favicon are loading. Hover over the disabled button to see why; saving becomes available after retrieval succeeds or fails.
 >
 > Version 1.4.0 synchronizes automatic favicon source metadata and lazily downloads missing icons once per device. Cached images are reused locally; failed attempts are throttled for six hours.
 >
@@ -47,14 +48,14 @@ The matching private key is **not stored in this repository**. Keep the separate
 
 ### Install on another device
 
-1. Update the existing QuickLinks installation to this 1.6.0 source, or remove the old unpacked installation after exporting its data.
+1. Update the existing QuickLinks installation to this 1.7.1 source, or remove the old unpacked installation after exporting its data.
 2. Download or clone this repository at the same release/branch.
 3. Open `chrome://extensions` and enable **Developer mode**.
 4. Select **Load unpacked** and choose the directory containing this `manifest.json`.
 5. Confirm that Chrome shows Extension ID `hlemnomoachckgioealmjnlejpinebmb` on every device.
 6. Ensure Chrome Sync and extension sync are enabled in the signed-in Chrome profile.
 
-**Important data migration:** Chrome treats the previous, differently identified unpacked installations as separate extensions. Their existing Sync records do not automatically move into the new fixed-ID extension. Export a JSON backup from the old installation and import it into the 1.6.0 installation. If both devices contain different link sets, export both before migration and reconcile/import them deliberately; importing a backup replaces the currently synchronized dashboard data.
+**Important data migration:** Chrome treats the previous, differently identified unpacked installations as separate extensions. Their existing Sync records do not automatically move into the new fixed-ID extension. Export a JSON backup from the old installation and import it into the 1.7.1 installation. If both devices contain different link sets, export both before migration and reconcile/import them deliberately; importing a backup replaces the currently synchronized dashboard data.
 
 ## Installation (unpacked extension)
 
@@ -85,10 +86,10 @@ Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name.
 1. Select the dashed **＋ Add new link** tile at the end of the shortcut grid.
 2. Enter a website address. If it does not begin with `http://` or `https://`, QuickLinks automatically adds `https://` when you leave the field.
 3. If a specific group filter is active, that group is preselected. With **All groups** active, choose a group explicitly; the group field starts empty.
-4. After entering a valid address, QuickLinks asynchronously attempts to load the favicon for the form preview. When you leave the URL field, it also attempts to retrieve the website title; no separate per-site permission prompt is used.
-5. The request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually.
-6. Edit the retrieved title if needed. The title remains editable.
-7. Confirm the group, keep the automatic favicon or upload a custom image, then save the shortcut.
+4. After entering a valid address, leave the URL field. QuickLinks then retrieves the website title and favicon in parallel; no separate per-site permission prompt is used.
+5. While either metadata request is pending, **Save link** is disabled. Hover over it to see the waiting explanation. The button is re-enabled after both requests finish, including when one or both requests fail.
+6. The title request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually; a failed favicon request keeps the default icon.
+7. Edit the retrieved title if needed, confirm the group, keep the automatic favicon or upload a custom image, then save the shortcut.
 
 Use the small menu on a shortcut card to edit or delete it. Opening the edit dialog does not trigger a network request for an uncached icon.
 
