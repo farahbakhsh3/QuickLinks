@@ -1,61 +1,115 @@
 # QuickLinks
 
-A lightweight, customizable Chrome New Tab dashboard for managing website shortcuts.
+**QuickLinks** is a lightweight Chrome extension that replaces the default New Tab page with a customizable, Persian (RTL) dashboard for website shortcuts, groups, search, themes, a live clock, and a Jalali calendar.
 
-QuickLinks replaces Chrome's default New Tab page with a personal dashboard. Add website shortcuts, organize them into groups, search them, reorder them with drag and drop, and choose each shortcut's icon.
+The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Version:** 1.7.1.
-> Version 1.7.1 keeps **Save link** disabled while the website title and favicon are loading. Hover over the disabled button to see why; saving becomes available after retrieval succeeds or fails.
+> **Current code version: 1.7.1**
 >
-> Version 1.4.0 synchronizes automatic favicon source metadata and lazily downloads missing icons once per device. Cached images are reused locally; failed attempts are throttled for six hours.
->
-> Version 1.3.1 fixes the add-link icon preview and automatically adds `https://` to addresses without an HTTP(S) scheme.
->
-> Version 1.3.0 adds an explicit **＋ Add new link** tile at the end of the shortcut grid. When a specific group is active, the new-link form preselects that group. With **All groups** active, the group field starts empty and requires an explicit choice.
+> Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
+
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation-unpacked-extension)
+- [Stable extension identity](#stable-extension-identity)
+- [Usage](#usage)
+- [Website title and favicon retrieval](#website-title-and-favicon-retrieval)
+- [Groups and shortcut organization](#groups-and-shortcut-organization)
+- [Dashboard clock and Jalali calendar](#dashboard-clock-and-jalali-calendar)
+- [Storage, synchronization, and backups](#storage-synchronization-and-backups)
+- [Permissions and privacy](#permissions-and-privacy)
+- [Project structure](#project-structure)
+- [Development and tests](#development-and-tests)
+- [Known limitations](#known-limitations)
+- [Version history](#version-history)
+- [License](#license)
 
 ## Features
 
-- **New Tab dashboard:** Opens whenever a new Chrome tab is created.
-- **Shortcut management:** Add, edit, and delete links. A dedicated dashed **＋ Add new link** tile appears after the visible shortcuts.
-- **Automatic website titles:** Fetch a page title automatically when leaving the URL field; the title remains editable.
-- **Icon choices:** Discover website favicons automatically or upload a custom image. Automatic icon images are cached locally and are not downloaded again while the cache exists.
-- **Groups:** Organize and filter links with inline group controls. Use each custom group's three-dot menu to rename or delete it, and the `+` button to add groups (maximum seven custom groups; the General group is not counted).
-- **Search:** Search shortcut titles, URLs, and group names from the central links panel.
-- **Dashboard layout:** Keep search, group filters, and shortcut cards together in one central panel; show the clock and calendar as separate compact widgets on the left.
-- **Drag and drop:** Change shortcut order.
-- **Themes:** Dark and light themes.
-- **Backup and restore:** Export and import dashboard data, including cached automatic and custom icon images, as JSON.
-- **Same-tab navigation:** Clicking a shortcut navigates the current tab to its URL.
-- **Sync:** Shortcut data, groups, settings, and automatic-icon source metadata are stored with `chrome.storage.sync`.
-- **Persian clock and calendar:** Live local time and a compact Jalali calendar in separate, reusable widget cards in a left-hand rail beside the central shortcut panel, with Persian numerals, day selection, official holidays, and event details.
-- **Offline-first calendar data:** The bundled 1405 dataset remains available offline; supported annual data can be refreshed from FarsiUI and cached locally. Gregorian and Hijri date labels are not displayed.
+### Shortcut management
+
+- Add, edit, and delete website shortcuts.
+- Display shortcuts as cards in the New Tab dashboard.
+- Open a shortcut in the **current tab**.
+- Reorder shortcuts with drag and drop.
+- Search shortcut information from the dashboard.
+- Add a shortcut from the dedicated dashed **＋ Add new link** tile at the end of the shortcut grid.
+- Keep the add-link tile visible even when the current group or search filter has no matching shortcuts.
+
+### Website titles
+
+- Retrieve website title metadata automatically when the URL field loses focus.
+- Check Open Graph, Twitter, and HTML document title metadata.
+- Extract a title while the HTML response is streaming; stop reading once a usable title is found.
+- Keep the retrieved title editable.
+- Allow manual title entry when automatic retrieval fails.
+- Use separate timeout windows: up to 12 seconds to establish the connection and up to 8 seconds to read the response body.
+
+### Favicons and custom icons
+
+- Discover website-declared favicon and Apple touch icon URLs from page HTML.
+- Resolve relative icon paths and HTML `base` URLs against the final page URL.
+- Use a layered fallback strategy: declared website icon, guessed `/favicon.ico`, Google favicon service, and finally the bundled QuickLinks default icon.
+- Show the bundled default icon immediately in the add-link form, before any network request completes.
+- Fetch the favicon asynchronously for the add-link preview.
+- Upload a custom image for a shortcut.
+- Preserve the distinction between automatic, custom, and default icons.
+- Cache icon image blobs in IndexedDB so normal dashboard rendering can use local data instead of repeatedly downloading remote images.
+- Synchronize automatic icon source metadata while keeping image blobs local to each Chrome profile.
+
+### Groups
+
+- Filter shortcuts using group buttons, including **All groups**.
+- Use the inline three-dot menu on a custom group to rename or delete it.
+- Create a group using the **＋** control after the group filters.
+- Create up to **seven custom groups**. The built-in **General** group is not included in this limit.
+- Preserve shortcut assignments when a group is renamed.
+- Move shortcuts in a deleted group to **General**.
+- Reject empty or duplicate group names.
+
+### Dashboard and appearance
+
+- Use the central links panel for search, group filters, and shortcut cards.
+- Display the clock and calendar in separate compact widget cards in a side rail.
+- Switch between light and dark themes.
+- Use a responsive layout that rearranges dashboard widgets on narrower screens.
+
+### Persian clock and Jalali calendar
+
+- Display local time and Jalali dates with Persian numerals.
+- Use a Saturday-first monthly calendar grid.
+- Navigate between months and select individual days.
+- Highlight the current day.
+- Show official holidays and available event details.
+- Bundle the 1405 calendar dataset for offline use.
+- Refresh supported annual holiday and event data from FarsiUI when available, and cache validated data locally.
+- Show future-year event markers only when upstream data is available; the extension does not fabricate future observances.
+- Do not display Gregorian or Hijri date labels in the widget.
+
+### Backup and restore
+
+- Export dashboard data as JSON.
+- Restore dashboard data from a JSON backup.
+- Support legacy version 1 backups and version 2 backups.
+- Version 2 backups include cached automatic and custom icon images.
+- Validate imported data before accepting it, including format version, size, groups, unique IDs, link fields, group references, URL schemes, order values, and theme.
+- Treat restore as a replacement of the current dashboard data. Export existing data before importing if it must be retained.
+
+### Synchronization
+
+- Synchronize shortcut metadata, groups, theme settings, and automatic-icon metadata through Chrome Sync.
+- Store icon image blobs in IndexedDB locally on each device.
+- Load cached icons immediately and retrieve missing automatic icons asynchronously.
+- Record failed automatic-icon attempts locally and wait at least six hours before retrying.
+- Keep custom icon image files local; transfer them between profiles with a JSON backup.
 
 ## Requirements
 
 - Google Chrome with Manifest V3 support.
-- Node.js 18 or newer to run the automated tests (the tests use Node's built-in test runner).
-- No build step, package installation, framework, or bundler is required to run the extension.
-
-## Stable extension identity
-
-QuickLinks 1.6.0 pins its Chrome extension identity with the public key in `manifest.json`. This keeps the Extension ID identical when the unpacked extension is loaded on different devices. The expected ID for this release is:
-
-```text
-hlemnomoachckgioealmjnlejpinebmb
-```
-
-The matching private key is **not stored in this repository**. Keep the separately supplied `quicklinks-extension-private-key.pem` in a secure backup. Never commit or share it publicly. The public key in `manifest.json` is sufficient for the same ID when using **Load unpacked**; the private key is needed when packaging/signing a CRX and must be preserved for future releases.
-
-### Install on another device
-
-1. Update the existing QuickLinks installation to this 1.7.1 source, or remove the old unpacked installation after exporting its data.
-2. Download or clone this repository at the same release/branch.
-3. Open `chrome://extensions` and enable **Developer mode**.
-4. Select **Load unpacked** and choose the directory containing this `manifest.json`.
-5. Confirm that Chrome shows Extension ID `hlemnomoachckgioealmjnlejpinebmb` on every device.
-6. Ensure Chrome Sync and extension sync are enabled in the signed-in Chrome profile.
-
-**Important data migration:** Chrome treats the previous, differently identified unpacked installations as separate extensions. Their existing Sync records do not automatically move into the new fixed-ID extension. Export a JSON backup from the old installation and import it into the 1.7.1 installation. If both devices contain different link sets, export both before migration and reconcile/import them deliberately; importing a backup replaces the currently synchronized dashboard data.
+- Node.js 18 or newer to run the automated tests.
+- No build tools, frameworks, bundlers, or third-party test packages are required for normal development or extension use.
 
 ## Installation (unpacked extension)
 
@@ -63,63 +117,179 @@ The matching private key is **not stored in this repository**. Keep the separate
 2. Open `chrome://extensions` in Chrome.
 3. Enable **Developer mode**.
 4. Select **Load unpacked**.
-5. Choose the repository directory containing `manifest.json`.
-6. Open a new tab.
+5. Choose the project directory containing `manifest.json`.
+6. Open a new tab to use QuickLinks.
 
-To update after changing source files, return to `chrome://extensions`, press the extension's **Reload** button, and open a new tab.
+After changing source files, return to `chrome://extensions`, select the extension's **Reload** button, and open a new tab.
 
-## Publish to GitHub
+### Update an existing installation
 
-Create an empty repository on GitHub (do not initialize it with a README, license, or `.gitignore`), then run these commands from the project directory:
+If the existing extension uses the same fixed Extension ID, load the updated source and reload the extension. If the previous installation has a different Extension ID, read [Stable extension identity](#stable-extension-identity) and follow the migration instructions before replacing it.
 
-```bash
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git push -u origin main
+## Stable extension identity
+
+Starting with version 1.6.0, QuickLinks pins its Chrome Extension ID using the public key in `manifest.json`. This allows unpacked installations of the same source to use a consistent Extension ID.
+
+**Expected Extension ID:**
+
+```text
+hlemnomoachckgioealmjnlejpinebmb
 ```
 
-Replace `USERNAME` and `REPOSITORY` with the GitHub account and repository name. The initial local commit is already present in the supplied Git bundle.
+The matching private PEM key is **not stored in this repository**. Keep the separately supplied `quicklinks-extension-private-key.pem` in a secure backup. Never commit or publish it. The public key in `manifest.json` is safe to publish and is sufficient to preserve the ID when using **Load unpacked**. The private key is required for packaging/signing a CRX and must be retained securely for future signed releases.
+
+### Install on another device
+
+1. Download or clone the same QuickLinks source version.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Select **Load unpacked** and choose the directory containing `manifest.json`.
+4. Confirm that Chrome displays Extension ID `hlemnomoachckgioealmjnlejpinebmb`.
+5. Enable Chrome Sync and extension synchronization in the signed-in Chrome profile.
+
+### Migration from an older Extension ID
+
+Chrome treats installations with different Extension IDs as separate extensions with separate storage namespaces. Existing Sync data does not move automatically when changing to the fixed ID.
+
+1. Open the old QuickLinks installation.
+2. Export a JSON backup from every old profile/device that contains data you need.
+3. Install the fixed-ID version.
+4. Import the backup you want to use.
+5. If devices contain different shortcut sets, reconcile the backups before importing.
+
+**Import replaces the current dashboard data.** It does not merge two backups automatically. Keep the original JSON files until migration is verified.
 
 ## Usage
 
-### Add or edit a shortcut
+### Add a shortcut
 
 1. Select the dashed **＋ Add new link** tile at the end of the shortcut grid.
-2. Enter a website address. If it does not begin with `http://` or `https://`, QuickLinks automatically adds `https://` when you leave the field.
-3. If a specific group filter is active, that group is preselected. With **All groups** active, choose a group explicitly; the group field starts empty.
-4. After entering a valid address, leave the URL field. QuickLinks then retrieves the website title and favicon in parallel; no separate per-site permission prompt is used.
-5. While either metadata request is pending, **Save link** is disabled. Hover over it to see the waiting explanation. The button is re-enabled after both requests finish, including when one or both requests fail.
-6. The title request allows up to 12 seconds to connect and 8 seconds to read the response body. QuickLinks stops reading as soon as it finds a title. If retrieval fails, enter the title manually; a failed favicon request keeps the default icon.
-7. Edit the retrieved title if needed, confirm the group, keep the automatic favicon or upload a custom image, then save the shortcut.
+2. Enter a website address.
+3. If the address does not begin with `http://` or `https://`, QuickLinks adds `https://` automatically when the URL field loses focus. Existing HTTP(S) prefixes are preserved.
+4. If a specific group filter is active, that group is preselected. With **All groups** active, the group field starts empty and you must choose a group explicitly.
+5. After entering a valid URL, leave the URL field. QuickLinks starts title and favicon retrieval in parallel.
+6. While either metadata request is pending, **Save link** is disabled. Hover over the disabled button to read the waiting explanation.
+7. The save button is re-enabled after both requests finish, including when one or both requests fail.
+8. Review and edit the title, choose the group, keep the automatic icon or upload a custom image, and save the shortcut.
 
-Use the small menu on a shortcut card to edit or delete it. Opening the edit dialog does not trigger a network request for an uncached icon.
+If title retrieval fails, enter the title manually. If favicon retrieval fails, QuickLinks uses its bundled default icon. The form does not repeatedly retry a failed favicon request during the same save operation.
 
-### Groups
+### Edit or delete a shortcut
 
-Use the group filter buttons to view **All groups** or a specific group. Each custom group has a three-dot menu for renaming or deleting it. Use the `+` button after the group filters to create a group. Up to seven custom groups can be created; **General** is a built-in group and does not count toward this limit. The General group cannot be renamed or deleted. When another group is deleted, its shortcuts are moved to General.
+Use the shortcut card's menu to edit or delete it. Opening the edit dialog uses the local icon cache and does not trigger a network request just to display an uncached icon.
+
+### Manage groups
+
+- Select a group filter to display its shortcuts.
+- Select **All groups** to show shortcuts from every group.
+- Open a custom group's three-dot menu to rename or delete it.
+- Select the **＋** control after the filters to create a group.
+- Up to seven custom groups are allowed. **General** is built in and is excluded from the count.
+- **General** cannot be renamed or deleted.
+- Deleting a custom group moves its shortcuts to **General**.
+- Renaming a group preserves its internal ID, so existing shortcuts remain assigned to it.
 
 ### Reorder shortcuts
 
-Drag a shortcut card and drop it onto another card. The order is persisted with the shortcut data.
+Drag a shortcut card and drop it in the desired position. The new order is persisted with the shortcut data.
 
-### Backup and restore
+### Change the theme
 
-Use the backup control in the top bar to export a JSON backup or restore from a previously exported JSON file. Restoring replaces the current synchronized dashboard data.
+Use the theme control in the top bar to switch between light and dark appearance.
 
-## Data and synchronization
+### Back up or restore data
 
-QuickLinks stores synchronized shortcut metadata in Chrome Sync and icon image blobs in IndexedDB:
+Use the backup control in the top bar to export a JSON file or import a previously exported backup. Restore replaces the current synchronized dashboard data; it is not a merge operation.
 
-| Data | Storage | Synchronizes between signed-in Chrome profiles? |
+## Website title and favicon retrieval
+
+### Title retrieval
+
+When the URL field loses focus, QuickLinks retrieves the page HTML directly using the extension's declared host permissions. It checks common metadata sources in this order:
+
+1. Open Graph title.
+2. Twitter title.
+3. HTML document title.
+
+The title is extracted locally in the extension. QuickLinks does not send page content to a third-party title service and does not include cookies or credentials in the request. The streaming parser stops reading when it finds a usable title rather than waiting for the entire document.
+
+Some sites cannot be read because of network restrictions, redirects, server behavior, response formats, or client-side rendering. In those cases, manual title entry remains available.
+
+### Favicon discovery and fallback
+
+QuickLinks attempts to find a favicon declared by the website, including standard icon and Apple touch icon links. Relative URLs are resolved against the final page URL and any applicable HTML base URL. If no usable declared icon is available, the resolver falls back in this order:
+
+1. The website's declared icon.
+2. The website's `/favicon.ico`.
+3. Google's favicon service.
+4. The bundled QuickLinks default icon.
+
+An uploaded custom icon takes precedence over automatic retrieval. No fallback chain can guarantee a site-specific icon when the site does not publish an accessible icon or blocks requests.
+
+### Add-link form loading behavior (1.7.1)
+
+Title and favicon retrieval run concurrently. The form shows a loading indicator while the requests are pending and disables **Save link** to prevent saving before metadata retrieval has settled. The disabled button's wrapper displays an explanatory tooltip on hover because a native disabled button does not reliably receive pointer events.
+
+The button becomes available when both requests have settled, regardless of success or failure. Failed title retrieval leaves the automatically requested title empty so it can be entered manually; failed favicon retrieval uses the bundled default icon. Request sequence checks prevent older responses from overwriting the state for a newer URL or dialog session.
+
+## Groups and shortcut organization
+
+QuickLinks stores a built-in **General** group and user-created groups. The group filters control which shortcuts are visible. Group rename preserves the group's ID. Deleting a custom group moves its shortcuts to General instead of deleting the shortcuts.
+
+The maximum of seven applies only to custom groups. The General group is not counted.
+
+## Dashboard clock and Jalali calendar
+
+The clock and calendar are independent dashboard widgets. The calendar uses a Saturday-first grid, Persian numerals, Jalali dates, month navigation, day selection, current-day highlighting, and event/holiday details when data is available.
+
+The 1405 dataset is bundled for offline use. The calendar can refresh supported annual data from FarsiUI. A remote refresh is accepted only after validation; an unavailable or invalid response does not replace valid local data. Future-year event markers depend on publication by the upstream source.
+
+Source and license details for calendar data are recorded in [data/calendar/ATTRIBUTION.md](data/calendar/ATTRIBUTION.md) and [data/calendar/LICENSE-MIT.txt](data/calendar/LICENSE-MIT.txt).
+
+## Storage, synchronization, and backups
+
+QuickLinks uses Chrome Sync for compact dashboard records and IndexedDB for icon image blobs.
+
+| Data | Storage | Synchronized between Chrome profiles? |
 |---|---|---|
-| Shortcut titles, URLs, groups, order | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
-| Groups and theme settings | `chrome.storage.sync` | Yes, subject to Chrome Sync limits |
-| Automatic and uploaded icon images | IndexedDB | No; local to this Chrome profile/device |
-| Automatic icon type and discovered source URL | Shortcut record in `chrome.storage.sync` | Yes |
-| Failed-fetch retry timestamp | `chrome.storage.local` | No; local to each device |
+| Shortcut titles, URLs, group IDs, and order | `chrome.storage.sync` | Yes, subject to Chrome quotas |
+| Groups and theme settings | `chrome.storage.sync` | Yes, subject to Chrome quotas |
+| Automatic/custom icon type and automatic icon source URL | Shortcut record in `chrome.storage.sync` | Yes |
+| Automatic and uploaded icon image blobs | IndexedDB | No; local to each profile/device |
+| Failed automatic-icon retry timestamps | `chrome.storage.local` | No; local to each device |
+| Refreshed calendar data | `chrome.storage.local` | No; local to each device |
 
-The sync implementation splits shortcut records into multiple storage items to stay below the per-item size limit. Chrome still enforces overall storage quotas and write-rate limits. A save can fail if the profile reaches those limits; the extension displays the resulting error.
+### Chrome Sync reliability
 
-**Automatic icon loading:** New Tab first reads IndexedDB. If an automatic icon is missing, the bundled default is shown immediately and the download runs asynchronously. The image is then cached locally; the source URL is synchronized with the shortcut so another device can fetch from that source. Failed attempts are recorded in local storage and retried after at least six hours, not on every New Tab opening. Custom images remain local and can be transferred with version 2 JSON backups. Version 1 backups remain supported but do not contain icons.
+Shortcut records are split into multiple storage items to stay within per-item size limits. Updates use generation-based writes: new chunks are written first, then the active metadata pointer is switched, and obsolete generations are cleaned up afterward. UI mutations are serialized and transactional so the interface is updated only after storage succeeds. Failed Sync writes preserve the last committed state; associated local icon mutations are rolled back when required.
+
+Chrome still enforces total storage quotas and write-rate limits. QuickLinks cannot bypass these limits.
+
+### Icon cache behavior
+
+Shortcut cards read cached icon blobs from IndexedDB first. If an automatic icon is missing, QuickLinks shows the bundled default immediately and starts an asynchronous retrieval without blocking dashboard rendering. Successful downloads are cached locally. The discovered automatic icon source URL is stored in the synchronized shortcut record so another device can use the same source when it needs to fetch the image.
+
+Failed automatic-icon requests are recorded in local storage and are not retried more often than the six-hour minimum interval. The image bytes themselves are not synchronized. Custom images can be moved to another device through a version 2 JSON backup.
+
+### Backup compatibility
+
+- Version 1 JSON backups remain importable for compatibility with older data.
+- Version 2 JSON backups include automatic and custom icon image data.
+- Import validates the data before applying it.
+- Import replaces the current dashboard contents; it does not merge records from two backups.
+
+## Permissions and privacy
+
+QuickLinks requests the following browser capabilities:
+
+- **`storage`:** Chrome Sync and local extension storage.
+- **HTTP/HTTPS host access:** Retrieve website title metadata and discover website favicons.
+- **New Tab override:** Replace Chrome's default New Tab page.
+
+Chrome may display a broad site-access warning when the extension is installed or updated. Host access is declared by the extension; QuickLinks does not request a separate permission for each website.
+
+Website HTML is requested directly by the extension without cookies or credentials. Title extraction is performed locally. QuickLinks does not send page content to a third-party title service.
+
+Favicon requests occur when an icon needs to be discovered or downloaded, not on every ordinary dashboard render when a local cache is available.
 
 ## Project structure
 
@@ -162,17 +332,11 @@ QuickLinks/
 └── LICENSE
 ```
 
-## Persian calendar data
-
-QuickLinks bundles the 1405 Iranian calendar dataset so the calendar remains usable offline. Jalali date calculations use the browser's built-in ICU Persian calendar support; no date-conversion CDN is required.
-
-The bundled data includes official holiday records and non-holiday observances adapted from FarsiUI. When a year is viewed, QuickLinks may refresh that year's holiday and event JSON files from the FarsiUI GitHub repository. A refresh is optional: unavailable or invalid remote data never replaces a valid local dataset. Cached data is stored in `chrome.storage.local`, not Chrome Sync. Future years are shown without event markers until their data is published.
-
-Source and license details: [data/calendar/ATTRIBUTION.md](data/calendar/ATTRIBUTION.md).
-
-## Automated tests
+## Development and tests
 
 The project uses Node.js's built-in test runner. No third-party test dependencies are required.
+
+Run the complete test suite:
 
 ```bash
 npm test
@@ -184,46 +348,62 @@ Or run the test file directly:
 node --test tests/*.test.js
 ```
 
-The unit tests cover:
+The automated tests cover:
 
-- URL validation and shortcut creation.
-- Jalali/Gregorian conversion, month lengths, Saturday-first grids, and month navigation.
-- Calendar event dataset validation and offline/remote data fallback.
-- Shortcut reordering.
-- Group creation and deletion behavior.
-- Sync-storage save/load and chunking.
-- Backup JSON validation and normalization.
-- Transactional state updates, failed-save handling, and rollback of automatic/custom icon cache mutations.
-- Website-title extraction, early streaming extraction, timeout phases, fallback behavior, and form/permission configuration.
+- URL validation, normalization, and shortcut creation.
+- Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
+- Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
+- IndexedDB icon persistence, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
+- Automatic icon source synchronization, lazy retrieval, and retry throttling.
+- Backup format validation, normalization, and version 1/version 2 compatibility.
+- Chrome Sync chunking, generation-based persistence, transactional updates, rollback, and concurrent mutations.
+- Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group limit.
+- Shortcut filtering, ordering, and drag-and-drop state.
+- Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
+- Stable Chrome Extension ID verification.
+- Add-link metadata loading state, disabled save behavior, hover explanation, and recovery after requests settle.
 
-These tests do not replace end-to-end testing in Chrome. In particular, verify New Tab override behavior, actual Chrome Sync behavior across profiles, favicon fallback loading, file upload, dialogs, and drag-and-drop in the browser.
+GitHub Actions runs the automated test suite on repository changes. The v1.7.1 branch's latest CI run passed **58 tests with 0 failures**.
 
-## Permissions
-
-The extension requests `storage` and required HTTP/HTTPS host permissions.
-
-- `storage` is used for synchronized shortcut metadata and legacy custom-icon migration. IndexedDB stores automatic and custom icon image blobs locally.
-- `chrome_url_overrides.newtab` replaces Chrome's New Tab page.
-- Required HTTP/HTTPS host access is declared at installation so title fetching does not trigger a separate permission prompt for each website. Chrome displays a broad site-access warning when the extension is installed or updated.
-- The page HTML is fetched directly by the extension without sending cookies or credentials. The title is extracted locally; QuickLinks does not send the page content to a third-party title service.
-
-Favicon HTML and image resources are requested only when an automatic icon is missing from local IndexedDB or when the user explicitly requests an automatic icon. Cached images are not fetched again during ordinary New Tab rendering.
+Automated tests do not replace end-to-end testing in Chrome. Browser testing is still needed for actual New Tab behavior, permissions, dialogs, drag-and-drop, favicon requests, Chrome Sync across profiles, and responsive visual layout.
 
 ## Known limitations
 
-- Automatic icon source URLs synchronize, but icon image bytes do not. Each Chrome profile maintains its own IndexedDB cache.
-- Custom icon images are local and must be transferred with a JSON backup.
-- A failed automatic icon fetch is retried after a six-hour minimum interval. The default icon is shown while the remote image is unavailable.
-- Live website-title retrieval depends on the target site's availability, CORS/extension access behavior, response type, and whether the title is present in the returned HTML. JavaScript-rendered titles may not be available.
-- The extension has not yet undergone full manual cross-device Chrome Sync testing.
-- The current interface is Persian (RTL).
-- Future-year event coverage depends on publication by the upstream data source.
-- Chrome storage quotas apply; this is not an unlimited bookmark database.
+- Chrome Sync has storage quotas and write-rate limits.
+- Icon image blobs are local to each Chrome profile; only automatic icon metadata/source URLs synchronize.
+- Custom icon images must be transferred between profiles through a version 2 JSON backup.
+- Automatic icon retrieval depends on the website, network, and external favicon services. The built-in default icon is used when retrieval fails.
+- Failed automatic icon retrieval is retried after a minimum six-hour interval.
+- Title retrieval may fail for inaccessible websites, blocked responses, or pages whose title is generated only by JavaScript. Users can enter or edit the title manually.
+- The calendar's bundled offline event data covers 1405. Future-year event coverage depends on the upstream FarsiUI data publication.
+- The extension interface is Persian and right-to-left (RTL).
+- Manual cross-device Sync and full browser-level visual testing should be performed on the target Chrome profiles/devices.
+
+## Version history
+
+The detailed, version-by-version record is maintained in [CHANGELOG.md](CHANGELOG.md). Major milestones:
+
+| Version | Main changes |
+|---|---|
+| 1.0.0 | Initial Manifest V3 New Tab dashboard, shortcuts, groups, themes, backup/restore, Chrome Sync, title and favicon retrieval |
+| 1.0.1 | Group filter buttons and faster streaming title extraction |
+| 1.0.2 | Layered favicon fallback chain |
+| 1.0.3 | Discover website-declared favicons from HTML |
+| 1.2.0 | IndexedDB icon cache and version 2 backups |
+| 1.2.1 | More robust regression tests after formatting |
+| 1.3.0 | Dedicated add-link tile and active-group preselection |
+| 1.3.1 | URL scheme normalization and immediate/default icon preview |
+| 1.4.0 | Synchronized automatic icon source metadata and lazy per-device icon retrieval |
+| 1.5.0 | Persian clock and Jalali calendar |
+| 1.5.1 | Dashboard widget rail and central links panel |
+| 1.6.0 | Stable Chrome Extension ID |
+| 1.7.0 | Inline group management and seven-custom-group limit |
+| 1.7.1 | Metadata loading indicator, save-button lock, and hover explanation |
 
 ## License
 
-QuickLinks is distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+QuickLinks is distributed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
 
 Copyright (C) 2026 QuickLinks contributors.
 
-Unless required by applicable law or agreed to in writing, this program is distributed without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose.
+The bundled calendar data has its own attribution and upstream license notices in the calendar data directory.
