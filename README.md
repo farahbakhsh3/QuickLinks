@@ -1,10 +1,10 @@
 # QuickLinks
 
-**QuickLinks** is a lightweight Chrome extension that replaces the default New Tab page with a customizable, Persian (RTL) dashboard for website shortcuts, groups, search, themes, a live clock, and a Jalali calendar.
+**QuickLinks** is a lightweight Chrome extension that replaces the default New Tab page with a customizable, Persian (RTL) dashboard for website shortcuts, groups, search, themes, a live clock, a Jalali calendar, and a compact weather widget.
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 1.7.1**
+> **Current code version: 1.8.0**
 >
 > Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
 
@@ -18,6 +18,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - [Website title and favicon retrieval](#website-title-and-favicon-retrieval)
 - [Groups and shortcut organization](#groups-and-shortcut-organization)
 - [Dashboard clock and Jalali calendar](#dashboard-clock-and-jalali-calendar)
+- [Weather widget](#weather-widget)
 - [Storage, synchronization, and backups](#storage-synchronization-and-backups)
 - [Permissions and privacy](#permissions-and-privacy)
 - [Project structure](#project-structure)
@@ -72,7 +73,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 ### Dashboard and appearance
 
 - Use the central links panel for search, group filters, and shortcut cards.
-- Display the clock and calendar in separate compact widget cards in a side rail.
+- Display the clock, calendar, and weather in separate compact widget cards in the side rail.
 - Switch between light and dark themes.
 - Use a responsive layout that rearranges dashboard widgets on narrower screens.
 
@@ -87,6 +88,17 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Refresh supported annual holiday and event data from FarsiUI when available, and cache validated data locally.
 - Show future-year event markers only when upstream data is available; the extension does not fabricate future observances.
 - Do not display Gregorian or Hijri date labels in the widget.
+
+### Weather widget
+
+- Show current temperature, apparent temperature, humidity, precipitation probability, wind speed, and a compact hourly forecast in the dashboard widget rail.
+- Expand the widget to inspect a five-day forecast.
+- Search for and select a city manually. QuickLinks does not request browser geolocation.
+- Choose Celsius or Fahrenheit and a preferred wind-speed unit.
+- Cache the latest forecast locally on each device and display cached data while refreshing or when the network is unavailable.
+- Synchronize the selected city and weather preferences with dashboard settings; forecast data itself remains local.
+- Retrieve forecast and geocoding data from [Open-Meteo](https://open-meteo.com/), with a visible source attribution. No API key is embedded in the extension.
+- Send only the city search query and selected city coordinates to Open-Meteo; do not request browser geolocation.
 
 ### Backup and restore
 
@@ -399,6 +411,7 @@ The detailed, version-by-version record is maintained in [CHANGELOG.md](CHANGELO
 | 1.6.0 | Stable Chrome Extension ID |
 | 1.7.0 | Inline group management and seven-custom-group limit |
 | 1.7.1 | Metadata loading indicator, save-button lock, and hover explanation |
+| 1.8.0 | Compact side-rail weather widget, city selection, forecast, local cache, and synchronized preferences |
 
 ## License
 
