@@ -601,11 +601,71 @@ select {
   color: var(--muted);
   line-height: 1.7;
 }
+.title-fetch-status.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.title-fetch-status.loading::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border: 2px solid currentColor;
+  border-left-color: transparent;
+  border-radius: 50%;
+  animation: title-fetch-spin 0.8s linear infinite;
+}
+@keyframes title-fetch-spin {
+  to { transform: rotate(360deg); }
+}
 .title-fetch-status.error {
   color: var(--danger);
 }
 .title-fetch-status.success {
   color: #36b37e;
+}
+
+.save-link-btn-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.save-link-btn-wrap.is-loading {
+  cursor: not-allowed;
+}
+.save-link-btn-wrap.is-loading .primary-btn {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.save-link-btn-wrap.is-loading::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 30;
+  right: 50%;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  line-height: 1.8;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(50%);
+  transition: opacity 0.15s ease;
+}
+.save-link-btn-wrap.is-loading:hover::after,
+.save-link-btn-wrap.is-loading:focus-within::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Group filters now occupy the full toolbar row below search. */

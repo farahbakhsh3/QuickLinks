@@ -43,10 +43,10 @@ test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefi
 test("Add-link form uses a local default icon and guards asynchronous preview results", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.match(source, /IconManager\.attachFallback\(\$\("iconPreview"\),\s*IconManager\.defaultIcon\(\)\)/);
-  assert.match(source, /async function fetchIconPreview\(\)/);
-  assert.match(source, /requestId !== iconPreviewSequence/);
-  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== url/);
-  assert.match(source, /fetchIconPreview\(\)/);
+  assert.match(source, /async function fetchSiteMetadata\(\)/);
+  assert.match(source, /requestId !== titleFetchSequence/);
+  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
+  assert.match(source, /fetchSiteMetadata\(\)/);
 });
 
 test("LinkManager creates a normalized shortcut record", () => {
@@ -705,9 +705,26 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
     manifest.content_security_policy.extension_pages.includes("connect-src"),
   );
   assert.match(source, /\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
-  assert.match(source, /fetchSiteTitle\(\);/);
+  assert.match(source, /fetchSiteMetadata\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
+});
+
+test("New-link metadata loading waits for title and icon and falls back on partial failure", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
+  assert.match(source, /async function fetchSiteMetadata\(\)/);
+  assert.match(source, /Promise\.allSettled\(\[\s*titleRequest,\s*iconRequest/);
+  assert.match(source, /"loading"/);
+  assert.match(source, /"error"/);
+  assert.match(source, /title\.value = ""/);
+  assert.match(source, /IconManager\.defaultIcon\(\)/);
+  assert.match(source, /iconDraftKind = "default"/);
+  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(css, /\.title-fetch-status\.loading::before/);
+  assert.match(css, /@keyframes title-fetch-spin/);
+  assert.match(html, /id="titleFetchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
 });
 
 test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
@@ -1297,7 +1314,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "1.7.0");
+  assert.equal(manifest.version, "1.7.1");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")
@@ -1308,4 +1325,19 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
     .join("")
     .replace(/[0-9a-f]/g, (digit) => String.fromCharCode(97 + Number.parseInt(digit, 16)));
   assert.equal(extensionId, "hlemnomoachckgioealmjnlejpinebmb");
+});
+
+test("Save Link is disabled during metadata retrieval and explains the wait on hover", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+
+  assert.match(html, /id="saveLinkBtnWrap"[^>]*data-tooltip="[^"]+"/);
+  assert.match(html, /id="saveLinkBtn" type="submit"[^>]*>ذخیره لینک/);
+  assert.match(css, /\.save-link-btn-wrap\.is-loading:hover::after/);
+  assert.match(source, /function setMetadataLoading\(isLoading\)/);
+  assert.match(source, /\$\("saveLinkBtn"\)\.disabled = isLoading/);
+  assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
+  assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
+  assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
 });

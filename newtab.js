@@ -8,7 +8,7 @@ let iconDraftDirty = false;
 let renderSequence = 0;
 let transactions;
 let titleFetchSequence = 0;
-let iconPreviewSequence = 0;
+let metadataLoading = false;
 const $ = (id) => document.getElementById(id);
 const dialogs = ["linkDialog", "backupDialog"];
 
@@ -215,6 +215,8 @@ function render() {
   renderLinks();
 }
 function resetTitleFetchState() {
+  titleFetchSequence++;
+  setMetadataLoading(false);
   $("titleFetchStatus").textContent = "";
   $("titleFetchStatus").className = "title-fetch-status";
   $("linkTitle").dataset.userEdited = "false";
@@ -227,63 +229,131 @@ function setTitleFetchStatus(message, type = "") {
   $("titleFetchStatus").className =
     "title-fetch-status" + (type ? " " + type : "");
 }
-async function fetchIconPreview() {
-  const url = $("linkUrl").value.trim();
-  if (!LinkManager.validateUrl(url) || iconDraftKind === "custom") return;
-  const requestId = ++iconPreviewSequence;
-  try {
-    const fetched = await IconManager.fetchForLink({ url });
-    if (
-      requestId !== iconPreviewSequence ||
-      $("linkUrl").value.trim() !== url ||
-      iconDraftKind === "custom"
-    )
-      return;
-    const preview = fetched
-      ? await IconManager.blobToDataUrl(fetched.blob)
-      : IconManager.defaultIcon();
-    if (
-      requestId !== iconPreviewSequence ||
-      $("linkUrl").value.trim() !== url ||
-      iconDraftKind === "custom"
-    )
-      return;
-    IconManager.attachFallback($("iconPreview"), preview);
-  } catch {
-    if (
-      requestId === iconPreviewSequence &&
-      $("linkUrl").value.trim() === url &&
-      iconDraftKind !== "custom"
-    )
-      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
-  }
+function setMetadataLoading(isLoading) {
+  metadataLoading = isLoading;
+  $("saveLinkBtn").disabled = isLoading;
+  $("saveLinkBtnWrap").classList.toggle("is-loading", isLoading);
 }
-async function fetchSiteTitle() {
+async function fetchSiteMetadata() {
   const rawUrl = $("linkUrl").value.trim();
   if (!LinkManager.validateUrl(rawUrl)) return;
+
   const requestId = ++titleFetchSequence;
   $("linkUrl").dataset.fetchingUrl = rawUrl;
-  setTitleFetchStatus("در حال دریافت عنوان سایت...");
+  setMetadataLoading(true);
+  setTitleFetchStatus(
+    "در حال دریافت عنوان و آیکون سایت هستیم؛ لطفاً منتظر بمانید...",
+    "loading",
+  );
+
   try {
-    const title = await SiteTitleFetcher.fetchTitle(rawUrl);
+    const title = $("linkTitle");
+    const shouldFetchTitle =
+      title.dataset.userEdited !== "true" && !title.value.trim();
+    const titleRequest = shouldFetchTitle
+      ? SiteTitleFetcher.fetchTitle(rawUrl)
+      : Promise.resolve(null);
+    const iconRequest =
+      iconDraftKind === "custom"
+        ? Promise.resolve({ custom: true })
+        : IconManager.fetchForLink({ url: rawUrl });
+
+    const [titleResult, iconResult] = await Promise.allSettled([
+      titleRequest,
+      iconRequest,
+    ]);
+
     if (
       requestId !== titleFetchSequence ||
       $("linkUrl").value.trim() !== rawUrl
     )
       return;
-    $("linkTitle").value = title;
-    $("linkTitle").dataset.autoTitle = "true";
-    $("linkTitle").dataset.userEdited = "false";
-    setTitleFetchStatus(
-      "عنوان سایت دریافت شد؛ در صورت نیاز آن را ویرایش کن.",
-      "success",
-    );
-  } catch (error) {
-    if (requestId === titleFetchSequence)
+
+    const errors = [];
+    let fetchedTitle = null;
+    let fetchedIcon = null;
+    const customIconSelected = iconDraftKind === "custom";
+
+    if (shouldFetchTitle) {
+      if (
+        titleResult.status === "fulfilled" &&
+        typeof titleResult.value === "string" &&
+        titleResult.value.trim()
+      ) {
+        fetchedTitle = titleResult.value.trim();
+      } else {
+        errors.push(
+          titleResult.status === "rejected"
+            ? titleResult.reason?.message
+            : "عنوان سایت دریافت نشد.",
+        );
+      }
+    }
+
+    if (!customIconSelected) {
+      if (iconResult.status === "fulfilled" && iconResult.value) {
+        try {
+          fetchedIcon = await IconManager.blobToDataUrl(iconResult.value.blob);
+        } catch (error) {
+          errors.push(error.message || "دریافت آیکون سایت ناموفق بود.");
+        }
+      } else {
+        errors.push(
+          iconResult.status === "rejected"
+            ? iconResult.reason?.message
+            : "آیکون سایت دریافت نشد.",
+        );
+      }
+    }
+
+    if (
+      requestId !== titleFetchSequence ||
+      $("linkUrl").value.trim() !== rawUrl
+    )
+      return;
+
+    if (errors.length) {
+      if (shouldFetchTitle && title.dataset.userEdited !== "true") {
+        title.value = "";
+        title.dataset.autoTitle = "false";
+      }
+      if (!customIconSelected) {
+        iconDraft = null;
+        iconDraftKind = "default";
+        iconDraftSourceUrl = null;
+        iconDraftDirty = true;
+        IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
+      }
       setTitleFetchStatus(
-        error.message || "دریافت عنوان سایت ناموفق بود؛ عنوان را دستی وارد کن.",
+        errors.find(Boolean) ||
+          "دریافت اطلاعات سایت ناموفق بود؛ عنوان را دستی وارد کنید.",
         "error",
       );
+      return;
+    }
+
+    if (shouldFetchTitle && title.dataset.userEdited !== "true") {
+      title.value = fetchedTitle;
+      title.dataset.autoTitle = "true";
+      title.dataset.userEdited = "false";
+    }
+
+    if (!customIconSelected) {
+      iconDraft = fetchedIcon;
+      iconDraftKind = iconResult.value.kind || "auto";
+      iconDraftSourceUrl = iconResult.value.sourceUrl || null;
+      iconDraftDirty = true;
+      IconManager.attachFallback($("iconPreview"), iconDraft);
+    }
+
+    setTitleFetchStatus(
+      "اطلاعات سایت دریافت شد؛ در صورت نیاز عنوان را ویرایش کنید.",
+      "success",
+    );
+  } finally {
+    if (requestId === titleFetchSequence) {
+      setMetadataLoading(false);
+    }
   }
 }
 function getNewLinkGroupSelection() {
@@ -298,7 +368,6 @@ function openAdd() {
   iconDraftKind = null;
   iconDraftSourceUrl = null;
   iconDraftDirty = false;
-  iconPreviewSequence++;
   IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
   $("deleteLinkBtn").hidden = true;
   fillGroupSelect(getNewLinkGroupSelection());
@@ -341,6 +410,10 @@ function fillGroupSelect(selected) {
 }
 async function saveLink(e) {
   e.preventDefault();
+  if (metadataLoading) {
+    toast("لطفاً تا پایان دریافت عنوان و آیکون سایت منتظر بمانید.");
+    return;
+  }
   const title = $("linkTitle").value.trim(),
     url = LinkManager.normalizeUrl($("linkUrl").value),
     groupId = $("linkGroup").value,
@@ -368,7 +441,11 @@ async function saveLink(e) {
   let iconMutation = null;
   let iconType = existing?.iconType || "auto";
   let iconSourceUrl = existing?.iconSourceUrl || null;
-  if (iconDraft && iconDraftKind === "custom") {
+  if (iconDraftKind === "default" && iconDraftDirty) {
+    iconMutation = { id: targetId, data: null };
+    iconType = "default";
+    iconSourceUrl = null;
+  } else if (iconDraft && iconDraftKind === "custom") {
     iconMutation = { id: targetId, data: iconDraft, kind: "custom" };
     iconType = "custom";
     iconSourceUrl = null;
@@ -376,7 +453,7 @@ async function saveLink(e) {
     iconMutation = { id: targetId, data: iconDraft, kind: iconDraftKind || "auto" };
     iconType = iconDraftKind || "auto";
     iconSourceUrl = iconType === "auto" ? iconDraftSourceUrl : null;
-  } else if (!id || (url !== existing.url && iconType !== "custom" && iconType !== "default") ||
+  } else if ((!id && iconType !== "default") || (url !== existing.url && iconType !== "custom" && iconType !== "default") ||
     (!iconDraft && iconType !== "custom" && iconType !== "default")) {
     const fetched = await IconManager.fetchForLink({ id: targetId, url });
     iconMutation = fetched ? { id: targetId, data: fetched.blob, kind: fetched.kind } : { id: targetId, data: null };
@@ -428,7 +505,7 @@ async function init() {
   };
   $("linkUrl").oninput = () => {
     titleFetchSequence++;
-    iconPreviewSequence++;
+    setMetadataLoading(false);
     $("linkUrl").dataset.fetchingUrl = "";
     const title = $("linkTitle");
     if ($("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl) {
@@ -450,16 +527,12 @@ async function init() {
   $("linkUrl").onblur = () => {
     const normalizedUrl = LinkManager.normalizeUrl($("linkUrl").value);
     $("linkUrl").value = normalizedUrl;
-    fetchIconPreview();
-    const url = normalizedUrl;
-    const title = $("linkTitle");
-    if (title.dataset.userEdited === "true" || title.value.trim()) return;
     if (
-      !LinkManager.validateUrl(url) ||
-      $("linkUrl").dataset.fetchingUrl === url
+      !LinkManager.validateUrl(normalizedUrl) ||
+      $("linkUrl").dataset.fetchingUrl === normalizedUrl
     )
       return;
-    fetchSiteTitle();
+    fetchSiteMetadata();
   };
   $("deleteLinkBtn").onclick = async () => {
     const id = $("linkId").value;

@@ -1,86 +1,150 @@
 # Changelog
 
-All notable changes to QuickLinks are documented in this file.
+All notable changes to QuickLinks from the first stable release through version 1.7.1 are documented here.
 
-This project follows a simple versioning convention. Dates use ISO 8601 format.
+The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
-_No changes yet._
+_No changes recorded._
+
+## [1.7.1] - 2026-12-13
+
+### Added
+- Add an explicit metadata-loading state to the add-link form.
+- Disable **Save link** while website title and favicon retrieval are pending.
+- Add a hover tooltip to the disabled save-button wrapper. The tooltip explains that the user must wait until metadata retrieval succeeds or fails.
+- Add regression coverage for the loading state, disabled save button, tooltip, and recovery after asynchronous requests settle.
+
+### Changed
+- Run title and favicon retrieval concurrently and wait for both operations to settle before allowing the link to be saved.
+- Keep the existing loading indicator and status message visible while metadata is being retrieved.
+- Keep the save button's state synchronized with the current metadata request.
+
+### Fixed
+- Re-enable saving after both metadata requests finish, whether both succeed, one fails, or both fail. A retrieval error must not leave the form permanently locked.
+- Prevent an older asynchronous request from changing the current form or save-button state after the URL changes or the dialog is reset.
+- When automatic title retrieval fails, leave the title empty so the user can enter it manually.
+- When automatic favicon retrieval fails, use the bundled default icon and avoid repeating the failed retrieval during the same save operation.
+- Preserve user-selected custom icons and manually edited titles.
+
+### Validation
+- GitHub Actions: **58 tests passed, 0 failed**.
 
 ## [1.7.0] - 2026-12-12
 
 ### Added
-- Add an inline three-dot menu to each custom group for rename and delete actions.
-- Add a plus button after the group filters to create a group, with a maximum of seven custom groups.
-- Enforce the group limit and validate empty or duplicate names in GroupManager.
+- Add a three-dot action menu to every custom group (the built-in General group is excluded).
+- Add inline **Rename** and **Delete** actions to each custom group's menu.
+- Add a **＋** control after the group filters to create a new group.
+- Enforce a maximum of seven custom groups. The built-in General group does not count toward the limit.
+- Reject empty and duplicate group names.
+- Disable the create-group control when the seven-custom-group limit has been reached.
+- Add regression tests for group creation limits, name validation, rename behavior, deletion behavior, and the new controls.
 
 ### Changed
-- Remove the separate Manage Groups button and its management dialog; group operations are now available beside each group filter.
-- Upgrade extension and package versions to 1.7.0.
+- Remove the standalone **Manage Groups** button and its separate management dialog.
+- Move group management actions next to the relevant group filter, reducing navigation between the dashboard and a separate dialog.
+- Preserve the internal group ID when renaming a group so existing shortcuts remain assigned to it.
+- Keep the existing deletion behavior: shortcuts assigned to a deleted custom group are moved to General.
+- Upgrade the extension and package versions to 1.7.0.
 
 ## [1.6.0] - 2026-12-12
 
 ### Added
-- Pin a stable Chrome Extension ID using a generated RSA public key in `manifest.json`, so unpacked installations on different devices share the same extension identity.
-- Document secure private-key handling and cross-device installation/migration steps.
+- Pin the Chrome Extension ID by adding a generated RSA public key to `manifest.json`.
+- Establish the stable Extension ID `hlemnomoachckgioealmjnlejpinebmb` for unpacked installations using the repository manifest.
+- Add documentation for installing the same extension identity on multiple devices.
+- Add migration instructions for installations that used an earlier, different Extension ID.
+- Add a regression test that derives the Chrome Extension ID from the manifest public key and verifies the expected value.
 
 ### Changed
-- Upgrade extension and package versions to 1.6.0.
-- Ignore local PEM private-key files so signing credentials are not accidentally committed.
+- Upgrade the extension and package versions to 1.6.0.
+- Ignore local PEM files so a private signing key is not accidentally added to the public repository.
 
 ### Security
-- Keep the matching private key outside the public repository. The public manifest key is safe to publish; the private key must be retained securely for future CRX signing.
+- Keep the matching private PEM key outside the public repository.
+- Publish only the public key in `manifest.json`. The private key must be stored securely and retained for future CRX signing.
+- Document that a public manifest key is sufficient to preserve the ID for **Load unpacked**, while CRX signing requires the corresponding private key.
+
+### Migration
+- Chrome maintains separate storage namespaces for installations with different Extension IDs.
+- Existing Sync data does not move automatically when switching IDs.
+- Export JSON backups from old installations and import the selected backup into the fixed-ID installation. Import replaces current dashboard data; it does not merge separate backups.
 
 ## [1.5.1] - 2026-12-12
 
 ### Changed
-- Move the clock and Jalali calendar into separate compact widget cards in a left-hand rail.
-- Group search, group filters, and shortcut cards inside one central links panel.
-- Add reusable shared styling for dashboard widget cards.
-- Upgrade extension and package versions to 1.5.1.
+- Reorganize the dashboard into a central links panel and a separate widget rail.
+- Move the clock and Jalali calendar into separate compact widget cards in the left-hand rail.
+- Keep search, group filters, and shortcut cards together inside the central links panel.
+- Add reusable `.widget-box` styling for dashboard widget cards and future widgets.
+- Preserve existing clock, calendar, search, group-filter, shortcut, storage, and calendar-data behavior.
+- Upgrade the extension and package versions to 1.5.1.
+
+### Validation
+- GitHub Actions test workflow completed successfully.
+- No changes were made to storage format, permissions, or calendar logic in this layout-only update.
 
 ## [1.5.0] - 2026-12-12
 
 ### Added
-- Add a combined local clock and Jalali monthly calendar with Persian numerals, Saturday-first layout, month navigation, day selection, official holidays, and event details.
-- Bundle the 1405 calendar dataset for offline use and refresh annual holiday/event data from FarsiUI when available.
-- Cache validated annual calendar data locally and preserve valid bundled data when remote refresh is unavailable.
+- Add a live local clock and an integrated monthly Jalali calendar to the New Tab dashboard.
+- Add a Saturday-first calendar grid, month navigation, day selection, current-day highlighting, official holiday markers, and event details.
+- Display Jalali dates and Persian numerals in the calendar.
+- Bundle the 1405 holiday and observance dataset so the calendar remains usable offline.
+- Refresh supported annual holiday and event data from FarsiUI when updated data is available.
+- Validate remote calendar data before accepting it and cache valid data locally.
+- Preserve the last valid bundled or cached dataset if remote data is unavailable or invalid.
+- Add calendar-specific modules, bundled data, attribution, and the upstream MIT license notice.
+- Add unit tests for Jalali date calculations, calendar grids, cached event records, and data validation/fallback.
 
 ### Changed
-- Show only Jalali dates and Persian calendar numerals; remove Gregorian and Hijri date labels from the widget.
-- Place the compact clock and calendar in a right-hand column beside the shortcut cards.
-- Stop requesting Hijri calendar data that is no longer displayed.
-- Upgrade extension and package versions to 1.5.0.
+- Show Jalali dates only; do not request or display Gregorian or Hijri date labels in the widget.
+- Initially place the compact clock/calendar beside the shortcut-card grid in a right-hand rail. The rail's final left-hand placement and central-panel layout are documented under version 1.5.1.
+- Remove redundant standalone date rendering once the calendar widget provides the date display.
+- Stop requesting lunar-calendar data that is not displayed.
+- Upgrade the extension and package versions to 1.5.0.
 
-### Data attribution
-- Calendar data for 1405 is adapted from FarsiUI; see data/calendar/ATTRIBUTION.md and LICENSE-MIT.txt.
-
+### Data source and attribution
+- The bundled 1405 calendar dataset is adapted from FarsiUI, which identifies the University of Tehran Calendar Center as its source.
+- See `data/calendar/ATTRIBUTION.md` and `data/calendar/LICENSE-MIT.txt`.
+- Future-year event markers are shown only when upstream data is published; future observances are not fabricated.
 
 ## [1.4.0] - 2026-12-12
 
 ### Added
-- Synchronize automatic-icon type and discovered favicon source URLs as part of each shortcut record in Chrome Sync.
-- Acquire missing automatic icons lazily on each device, store downloaded images in that device's IndexedDB, and update synchronized source metadata when a source is discovered.
-- Persist per-link failed-fetch timestamps locally and retry after six hours instead of repeating network requests on every New Tab opening.
-- Keep shortcut rendering local-first: cached icons are displayed immediately and network acquisition runs only for missing automatic icons.
+- Synchronize each shortcut's automatic/custom icon type and discovered automatic favicon source URL through Chrome Sync.
+- Load shortcut cards local-first: display cached IndexedDB icons immediately and retrieve missing automatic icons asynchronously without blocking New Tab rendering.
+- Cache successfully downloaded icon images in the local IndexedDB of each Chrome profile/device.
+- Prefer a synchronized automatic favicon source URL on another device when that device needs to retrieve the image.
+- Store failed automatic-icon retrieval timestamps in `chrome.storage.local`.
+- Enforce a minimum six-hour retry interval for failed automatic-icon requests to avoid repeating the same network request on every New Tab opening.
+- Add regression tests for lazy retrieval, retry throttling, synchronized source preference, custom/default icon request suppression, and backup metadata preservation.
 
 ### Changed
-- Stop fetching missing icons when opening the edit dialog; the dialog now uses the local cache and the bundled default icon.
-- Keep custom icon image files local to each device and preserve them through JSON backup/restore.
+- Do not fetch a missing icon merely because the user opens the edit dialog. The edit dialog uses the local cache and bundled default icon.
+- Keep custom icon image bytes local to each device. Transfer custom images with JSON backup/restore.
+- Preserve automatic/custom icon metadata through backup validation and restore.
+- Update the icon-related UI hint and document the per-device cache behavior.
 - Upgrade the extension and package versions to 1.4.0.
 
 ### Compatibility
-- Existing 1.3.x shortcut records without icon metadata remain valid and are treated as automatic icons when no local image exists.
-- Backup format versions 1 and 2 remain unchanged.
+- Existing 1.3.x shortcut records without icon metadata remain valid.
+- When no local image is available, legacy records are treated as automatic icons where applicable.
+- Backup format versions 1 and 2 remain supported.
 
 ## [1.3.1] - 2026-12-11
 
 ### Fixed
-- Show the bundled default icon immediately when opening the add-link form, without requiring network access.
-- Add an HTTPS prefix to entered website addresses that do not already begin with HTTP or HTTPS, without duplicating an existing prefix.
-- Fetch and preview a valid website favicon asynchronously; keep the local default icon on failure and ignore stale results when the URL changes.
-- Add regression tests for URL normalization and asynchronous icon-preview safeguards.
+- Show the bundled default icon immediately when the add-link form opens. The initial preview no longer depends on a successful network request.
+- Automatically add `https://` to a bare website address when it does not already start with `http://` or `https://`.
+- Preserve an existing HTTP(S) prefix and avoid adding a duplicate scheme.
+- Fix asynchronous favicon preview behavior in the add-link form.
+- Keep the default icon when automatic preview retrieval fails.
+- Ignore stale favicon preview results when the URL has changed or a newer request has started.
+- Guard custom icon preview behavior against pending automatic-fetch failures.
+- Add regression tests for URL normalization, scheme/port handling, default preview behavior, and stale asynchronous results.
 
 ### Changed
 - Upgrade the extension and package versions to 1.3.1.
@@ -88,83 +152,143 @@ _No changes yet._
 ## [1.3.0] - 2026-12-11
 
 ### Added
-- Replace the top-bar Add link button with a dedicated dashed **＋ Add new link** tile at the end of the visible shortcut grid.
-- Preselect the currently active group when adding a link from a specific group filter.
-- Leave the group field unselected under **All groups** and require an explicit group choice before saving.
+- Replace the top-bar **Add link** action with a dedicated dashed **＋ Add new link** tile appended after the visible shortcut cards.
+- Keep the add-link tile visible even when the current group or search filter has no matching shortcuts.
+- Preselect the active group in the add-link form when a specific group filter is selected.
+- Leave the group selector empty under **All groups** and require an explicit group choice before saving.
 
 ### Changed
-- Keep the add-link tile available when the current group or search filter has no matching shortcuts.
-- Update the add/edit form and usage documentation for explicit group selection.
+- Update the add/edit form and usage instructions to reflect active-group preselection and explicit group selection under All groups.
+- Add regression tests for the add-link tile and group-filter behavior.
+- Upgrade the extension and package versions to 1.3.0.
 
 ## [1.2.1] - 2026-12-10
 
 ### Fixed
-- Make source-level regression tests resilient to Prettier whitespace and line-wrapping changes without weakening the behavior checks.
+- Replace brittle exact-source-string assertions in regression tests with whitespace-tolerant checks.
+- Keep the tests focused on the same behavior while allowing Prettier to change indentation and line wrapping.
+- Fix five source-inspection tests that failed after formatting even though the production behavior was unchanged.
+
+### Changed
+- Keep this release focused on test reliability; no production feature behavior was intentionally changed.
+- Upgrade the extension and package versions to 1.2.1.
 
 ## [1.2.0] - 2026-12-10
 
 ### Added
-- Store automatic website favicon images as Blob records in IndexedDB when a shortcut is created, its URL changes, or an uncached shortcut is opened for editing.
-- Reuse cached icon images in shortcut cards and edit previews without repeated remote requests.
-- Preserve the distinction between automatic, custom, and default icons; automatic retrieval does not overwrite custom icons.
-- Include cached automatic and custom icon images in version 2 JSON backups; continue to import version 1 backups.
+- Store downloaded favicon images as Blob records in IndexedDB.
+- Acquire an icon when a shortcut is created, when its URL changes, or when an uncached shortcut is opened for editing.
+- Reuse cached icon images in shortcut cards and edit previews.
+- Preserve separate automatic, custom, and default icon types. Automatic retrieval does not overwrite a custom icon.
+- Include automatic and custom cached icon images in version 2 JSON backups.
+- Continue importing version 1 JSON backups for backward compatibility.
+- Add regression tests for IndexedDB persistence, legacy custom-icon migration, one-time icon acquisition, local-only rendering, transactional rollback, and backup compatibility.
 
 ### Changed
-- Move icon retrieval out of New Tab rendering. Existing shortcuts without a cached image acquire and cache one when opened for editing.
-- Upgrade the extension and package versions to 1.2.0.
+- Remove remote favicon retrieval from ordinary New Tab rendering. Cached images are displayed locally instead of being downloaded repeatedly.
+- Keep icon mutations transactional with shortcut metadata.
+- Clean up icon records when the corresponding shortcut is deleted.
+- Roll back local icon changes if the corresponding Chrome Sync write fails.
+- Upgrade `manifest.json`, `package.json`, README, and CHANGELOG to version 1.2.0.
 
-## [1.0.3] - Unreleased
+### Storage and compatibility
+- Icon image blobs remain local to each Chrome profile and are not synchronized through Chrome Sync.
+- Existing links without a cached image acquire an icon when opened for editing or when the relevant acquisition path is triggered.
+- If remote retrieval fails, the bundled default icon is used.
+
+### Validation
+- GitHub Actions: **39 tests passed, 0 failed**.
+
+## [1.0.3] - 2026-12-09
+
+### Added
+- Discover favicon URLs declared by the website's HTML, including standard `link rel="icon"` and Apple touch icon links.
+- Resolve relative favicon paths against the final page URL.
+- Respect an HTML `base` URL when resolving relative icon paths.
 
 ### Fixed
-- Discover website-declared favicon URLs from HTML `link rel=icon` and Apple touch icon tags, including relative paths and base URLs.
-- Prefer the site's declared icon over guessed `/favicon.ico` and external favicon services.
-- Use Google's `alt=404` option to avoid silently accepting its generic missing-icon globe where supported.
+- Prefer the website-declared favicon over guessed `/favicon.ico` and external favicon services.
+- Request Google's `alt=404` behavior where supported to reduce the chance of treating its generic missing-icon globe as a real website favicon.
+- Preserve uploaded custom icons and the bundled QuickLinks default fallback.
+- Add regression tests for HTML favicon discovery and URL resolution.
 
-## [1.0.2] - Unreleased
+### Compatibility and limitation
+- Some sites require authentication or block extension-origin requests. If the declared icon cannot be accessed, QuickLinks falls back to the next available source and ultimately the bundled default icon.
+- A site-specific icon cannot be guaranteed when the website does not expose an accessible icon URL.
 
-### Fixed
-- Add a favicon fallback chain: saved custom icon, the website's `/favicon.ico`, Google favicon service, then the bundled QuickLinks default icon.
-- Recover gracefully when a favicon provider or website blocks or fails to return an image.
+## [1.0.2] - 2026-12-09
 
-## [1.0.1] - Unreleased
+### Added
+- Add a layered favicon fallback chain for shortcut cards and the add/edit icon preview.
 
 ### Changed
-- Replace the group-selection dropdown with group filter buttons.
-- Add an **All groups** filter button before individual groups.
+- Preserve uploaded custom icons as the highest-priority icon source.
+- Keep the fallback order consistent across shortcut cards and form previews.
+
+### Fixed
+- If an automatic icon fails, try the website's `/favicon.ico`, then Google's favicon service, and finally the bundled QuickLinks default icon.
+- Handle invalid URLs and unavailable favicon providers without breaking the shortcut UI.
+- Update the extension image Content Security Policy to allow the required favicon image sources.
+- Add regression tests for fallback order, invalid URLs, and UI integration.
+
+### Limitation
+- A website-specific icon cannot be guaranteed if the site does not publish an accessible icon or blocks requests. QuickLinks then displays its bundled default icon.
+
+## [1.0.1] - 2026-12-09
+
+### Added
+- Add an **All groups** filter button before the individual group filter buttons.
+- Replace the group-selection dropdown in the toolbar with group filter buttons.
 - Move **Manage groups** beside **Add link** in the top action bar.
-- Update the README usage instructions and permission description to match automatic title retrieval.
-- Improve automatic title fetching with separate 12-second connection and 8-second response-body timeouts.
-- Extract a title as soon as it appears in the streamed HTML instead of waiting for the end of the document head.
+
+### Improved
+- Allow up to 12 seconds to establish the website-title request connection and up to 8 seconds to read the response body.
+- Parse streamed HTML chunks and stop reading as soon as a usable title is found instead of waiting for the whole document head or response to finish.
+- Keep manual title entry available when automatic retrieval fails.
+- Add regression tests for early title extraction and the separate timeout phases.
+
+### Changed
+- Update README and CHANGELOG to describe the filter-button interface and automatic title retrieval.
+- Upgrade the extension and package versions from 1.0.0 to 1.0.1.
 
 ## [1.0.0] - 2026-12-09
 
-First release.
+First stable release of QuickLinks.
 
 ### Added
-- Initial Chrome Manifest V3 extension with a Persian right-to-left New Tab dashboard.
+- Create a Chrome Manifest V3 extension that replaces the default New Tab page with a Persian, right-to-left dashboard.
 - Add, edit, and delete website shortcuts.
-- Automatic website favicon retrieval and custom icon uploads.
-- Automatic website-title retrieval using Open Graph, Twitter, or HTML document title metadata; retrieved titles remain editable.
-- Automatic title retrieval on URL-field blur, with editable/manual title entry as a fallback; broad HTTP/HTTPS host access is declared at installation to avoid per-site prompts.
-- Groups, filtering, shortcut search, and drag-and-drop ordering.
-- Dark and light themes.
-- JSON backup and restore.
-- Chrome Sync for shortcut metadata, groups, and settings; local storage for uploaded custom icons.
-- GitHub Actions workflow and automated unit tests.
+- Retrieve website favicons automatically and allow custom icon uploads.
+- Retrieve website titles automatically from Open Graph, Twitter, or HTML document title metadata.
+- Trigger title retrieval when the URL field loses focus and keep the result editable.
+- Provide manual title entry when automatic title retrieval fails.
+- Organize shortcuts into groups and filter the visible shortcuts.
+- Search shortcuts and reorder them with drag and drop.
+- Provide light and dark themes.
+- Export and import dashboard data as JSON.
+- Synchronize shortcut metadata, groups, and settings with Chrome Sync.
+- Add a GitHub Actions workflow and automated unit tests.
 
-### Reliability and security
-- Prevent stale asynchronous link renders from overwriting newer search or filter results.
-- Make Chrome Sync updates generation-based: write new chunks before switching the active metadata pointer, then clean up obsolete records.
-- Validate imported backups, including format version, size, group references, duplicate IDs, URL schemes, field lengths, ordering values, and theme.
-- Route link, group, theme, import, and drag-and-drop changes through serialized transactional commits.
-- Preserve the last committed in-memory state when Chrome Sync writes fail.
-- Roll back local custom-icon changes when the corresponding Sync save fails.
-- Fetch website HTML without cookies or credentials and extract titles locally in the extension; request host access once through the extension's installation permissions rather than prompting per site.
-- Add regression tests for interrupted storage writes, invalid backup data, stale render results, failed saves, icon rollback, concurrent updates, and title extraction.
+### Reliability and data integrity
+- Discard stale asynchronous icon-loading results when a newer search/filter render has started.
+- Use generation-based Chrome Sync writes: write new chunks first, switch the active metadata pointer only after the new data is stored, then clean up obsolete records.
+- Validate imported backups, including format version, size, groups, unique IDs, link fields, group references, HTTP(S) URL schemes, order values, and theme settings.
+- Serialize link, group, theme, import, and drag/drop mutations through transactional state updates.
+- Build updates from the latest committed state and publish them to the UI only after storage succeeds.
+- Preserve the last committed in-memory state when a Sync write fails.
+- Roll back local custom-icon changes when the corresponding Sync write fails.
+- Preserve compatibility with legacy `quicklinksData` and `quicklinks_links_N` storage records.
+- Add regression tests for interrupted storage writes, missing chunks, invalid backups, stale render results, failed saves, icon rollback, and concurrent updates.
 
-### Known limitations
-- Custom icon images are stored locally; they are not synchronized and are not included in JSON backup files.
-- Automatic favicon retrieval depends on the external Google favicon service and network availability.
-- Automatic title retrieval may fail for blocked sites, inaccessible redirects, or pages whose title is generated only by JavaScript. Users can enter or edit titles manually.
-- Chrome storage quotas and write-rate limits apply.
-- Manual browser and cross-device Chrome Sync testing is still required.
+### Permissions and privacy
+- Declare HTTP/HTTPS host permissions so title retrieval does not require a separate per-site permission prompt.
+- Fetch website HTML without cookies or credentials and extract titles locally in the extension.
+- Do not send fetched page content to a third-party title service.
+- Allow the external favicon image sources required by the fallback behavior through the extension's image Content Security Policy.
+
+### Known limitations at initial release
+- Custom icon images were stored locally and were not synchronized or included in the original JSON backup format.
+- Automatic favicon retrieval depended on external favicon services and network availability.
+- Automatic title retrieval could fail for blocked websites, inaccessible redirects, or pages whose title was generated only by JavaScript. Users could enter or edit titles manually.
+- Chrome storage quotas and write-rate limits applied.
+- Manual browser and cross-device Chrome Sync testing was still required.
