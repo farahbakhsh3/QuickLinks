@@ -97,7 +97,8 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Choose Celsius or Fahrenheit and a preferred wind-speed unit.
 - Cache the latest forecast locally on each device and display cached data while refreshing or when the network is unavailable.
 - Synchronize the selected city and weather preferences with dashboard settings; forecast data itself remains local.
-- Retrieve forecast and geocoding data from [Open-Meteo](https://open-meteo.com/). No API key is embedded in the extension.
+- Retrieve forecast and geocoding data from [Open-Meteo](https://open-meteo.com/), with a visible source attribution. No API key is embedded in the extension.
+- Send only the city search query and selected city coordinates to Open-Meteo; do not request browser geolocation.
 
 ### Backup and restore
 
