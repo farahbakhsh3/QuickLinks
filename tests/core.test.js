@@ -43,10 +43,10 @@ test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefi
 test("Add-link form uses a local default icon and guards asynchronous preview results", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.match(source, /IconManager\.attachFallback\(\$\("iconPreview"\),\s*IconManager\.defaultIcon\(\)\)/);
-  assert.match(source, /async function fetchIconPreview\(\)/);
-  assert.match(source, /requestId !== iconPreviewSequence/);
-  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== url/);
-  assert.match(source, /fetchIconPreview\(\)/);
+  assert.match(source, /async function fetchSiteMetadata\(\)/);
+  assert.match(source, /requestId !== titleFetchSequence/);
+  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
+  assert.match(source, /fetchSiteMetadata\(\)/);
 });
 
 test("LinkManager creates a normalized shortcut record", () => {
@@ -705,7 +705,7 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
     manifest.content_security_policy.extension_pages.includes("connect-src"),
   );
   assert.match(source, /\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
-  assert.match(source, /fetchSiteTitle\(\);/);
+  assert.match(source, /fetchSiteMetadata\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
