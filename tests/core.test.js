@@ -1314,7 +1314,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "1.7.0");
+  assert.equal(manifest.version, "1.7.1");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")
@@ -1325,4 +1325,19 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
     .join("")
     .replace(/[0-9a-f]/g, (digit) => String.fromCharCode(97 + Number.parseInt(digit, 16)));
   assert.equal(extensionId, "hlemnomoachckgioealmjnlejpinebmb");
+});
+
+test("Save Link is disabled during metadata retrieval and explains the wait on hover", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
+  const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+
+  assert.match(html, /id="saveLinkBtnWrap"[^>]*data-tooltip="[^"]+"/);
+  assert.match(html, /id="saveLinkBtn" type="submit"[^>]*>ذخیره لینک/);
+  assert.match(css, /\.save-link-btn-wrap\.is-loading:hover::after/);
+  assert.match(source, /function setMetadataLoading\(isLoading\)/);
+  assert.match(source, /\$\("saveLinkBtn"\)\.disabled = isLoading/);
+  assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
+  assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
+  assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
 });
