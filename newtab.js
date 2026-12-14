@@ -501,7 +501,7 @@ async function init() {
       return Boolean(saved);
     },
   });
-  systemThemeMedia.addEventListener?.("change",()=>{if(currentSettings().theme==="system")applyTheme();});
+  systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
   $("settingsBtn").onclick=openGlobalSettings;
   $("settingsTheme").onchange=e=>{settingsDraft.theme=e.target.value;applySettingsPreview();};
   document.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{settingsDraft.accent=b.dataset.accent;applySettingsPreview();});
