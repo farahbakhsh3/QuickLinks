@@ -41,7 +41,7 @@ function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").valu
 function applySettingsPreview(){if(!settingsDraft)return;settingsDraft=SettingsManager.normalize(settingsDraft);applyTheme(settingsDraft);applyWidgetSettings(settingsDraft);renderSettingsDialog();}
 function openGlobalSettings(){settingsDraft=JSON.parse(JSON.stringify(currentSettings()));renderSettingsDialog();$("globalSettingsStatus").textContent="تغییرات تا زمان ذخیره، فقط پیش‌نمایش هستند.";$("globalSettingsDialog").showModal();}
 function cancelGlobalSettings(){settingsDraft=null;applyTheme();applyWidgetSettings();$("globalSettingsDialog").close();}
-async function saveGlobalSettings(){if(!settingsDraft)return;const next=SettingsManager.normalize(settingsDraft);$("settingsSaveBtn").disabled=true;$("globalSettingsStatus").textContent="در حال ذخیره تنظیمات…";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));$("settingsSaveBtn").disabled=false;if(!saved){$("globalSettingsStatus").textContent="ذخیره انجام نشد؛ تغییرات پیش‌نمایش حفظ شده‌اند.";return;}settingsDraft=null;applyTheme();applyWidgetSettings();$("globalSettingsDialog").close();toast("تنظیمات با موفقیت ذخیره شد.");}
+async function saveGlobalSettings(){if(!settingsDraft)return;const next=SettingsManager.normalize(settingsDraft);$("settingsSaveBtn").disabled=true;$("globalSettingsStatus").textContent="در حال ذخیره تنظیمات…";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));$("settingsSaveBtn").disabled=false;if(!saved){$("globalSettingsStatus").textContent="ذخیره انجام نشد؛ تغییرات پیش‌نمایش حفظ شده‌اند.";return false;}settingsDraft=null;applyTheme();applyWidgetSettings();$("globalSettingsDialog").close();toast("تنظیمات با موفقیت ذخیره شد.");return true;}
 function groupName(id) {
   return appData.groups.find((g) => g.id === id)?.name || "عمومی";
 }
@@ -488,6 +488,7 @@ async function init() {
       appData = data;
     },
   );
+  systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   applyTheme();
   document.addEventListener("click", closeGroupMenus);
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=>appData.settings.widgets.calendar,getClockSettings:()=>appData.settings.widgets.clock});
@@ -500,7 +501,6 @@ async function init() {
       return Boolean(saved);
     },
   });
-  systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   systemThemeMedia.addEventListener?.("change",()=>{if(currentSettings().theme==="system")applyTheme();});
   $("settingsBtn").onclick=openGlobalSettings;
   $("settingsTheme").onchange=e=>{settingsDraft.theme=e.target.value;applySettingsPreview();};
@@ -514,7 +514,7 @@ async function init() {
   bindSetting("settingsCalendarDetails",x=>settingsDraft.widgets.calendar.showDetails=x.checked);
   bindSetting("settingsWeatherEnabled",x=>{settingsDraft.weather.enabled=x.checked;settingsDraft.widgets.weather.enabled=x.checked;});
   document.querySelectorAll("[data-settings-panel]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-settings-panel]").forEach(i=>i.classList.toggle("active",i===b));$("appearanceSettingsPanel").hidden=b.dataset.settingsPanel!=="appearance";$("widgetSettingsPanel").hidden=b.dataset.settingsPanel!=="widgets";});
-  $("settingsWeatherConfigure").onclick=()=>{$("globalSettingsDialog").close();WeatherWidget.openSettings();};
+  $("settingsWeatherConfigure").onclick=async()=>{if(settingsDraft&&!await saveGlobalSettings())return;WeatherWidget.openSettings();};
   $("settingsCancelBtn").onclick=cancelGlobalSettings;$("settingsSaveBtn").onclick=saveGlobalSettings;
   $("globalSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();cancelGlobalSettings();});
   $("themeBtn").onclick=async()=>{const s=currentSettings(),mode=SettingsManager.resolveTheme(s.theme,Boolean(systemThemeMedia?.matches)),theme=mode==="dark"?"light":"dark";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme}}));if(saved)applyTheme();};
@@ -634,9 +634,12 @@ async function init() {
       e.target.value = "";
     }
   };
-  document
-    .querySelectorAll("[data-close]")
-    .forEach((b) => (b.onclick = () => $(b.dataset.close).close()));
+  document.querySelectorAll("[data-close]").forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.close === "globalSettingsDialog") cancelGlobalSettings();
+      else $(b.dataset.close).close();
+    };
+  });
   applyTheme();
   applyWidgetSettings();
   render();

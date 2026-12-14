@@ -1,12 +1,32 @@
 # Changelog
 
-All notable changes to QuickLinks from the first stable release through version 1.8.0 are documented here.
+All notable changes to QuickLinks from the first stable release through version 2.0.0 are documented here.
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
 _No changes recorded._
+
+## [2.0.0] - 2026-12-14
+
+### Added
+- Add a Global Settings center with Appearance and Widgets sections, accessible from the top bar.
+- Add Light, Dark, and System theme modes, including live response to operating-system color-scheme changes.
+- Add eight accent-color presets backed by semantic CSS custom properties and theme-aware foreground colors.
+- Add independent visibility controls for the clock, Jalali calendar, and weather widgets.
+- Add clock options for date visibility, seconds, and 12/24-hour format; add a calendar option for selected-day details.
+- Add direct access to the existing weather-specific settings from the Global Settings center.
+- Add live preview with Save and Cancel; save the settings draft through the existing transactional storage path.
+
+### Changed
+- Normalize legacy settings with safe defaults while preserving existing theme and weather preferences.
+- Preserve all supported settings fields in JSON backup and restore, and accept the System theme in backup validation.
+- Upgrade the extension and package versions to 2.0.0.
+
+### Validation
+- Add settings normalization, theme resolution, accent token, widget integration, and Global Settings UI regression tests.
+- GitHub Actions validation is triggered by the version 2.0.0 branch commit.
 
 ## [1.8.0] - 2026-12-14
 

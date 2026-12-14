@@ -4,7 +4,7 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 1.8.0**
+> **Current code version: 2.0.0**
 >
 > Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
 
@@ -74,7 +74,11 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 
 - Use the central links panel for search, group filters, and shortcut cards.
 - Display the clock, calendar, and weather in separate compact widget cards in the side rail.
-- Switch between light and dark themes.
+- Switch between light, dark, and system-synchronized themes.
+- Choose from eight accent-color presets backed by semantic CSS variables.
+- Open a dedicated Global Settings center to manage appearance and widget visibility.
+- Configure clock display (date, seconds, and 12/24-hour format), calendar detail visibility, and weather widget visibility.
+- Open the weather widget's dedicated settings directly from the Global Settings center.
 - Use a responsive layout that rearranges dashboard widgets on narrower screens.
 
 ### Persian clock and Jalali calendar
@@ -111,7 +115,8 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 
 ### Synchronization
 
-- Synchronize shortcut metadata, groups, theme settings, and automatic-icon metadata through Chrome Sync.
+- Synchronize shortcut metadata, theme, accent, widget preferences, groups, and automatic-icon metadata through Chrome Sync.
+- Normalize legacy settings on load so existing installations retain their theme and weather preferences while receiving defaults for new controls.
 - Store icon image blobs in IndexedDB locally on each device.
 - Load cached icons immediately and retrieve missing automatic icons asynchronously.
 - Record failed automatic-icon attempts locally and wait at least six hours before retrying.
@@ -171,6 +176,11 @@ Chrome treats installations with different Extension IDs as separate extensions 
 **Import replaces the current dashboard data.** It does not merge two backups automatically. Keep the original JSON files until migration is verified.
 
 ## Usage
+
+### Global settings
+
+Select the gear icon in the top bar to open **Global Settings**. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section independently controls the clock, Jalali calendar, and weather widget. Clock options include date visibility, seconds, and 12/24-hour format; calendar options control selected-day details. Use **Weather widget settings** for city and measurement-unit preferences. Changes are previewed immediately and are persisted together only when **Save changes** is selected. Cancel restores the previously saved appearance and widget visibility. The top-bar theme shortcut remains available for an immediate Light/Dark switch.
+
 
 ### Add a shortcut
 
@@ -315,6 +325,7 @@ QuickLinks/
 │       ├── ATTRIBUTION.md
 │       └── LICENSE-MIT.txt
 ├── js/
+│   ├── settings-manager.js
 │   ├── calendar/
 │   │   ├── calendar-data-manager.js
 │   │   ├── calendar-widget.js
@@ -392,6 +403,16 @@ Automated tests do not replace end-to-end testing in Chrome. Browser testing is 
 - Manual cross-device Sync and full browser-level visual testing should be performed on the target Chrome profiles/devices.
 
 ## Version history
+
+### 2.0.0
+
+- Add a dedicated Global Settings center with Appearance and Widgets sections.
+- Add Light, Dark, and System theme modes and eight accent-color presets backed by semantic CSS variables.
+- Add independent visibility controls for the clock, Jalali calendar, and weather widgets.
+- Add clock display preferences (date, seconds, and 12/24-hour format), calendar detail visibility, and direct access to weather-specific settings.
+- Apply settings as a live preview and save the complete settings draft transactionally; Cancel restores the saved state.
+- Preserve legacy user preferences through settings normalization and allow System theme in JSON backup validation.
+
 
 The detailed, version-by-version record is maintained in [CHANGELOG.md](CHANGELOG.md). Major milestones:
 

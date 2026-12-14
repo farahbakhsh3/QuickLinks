@@ -119,7 +119,7 @@ const BackupManager = {
       };
     });
     const theme = parsed.data.settings?.theme ?? "dark";
-    if (!["dark", "light"].includes(theme))
+    if (!["dark", "light", "system"].includes(theme))
       fail("پوسته فایل پشتیبان معتبر نیست.");
 
     const cleanIcons = {};
@@ -159,7 +159,7 @@ const BackupManager = {
         id: group.id,
         name: group.name.trim(),
       })),
-      settings: { theme, weather: parsed.data.settings?.weather },
+      settings: { ...(parsed.data.settings || {}), theme },
     });
     return { data: cleanData, icons: cleanIcons };
   },
