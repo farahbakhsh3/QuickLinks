@@ -164,12 +164,12 @@ test("Global Settings saves the shared weather draft and restores complete weath
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
   const cancel=js.match(/function cancelGlobalSettings\(\)\{([^}]+)\}/)?.[1]||"";
-  const apply=js.match(/function applyWidgetSettings\(settings=currentSettings\(\)\)\{([^}]+)\}/)?.[1]||"";
+  const apply=js.match(/function applyWidgetSettings\(settings=currentSettings\(\),restore=false\)\{([^}]+)\}/)?.[1]||"";
   assert.doesNotMatch(save,/WeatherWidget\.collectSettings\(/);
   assert.match(save,/SettingsManager\.normalize\(settingsDraft\)/);
   assert.match(cancel,/currentSettings\(\)/);
   assert.match(cancel,/applyWidgetSettings\(saved,true\)/);
-  assert.match(apply,/WidgetSettingsRegistry\.applySettings\(settings\)/);
+  assert.match(apply,/restore\?WidgetSettingsRegistry\.restoreSettings:WidgetSettingsRegistry\.applySettings/);
 });
 
 test("Widget Settings Registry exposes the shared lifecycle contract for every widget",()=>{
@@ -195,6 +195,6 @@ test("SettingsManager delegates widget-specific normalization to the registry co
 test("Settings coordinator delegates widget rendering, binding, application and restoration to the registry",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   assert.match(js,/WidgetSettingsRegistry\.renderSettings\(settingsDraft\)/);assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
-  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/WidgetSettingsRegistry\.applySettings\)\(settings\)/);assert.match(js,/WidgetSettingsRegistry\.restoreSettings\)\(settings\)/);assert.match(js,/applyWidgetSettings\(saved,true\)/);
+  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/restore\?WidgetSettingsRegistry\.restoreSettings:WidgetSettingsRegistry\.applySettings/);assert.match(js,/applyWidgetSettings\(saved,true\)/);
   assert.doesNotMatch(js,/if\(widgetId==="weather"\)/);
 });
