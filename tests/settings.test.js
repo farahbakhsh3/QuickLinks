@@ -133,3 +133,39 @@ test("Weather settings editor returns edited measurement units and keeps the sel
   assert.equal(collected.location.name,"Tehran");
   assert.equal(collected.windSpeedUnit,"kmh");
 });
+
+test("Weather settings collection reads the draft, not uninitialized or stale form controls",()=>{
+  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),listeners={};
+  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget"];
+  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",hidden:false,replaceChildren(){},addEventListener(type,handler){listeners[id+":"+type]=handler;},setAttribute(){},append(){}});
+  const context={document:{getElementById:id=>elements.get(id)||null},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
+  vm.runInNewContext(source,context);
+  const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
+  const initial={enabled:true,location,temperatureUnit:"fahrenheit",windSpeedUnit:"mph"};
+  let changed=null;
+  context.WeatherWidget.openSettings(initial,value=>{changed=value;});
+  // A form that has not emitted an input event must not overwrite the current draft.
+  elements.get("weatherTemperatureUnit").value="celsius";
+  assert.equal(context.WeatherWidget.collectSettings().temperatureUnit,"fahrenheit");
+  // A real change event updates the draft through the form-input path.
+  elements.get("weatherTemperatureUnit").value="celsius";
+  listeners["weatherTemperatureUnit:change"]();
+  assert.equal(changed.temperatureUnit,"celsius");
+  assert.equal(context.WeatherWidget.collectSettings().temperatureUnit,"celsius");
+  // Restore must replace the module state and its draft, not only the visible checkbox.
+  context.WeatherWidget.applySettings(initial);
+  assert.equal(context.WeatherWidget.collectSettings().temperatureUnit,"fahrenheit");
+  assert.equal(context.WeatherWidget.collectSettings().windSpeedUnit,"mph");
+  assert.equal(context.WeatherWidget.collectSettings().location.name,"Tehran");
+});
+test("Global Settings saves the shared weather draft and restores complete weather settings on cancel",()=>{
+  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
+  const cancel=js.match(/function cancelGlobalSettings\(\)\{([^}]+)\}/)?.[1]||"";
+  const apply=js.match(/function applyWidgetSettings\(settings=currentSettings\(\)\)\{([^}]+)\}/)?.[1]||"";
+  assert.doesNotMatch(save,/WeatherWidget\.collectSettings\(/);
+  assert.match(save,/SettingsManager\.normalize\(settingsDraft\)/);
+  assert.match(cancel,/currentSettings\(\)/);
+  assert.match(cancel,/applyWidgetSettings\(saved\)/);
+  assert.match(apply,/WeatherWidget\.applySettings\(settings\.weather\)/);
+});
