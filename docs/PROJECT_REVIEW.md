@@ -394,6 +394,7 @@ QuickLinks پایه مناسبی دارد و نیازی به بازنویسی ن
 | P1 — Restore ناقص Weather هنگام Cancel | رفع شد؛ مسیر Restore کامل از Registry اجرا می‌شود. |
 | P2 — Preview ساعت و تقویم از تنظیمات ذخیره‌شده می‌خواند | رفع شد؛ Provider از Draft فعال می‌خواند و Clock فوراً refresh می‌شود. |
 | P2 — Registry فاقد قرارداد چرخه عمر بود | قرارداد Defaults، Normalize، Render، Bind، Open، Apply و Restore اضافه شد. |
+| P2 — دوگانگی enabled آب‌وهوا | `settings.weather.enabled` canonical شد و مسیر قدیمی به‌عنوان mirror نرمال می‌شود. |
 | P2 — تست‌های رگرسیون Draft/Preview/Restore ناکافی بود | تست‌های تکمیلی اضافه شد؛ CI run #350 شامل 90 تست موفق و صفر شکست است. |
 | P2 — تست DOM واقعی و Chrome دستی | هنوز کامل نشده؛ تست دستی Chrome همچنان پیش‌نیاز انتشار است. |
 | سایر یافته‌های امنیت، Sync quota، async، accessibility و performance | در فازهای بعدی نسخه 2.2.0 باقی مانده‌اند. |
