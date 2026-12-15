@@ -27,3 +27,46 @@ test("Calendar preview refreshes the clock and reads settings from the active dr
   assert.match(js,/getSettings:\(\)=>\s*\(settingsDraft\|\|currentSettings\(\)\)\.widgets\.calendar/);
   assert.match(js,/getClockSettings:\(\)=>\s*\(settingsDraft\|\|currentSettings\(\)\)\.widgets\.clock/);
 });
+
+test("CalendarDataManager enforces the streamed response limit without Content-Length", async () => {
+  const jalali = load("js/calendar/jalali-date.js", "JalaliDate");
+  let cancelled = 0;
+  const manager = load("js/calendar/calendar-data-manager.js", "CalendarDataManager", {
+    JalaliDate: jalali,
+    TextDecoder,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    fetch: async () => ({
+      ok: true,
+      headers: { get: () => null },
+      body: {
+        getReader: () => ({
+          async read() { return { done: false, value: new Uint8Array(1024 * 1024 + 1) }; },
+          async cancel() { cancelled++; },
+          releaseLock() {},
+        }),
+      },
+    }),
+  });
+  await assert.rejects(() => manager.loadYear(1406), /Calendar response too large/);
+  assert.ok(cancelled >= 1);
+});
+
+test("CalendarDataManager aborts requests that exceed the timeout", async () => {
+  const jalali = load("js/calendar/jalali-date.js", "JalaliDate");
+  const manager = load("js/calendar/calendar-data-manager.js", "CalendarDataManager", {
+    JalaliDate: jalali,
+    TextDecoder,
+    AbortController,
+    setTimeout(callback) { callback(); return 1; },
+    clearTimeout() {},
+    fetch: async (_url, options) => {
+      const error = new Error("aborted");
+      error.name = "AbortError";
+      if (options.signal.aborted) throw error;
+      throw new Error("Expected the request signal to be aborted.");
+    },
+  });
+  await assert.rejects(() => manager.loadYear(1406), /Calendar request timed out/);
+});
