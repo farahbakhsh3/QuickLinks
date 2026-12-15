@@ -9,7 +9,7 @@
 - Audit dynamic `innerHTML` use: interpolated group, link, and option values are HTML-escaped; remaining uses are static markup. Keep this as a regression-review requirement.
 
 ### Validation
-- Add regression tests for site-title URL validation, backup URL credential rejection, streamed calendar size limits without Content-Length, calendar request timeouts, and backup pre-read size rejection.
+- Add regression tests for site-title URL validation and backup URL credential rejection; retain existing tests for streamed calendar size limits without Content-Length, calendar request timeouts, and backup pre-read size rejection.
 - Retain broad HTTP/HTTPS host permissions (Option A) to preserve automatic metadata retrieval on arbitrary domains; document the permission rationale.
 
 
