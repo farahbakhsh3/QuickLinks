@@ -331,12 +331,17 @@ QuickLinks/
 │       ├── ATTRIBUTION.md
 │       └── LICENSE-MIT.txt
 ├── js/
+│   ├── widget-settings-registry.js
 │   ├── settings-manager.js
 │   ├── calendar/
 │   │   ├── calendar-data-manager.js
 │   │   ├── calendar-widget.js
 │   │   ├── clock-manager.js
 │   │   └── jalali-date.js
+│   ├── weather/
+│   │   ├── weather-api.js
+│   │   ├── weather-cache.js
+│   │   └── weather-widget.js
 │   ├── backup-manager.js
 │   ├── drag-manager.js
 │   ├── group-manager.js
@@ -345,8 +350,13 @@ QuickLinks/
 │   ├── site-title.js
 │   ├── data-transaction.js
 │   └── storage.js
+├── docs/
+│   ├── RELEASE_HISTORY.md
+│   └── WIDGET_SETTINGS.md
 ├── tests/
-│   └── core.test.js
+│   ├── core.test.js
+│   ├── settings.test.js
+│   └── weather.test.js
 ├── .github/
 │   └── workflows/
 │       └── tests.yml
@@ -391,8 +401,9 @@ The automated tests cover:
 - Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
 - Stable Chrome Extension ID verification.
 - Add-link metadata loading state, disabled save behavior, hover explanation, and recovery after requests settle.
+- Widget registry metadata, shared settings navigation, independent widget visibility controls, accessible gear entry points, and weather draft collection.
 
-GitHub Actions runs the automated test suite on repository changes. The v1.7.1 branch's latest CI run passed **58 tests with 0 failures**.
+GitHub Actions runs the automated test suite on repository changes. The v2.1.0 CI run passed **83 tests with 0 failures** (run #325).
 
 Automated tests do not replace end-to-end testing in Chrome. Browser testing is still needed for actual New Tab behavior, permissions, dialogs, drag-and-drop, favicon requests, Chrome Sync across profiles, and responsive visual layout.
 
@@ -430,9 +441,6 @@ Automated tests do not replace end-to-end testing in Chrome. Browser testing is 
 - Replace blocking browser alert, prompt, and confirm flows with contextual feedback and inline confirmations.
 - Keep settings surfaces open after successful saves.
 
-
-
-- **2.0.2** — Fix Global Settings checkbox interaction and preserve native checkbox state during live preview.
 
 ### 2.0.0
 
