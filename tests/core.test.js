@@ -464,8 +464,9 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   await assert.rejects(
     () =>
       backup.read({
+        size: 25 * 1024 * 1024 + 1,
         async text() {
-          return " ".repeat(25 * 1024 * 1024 + 1);
+          throw new Error("File must be rejected before reading.");
         },
       }),
     /۲۵ مگابایت/,
