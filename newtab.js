@@ -404,6 +404,8 @@ function getNewLinkGroupSelection() {
 }
 function openAdd() {
   $("linkForm").reset();
+  $("linkDeleteConfirm").hidden = true;
+  setInlineStatus("linkFormStatus", "", "info");
   $("linkId").value = "";
   $("linkDialogTitle").textContent = "افزودن لینک";
   resetTitleFetchState();
@@ -420,6 +422,8 @@ async function openEdit(id) {
   const link = appData.links.find((l) => l.id === id);
   if (!link) return;
   $("linkForm").reset();
+  $("linkDeleteConfirm").hidden = true;
+  setInlineStatus("linkFormStatus", "", "info");
   $("linkId").value = id;
   $("linkDialogTitle").textContent = "ویرایش لینک";
   resetTitleFetchState();
