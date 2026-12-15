@@ -4,7 +4,7 @@
 
 ### Reliability and behavioral testing
 - Add behavioral regressions for Widget Settings Registry draft callbacks and out-of-order Weather city-search responses.
-- Add a Chrome Sync regression for failure while committing the active generation metadata; verify the previous generation remains readable and uncommitted chunks are cleaned up.
+- Strengthen the existing Chrome Sync pointer-failure regression to verify that the previous generation remains readable and uncommitted chunks are cleaned up.
 - Document the 3.1 reliability test scope, existing coverage, and browser-only verification gaps in `docs/RELIABILITY_TESTING_3_1.md`.
 - Keep the test suite dependency-free and include the new test file through the existing Node.js test glob.
 
