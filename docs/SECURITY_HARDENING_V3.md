@@ -7,7 +7,8 @@ This document records the first security-hardening workstream for QuickLinks. Ch
 ### Shortcut URL validation
 
 - Accept only absolute `http:` and `https:` URLs.
-- Reject URLs with embedded usernames or passwords.
+- Reject URLs with embedded usernames or passwords in both shortcut creation and backup restore.
+- Apply the same validation at the site-title network boundary, so direct calls cannot bypass URL checks.
 - Reject empty hostnames, malformed URLs, and values longer than 2,048 characters.
 - Preserve the existing convenience behavior that adds `https://` to bare website addresses.
 - Keep local and private-network HTTP(S) addresses valid. QuickLinks is a user-managed bookmark dashboard; blocking private hosts would break legitimate intranet and local-service shortcuts. This validation is not intended to be a network egress or SSRF boundary.
@@ -32,22 +33,14 @@ The current `innerHTML` call sites in `newtab.js` were reviewed. Interpolated gr
 
 This is a source review, not a browser-based XSS penetration test. New dynamic HTML must not interpolate untrusted values; prefer `textContent`, DOM node construction, and explicit attribute assignment.
 
-## Permission decision still required
+## Host permission decision — Option A selected
 
-The manifest currently declares broad HTTP/HTTPS host access. This supports automatic title retrieval and favicon discovery for arbitrary user-entered domains. Replacing it with `optional_host_permissions` is not a manifest-only change: it requires a permission-request flow integrated with a direct user gesture, clear denial handling, and a fallback path that still permits manually entered titles and default icons.
+The product owner selected Option A: retain broad `http://*/*` and `https://*/*` host permissions. This preserves automatic title and favicon retrieval for arbitrary user-entered domains without introducing per-site permission prompts. The manifest is intentionally unchanged. The broad access purpose and network behavior are disclosed in README under Permissions and privacy.
 
-The product owner must choose between:
-
-1. Preserve seamless automatic metadata retrieval and retain broad HTTP/HTTPS host access, with its purpose clearly disclosed.
-2. Adopt optional per-site access and accept a permission prompt when metadata retrieval is requested for a new domain.
-
-Until this choice is confirmed, the manifest and current host-access behavior remain unchanged.
+This decision does not authorize sending page content, cookies, or credentials to third-party services. Requests continue to omit credentials, and title extraction remains local to the extension.
 
 ## Automated validation
 
-The GitHub Actions test workflow passed on the current branch head:
+The existing implementation already enforces the 1 MiB streamed calendar response cap, the 10-second calendar request timeout, the 25 MiB backup pre-read cap, and escaped dynamic HTML interpolation. This workstream adds regression coverage for credentialed/malformed URLs at the title-fetch and backup-import boundaries, plus calendar stream overflow and timeout behavior.
 
-- 104 tests passed.
-- 0 tests failed.
-
-The suite is Node-based. It does not replace manual verification in Chrome, including permission prompts, title retrieval, favicon retrieval, calendar fallback, and backup import behavior.
+The GitHub Actions result for the final commit is recorded in the pull request after CI completes. The suite is Node-based. It does not replace manual verification in Chrome, including title retrieval, favicon retrieval, calendar fallback, and backup import behavior.
