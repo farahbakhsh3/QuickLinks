@@ -51,3 +51,38 @@ test("Settings success feedback remains visible inside each settings surface",()
   assert.match(weather,/تنظیمات آب‌وهوا با موفقیت ذخیره شد/);
   assert.doesNotMatch(weather,/weatherSettingsDialog"\)\.close\(\)/);
 });
+
+test("SettingsManager binds checkbox input and select change events without replacing native state",()=>{
+  const manager=loadSettingsManager();
+  function control(type,initial){
+    const listeners={};
+    return {
+      type,
+      ...(type==="checkbox"?{checked:initial}:{value:initial}),
+      addEventListener(name,handler){listeners[name]=handler;},
+      dispatch(name){listeners[name]?.();},
+      listeners,
+    };
+  }
+  const checkbox=control("checkbox",false);
+  const select=control("select","dark");
+  let checkboxValue=null,selectValue=null;
+  assert.equal(manager.bindControl(checkbox,value=>{checkboxValue=value;}),"input");
+  assert.equal(manager.bindControl(select,value=>{selectValue=value;}),"change");
+  checkbox.checked=true;
+  checkbox.dispatch("input");
+  select.value="light";
+  select.dispatch("change");
+  assert.equal(checkboxValue,true);
+  assert.equal(selectValue,"light");
+  assert.equal(checkbox.checked,true);
+});
+test("Settings preview does not re-render checkbox controls after each input event",()=>{
+  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const preview=js.match(/function applySettingsPreview\(\)\{([^}]+)\}/)?.[1]||"";
+  assert.match(js,/const bindSetting=\(id,update\)=>SettingsManager\.bindControl\(\$\(id\)/);
+  assert.match(js,/bindSetting\("settingsClockEnabled"/);
+  assert.match(js,/bindSetting\("settingsWeatherEnabled"/);
+  assert.doesNotMatch(preview,/renderSettingsDialog\(/);
+  assert.match(preview,/renderAccentSelection\(/);
+});

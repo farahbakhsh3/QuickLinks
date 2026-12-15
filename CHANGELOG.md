@@ -8,6 +8,18 @@ The entries describe user-visible changes, reliability improvements, compatibili
 
 _No changes recorded._
 
+## [2.0.2] - 2026-12-15
+
+### Fixed
+- Correct the Global Settings control update flow so checkbox state is read from the native input event and retained without re-rendering the entire settings form after every change.
+- Keep checkbox values and the settings draft synchronized for clock, calendar, and weather options.
+- Keep accent swatch selection updates independent from checkbox rendering.
+
+### Validation
+- Add behavioral unit tests for checkbox input and select change event binding.
+- Add regression coverage to ensure settings preview does not overwrite checkbox state during interaction.
+- Upgrade the extension and package versions to 2.0.2.
+
 ## [2.0.1] - 2026-12-15
 
 ### Changed
