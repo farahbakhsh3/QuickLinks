@@ -12,9 +12,25 @@ This file records release scope and implementation commits. The complete chronol
 - Add a registry lifecycle contract for defaults, normalization, rendering, control binding, settings entry, apply, and restore.
 - Delegate widget lifecycle orchestration from `newtab.js` to the registry.
 - Make `settings.weather.enabled` canonical and normalize the legacy `settings.widgets.weather.enabled` mirror from it.
+- Add a shared-draft lock during asynchronous Save.
+- Prevent stale Weather city-search responses from replacing newer results.
+- Bound favicon memory use through streamed reads and early Content-Length checks.
+- Enforce total Chrome Sync quota/item limits and clean partial failed generations.
+- Validate Jalali dates against actual month lengths and normalize Weather coordinates.
+- Correct widget enabled-state labels and align Weather gear dimensions.
 - Preserve the existing persisted settings shape and backup format.
 
-**Implementation commits:**
+**Additional implementation commits:**
+- `3aad8b26c682037e3e397868dae5db6c5fca7094` — lock settings interaction during asynchronous Save.
+- `633391950f49642d827fa528b13129ce94d03712` — ignore stale Weather city-search responses.
+- `a294b3164316ff4ed84681bcaf31ea8d06616d53` — enforce favicon size limits while streaming.
+- `1063b076cc14de0d867c0cb29cbb82ab150b24be` — enforce total Sync quota and clean failed generations.
+- `3407a92ccccb62c3b6af47d44e954643c165093c` — validate Jalali dates against month lengths.
+- `75f4cce35e2ad4eb2cc33e78112916f775c5a7ab` — normalize Weather location coordinates.
+- `d0223a286404ca014fcd2d7607504eec5c1d3b24` — reflect widget enabled state in the settings list.
+- `04f085c206e28e7b1231c05c449ec6104a01f0f0` — align Weather gear dimensions.
+
+**Earlier implementation commits:**
 - `86b8b3a85b1a3f46011d306954d6076ccbac25e3` — preserve Weather draft and restore state on Cancel.
 - `20d580da4d7136a496104d32dc106a7d8900019c` — collect Weather settings from the active draft.
 - `00fb6e7ef3f5a1a67e64b76be9c76d18c107bc4c` — preview Clock and Calendar draft settings.
@@ -25,9 +41,9 @@ This file records release scope and implementation commits. The complete chronol
 - `0a60c9d66e7e41348d1b00f94cf919446d89c4ab` — delegate widget normalization to the registry.
 - `6a1de61bcf337bcb18522e43f38545858894e96a` — use the registry restore contract on Cancel.
 
-**Regression-test commits:** `514a5e13a83daffed4c97595c0a96d32d4b3f90e`, `a07a52569e8f23b5bd140fe676a1f9d788e31cb9`, `764c0d6efdf119d5d385c7f3a13c0d14f9e277c4`, `35760788b641a520231d1e14f79b9b6b47c8c9b3`, `998b952aea5a39ad242113552c09df0fa6064668`.
+**Regression-test commits:** `514a5e13a83daffed4c97595c0a96d32d4b3f90e`, `a07a52569e8f23b5bd140fe676a1f9d788e31cb9`, `764c0d6efdf119d5d385c7f3a13c0d14f9e277c4`, `35760788b641a520231d1e14f79b9b6b47c8c9b3`, `998b952aea5a39ad242113552c09df0fa6064668`, `89a434969ee554f11df446d342bef1d509309b96`, `1f60f511a4d7fe30b34233a1cb8b2026d6e768d0`, `b5c327922f8efedbd8948cee2898a9de0bbc6ae3`, `96d680af8f89eaeec7245d12ed9461e4c727aeda`, `3f722a1bd01d0bb21af112fc699ef4c534944d23`, `cc1adeeccc96648428b7509d242986889d5bfa7f`, `f9036390e9b58beb8d71899d19298cbd03d01b45`.
 
-**Validation:** GitHub Actions run [#350](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576148589) passed all 90 tests. Manual Chrome verification is still pending.
+**Validation:** GitHub Actions run [#380](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49578228411) passed all 101 tests. Manual Chrome verification is still pending.
 
 
 ## 2.1.0 — 2026-12-15
