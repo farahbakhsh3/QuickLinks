@@ -26,8 +26,9 @@ test("extension page loads only packaged local JavaScript", () => {
 test("extension CSP does not enable eval or remote executable script sources", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const csp = manifest.content_security_policy?.extension_pages || "";
-  assert.match(csp, /script-src\s+'self'/);
-  assert.doesNotMatch(csp, /unsafe-eval|unsafe-inline|https?:/i);
+  const scriptDirective = csp.split(";").map((part) => part.trim()).find((part) => part.startsWith("script-src "));
+  assert.equal(scriptDirective, "script-src 'self'");
+  assert.doesNotMatch(scriptDirective, /unsafe-eval|unsafe-inline|https?:/i);
 });
 
 test("host permissions remain limited to HTTP and HTTPS URL patterns", () => {
