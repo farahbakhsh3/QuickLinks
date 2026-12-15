@@ -94,8 +94,13 @@ const BackupManager = {
       } catch {
         fail("آدرس یکی از لینک‌ها معتبر نیست.");
       }
-      if (!["http:", "https:"].includes(parsedUrl.protocol))
-        fail("فقط آدرس‌های HTTP و HTTPS مجاز هستند.");
+      if (
+        !["http:", "https:"].includes(parsedUrl.protocol) ||
+        !parsedUrl.hostname ||
+        parsedUrl.username ||
+        parsedUrl.password
+      )
+        fail("آدرس لینک باید HTTP/HTTPS معتبر و بدون اطلاعات ورود باشد.");
       if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
       linkIds.add(link.id);
       let iconSourceUrl = null;
