@@ -171,3 +171,30 @@ test("Global Settings saves the shared weather draft and restores complete weath
   assert.match(cancel,/applyWidgetSettings\(saved\)/);
   assert.match(apply,/WeatherWidget\.applySettings\(settings\.weather\)/);
 });
+
+test("Widget Settings Registry exposes the shared lifecycle contract for every widget",()=>{
+  const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={};
+  vm.runInNewContext(source,context);
+  const registry=context.WidgetSettingsRegistry,widgets=registry.list();
+  for(const widget of widgets){
+    for(const method of ["getDefaults","normalizeSettings","renderSettings","bindControls","openSettings","applySettings","restoreSettings"])assert.equal(typeof widget[method],"function",widget.id+"."+method);
+    assert.ok(widget.settingsPath.length>=1);assert.ok(widget.enabledPath.length>=2);
+  }
+  const normalized=registry.normalizeSettings({widgets:{clock:{showSeconds:false},calendar:{showDetails:false}},weather:{enabled:false,temperatureUnit:"invalid",windSpeedUnit:"invalid"}});
+  assert.equal(normalized.widgets.clock.showSeconds,false);assert.equal(normalized.widgets.calendar.showDetails,false);
+  assert.equal(normalized.weather.temperatureUnit,"celsius");assert.equal(normalized.weather.windSpeedUnit,"kmh");
+  assert.equal(normalized.widgets.weather.enabled,false);registry.setEnabled(normalized,"weather",true);
+  assert.equal(normalized.weather.enabled,true);assert.equal(normalized.widgets.weather.enabled,true);
+});
+test("SettingsManager delegates widget-specific normalization to the registry contract",()=>{
+  const source=fs.readFileSync(path.join(root,"js/settings-manager.js"),"utf8"),registrySource=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={};
+  vm.runInNewContext(registrySource,context);vm.runInNewContext(source,context);
+  const normalized=context.SettingsManager.normalize({weather:{temperatureUnit:"invalid",windSpeedUnit:"mph"}});
+  assert.equal(normalized.weather.temperatureUnit,"celsius");assert.equal(normalized.weather.windSpeedUnit,"mph");
+});
+test("Settings coordinator delegates widget rendering, binding, application and restoration to the registry",()=>{
+  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  assert.match(js,/WidgetSettingsRegistry\.renderSettings\(settingsDraft\)/);assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
+  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/WidgetSettingsRegistry\.applySettings\(settings\)/);
+  assert.doesNotMatch(js,/if\(widgetId==="weather"\)/);
+});
