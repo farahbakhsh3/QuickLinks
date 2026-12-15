@@ -25,8 +25,6 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
   });
   context.setDefaultTimeout(15000);
   context.setDefaultNavigationTimeout(15000);
-  context.setDefaultTimeout(15000);
-  context.setDefaultNavigationTimeout(15000);
   t.after(async () => {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });
