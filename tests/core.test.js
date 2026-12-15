@@ -997,11 +997,21 @@ test("IconManager downloads a favicon image as a Blob during icon acquisition", 
     },
     fetch: async () => {
       requests++;
+      let read = false;
       return {
         ok: true,
-        headers: { get: () => "image/png" },
-        blob: async () =>
-          new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+        headers: { get: name => name === "content-type" ? "image/png" : null },
+        body: {
+          getReader: () => ({
+            async read() {
+              if (read) return { done: true };
+              read = true;
+              return { done: false, value: new Uint8Array([1, 2, 3]) };
+            },
+            async cancel() {},
+            releaseLock() {},
+          }),
+        },
       };
     },
     AbortController,
@@ -1340,4 +1350,28 @@ test("Save Link is disabled during metadata retrieval and explains the wait on h
   assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
   assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
   assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
+});
+
+test("IconManager rejects oversized favicon responses from Content-Length before reading the body",async()=>{
+  let readerRequests=0;
+  const manager=loadModule("js/icon-manager.js","IconManager",{
+    fetch:async()=>({ok:true,headers:{get:name=>name==="content-type"?"image/png":name==="content-length"?"4":null},body:{getReader(){readerRequests++;throw new Error("body must not be read");}}}),
+    AbortController,setTimeout,clearTimeout,URL
+  });
+  manager.MAX_IMAGE_BYTES=3;
+  assert.equal(await manager.fetchImage("https://example.com/large.png"),null);
+  assert.equal(readerRequests,0);
+});
+test("IconManager cancels a streamed favicon as soon as the byte limit is exceeded",async()=>{
+  let reads=0,cancelled=false;
+  const manager=loadModule("js/icon-manager.js","IconManager",{
+    fetch:async()=>({ok:true,headers:{get:name=>name==="content-type"?"image/png":null},body:{getReader:()=>({
+      async read(){reads++;return reads===1?{done:false,value:new Uint8Array([1,2])}:{done:false,value:new Uint8Array([3,4])};},
+      async cancel(){cancelled=true;},releaseLock(){}
+    })}}),
+    AbortController,setTimeout,clearTimeout,URL
+  });
+  manager.MAX_IMAGE_BYTES=3;
+  assert.equal(await manager.fetchImage("https://example.com/large.png"),null);
+  assert.equal(reads,2);assert.equal(cancelled,true);
 });
