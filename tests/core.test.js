@@ -24,6 +24,9 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
   assert.equal(manager.validateUrl("https://example.com"), true);
   assert.equal(manager.validateUrl("http://localhost:8080/path"), true);
+  assert.equal(manager.validateUrl("https://user:pass@example.com"), false);
+  assert.equal(manager.validateUrl("https://example.com/" + "x".repeat(2050)), false);
+  assert.equal(manager.validateUrl("https://"), false);
   assert.equal(manager.validateUrl("javascript:alert(1)"), false);
   assert.equal(manager.validateUrl("file:///tmp/test"), false);
   assert.equal(manager.validateUrl("not a url"), false);
@@ -272,6 +275,7 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
     StorageService: service,
   });
   const file = {
+    size: 100,
     async text() {
       return JSON.stringify({
         format: "QuickLinksBackup",
@@ -298,6 +302,7 @@ test("BackupManager rejects an invalid backup format", async () => {
   await assert.rejects(
     () =>
       backup.read({
+        size: 100,
         async text() {
           return JSON.stringify({
             format: "Other",
