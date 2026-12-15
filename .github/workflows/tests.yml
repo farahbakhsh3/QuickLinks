@@ -1,7 +1,7 @@
 name: Tests
 
 concurrency:
-  group: quicklinks-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: quicklinks-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
