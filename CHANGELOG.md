@@ -1,12 +1,27 @@
 # Changelog
 
-All notable changes to QuickLinks from the first stable release through version 2.1.0 are documented here.
+All notable changes to QuickLinks from the first stable release through version 2.2.0 are documented here.
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
-## [Unreleased]
+## [2.2.0] - Unreleased
 
-_No changes recorded._
+### Fixed
+- Preserve saved Weather temperature and wind-speed units when users save Global Settings without opening the Weather settings view.
+- Restore the complete Weather module state on Cancel, including the selected city and measurement units.
+- Apply Clock and Calendar settings previews from the active draft instead of reading only committed settings.
+- Refresh clock formatting immediately when preview settings change, without waiting for the next timer tick.
+
+### Changed
+- Extend Widget Settings Registry from metadata-only definitions to a shared lifecycle contract for defaults, normalization, form rendering, control binding, settings entry points, application, and restoration.
+- Delegate widget enablement, settings rendering, event binding, application, and restoration from the settings coordinator to the registry.
+- Delegate widget-specific normalization from SettingsManager to the registry while retaining the existing settings storage shape and Weather compatibility mirror.
+- Update extension and package metadata to version 2.2.0.
+
+### Validation
+- Add regression tests for Weather draft preservation, Cancel restoration, immediate Clock preview, Calendar preview, registry lifecycle methods, and coordinator delegation.
+- GitHub Actions run [#350](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576148589): 90 tests passed, 0 failed.
+- Manual Chrome verification has not yet been recorded.
 
 ## [2.1.0] - 2026-12-15
 
