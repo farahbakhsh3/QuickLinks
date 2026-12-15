@@ -1422,3 +1422,19 @@ test("StorageService removes partially written chunks when a generation write fa
   assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
   assert.equal((await service.load()).links[0].id,"old");
 });
+
+
+test("BackupManager rejects oversized files before reading their contents", async () => {
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: { normalize: (value) => value },
+  });
+  let readCalled = false;
+  await assert.rejects(
+    () => backup.read({
+      size: 25 * 1024 * 1024 + 1,
+      async text() { readCalled = true; throw new Error("should not read"); },
+    }),
+    /حجم فایل پشتیبان بیش از ۲۵ مگابایت است/,
+  );
+  assert.equal(readCalled, false);
+});
