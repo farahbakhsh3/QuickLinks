@@ -11,6 +11,12 @@ The entries describe user-visible changes, reliability improvements, compatibili
 - Restore the complete Weather module state on Cancel, including the selected city and measurement units.
 - Apply Clock and Calendar settings previews from the active draft instead of reading only committed settings.
 - Refresh clock formatting immediately when preview settings change, without waiting for the next timer tick.
+- Prevent concurrent edits while the asynchronous settings save is running; restore the dialog interaction state in a `finally` path.
+- Ignore out-of-order Weather city-search responses after the query changes.
+- Stop favicon downloads while streaming when the 1 MiB byte limit is exceeded, and reject oversized Content-Length responses before reading.
+- Reject impossible Jalali calendar dates using the actual month length and normalize malformed Weather coordinates to no selected location.
+- Check the total Chrome Sync payload and item count before writing; remove partial new-generation chunks after a failed write while retaining the previous active generation.
+- Keep widget enabled/disabled status text synchronized with the checkbox and align Weather gear dimensions with the other widgets.
 
 ### Changed
 - Extend Widget Settings Registry from metadata-only definitions to a shared lifecycle contract for defaults, normalization, form rendering, control binding, settings entry points, application, and restoration.
@@ -21,7 +27,7 @@ The entries describe user-visible changes, reliability improvements, compatibili
 
 ### Validation
 - Add regression tests for Weather draft preservation, Cancel restoration, immediate Clock preview, Calendar preview, registry lifecycle methods, and coordinator delegation.
-- GitHub Actions run [#360](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576781140): 92 tests passed, 0 failed.
+- GitHub Actions run [#380](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49578228411): 101 tests passed, 0 failed.
 - Manual Chrome verification has not yet been recorded.
 
 ## [2.1.0] - 2026-12-15
