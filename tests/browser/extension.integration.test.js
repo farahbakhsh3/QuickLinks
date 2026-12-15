@@ -68,7 +68,13 @@ test("Global Settings Save persists the selected theme after a full page reload"
   await page.locator("#settingsTheme").selectOption("light");
   await page.locator("#settingsSaveBtn").click();
 
-  await page.waitForFunction(async () => {\n    const all = await chrome.storage.sync.get(null);\n    const meta = all.quicklinks_meta;\n    return meta?.storageVersion === 2\n      ? meta.settings?.theme === "light"\n      : all.quicklinksData?.settings?.theme === "light";\n  });
+  await page.waitForFunction(async () => {
+    const all = await chrome.storage.sync.get(null);
+    const meta = all.quicklinks_meta;
+    return meta?.storageVersion === 2
+      ? meta.settings?.theme === "light"
+      : all.quicklinksData?.settings?.theme === "light";
+  });
   await page.reload();
   await page.locator("#linksArea").waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
