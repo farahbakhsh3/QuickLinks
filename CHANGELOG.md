@@ -8,6 +8,19 @@ The entries describe user-visible changes, reliability improvements, compatibili
 
 _No changes recorded._
 
+## [2.0.1] - 2026-12-15
+
+### Changed
+- Replace blocking browser alert messages with an accessible, non-modal feedback banner.
+- Keep validation and save feedback next to the relevant settings and form controls.
+- Replace native prompts for group creation and renaming with an inline editor.
+- Replace native confirmations for deleting shortcuts/groups and restoring backups with contextual inline confirmations.
+- Keep Global Settings and Weather Settings open after saving so feedback remains visible in the relevant form.
+
+### Validation
+- Add regression tests against native alert, confirm, and prompt calls.
+- Retain dedicated dialogs for workflows that need a separate workspace, including shortcut editing, settings, and backup/restore.
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

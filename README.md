@@ -177,6 +177,10 @@ Chrome treats installations with different Extension IDs as separate extensions 
 
 ## Usage
 
+### Feedback and confirmations
+
+QuickLinks uses non-modal feedback for routine success, validation, and error messages. Messages appear in the relevant form or in a brief dashboard notification without interrupting the current task. Group creation and renaming use an inline editor. Destructive actions such as deleting a shortcut or group, and replacing dashboard data during backup restore, require explicit confirmation in the relevant interface rather than a browser confirmation dialog. Full dialogs remain for workflows that need a separate, focused workspace, such as editing a shortcut, configuring settings, and managing backups.
+
 ### Global settings
 
 Select the gear icon in the top bar to open **Global Settings**. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section independently controls the clock, Jalali calendar, and weather widget. Clock options include date visibility, seconds, and 12/24-hour format; calendar options control selected-day details. Use **Weather widget settings** for city and measurement-unit preferences. Changes are previewed immediately and are persisted together only when **Save changes** is selected. Cancel restores the previously saved appearance and widget visibility. The top-bar theme shortcut remains available for an immediate Light/Dark switch.

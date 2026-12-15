@@ -40,6 +40,7 @@
           </button>
         </div>
       </header>
+      <div id="appFeedback" class="app-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
       <section class="welcome">
         <div>
@@ -102,6 +103,16 @@
             </label>
           </section>
           <section id="groupsArea" class="groups-area"></section>
+          <section id="groupEditor" class="inline-editor" hidden>
+            <strong id="groupEditorTitle">ایجاد گروه جدید</strong>
+            <input id="groupEditorInput" type="text" maxlength="40" placeholder="نام گروه" aria-label="نام گروه" />
+            <div class="inline-editor-actions"><button type="button" id="groupEditorCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="groupEditorSaveBtn" class="primary-btn">ذخیره</button></div>
+            <p id="groupEditorStatus" class="inline-status" data-base-class="inline-status" role="status" aria-live="polite"></p>
+          </section>
+          <section id="groupConfirmPanel" class="inline-confirm" hidden>
+            <p id="groupConfirmMessage"></p>
+            <div class="inline-editor-actions"><button type="button" id="groupConfirmCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteGroupBtn" class="secondary-btn danger-btn">حذف گروه</button></div>
+          </section>
           <section id="linksArea" class="links-area"></section>
         </section>
       </section>
@@ -149,6 +160,7 @@
             placeholder="عنوان سایت به‌صورت خودکار وارد می‌شود؛ قابل ویرایش است."
         /></label>
         <label>گروه<select id="linkGroup" required></select></label>
+        <p id="linkFormStatus" class="inline-status form-status" data-base-class="inline-status form-status" role="alert" aria-live="polite"></p>
         <div class="icon-options">
           <label class="file-label"
             >انتخاب تصویر از دستگاه<input
@@ -167,6 +179,10 @@
           تصویر آیکون‌ها در IndexedDB همین دستگاه ذخیره می‌شود. منبع آیکون خودکار
           با Chrome Sync منتقل می‌شود تا دستگاه دیگر بتواند تصویر را یک‌بار دریافت و محلی ذخیره کند.
         </p>
+        <div id="linkDeleteConfirm" class="inline-confirm" hidden>
+          <p id="linkDeleteMessage"></p>
+          <div class="inline-editor-actions"><button type="button" id="cancelDeleteLinkBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteLinkBtn" class="secondary-btn danger-btn">حذف لینک</button></div>
+        </div>
         <div class="dialog-actions">
           <button
             type="button"
@@ -210,6 +226,10 @@
             accept="application/json"
         /></label>
       </div>
+      <section id="backupImportConfirm" class="inline-confirm" hidden>
+        <p id="backupImportConfirmMessage"></p>
+        <div class="inline-editor-actions"><button type="button" id="cancelImportBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmImportBtn" class="secondary-btn danger-btn">جایگزینی اطلاعات</button></div>
+      </section>
     </dialog>
 
     <dialog id="globalSettingsDialog" class="dialog settings-dialog">
@@ -235,7 +255,7 @@
           </section>
         </div>
       </div>
-      <div id="globalSettingsStatus" class="settings-status" role="status" aria-live="polite"></div><div class="dialog-actions"><button type="button" id="settingsCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="settingsSaveBtn" class="primary-btn">ذخیره تغییرات</button></div>
+      <div id="globalSettingsStatus" class="settings-status" data-base-class="settings-status" role="status" aria-live="polite"></div><div class="dialog-actions"><button type="button" id="settingsCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="settingsSaveBtn" class="primary-btn">ذخیره تغییرات</button></div>
     </dialog>
     <dialog id="weatherSettingsDialog" class="dialog weather-dialog">
       <div class="dialog-head"><div><p class="eyebrow">شخصی‌سازی ابزارک</p><h2>تنظیمات آب‌وهوا</h2></div>
