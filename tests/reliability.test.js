@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, "..");
 function load(sourcePath, exportName, globals = {}) {
   const source = fs.readFileSync(path.join(root, sourcePath), "utf8");
   const context = { console, URL, Blob, Date, Intl, Number, String, Array, Object, Map, Set, Error, ...globals };
-  vm.runInNewContext(source + "\\n;globalThis.__export = " + exportName + ";", context);
+  vm.runInNewContext(source + "\n;globalThis.__export = " + exportName + ";", context);
   return context.__export;
 }
 
