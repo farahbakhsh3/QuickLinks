@@ -36,9 +36,9 @@ test("Backup restore accepts System theme and preserves version 2 settings",()=>
 test("Application feedback avoids blocking browser alert, confirm, and prompt calls",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
-  assert.doesNotMatch(js,/\\b(?:alert|confirm|prompt)\\s*\\(/);
-  assert.doesNotMatch(weather,/\\b(?:alert|confirm|prompt)\\s*\\(/);
-  assert.match(js,/function toast\\(message, type = "info"\\)/);
+  assert.doesNotMatch(js,/\b(?:alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(weather,/\b(?:alert|confirm|prompt)\s*\(/);
+  assert.match(js,/function toast\(message, type = "info"\)/);
   assert.match(js,/appFeedback/);
   assert.match(js,/groupEditor/);
   assert.match(js,/backupImportConfirm/);
@@ -49,5 +49,5 @@ test("Settings success feedback remains visible inside each settings surface",()
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
   assert.match(js,/تنظیمات با موفقیت ذخیره شد/);
   assert.match(weather,/تنظیمات آب‌وهوا با موفقیت ذخیره شد/);
-  assert.doesNotMatch(weather,/weatherSettingsDialog"\\)\\.close\\(\\)/);
+  assert.doesNotMatch(weather,/weatherSettingsDialog"\)\.close\(\)/);
 });
