@@ -31,7 +31,7 @@ async function createAuditPage(t) {
   const page = await context.newPage();
   await page.goto(extensionUrl);
   await page.locator("#linksArea").waitFor();
-  const cdp = await context.newCDPSession(page);\n  await cdp.send("Page.setBypassCSP", { enabled: true });\n  await page.addScriptTag({ path: require.resolve("axe-core") });
+  await page.addScriptTag({ path: require.resolve("axe-core") });
   return page;
 }
 
