@@ -4,7 +4,7 @@ All notable changes to QuickLinks from the first stable release through version 
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
-## [2.2.0] - Unreleased
+## [2.2.0] - 2026-12-15
 
 ### Fixed
 - Preserve saved Weather temperature and wind-speed units when users save Global Settings without opening the Weather settings view.
@@ -28,7 +28,7 @@ The entries describe user-visible changes, reliability improvements, compatibili
 ### Validation
 - Add regression tests for Weather draft preservation, Cancel restoration, immediate Clock preview, Calendar preview, registry lifecycle methods, and coordinator delegation.
 - GitHub Actions run [#380](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49578228411): 101 tests passed, 0 failed.
-- Manual Chrome verification has not yet been recorded.
+- Manual Chrome verification: repository owner reported 10/10 checks passed on 2026-12-16. Checks covered shortcut metadata, shortcut editing/deletion, group management, Global Settings, widget settings, Save/Cancel, live previews, Weather city/unit controls, drag-and-drop, resizing, keyboard navigation, and responsive window sizes. This is owner-reported manual testing, not CI evidence or a complete WCAG audit.
 
 ## [2.1.0] - 2026-12-15
 

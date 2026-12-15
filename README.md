@@ -4,7 +4,7 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 2.2.0 (in development)**
+> **Current stable version: 2.2.0**
 >
 > Version 2.2.0 hardens settings and storage: untouched Weather preferences are preserved, Save locks the dialog during persistence, Cancel restores widget state, and clock/calendar previews read the active draft. Favicon downloads are size-limited while streaming, city search ignores stale responses, and Sync quota failures preserve the previous data generation.
 
@@ -406,9 +406,26 @@ The automated tests cover:
 - Add-link metadata loading state, disabled save behavior, hover explanation, and recovery after requests settle.
 - Widget registry metadata, shared settings navigation, independent widget visibility controls, accessible gear entry points, and weather draft collection.
 
-GitHub Actions runs the automated test suite on repository changes. The v2.1.0 CI run passed **83 tests with 0 failures** (run #325).
+GitHub Actions runs the automated test suite on repository changes. The v2.2.0 CI run passed **101 tests with 0 failures** (run #385).
 
-Automated tests do not replace end-to-end testing in Chrome. Browser testing is still needed for actual New Tab behavior, permissions, dialogs, drag-and-drop, favicon requests, Chrome Sync across profiles, and responsive visual layout.
+Automated tests do not replace end-to-end testing in Chrome. The repository owner reported successful manual verification of the core New Tab, settings, drag-and-drop, keyboard-navigation, and responsive-layout checks on 2026-12-16 (10/10). Cross-profile Chrome Sync, permissions review, and a complete accessibility audit remain separate verification tasks.
+
+### Manual Chrome verification — 2026-12-16
+
+The repository owner reported that all 10 manual checks passed in Google Chrome:
+
+1. Add a shortcut, retrieve its title, and display its favicon.
+2. Edit and delete shortcuts and verify the expected behavior.
+3. Create, edit, and filter groups.
+4. Open Global Settings and change general settings.
+5. Open Clock, Calendar, and Weather settings.
+6. Verify Save and Cancel behavior and preservation of saved settings.
+7. Verify live Clock and Calendar previews.
+8. Search for a city and change Weather measurement units.
+9. Verify drag-and-drop, resizing, and keyboard navigation.
+10. Check the layout at different Chrome window sizes.
+
+This is a manual verification report supplied by the repository owner, not an independently executed test by CI. Keyboard navigation was included in this checklist; this does not constitute a complete WCAG accessibility audit. Cross-profile synchronization and a full screen-reader/accessibility audit are not claimed as verified.
 
 ## Known limitations
 
@@ -423,6 +440,16 @@ Automated tests do not replace end-to-end testing in Chrome. Browser testing is 
 - Manual cross-device Sync and full browser-level visual testing should be performed on the target Chrome profiles/devices.
 
 ## Version history
+
+### 2.2.0 — Reliability, stability, and performance
+
+- Harden settings Save/Cancel and live widget previews.
+- Prevent stale Weather search responses from replacing current results.
+- Bound favicon downloads to 1 MiB while streaming.
+- Validate total Chrome Sync quota and clean up incomplete storage generations.
+- Improve Jalali date and Weather location validation.
+- GitHub Actions: 101 tests passed, 0 failed.
+- Manual Chrome verification: 10/10 checks reported successful by the repository owner on 2026-12-16.
 
 ### 2.1.0 — Unified Widget Settings
 

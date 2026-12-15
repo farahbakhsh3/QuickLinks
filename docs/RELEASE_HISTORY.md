@@ -2,7 +2,7 @@
 
 This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
 
-## 2.2.0 — In development
+## 2.2.0 — 2026-12-15
 
 **Scope:** Settings lifecycle hardening and widget contract completion.
 
@@ -43,7 +43,7 @@ This file records release scope and implementation commits. The complete chronol
 
 **Regression-test commits:** `514a5e13a83daffed4c97595c0a96d32d4b3f90e`, `a07a52569e8f23b5bd140fe676a1f9d788e31cb9`, `764c0d6efdf119d5d385c7f3a13c0d14f9e277c4`, `35760788b641a520231d1e14f79b9b6b47c8c9b3`, `998b952aea5a39ad242113552c09df0fa6064668`, `89a434969ee554f11df446d342bef1d509309b96`, `1f60f511a4d7fe30b34233a1cb8b2026d6e768d0`, `b5c327922f8efedbd8948cee2898a9de0bbc6ae3`, `96d680af8f89eaeec7245d12ed9461e4c727aeda`, `3f722a1bd01d0bb21af112fc699ef4c534944d23`, `cc1adeeccc96648428b7509d242986889d5bfa7f`, `f9036390e9b58beb8d71899d19298cbd03d01b45`.
 
-**Validation:** GitHub Actions run [#380](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49578228411) passed all 101 tests. Manual Chrome verification is still pending.
+**Automated validation:** GitHub Actions run [#385](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49584295215) passed all 101 tests. The merged `main` branch workflow run [#389](https://github.com/farahbakhsh3/QuickLinks/actions/runs/495786 ) completed successfully.\n\n**Manual Chrome verification (2026-12-16):** The repository owner reported 10/10 checks passed. Coverage included shortcut create/edit/delete and metadata retrieval; group management; Global Settings and widget settings; Save/Cancel; live Clock/Calendar previews; Weather city search and units; drag-and-drop; resizing; keyboard navigation; and responsive window sizes. This is owner-reported evidence. It does not claim an independent test execution, cross-profile Sync verification, screen-reader testing, or a full WCAG audit.
 
 
 ## 2.1.0 — 2026-12-15
