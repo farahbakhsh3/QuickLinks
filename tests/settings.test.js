@@ -12,7 +12,7 @@ test("SettingsManager normalizes invalid values and supports all theme modes",()
 test("SettingsManager applies semantic theme and accessible accent tokens",()=>{const m=loadSettingsManager(),values={},root={dataset:{},style:{setProperty(k,v){values[k]=v;}}};m.apply({theme:"system",accent:"green"},root,true);assert.equal(root.dataset.theme,"dark");assert.equal(root.dataset.themeMode,"system");assert.equal(values["--accent"],"#34D399");assert.equal(values["--on-accent"],"#10131b");assert.equal(values["--accent-soft"],"#34D39922");});
 test("All accent presets meet WCAG AA contrast for their button foregrounds",()=>{const m=loadSettingsManager();for(const a of Object.values(m.ACCENTS)){assert.ok(contrast(a.light,"#ffffff")>=4.5,a.label+" light contrast");assert.ok(contrast(a.dark,"#10131b")>=4.5,a.label+" dark contrast");}});
 test("Global settings UI exposes theme, accent and independent widget controls",()=>{const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8"),css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");assert.match(html,/id="settingsBtn"/);assert.match(html,/id="globalSettingsDialog"/);assert.match(html,/id="settingsTheme"/);assert.match(html,/value="system"/);assert.match(html,/data-accent="blue"/);assert.match(html,/id="widgetSettingsList"/);assert.match(html,/id="clockWidgetSettingsPanel"/);assert.match(html,/id="calendarWidgetSettingsPanel"/);assert.match(html,/id="weatherWidgetSettingsPanel"/);assert.match(js,/WidgetSettingsRegistry\.list\(\)/);assert.match(js,/SettingsManager\.apply/);assert.match(js,/async function saveGlobalSettings/);assert.match(css,/\.settings-dialog/);});
-test("Clock and calendar widget settings are wired to their renderers",()=>{const clock=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");assert.match(clock,/showSeconds/);assert.match(clock,/hourCycle/);assert.match(calendar,/showDetails/);assert.match(js,/CalendarWidget\.refreshSettings/);assert.match(js,/WeatherWidget\.applySettings/);});
+test("Clock and calendar widget settings are wired to their renderers",()=>{const clock=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");assert.match(clock,/showSeconds/);assert.match(clock,/hourCycle/);assert.match(calendar,/showDetails/);assert.match(calendar,/clockStop\?\.refresh\?\.\(\)/);const registry=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8");assert.match(registry,/CalendarWidget\?\.refreshSettings/);assert.match(registry,/WeatherWidget\?\.applySettings/);});
 
 test("Modified application scripts are syntactically valid JavaScript",()=>{
   for(const file of ["newtab.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
@@ -81,8 +81,8 @@ test("SettingsManager binds checkbox input and select change events without repl
 test("Settings preview does not re-render checkbox controls after each input event",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   const preview=js.match(/function applySettingsPreview\(\)\{([^}]+)\}/)?.[1]||"";
-  assert.match(js,/const bindSetting=\(id,update\)=>SettingsManager\.bindControl\(\$\(id\)/);
-  assert.match(js,/bindSetting\("settingsClockShowDate"/);
+  assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
+  assert.match(js,/SettingsManager\.bindControl\(\$\(id\)/);
   assert.match(js,/data-widget-enabled/);
   assert.match(js,/data-open-widget-settings/);
   assert.doesNotMatch(preview,/renderSettingsDialog\(/);
@@ -101,7 +101,7 @@ test("Global Settings uses one dialog and keeps widget settings inside its own v
   const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   assert.match(html,/id="globalSettingsDialog"/);assert.doesNotMatch(html,/id="weatherSettingsDialog"/);assert.match(html,/id="widgetSettingsList"/);
   for(const id of ["clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
-  assert.match(js,/function showWidgetSettings\(widgetId\)/);assert.match(js,/function openGlobalSettings\(widgetId=null\)/);assert.match(js,/WeatherWidget\.openSettings\(settingsDraft\.weather/);
+  assert.match(js,/function showWidgetSettings\(widgetId\)/);assert.match(js,/function openGlobalSettings\(widgetId=null\)/);assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);
   assert.doesNotMatch(js,/settingsDraft&&!await saveGlobalSettings\(\)/);
 });
 test("All dashboard widgets expose an accessible shared settings gear",()=>{
@@ -168,8 +168,8 @@ test("Global Settings saves the shared weather draft and restores complete weath
   assert.doesNotMatch(save,/WeatherWidget\.collectSettings\(/);
   assert.match(save,/SettingsManager\.normalize\(settingsDraft\)/);
   assert.match(cancel,/currentSettings\(\)/);
-  assert.match(cancel,/applyWidgetSettings\(saved\)/);
-  assert.match(apply,/WeatherWidget\.applySettings\(settings\.weather\)/);
+  assert.match(cancel,/applyWidgetSettings\(saved,true\)/);
+  assert.match(apply,/WidgetSettingsRegistry\.applySettings\(settings\)/);
 });
 
 test("Widget Settings Registry exposes the shared lifecycle contract for every widget",()=>{
