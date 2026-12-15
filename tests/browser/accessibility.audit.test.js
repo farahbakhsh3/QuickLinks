@@ -24,8 +24,6 @@ async function createAuditPage(t) {
   });
   context.setDefaultTimeout(15000);
   context.setDefaultNavigationTimeout(15000);
-  context.setDefaultTimeout(15000);
-  context.setDefaultNavigationTimeout(15000);
   t.after(async () => {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });
