@@ -195,6 +195,6 @@ test("SettingsManager delegates widget-specific normalization to the registry co
 test("Settings coordinator delegates widget rendering, binding, application and restoration to the registry",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   assert.match(js,/WidgetSettingsRegistry\.renderSettings\(settingsDraft\)/);assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
-  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/WidgetSettingsRegistry\.applySettings\(settings\)/);
+  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/WidgetSettingsRegistry\.applySettings\)\(settings\)/);assert.match(js,/WidgetSettingsRegistry\.restoreSettings\)\(settings\)/);assert.match(js,/applyWidgetSettings\(saved,true\)/);
   assert.doesNotMatch(js,/if\(widgetId==="weather"\)/);
 });
