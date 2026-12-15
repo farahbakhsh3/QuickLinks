@@ -359,9 +359,12 @@ QuickLinks/
 │   └── storage.js
 ├── docs/
 │   ├── RELEASE_HISTORY.md
+│   ├── RELIABILITY_TESTING_3_1.md
 │   └── WIDGET_SETTINGS.md
 ├── tests/
+│   ├── calendar.test.js
 │   ├── core.test.js
+│   ├── reliability.test.js
 │   ├── settings.test.js
 │   └── weather.test.js
 ├── .github/
@@ -388,7 +391,7 @@ Run the complete test suite:
 npm test
 ```
 
-Or run the test file directly:
+Or run the test files directly:
 
 ```bash
 node --test tests/*.test.js
@@ -402,17 +405,17 @@ The automated tests cover:
 - IndexedDB icon persistence, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
 - Backup format validation, normalization, and version 1/version 2 compatibility.
-- Chrome Sync chunking, generation-based persistence, transactional updates, rollback, and concurrent mutations.
+- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, and transactional rollback.
 - Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group limit.
 - Shortcut filtering, ordering, and drag-and-drop state.
 - Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
+- Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
+- Out-of-order Weather city-search response suppression and weather API/cache behavior.
 - Stable Chrome Extension ID verification.
-- Add-link metadata loading state, disabled save behavior, hover explanation, and recovery after requests settle.
-- Widget registry metadata, shared settings navigation, independent widget visibility controls, accessible gear entry points, and weather draft collection.
 
-GitHub Actions runs the automated test suite on repository changes. The v2.2.0 CI run passed **101 tests with 0 failures** (run #385).
+GitHub Actions runs the complete test suite on pushes and pull requests. The current workflow uses Node.js 22 and the built-in test runner.
 
-Automated tests do not replace end-to-end testing in Chrome. The repository owner reported successful manual verification of the core New Tab, settings, drag-and-drop, keyboard-navigation, and responsive-layout checks on 2026-12-16 (10/10). Cross-profile Chrome Sync, permissions review, and a complete accessibility audit remain separate verification tasks.
+**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.1 Reliability and Behavioral Testing](docs/RELIABILITY_TESTING_3_1.md).
 
 ### Manual Chrome verification — 2026-12-16
 
