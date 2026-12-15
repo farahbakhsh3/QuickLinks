@@ -3,13 +3,14 @@
 ## [Unreleased]
 
 ### Security and reliability
-- Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit.
+- Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit at both shortcut and site-title request boundaries; apply the same checks to backup restore.
 - Enforce the 1 MiB calendar response limit while streaming, including responses without `Content-Length`, and abort stalled requests after 10 seconds.
 - Reject backup files larger than 25 MiB before reading their contents.
 - Audit dynamic `innerHTML` use: interpolated group, link, and option values are HTML-escaped; remaining uses are static markup. Keep this as a regression-review requirement.
 
 ### Validation
-- Add regression tests for URL edge cases, streamed calendar size limits, calendar request timeouts, and backup pre-read size rejection.
+- Add regression tests for site-title URL validation, backup URL credential rejection, streamed calendar size limits without Content-Length, calendar request timeouts, and backup pre-read size rejection.
+- Retain broad HTTP/HTTPS host permissions (Option A) to preserve automatic metadata retrieval on arbitrary domains; document the permission rationale.
 
 
 All notable changes to QuickLinks from the first stable release through version 2.2.0 are documented here.
