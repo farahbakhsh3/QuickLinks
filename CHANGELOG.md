@@ -1,12 +1,40 @@
 # Changelog
 
-All notable changes to QuickLinks from the first stable release through version 2.0.0 are documented here.
+All notable changes to QuickLinks from the first stable release through version 2.1.0 are documented here.
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
 ## [Unreleased]
 
 _No changes recorded._
+
+## [2.1.0] - 2026-12-15
+
+### Added
+- Introduce a shared Widget Settings Registry describing each widget's stable ID, display metadata, settings panel, and enabled-state path.
+- Add a consistent, accessible settings gear to the clock, Jalali calendar, and weather dashboard widgets.
+- Add independent enable/disable controls and settings entry points for every registered widget in Global Settings.
+- Add dedicated in-dialog settings views for clock, calendar, and weather, with an explicit Back action to return to the widget list.
+- Add a shared settings navigation flow so dashboard gear buttons and Global Settings gear buttons open the same widget settings view.
+- Add regression tests for registry definitions, widget settings entry points, inline navigation, and weather draft behavior.
+
+### Changed
+- Replace the separate Weather Settings dialog with an inline view inside Global Settings. Opening or editing widget settings no longer closes or replaces the parent dialog.
+- Move clock, calendar, and weather preferences into their own dedicated settings views.
+- Keep appearance and widget preferences in one settings draft and persist them together through the existing transactional storage path.
+- Keep widget visibility independent from its saved preferences; disabling a widget hides it without deleting its settings.
+- Keep the existing weather settings data fields and legacy weather enabled-state compatibility.
+- Update the settings layout and responsive styles for consistent gear controls and mobile-friendly in-dialog navigation.
+- Upgrade the extension and package versions to 2.1.0.
+
+### Compatibility
+- Existing clock, calendar, and weather preferences are retained.
+- Existing installations continue to use the current settings storage shape; no destructive storage migration or backup format change is required.
+- The separate weather dialog is removed from the UI; weather preferences are now edited through the shared Global Settings draft.
+
+### Validation
+- Add tests for registry metadata, all widget settings panels, gear buttons, the single-dialog navigation flow, and weather draft collection.
+- GitHub Actions runs the complete Node.js test suite for this pull request. Results are recorded after CI completes.
 
 ## [2.0.2] - 2026-12-15
 
