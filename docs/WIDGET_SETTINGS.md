@@ -2,66 +2,85 @@
 
 ## Purpose
 
-QuickLinks uses one consistent settings architecture for all dashboard widgets. Each widget owns its preference fields and settings UI, while the application owns navigation, draft state, persistence, and visibility.
+QuickLinks uses a shared lifecycle contract for dashboard widgets. Each widget owns its settings schema and widget-specific behavior. The application owns the common dialog, navigation, draft lifetime, persistence boundary, and error feedback.
+
+The implementation remains plain JavaScript. This is a lightweight registry, not a general-purpose plugin framework.
 
 ## Registry contract
 
-The central registry is js/widget-settings-registry.js. Each widget definition provides:
-- id: stable, unique identifier.
-- title and description: user-facing labels.
-- icon: compact identity glyph for the Global Settings row.
-- settingsPanelId: ID of the widget's in-dialog settings view.
-- enabledPath: path to its enabled flag in the normalized settings object.
+The central registry is `js/widget-settings-registry.js`. Each definition provides:
 
-To add a widget, add its definition to the registry, add its dashboard card and settings view, and connect its rendering/update lifecycle. Do not add widget-specific branching to the generic dialog navigation.
+| Member | Responsibility |
+| --- | --- |
+| `id` | Stable, unique widget identifier. |
+| `title`, `description`, `icon` | User-facing identity in Global Settings. |
+| `elementId` | Dashboard widget root element. |
+| `settingsPanelId` | Dedicated view inside the shared settings dialog. |
+| `settingsPath` | Canonical path to widget preferences. |
+| `enabledPath` | Canonical path to the enabled flag. |
+| `getDefaults()` | Safe defaults for the widget. |
+| `normalizeSettings(value)` | Widget-specific validation and normalization. |
+| `renderSettings(settings)` | Populate the widget's settings controls from the draft. |
+| `bindControls(bind)` | Register widget-owned controls through the common binding adapter. |
+| `openSettings(settings, onChange)` | Enter the widget-specific settings view. |
+| `applySettings(settings)` | Apply the current draft to the widget module. |
+| `restoreSettings(settings)` | Restore the saved snapshot after Cancel. |
 
-## User interface rules
-
-1. Every dashboard widget exposes a settings gear with the shared widget-settings-btn class, a descriptive title, and an aria-label.
-2. Every widget row in Global Settings exposes an independent enable/disable checkbox and a settings gear.
-3. The dashboard gear and Global Settings gear must open the same settings view.
-4. Widget settings are rendered inside globalSettingsDialog. Do not create a nested dialog or close the parent dialog when changing views.
-5. The Back action returns to the widget list without discarding the draft.
-6. The Global Settings Save action is the single persistence boundary for appearance and widget settings. Cancel discards the draft.
-7. Disabling a widget changes visibility only. It must not delete that widget's preferences.
+The registry also exposes shared helpers: `get()`, `list()`, `isEnabled()`, `setEnabled()`, `setWidgetSettings()`, `normalizeSettings()`, `renderSettings()`, `bindControls()`, `openSettings()`, `applySettings()`, and `restoreSettings()`.
 
 ## State and persistence
 
-- SettingsManager.normalize() normalizes legacy and current settings.
-- settingsDraft is the editable in-memory draft while the dialog is open.
-- commitUpdate() persists the complete normalized settings object through the existing transactional storage path.
-- Weather settings are collected from widget-owned controls and merged into the same draft; the weather module does not write to Chrome Storage directly.
-- The current compatibility shape is retained: clock and calendar preferences live under settings.widgets, while weather-specific preferences remain under settings.weather. The weather enabled flag is mirrored at settings.widgets.weather.enabled for compatibility.
-- No backup format change is required for this release.
+- `SettingsManager.normalize()` performs common theme/accent normalization and delegates widget-specific normalization to the registry.
+- `settingsDraft` is the source of truth while Global Settings is open.
+- UI controls emit changes into the draft. Save does not collect values from controls that may never have been initialized.
+- Preview applies the draft to widget modules without persisting it.
+- Cancel calls the registry restore lifecycle with the last committed settings snapshot.
+- Save persists the complete normalized settings object through `commitUpdate()` and the existing transactional storage path.
+- Widget modules do not write settings directly to Chrome Storage.
+
+## Compatibility and canonical paths
+
+- Clock preferences are stored at `settings.widgets.clock`.
+- Calendar preferences are stored at `settings.widgets.calendar`.
+- Weather preferences remain at `settings.weather`.
+- The canonical Weather enabled flag is `settings.weather.enabled`. The compatibility mirror `settings.widgets.weather.enabled` is maintained by registry normalization and the shared enablement helper.
+- The persisted settings shape and backup format are unchanged in version 2.2.0.
 
 ## Widget responsibilities
 
-| Widget | Dedicated preferences | Apply behavior |
+| Widget | Preferences | Apply / restore behavior |
 | --- | --- | --- |
-| Clock | Jalali date visibility, seconds visibility, 12/24-hour cycle | CalendarWidget reads normalized clock settings through its existing clock settings provider. |
-| Calendar | Selected-day detail visibility | CalendarWidget.refreshSettings() updates the calendar presentation. |
-| Weather | Selected city, temperature unit, wind-speed unit | WeatherWidget.applySettings() updates the weather configuration and refreshes forecast data when its location or units change. |
+| Clock | Date visibility, seconds visibility, 12/24-hour cycle | Clock settings provider reads the active draft. Calendar's shared refresh hook immediately refreshes the clock formatter. |
+| Calendar | Selected-day detail visibility | `CalendarWidget.refreshSettings()` updates selected-day details and triggers immediate clock refresh. |
+| Weather | Selected city, temperature unit, wind-speed unit, enabled state | `WeatherWidget.applySettings()` updates module state and refreshes forecast data when its effective configuration changes. |
 
 ## Adding a future widget
 
-1. Add a stable registry entry and a unique settings panel ID.
-2. Add an enabled flag with a safe default in SettingsManager.normalize().
-3. Add the dashboard widget and its gear button.
-4. Add its settings panel inside Global Settings.
-5. Implement a widget-owned settings read/collect/apply API; do not persist outside the shared save path.
-6. Add tests for visibility, draft preservation, settings navigation, persistence, and legacy defaults.
-7. Update README and CHANGELOG with the user-facing behavior and compatibility impact.
+1. Add its dashboard root element and settings panel inside the existing Global Settings dialog.
+2. Add a registry definition with defaults, normalization, paths, render/bind functions, entry point, apply, and restore behavior.
+3. Keep its settings in the shared settings object; do not add an independent persistence path.
+4. Use the shared registry helpers for enablement and settings updates.
+5. Add tests for defaults, normalization, rendering, binding, navigation, preview, Save, Cancel, and legacy data.
+6. Update README, CHANGELOG, and release history.
 
-## Accessibility and responsive behavior
+Adding a widget still requires its own dashboard markup and widget module. The contract removes duplicated lifecycle orchestration; it does not claim that a new widget can be added by changing only one registry entry.
 
-- Gear buttons must be keyboard-focusable and have accessible names.
-- Hover, focus, and active states must be visible in both themes.
-- Settings views must remain usable without hover and fit narrow screens.
-- Keep labels associated with controls and status feedback announced through live regions.
+## UI and accessibility rules
 
-## Version 2.1.0 implementation notes
+1. Every dashboard widget exposes a keyboard-focusable settings gear with an accessible name.
+2. Every widget row exposes independent enable/disable and settings controls.
+3. Dashboard and Global Settings gear buttons open the same in-dialog view.
+4. Do not create nested dialogs or close the parent dialog when changing views.
+5. Back returns to the widget overview without discarding the draft.
+6. Save is the single persistence boundary; Cancel restores committed state.
+7. Disabling a widget changes visibility only and does not delete preferences.
+8. Keep labels associated with controls and announce status feedback through live regions.
 
-- Added WidgetSettingsRegistry and registry-driven widget rows.
-- Added clock, calendar, and weather settings views inside the existing dialog.
-- Replaced the standalone weather dialog with draft-based settings collection.
-- Added shared dashboard and Global Settings gear entry points.
+## Version 2.2.0 implementation notes
+
+- Make the shared draft the save source of truth for Weather preferences.
+- Restore full Weather module state on Cancel.
+- Read Clock and Calendar preview values from the active draft.
+- Add immediate clock refresh for settings previews.
+- Extend the registry with a lifecycle contract and delegate coordinator operations to it.
+- Retain the existing storage shape and Weather enabled-state compatibility mirror.
