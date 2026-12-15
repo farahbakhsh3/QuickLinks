@@ -395,8 +395,15 @@ QuickLinks پایه مناسبی دارد و نیازی به بازنویسی ن
 | P2 — Preview ساعت و تقویم از تنظیمات ذخیره‌شده می‌خواند | رفع شد؛ Provider از Draft فعال می‌خواند و Clock فوراً refresh می‌شود. |
 | P2 — Registry فاقد قرارداد چرخه عمر بود | قرارداد Defaults، Normalize، Render، Bind، Open، Apply و Restore اضافه شد. |
 | P2 — دوگانگی enabled آب‌وهوا | `settings.weather.enabled` canonical شد و مسیر قدیمی به‌عنوان mirror نرمال می‌شود. |
-| P2 — تست‌های رگرسیون Draft/Preview/Restore ناکافی بود | تست‌های تکمیلی اضافه شد؛ CI run #350 شامل 90 تست موفق و صفر شکست است. |
+| P2 — تست‌های رگرسیون Draft/Preview/Restore ناکافی بود | تست‌های تکمیلی اضافه شد؛ CI run #380 شامل 101 تست موفق و صفر شکست است. |
+| P2 — ذخیره هم‌زمان تنظیمات | هنگام Save کل Dialog موقتاً inert می‌شود و در finally آزاد می‌شود. |
+| P2 — پاسخ‌های خارج از ترتیب جست‌وجوی Weather | با request sequence و invalidation هنگام تغییر query اصلاح شد. |
+| P2 — محدودیت حافظه favicon | دریافت stream با سقف 1 MiB و بررسی Content-Length پیش از خواندن محدود شد. |
+| P2 — سقف کلی Chrome Sync و orphan chunks | quota و تعداد item پیش از نوشتن بررسی می‌شود؛ نسل ناقص در شکست پاک می‌شود. |
+| P2 — تاریخ نامعتبر Calendar و Location نامعتبر Weather | اعتبارسنجی بر اساس طول واقعی ماه شمسی و محدوده مختصات اضافه شد. |
+| P3 — متن وضعیت ویجت و اندازه gear آب‌وهوا | وضعیت فعال/غیرفعال پویا و اندازه gearها یکسان شد. |
+| P2 — مجوز گسترده HTTP/HTTPS | فعلاً حفظ شده؛ برای پشتیبانی از هر سایت دلخواه لازم است. توضیح دسترسی و جریان داده در README وجود دارد؛ تبدیل به optional permission به تغییر تجربه افزودن لینک نیاز دارد. |
 | P2 — تست DOM واقعی و Chrome دستی | هنوز کامل نشده؛ تست دستی Chrome همچنان پیش‌نیاز انتشار است. |
-| سایر یافته‌های امنیت، Sync quota، async، accessibility و performance | در فازهای بعدی نسخه 2.2.0 باقی مانده‌اند. |
+| دسترس‌پذیری کامل تقویم/کارت لینک و بهینه‌سازی رندر لینک‌ها | در فاز بعدی باقی مانده‌اند. |
 
-**مبنای CI:** [GitHub Actions run #350](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576148589).
+**مبنای CI:** [GitHub Actions run #380](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49578228411).
