@@ -117,23 +117,24 @@ test("Weather settings editor collects a draft without opening or persisting a s
   assert.match(html,/id="weatherWidgetSettingsPanel"/);assert.match(html,/id="settingsSaveBtn"/);assert.doesNotMatch(html,/id="weatherSaveBtn"/);
 });
 test("Weather settings editor returns edited measurement units and keeps the selected city in its draft",()=>{
-  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map();
-  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus"];
-  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",replaceChildren(){},addEventListener(type,handler){this.listeners??={};this.listeners[type]=handler;},showModal(){throw new Error("No nested modal is allowed");}});
+  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),listeners={};
+  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget","weatherCityName","weatherContent","weatherSettingsBtn","weatherRefreshBtn","weatherSearchBtn"];
+  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",hidden:false,replaceChildren(){},addEventListener(type,handler){listeners[id+":"+type]=handler;},setAttribute(){},append(){}});
   const context={document:{getElementById:id=>elements.get(id)||null,createElement:()=>({className:"",textContent:"",append(){},setAttribute(){}})},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
   vm.runInNewContext(source,context);
   const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
-  const draft={enabled:true,location,temperatureUnit:"celsius",windSpeedUnit:"kmh"};
+  const draft={enabled:false,location,temperatureUnit:"celsius",windSpeedUnit:"kmh"};
   let changed=null;
+  context.WeatherWidget.init({getSettings:()=>draft});
   context.WeatherWidget.openSettings(draft,value=>{changed=value;});
   elements.get("weatherTemperatureUnit").value="fahrenheit";
-  elements.get("weatherTemperatureUnit").listeners?.change?.();
+  listeners["weatherTemperatureUnit:change"]();
   const collected=context.WeatherWidget.collectSettings();
   assert.equal(collected.temperatureUnit,"fahrenheit");
+  assert.equal(changed.temperatureUnit,"fahrenheit");
   assert.equal(collected.location.name,"Tehran");
   assert.equal(collected.windSpeedUnit,"kmh");
 });
-
 test("Weather settings collection reads the draft, not uninitialized or stale form controls",()=>{
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),listeners={};
   const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget","weatherCityName","weatherContent","weatherSettingsBtn","weatherRefreshBtn","weatherSearchBtn"];
