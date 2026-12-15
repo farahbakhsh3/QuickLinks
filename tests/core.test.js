@@ -997,11 +997,21 @@ test("IconManager downloads a favicon image as a Blob during icon acquisition", 
     },
     fetch: async () => {
       requests++;
+      let read = false;
       return {
         ok: true,
-        headers: { get: () => "image/png" },
-        blob: async () =>
-          new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+        headers: { get: name => name === "content-type" ? "image/png" : null },
+        body: {
+          getReader: () => ({
+            async read() {
+              if (read) return { done: true };
+              read = true;
+              return { done: false, value: new Uint8Array([1, 2, 3]) };
+            },
+            async cancel() {},
+            releaseLock() {},
+          }),
+        },
       };
     },
     AbortController,
@@ -1269,8 +1279,12 @@ test("IconManager prefers a synchronized favicon source URL and returns it with 
     StorageService: { async getIcon() { return null; } },
     fetch: async (url) => {
       requested.push(url);
-      return { ok: true, headers: { get: () => "image/png" },
-        blob: async () => new Blob([new Uint8Array([1])], { type: "image/png" }) };
+      let read = false;
+      return { ok: true, headers: { get: name => name === "content-type" ? "image/png" : null },
+        body: { getReader: () => ({
+          async read() { if (read) return { done: true }; read = true; return { done: false, value: new Uint8Array([1]) }; },
+          async cancel() {}, releaseLock() {},
+        }) } };
     },
     AbortController, setTimeout, clearTimeout, URL,
   });
@@ -1314,7 +1328,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "2.1.0");
+  assert.equal(manifest.version, "2.2.0");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")
@@ -1340,4 +1354,66 @@ test("Save Link is disabled during metadata retrieval and explains the wait on h
   assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
   assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
   assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
+});
+
+test("IconManager rejects oversized favicon responses from Content-Length before reading the body",async()=>{
+  let readerRequests=0;
+  const manager=loadModule("js/icon-manager.js","IconManager",{
+    fetch:async()=>({ok:true,headers:{get:name=>name==="content-type"?"image/png":name==="content-length"?"4":null},body:{getReader(){readerRequests++;throw new Error("body must not be read");}}}),
+    AbortController,setTimeout,clearTimeout,URL
+  });
+  manager.MAX_IMAGE_BYTES=3;
+  assert.equal(await manager.fetchImage("https://example.com/large.png"),null);
+  assert.equal(readerRequests,0);
+});
+test("IconManager cancels a streamed favicon as soon as the byte limit is exceeded",async()=>{
+  let reads=0,cancelled=false;
+  const manager=loadModule("js/icon-manager.js","IconManager",{
+    fetch:async()=>({ok:true,headers:{get:name=>name==="content-type"?"image/png":null},body:{getReader:()=>({
+      async read(){reads++;return reads===1?{done:false,value:new Uint8Array([1,2])}:{done:false,value:new Uint8Array([3,4])};},
+      async cancel(){cancelled=true;},releaseLock(){}
+    })}}),
+    AbortController,setTimeout,clearTimeout,URL
+  });
+  manager.MAX_IMAGE_BYTES=3;
+  assert.equal(await manager.fetchImage("https://example.com/large.png"),null);
+  assert.equal(reads,2);assert.equal(cancelled,true);
+});
+
+test("StorageService rejects a payload over the total Sync quota before writing and preserves the active generation",async()=>{
+  const store={};let writes=0;
+  const chrome={storage:{sync:{
+    async get(){return {...store};},
+    async set(values){writes++;Object.assign(store,values);},
+    async remove(keys){for(const key of Array.isArray(keys)?keys:[keys])delete store[key];}
+  },local:{async get(){return {};},async set(){},async remove(){}}}};
+  const service=loadModule("js/storage.js","StorageService",{chrome});
+  const groups=[{id:"general",name:"General"}];
+  await service.save({links:[{id:"saved",title:"Saved",url:"https://saved.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  const activeGeneration=store.quicklinks_meta.generation;writes=0;
+  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(1500),url:"https://example.com/"+i,groupId:"general",order:i}));
+  await assert.rejects(()=>service.save({links:oversized,groups,settings:{theme:"dark"}}),/حجم کلی اطلاعات از ظرفیت Chrome Sync/);
+  assert.equal(writes,0);assert.equal(store.quicklinks_meta.generation,activeGeneration);
+  assert.equal((await service.load()).links[0].id,"saved");
+});
+test("StorageService removes partially written chunks when a generation write fails",async()=>{
+  const store={};let failChunk=false;
+  const chrome={storage:{sync:{
+    async get(){return {...store};},
+    async set(values){
+      Object.assign(store,values);
+      if(failChunk&&Object.keys(values).some(key=>/^quicklinks_v2_.*_links_/.test(key)))throw new Error("simulated partial chunk write failure");
+    },
+    async remove(keys){for(const key of Array.isArray(keys)?keys:[keys])delete store[key];}
+  },local:{async get(){return {};},async set(){},async remove(){}}}};
+  let generation=0;
+  const service=loadModule("js/storage.js","StorageService",{chrome,crypto:{randomUUID:()=>"cleanup-"+(++generation)}});
+  const groups=[{id:"general",name:"General"}];
+  await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  const activeGeneration=store.quicklinks_meta.generation;failChunk=true;
+  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(6000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
+  assert.equal(store.quicklinks_meta.generation,activeGeneration);
+  const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
+  assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
+  assert.equal((await service.load()).links[0].id,"old");
 });

@@ -1,3 +1,6 @@
+const SYNC_QUOTA_BYTES = 102400;
+const SYNC_MAX_ITEMS = 512;
+
 const DEFAULT_DATA = {
   links: [],
   groups: [{ id: "general", name: "عمومی" }],
@@ -154,7 +157,6 @@ const StorageService = {
       (chunk, i) =>
         (chunkPayload["quicklinks_v2_" + generation + "_links_" + i] = chunk),
     );
-    await chrome.storage.sync.set(chunkPayload);
     const meta = {
       storageVersion: 2,
       generation,
@@ -162,7 +164,28 @@ const StorageService = {
       groups: clean.groups,
       settings: clean.settings,
     };
-    await chrome.storage.sync.set({ quicklinks_meta: meta });
+    const payload = { ...chunkPayload, quicklinks_meta: meta };
+    const payloadEntries = Object.entries(payload);
+    if (payloadEntries.length > SYNC_MAX_ITEMS)
+      throw new Error("تعداد بخش‌های اطلاعات از ظرفیت تعداد آیتم‌های Chrome Sync بیشتر است.");
+    const totalBytes = payloadEntries.reduce(
+      (total, [key, value]) =>
+        total + new Blob([key, JSON.stringify(value)]).size,
+      0,
+    );
+    if (totalBytes > SYNC_QUOTA_BYTES)
+      throw new Error("حجم کلی اطلاعات از ظرفیت Chrome Sync بیشتر است. بخشی از لینک‌ها یا تصاویر سفارشی را حذف کنید یا از فایل پشتیبان استفاده کنید.");
+    try {
+      await chrome.storage.sync.set(chunkPayload);
+      await chrome.storage.sync.set({ quicklinks_meta: meta });
+    } catch (error) {
+      try {
+        const active = await chrome.storage.sync.get("quicklinks_meta");
+        if (active.quicklinks_meta?.generation !== generation)
+          await chrome.storage.sync.remove(Object.keys(chunkPayload));
+      } catch (_) {}
+      throw error;
+    }
     try {
       const old = await chrome.storage.sync.get(null);
       const obsolete = Object.keys(old).filter(

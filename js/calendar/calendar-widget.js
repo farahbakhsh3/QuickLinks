@@ -13,5 +13,5 @@ async function loadVisibleYear(){const id=++sequence;data=null;renderMonth();sel
 function move(amount){const next=JalaliDate.addMonths(year,month,amount);year=next.year;month=next.month;selected=JalaliDate.key(year,month,1);loadVisibleYear();}
 function destroy(){if(clockStop)clockStop();clockStop=null;}
 function init(options={}){getSettings=options.getSettings||(()=>({}));getClockSettings=options.getClockSettings||(()=>({}));const t=today();year=t.year;month=t.month;selected=dateKey(t);clockStop=ClockManager.start({time:$("calendarClockTime"),jalali:$("calendarClockJalali")},getClockSettings);weekdays();$("calendarPrevMonth").addEventListener("click",()=>move(-1));$("calendarNextMonth").addEventListener("click",()=>move(1));$("calendarTodayBtn").addEventListener("click",()=>{const p=today();year=p.year;month=p.month;selected=dateKey(p);loadVisibleYear();});loadVisibleYear();return destroy;}
-function refreshSettings(){renderMonth();selectedDay();}global.CalendarWidget={init,destroy,refreshSettings};
+function refreshSettings(){clockStop?.refresh?.();renderMonth();selectedDay();}global.CalendarWidget={init,destroy,refreshSettings};
 })(globalThis);

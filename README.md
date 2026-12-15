@@ -4,9 +4,9 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 2.1.0**
+> **Current code version: 2.2.0 (in development)**
 >
-> Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
+> Version 2.2.0 hardens settings and storage: untouched Weather preferences are preserved, Save locks the dialog during persistence, Cancel restores widget state, and clock/calendar previews read the active draft. Favicon downloads are size-limited while streaming, city search ignores stale responses, and Sync quota failures preserve the previous data generation.
 
 ## Contents
 
@@ -55,10 +55,12 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Use a layered fallback strategy: declared website icon, guessed `/favicon.ico`, Google favicon service, and finally the bundled QuickLinks default icon.
 - Show the bundled default icon immediately in the add-link form, before any network request completes.
 - Fetch the favicon asynchronously for the add-link preview.
+- Stream favicon responses and stop reading when the 1 MiB image limit is exceeded; reject oversized Content-Length responses before reading.
 - Upload a custom image for a shortcut.
 - Preserve the distinction between automatic, custom, and default icons.
 - Cache icon image blobs in IndexedDB so normal dashboard rendering can use local data instead of repeatedly downloading remote images.
 - Synchronize automatic icon source metadata while keeping image blobs local to each Chrome profile.
+- Ignore stale city-search responses when a newer query has been entered.
 
 ### Groups
 
@@ -81,6 +83,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Open each widget's dedicated settings inside the same Global Settings dialog; switching views does not close or replace the parent dialog.
 - Open the same settings view from the gear button on the dashboard widget itself.
 - Keep widget-specific changes in the shared settings draft and save them together through the Global Settings Save action.
+- Preview clock and calendar changes from the active draft immediately; Cancel restores the saved widget state without persisting temporary changes.
 - Use a responsive layout that rearranges dashboard widgets on narrower screens.
 
 ### Persian clock and Jalali calendar
@@ -288,7 +291,7 @@ QuickLinks uses Chrome Sync for compact dashboard records and IndexedDB for icon
 
 ### Chrome Sync reliability
 
-Shortcut records are split into multiple storage items to stay within per-item size limits. Updates use generation-based writes: new chunks are written first, then the active metadata pointer is switched, and obsolete generations are cleaned up afterward. UI mutations are serialized and transactional so the interface is updated only after storage succeeds. Failed Sync writes preserve the last committed state; associated local icon mutations are rolled back when required.
+Shortcut records are split into multiple storage items to stay within per-item size limits. QuickLinks checks the estimated total Sync payload and item count before writing. Updates use generation-based writes: new chunks are written first, then the active metadata pointer is switched, and obsolete generations are cleaned up afterward. If a generation write fails before the pointer changes, partially written chunks are removed and the previous generation remains active. UI mutations are serialized and transactional so the interface is updated only after storage succeeds. Associated local icon mutations are rolled back when required.
 
 Chrome still enforces total storage quotas and write-rate limits. QuickLinks cannot bypass these limits.
 
