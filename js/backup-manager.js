@@ -100,7 +100,7 @@ const BackupManager = {
         parsedUrl.username ||
         parsedUrl.password
       )
-        fail("آدرس لینک باید HTTP/HTTPS معتبر و بدون اطلاعات ورود باشد.");
+        fail("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
       if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
       linkIds.add(link.id);
       let iconSourceUrl = null;
