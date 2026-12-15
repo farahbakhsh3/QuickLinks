@@ -22,6 +22,10 @@ async function openExtension(t) {
       "--disable-dev-shm-usage",
     ],
   });
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
   t.after(async () => {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });
@@ -39,7 +43,7 @@ async function openExtension(t) {
   return { context, page };
 }
 
-test("Chrome loads the unpacked extension and renders the New Tab dashboard", async (t) => {
+test("Chrome loads the unpacked extension and renders the New Tab dashboard", { timeout: 60000 }, async (t) => {
   const { page } = await openExtension(t);
   assert.equal(await page.title(), "QuickLinks");
   assert.equal(await page.locator(".app-shell").count(), 1);
@@ -47,7 +51,7 @@ test("Chrome loads the unpacked extension and renders the New Tab dashboard", as
   assert.equal(await page.locator("#linksArea").isVisible(), true);
 });
 
-test("Global Settings Cancel restores the committed theme preview", async (t) => {
+test("Global Settings Cancel restores the committed theme preview", { timeout: 60000 }, async (t) => {
   const { page } = await openExtension(t);
   const originalTheme = await page.locator("html").getAttribute("data-theme-mode");
 
@@ -61,7 +65,7 @@ test("Global Settings Cancel restores the committed theme preview", async (t) =>
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), originalTheme);
 });
 
-test("Global Settings Save persists the selected theme after a full page reload", async (t) => {
+test("Global Settings Save persists the selected theme after a full page reload", { timeout: 60000 }, async (t) => {
   const { page } = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
@@ -83,7 +87,7 @@ test("Global Settings Save persists the selected theme after a full page reload"
   assert.equal(await page.locator("#settingsTheme").inputValue(), "light");
 });
 
-test("Global Settings can be opened and closed with keyboard navigation", async (t) => {
+test("Global Settings can be opened and closed with keyboard navigation", { timeout: 60000 }, async (t) => {
   const { page } = await openExtension(t);
   await page.locator("#settingsBtn").focus();
   await page.keyboard.press("Enter");
