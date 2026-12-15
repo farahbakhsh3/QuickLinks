@@ -11,7 +11,8 @@ This file records release scope and implementation commits. The complete chronol
 - Make Clock and Calendar previews read active draft settings and refresh immediately.
 - Add a registry lifecycle contract for defaults, normalization, rendering, control binding, settings entry, apply, and restore.
 - Delegate widget lifecycle orchestration from `newtab.js` to the registry.
-- Preserve the existing persisted settings shape and Weather enabled-state compatibility mirror.
+- Make `settings.weather.enabled` canonical and normalize the legacy `settings.widgets.weather.enabled` mirror from it.
+- Preserve the existing persisted settings shape and backup format.
 
 **Implementation commits:**
 - `86b8b3a85b1a3f46011d306954d6076ccbac25e3` — preserve Weather draft and restore state on Cancel.
