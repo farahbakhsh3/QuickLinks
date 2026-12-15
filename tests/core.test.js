@@ -452,7 +452,7 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
     data: {
       links: [],
       groups: [{ id: "general", name: "General" }],
-      settings: { theme: "system" },
+      settings: { theme: "sepia" },
     },
   };
   assert.throws(() => backup.validate(invalidTheme), /پوسته/);
@@ -1314,7 +1314,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "1.8.0");
+  assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")

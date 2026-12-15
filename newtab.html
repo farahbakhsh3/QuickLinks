@@ -25,6 +25,12 @@
             ◐
           </button>
           <button
+            id="settingsBtn"
+            class="icon-btn"
+            title="تنظیمات کلی"
+            aria-label="تنظیمات کلی"
+          >⚙</button>
+          <button
             id="backupBtn"
             class="icon-btn"
             title="پشتیبان‌گیری و بازیابی"
@@ -34,6 +40,7 @@
           </button>
         </div>
       </header>
+      <div id="appFeedback" class="app-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
       <section class="welcome">
         <div>
@@ -49,7 +56,7 @@
 
       <section class="dashboard-content">
         <aside class="widget-rail" aria-label="ابزارک‌ها">
-          <section class="widget-box clock-widget" aria-label="ساعت">
+          <section id="clockWidget" class="widget-box clock-widget" aria-label="ساعت">
             <div class="calendar-clock">
               <div class="calendar-clock-time" id="calendarClockTime" aria-label="ساعت محلی">--:--:--</div>
               <div class="calendar-clock-date" id="calendarClockJalali"></div>
@@ -96,6 +103,16 @@
             </label>
           </section>
           <section id="groupsArea" class="groups-area"></section>
+          <section id="groupEditor" class="inline-editor" hidden>
+            <strong id="groupEditorTitle">ایجاد گروه جدید</strong>
+            <input id="groupEditorInput" type="text" maxlength="40" placeholder="نام گروه" aria-label="نام گروه" />
+            <div class="inline-editor-actions"><button type="button" id="groupEditorCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="groupEditorSaveBtn" class="primary-btn">ذخیره</button></div>
+            <p id="groupEditorStatus" class="inline-status" data-base-class="inline-status" role="status" aria-live="polite"></p>
+          </section>
+          <section id="groupConfirmPanel" class="inline-confirm" hidden>
+            <p id="groupConfirmMessage"></p>
+            <div class="inline-editor-actions"><button type="button" id="groupConfirmCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteGroupBtn" class="secondary-btn danger-btn">حذف گروه</button></div>
+          </section>
           <section id="linksArea" class="links-area"></section>
         </section>
       </section>
@@ -143,6 +160,7 @@
             placeholder="عنوان سایت به‌صورت خودکار وارد می‌شود؛ قابل ویرایش است."
         /></label>
         <label>گروه<select id="linkGroup" required></select></label>
+        <p id="linkFormStatus" class="inline-status form-status" data-base-class="inline-status form-status" role="alert" aria-live="polite"></p>
         <div class="icon-options">
           <label class="file-label"
             >انتخاب تصویر از دستگاه<input
@@ -161,6 +179,10 @@
           تصویر آیکون‌ها در IndexedDB همین دستگاه ذخیره می‌شود. منبع آیکون خودکار
           با Chrome Sync منتقل می‌شود تا دستگاه دیگر بتواند تصویر را یک‌بار دریافت و محلی ذخیره کند.
         </p>
+        <div id="linkDeleteConfirm" class="inline-confirm" hidden>
+          <p id="linkDeleteMessage"></p>
+          <div class="inline-editor-actions"><button type="button" id="cancelDeleteLinkBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteLinkBtn" class="secondary-btn danger-btn">حذف لینک</button></div>
+        </div>
         <div class="dialog-actions">
           <button
             type="button"
@@ -204,8 +226,37 @@
             accept="application/json"
         /></label>
       </div>
+      <section id="backupImportConfirm" class="inline-confirm" hidden>
+        <p id="backupImportConfirmMessage"></p>
+        <div class="inline-editor-actions"><button type="button" id="cancelImportBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmImportBtn" class="secondary-btn danger-btn">جایگزینی اطلاعات</button></div>
+      </section>
     </dialog>
 
+    <dialog id="globalSettingsDialog" class="dialog settings-dialog">
+      <div class="dialog-head"><div><p class="eyebrow">شخصی‌سازی محیط کار</p><h2>تنظیمات کلی</h2></div><button type="button" class="close-btn" data-close="globalSettingsDialog" aria-label="بستن">×</button></div>
+      <div class="settings-layout">
+        <nav class="settings-nav" aria-label="دسته‌بندی تنظیمات"><button type="button" class="settings-nav-btn active" data-settings-panel="appearance">ظاهر برنامه</button><button type="button" class="settings-nav-btn" data-settings-panel="widgets">مدیریت ویجت‌ها</button></nav>
+        <div class="settings-content">
+          <section id="appearanceSettingsPanel" class="settings-panel">
+            <h3>پوسته برنامه</h3><label class="settings-field" for="settingsTheme">حالت نمایش<select id="settingsTheme"><option value="system">مطابق سیستم‌عامل</option><option value="dark">تیره</option><option value="light">روشن</option></select></label>
+            <h3>رنگ تأکیدی</h3><p class="hint">رنگ انتخابی در دکمه‌ها، کنترل‌های فعال و نشانگرهای تعاملی استفاده می‌شود.</p>
+            <div class="accent-options" role="group" aria-label="انتخاب رنگ تأکیدی">
+              <button type="button" class="accent-swatch" data-accent="blue" aria-label="آبی" title="آبی"></button><button type="button" class="accent-swatch" data-accent="violet" aria-label="بنفش" title="بنفش"></button><button type="button" class="accent-swatch" data-accent="green" aria-label="سبز" title="سبز"></button><button type="button" class="accent-swatch" data-accent="teal" aria-label="فیروزه‌ای" title="فیروزه‌ای"></button><button type="button" class="accent-swatch" data-accent="orange" aria-label="نارنجی" title="نارنجی"></button><button type="button" class="accent-swatch" data-accent="rose" aria-label="صورتی" title="صورتی"></button><button type="button" class="accent-swatch" data-accent="amber" aria-label="کهربایی" title="کهربایی"></button><button type="button" class="accent-swatch" data-accent="slate" aria-label="خاکستری" title="خاکستری"></button>
+            </div>
+          </section>
+          <section id="widgetSettingsPanel" class="settings-panel" hidden>
+            <h3>نمایش ویجت‌ها</h3>
+            <div class="settings-widget-row"><div><strong>ساعت</strong><small>نمایش ساعت و تاریخ شمسی</small></div><label class="settings-switch"><input id="settingsClockEnabled" type="checkbox"><span>فعال</span></label></div>
+            <div class="settings-widget-options"><label><input id="settingsClockShowDate" type="checkbox"> نمایش تاریخ شمسی</label><label><input id="settingsClockShowSeconds" type="checkbox"> نمایش ثانیه</label><label class="settings-field" for="settingsClockFormat">قالب ساعت<select id="settingsClockFormat"><option value="h23">۲۴ ساعته</option><option value="h12">۱۲ ساعته</option></select></label></div>
+            <div class="settings-widget-row"><div><strong>تقویم</strong><small>تقویم شمسی و مناسبت‌ها</small></div><label class="settings-switch"><input id="settingsCalendarEnabled" type="checkbox"><span>فعال</span></label></div>
+            <div class="settings-widget-options"><label><input id="settingsCalendarDetails" type="checkbox"> نمایش جزئیات روز انتخاب‌شده</label></div>
+            <div class="settings-widget-row"><div><strong>آب‌وهوا</strong><small>پیش‌بینی و وضعیت آب‌وهوا</small></div><label class="settings-switch"><input id="settingsWeatherEnabled" type="checkbox"><span>فعال</span></label></div>
+            <div class="settings-widget-options"><button type="button" id="settingsWeatherConfigure" class="secondary-btn">تنظیمات اختصاصی آب‌وهوا</button></div>
+          </section>
+        </div>
+      </div>
+      <div id="globalSettingsStatus" class="settings-status" data-base-class="settings-status" role="status" aria-live="polite"></div><div class="dialog-actions"><button type="button" id="settingsCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="settingsSaveBtn" class="primary-btn">ذخیره تغییرات</button></div>
+    </dialog>
     <dialog id="weatherSettingsDialog" class="dialog weather-dialog">
       <div class="dialog-head"><div><p class="eyebrow">شخصی‌سازی ابزارک</p><h2>تنظیمات آب‌وهوا</h2></div>
         <button type="button" class="close-btn" data-close="weatherSettingsDialog" aria-label="بستن">×</button></div>
@@ -225,6 +276,7 @@
       <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="weatherSettingsDialog">انصراف</button>
         <button type="button" id="weatherSaveBtn" class="primary-btn">ذخیره تنظیمات</button></div>
     </dialog>
+    <script src="js/settings-manager.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/data-transaction.js"></script>
     <script src="js/icon-manager.js"></script>

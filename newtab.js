@@ -9,11 +9,30 @@ let renderSequence = 0;
 let transactions;
 let titleFetchSequence = 0;
 let metadataLoading = false;
+let settingsDraft = null;
+let systemThemeMedia = null;
+let groupEditorMode = null;
+let groupEditorId = null;
+let pendingBackupImport = null;
+let feedbackTimer = null;
 const $ = (id) => document.getElementById(id);
 const dialogs = ["linkDialog", "backupDialog"];
 
-function toast(message) {
-  alert(message);
+function toast(message, type = "info") {
+  const region = $("appFeedback");
+  if (!region) return;
+  region.textContent = String(message);
+  region.className = "app-feedback " + type;
+  region.hidden = false;
+  region.setAttribute("role", type === "error" ? "alert" : "status");
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { region.hidden = true; }, 5000);
+}
+function setInlineStatus(id, message, type = "info") {
+  const region = $(id);
+  if (!region) return;
+  region.textContent = message || "";
+  region.className = region.dataset.baseClass + (message ? " " + type : "");
 }
 function escapeHtml(value) {
   return String(value).replace(
@@ -32,10 +51,14 @@ async function commitUpdate(update, iconMutation = null) {
     return null;
   }
 }
-function applyTheme() {
-  document.documentElement.dataset.theme = appData.settings.theme;
-  $("themeBtn").textContent = appData.settings.theme === "dark" ? "☼" : "◐";
-}
+function currentSettings(){appData.settings=SettingsManager.normalize(appData.settings);return appData.settings;}
+function applyTheme(settings=currentSettings()){const mode=SettingsManager.apply(settings,document.documentElement,Boolean(systemThemeMedia?.matches));$("themeBtn").textContent=mode==="dark"?"☼":"◐";$("themeBtn").title=settings.theme==="system"?"پوسته مطابق سیستم‌عامل؛ برای تغییر سریع کلیک کنید":"تغییر پوسته";}
+function applyWidgetSettings(settings=currentSettings()){$("clockWidget").hidden=!settings.widgets.clock.enabled;$("calendarWidget").hidden=!settings.widgets.calendar.enabled;if(typeof CalendarWidget!=="undefined")CalendarWidget.refreshSettings();if(typeof WeatherWidget!=="undefined")WeatherWidget.applyEnabled(settings.weather.enabled);}
+function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").value=settingsDraft.theme;$("settingsClockEnabled").checked=settingsDraft.widgets.clock.enabled;$("settingsClockShowDate").checked=settingsDraft.widgets.clock.showDate;$("settingsClockShowSeconds").checked=settingsDraft.widgets.clock.showSeconds;$("settingsClockFormat").value=settingsDraft.widgets.clock.hourCycle;$("settingsCalendarEnabled").checked=settingsDraft.widgets.calendar.enabled;$("settingsCalendarDetails").checked=settingsDraft.widgets.calendar.showDetails;$("settingsWeatherEnabled").checked=settingsDraft.weather.enabled;document.querySelectorAll("[data-accent]").forEach(b=>{const selected=b.dataset.accent===settingsDraft.accent;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));});}
+function applySettingsPreview(){if(!settingsDraft)return;settingsDraft=SettingsManager.normalize(settingsDraft);applyTheme(settingsDraft);applyWidgetSettings(settingsDraft);renderSettingsDialog();setInlineStatus("globalSettingsStatus","تغییرات ذخیره‌نشده؛ برای ثبت آن‌ها ذخیره را انتخاب کنید.","info");$("settingsCancelBtn").textContent="انصراف";}
+function openGlobalSettings(){settingsDraft=JSON.parse(JSON.stringify(currentSettings()));renderSettingsDialog();setInlineStatus("globalSettingsStatus","تغییرات تا زمان ذخیره فقط پیش‌نمایش هستند.","info");$("settingsCancelBtn").textContent="انصراف";$("globalSettingsDialog").showModal();}
+function cancelGlobalSettings(){settingsDraft=null;applyTheme();applyWidgetSettings();$("globalSettingsDialog").close();}
+async function saveGlobalSettings(){if(!settingsDraft)return;const next=SettingsManager.normalize(settingsDraft);$("settingsSaveBtn").disabled=true;setInlineStatus("globalSettingsStatus","در حال ذخیره تنظیمات…","info");const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));$("settingsSaveBtn").disabled=false;if(!saved){setInlineStatus("globalSettingsStatus","ذخیره انجام نشد؛ پیش‌نمایش فعلی حفظ شده است. دوباره تلاش کنید.","error");return false;}settingsDraft=JSON.parse(JSON.stringify(next));applyTheme();applyWidgetSettings();setInlineStatus("globalSettingsStatus","تنظیمات با موفقیت ذخیره شد.","success");$("settingsCancelBtn").textContent="بستن";return true;}
 function groupName(id) {
   return appData.groups.find((g) => g.id === id)?.name || "عمومی";
 }
@@ -92,45 +115,65 @@ function closeGroupMenus() {
     button.setAttribute("aria-expanded", "false");
   });
 }
-async function createGroup() {
-  const name = prompt("نام گروه جدید را وارد کنید:");
-  if (name === null) return;
-  try {
-    const group = GroupManager.create(name, appData.groups);
-    const saved = await commitUpdate((data) => ({
-      ...data,
-      groups: [...data.groups, group],
-    }));
-    if (saved) render();
-  } catch (error) {
-    toast(error.message);
-  }
-}
-async function renameGroup(groupId) {
+function createGroup() { openGroupEditor(); }
+function renameGroup(groupId) {
   const group = appData.groups.find((item) => item.id === groupId);
   if (!group || groupId === "general") return;
-  const name = prompt("نام جدید گروه را وارد کنید:", group.name);
-  if (name === null) return;
+  openGroupEditor(group);
+}
+function openGroupEditor(group = null) {
+  groupEditorMode = group ? "rename" : "create";
+  groupEditorId = group?.id || null;
+  $("groupEditorTitle").textContent = group ? "تغییر نام گروه" : "ایجاد گروه جدید";
+  $("groupEditorInput").value = group?.name || "";
+  setInlineStatus("groupEditorStatus", "", "info");
+  $("groupEditor").hidden = false;
+  $("groupEditorInput").focus();
+}
+function closeGroupEditor() {
+  $("groupEditor").hidden = true;
+  groupEditorMode = null;
+  groupEditorId = null;
+  setInlineStatus("groupEditorStatus", "", "info");
+}
+async function saveGroupEditor() {
+  const mode = groupEditorMode;
+  const name = $("groupEditorInput").value;
   try {
-    const saved = await commitUpdate((data) => ({
-      ...data,
-      groups: data.groups.map((item) =>
-        item.id === groupId ? GroupManager.rename(item, name, data.groups) : item,
-      ),
-    }));
-    if (saved) render();
+    let saved;
+    if (mode === "create") {
+      const group = GroupManager.create(name, appData.groups);
+      saved = await commitUpdate((data) => ({ ...data, groups: [...data.groups, group] }));
+    } else if (mode === "rename" && groupEditorId) {
+      saved = await commitUpdate((data) => ({
+        ...data,
+        groups: data.groups.map((item) =>
+          item.id === groupEditorId ? GroupManager.rename(item, name, data.groups) : item,
+        ),
+      }));
+    }
+    if (saved) {
+      closeGroupEditor();
+      render();
+      toast(mode === "rename" ? "نام گروه به‌روزرسانی شد." : "گروه جدید ایجاد شد.", "success");
+    }
   } catch (error) {
-    toast(error.message);
+    setInlineStatus("groupEditorStatus", error.message, "error");
   }
 }
 async function deleteGroup(groupId) {
   const group = appData.groups.find((item) => item.id === groupId);
   if (!group || groupId === "general") return;
-  if (!confirm(`گروه «${group.name}» حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.`)) return;
-  const saved = await commitUpdate((data) => GroupManager.remove(data, groupId));
-  if (!saved) return;
-  if (activeGroup === groupId) activeGroup = "all";
-  render();
+  $("groupConfirmMessage").textContent = `گروه «${group.name}» حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.`;
+  $("groupConfirmPanel").hidden = false;
+  $("confirmDeleteGroupBtn").onclick = async () => {
+    const saved = await commitUpdate((data) => GroupManager.remove(data, groupId));
+    if (!saved) return;
+    $("groupConfirmPanel").hidden = true;
+    if (activeGroup === groupId) activeGroup = "all";
+    render();
+    toast("گروه حذف شد و لینک‌های آن به گروه عمومی منتقل شدند.", "success");
+  };
 }
 async function renderLinks() {
   const renderId = ++renderSequence;
@@ -361,6 +404,8 @@ function getNewLinkGroupSelection() {
 }
 function openAdd() {
   $("linkForm").reset();
+  $("linkDeleteConfirm").hidden = true;
+  setInlineStatus("linkFormStatus", "", "info");
   $("linkId").value = "";
   $("linkDialogTitle").textContent = "افزودن لینک";
   resetTitleFetchState();
@@ -377,6 +422,8 @@ async function openEdit(id) {
   const link = appData.links.find((l) => l.id === id);
   if (!link) return;
   $("linkForm").reset();
+  $("linkDeleteConfirm").hidden = true;
+  setInlineStatus("linkFormStatus", "", "info");
   $("linkId").value = id;
   $("linkDialogTitle").textContent = "ویرایش لینک";
   resetTitleFetchState();
@@ -410,8 +457,9 @@ function fillGroupSelect(selected) {
 }
 async function saveLink(e) {
   e.preventDefault();
+  setInlineStatus("linkFormStatus", "", "info");
   if (metadataLoading) {
-    toast("لطفاً تا پایان دریافت عنوان و آیکون سایت منتظر بمانید.");
+    setInlineStatus("linkFormStatus", "تا پایان دریافت عنوان و آیکون سایت صبر کنید.","warning");
     return;
   }
   const title = $("linkTitle").value.trim(),
@@ -420,20 +468,20 @@ async function saveLink(e) {
     id = $("linkId").value;
   $("linkUrl").value = url;
   if (!title) {
-    toast("عنوان لینک الزامی است.");
+    setInlineStatus("linkFormStatus", "عنوان لینک الزامی است.","error");
     return;
   }
   if (!LinkManager.validateUrl(url)) {
-    toast("آدرس باید با http:// یا https:// شروع شود.");
+    setInlineStatus("linkFormStatus", "آدرس باید با http:// یا https:// شروع شود.","error");
     return;
   }
   if (!groupId || !appData.groups.some((group) => group.id === groupId)) {
-    toast("لطفاً گروه لینک را انتخاب کنید.");
+    setInlineStatus("linkFormStatus", "لطفاً گروه لینک را انتخاب کنید.","error");
     return;
   }
   const existing = id ? appData.links.find((item) => item.id === id) : null;
   if (id && !existing) {
-    toast("لینک موردنظر دیگر وجود ندارد.");
+    setInlineStatus("linkFormStatus", "لینک موردنظر دیگر وجود ندارد.","error");
     return;
   }
   const link = id ? null : LinkManager.create(title, url, groupId);
@@ -474,6 +522,7 @@ async function saveLink(e) {
 }
 async function init() {
   appData = await StorageService.load();
+  appData.settings = SettingsManager.normalize(appData.settings);
   transactions = DataTransaction.create(
     StorageService,
     () => appData,
@@ -481,38 +530,51 @@ async function init() {
       appData = data;
     },
   );
+  systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   applyTheme();
   document.addEventListener("click", closeGroupMenus);
-  if (typeof CalendarWidget !== "undefined") CalendarWidget.init();
+  if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=>appData.settings.widgets.calendar,getClockSettings:()=>appData.settings.widgets.clock});
   if (typeof WeatherWidget !== "undefined") WeatherWidget.init({
     getSettings: () => appData.settings.weather,
     saveSettings: async (weather) => {
       const saved = await commitUpdate((data) => ({
-        ...data, settings: { ...data.settings, weather },
+        ...data, settings: {...data.settings,weather,widgets:{...data.settings.widgets,weather:{...data.settings.widgets?.weather,enabled:weather.enabled}}},
       }));
       return Boolean(saved);
     },
   });
-  $("themeBtn").onclick = async () => {
-    const saved = await commitUpdate((data) => ({
-      ...data,
-      settings: {
-        ...data.settings,
-        theme: data.settings.theme === "dark" ? "light" : "dark",
-      },
-    }));
-    if (saved) applyTheme();
-  };
+  systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
+  $("settingsBtn").onclick=openGlobalSettings;
+  $("settingsTheme").onchange=e=>{settingsDraft.theme=e.target.value;applySettingsPreview();};
+  document.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{settingsDraft.accent=b.dataset.accent;applySettingsPreview();});
+  const bindSetting=(id,fn)=>{$(id).onchange=e=>{fn(e.target);applySettingsPreview();};};
+  bindSetting("settingsClockEnabled",x=>settingsDraft.widgets.clock.enabled=x.checked);
+  bindSetting("settingsClockShowDate",x=>settingsDraft.widgets.clock.showDate=x.checked);
+  bindSetting("settingsClockShowSeconds",x=>settingsDraft.widgets.clock.showSeconds=x.checked);
+  bindSetting("settingsClockFormat",x=>settingsDraft.widgets.clock.hourCycle=x.value);
+  bindSetting("settingsCalendarEnabled",x=>settingsDraft.widgets.calendar.enabled=x.checked);
+  bindSetting("settingsCalendarDetails",x=>settingsDraft.widgets.calendar.showDetails=x.checked);
+  bindSetting("settingsWeatherEnabled",x=>{settingsDraft.weather.enabled=x.checked;settingsDraft.widgets.weather.enabled=x.checked;});
+  document.querySelectorAll("[data-settings-panel]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-settings-panel]").forEach(i=>i.classList.toggle("active",i===b));$("appearanceSettingsPanel").hidden=b.dataset.settingsPanel!=="appearance";$("widgetSettingsPanel").hidden=b.dataset.settingsPanel!=="widgets";});
+  $("settingsWeatherConfigure").onclick=async()=>{if(settingsDraft&&!await saveGlobalSettings())return;WeatherWidget.openSettings();};
+  $("settingsCancelBtn").onclick=cancelGlobalSettings;$("settingsSaveBtn").onclick=saveGlobalSettings;
+  $("groupEditorSaveBtn").onclick=saveGroupEditor;
+  $("groupEditorCancelBtn").onclick=closeGroupEditor;
+  $("groupConfirmCancelBtn").onclick=()=>$("groupConfirmPanel").hidden=true;
+  $("globalSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();cancelGlobalSettings();});
+  $("themeBtn").onclick=async()=>{const s=currentSettings(),mode=SettingsManager.resolveTheme(s.theme,Boolean(systemThemeMedia?.matches)),theme=mode==="dark"?"light":"dark";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme}}));if(saved)applyTheme();};
   $("searchInput").oninput = (e) => {
     searchTerm = e.target.value.trim().toLowerCase();
     renderLinks();
   };
   $("linkForm").onsubmit = saveLink;
   $("linkTitle").oninput = () => {
+    setInlineStatus("linkFormStatus", "", "info");
     $("linkTitle").dataset.userEdited = "true";
     $("linkTitle").dataset.autoTitle = "false";
   };
   $("linkUrl").oninput = () => {
+    setInlineStatus("linkFormStatus", "", "info");
     titleFetchSequence++;
     setMetadataLoading(false);
     $("linkUrl").dataset.fetchingUrl = "";
@@ -543,17 +605,26 @@ async function init() {
       return;
     fetchSiteMetadata();
   };
-  $("deleteLinkBtn").onclick = async () => {
+  $("deleteLinkBtn").onclick = () => {
+    const link = appData.links.find((item) => item.id === $("linkId").value);
+    if (!link) return;
+    $("linkDeleteMessage").textContent = `لینک «${link.title}» حذف شود؟`;
+    $("linkDeleteConfirm").hidden = false;
+  };
+  $("cancelDeleteLinkBtn").onclick = () => { $("linkDeleteConfirm").hidden = true; };
+  $("confirmDeleteLinkBtn").onclick = async () => {
     const id = $("linkId").value;
-    const link = appData.links.find((x) => x.id === id);
-    if (!link || !confirm(`لینک «${link.title}» حذف شود؟`)) return;
+    const link = appData.links.find((item) => item.id === id);
+    if (!link) return;
     const saved = await commitUpdate(
-      (data) => ({ ...data, links: data.links.filter((x) => x.id !== id) }),
+      (data) => ({ ...data, links: data.links.filter((item) => item.id !== id) }),
       { id, data: null },
     );
     if (!saved) return;
     $("linkDialog").close();
+    $("linkDeleteConfirm").hidden = true;
     render();
+    toast("لینک حذف شد.", "success");
   };
   $("iconFile").onchange = async (e) => {
     try {
@@ -599,29 +670,45 @@ async function init() {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      if (!confirm("اطلاعات فعلی با محتوای فایل جایگزین شود؟")) return;
-      const imported = await BackupManager.read(file);
-      const iconMutations = appData.links.map((link) => ({
-        id: link.id,
-        data: null,
-      }));
-      for (const [id, entry] of Object.entries(imported.icons))
-        iconMutations.push({ id, data: entry.data, kind: entry.kind });
-      const saved = await commitUpdate(() => imported.data, iconMutations);
-      if (!saved) return;
-      activeGroup = "all";
-      render();
-      $("backupDialog").close();
-      toast("بازیابی با موفقیت انجام شد.");
-    } catch (err) {
-      toast("بازیابی ناموفق بود: " + err.message);
-    } finally {
+      pendingBackupImport = await BackupManager.read(file);
+      $("backupImportConfirmMessage").textContent =
+        "بازیابی، اطلاعات فعلی را با محتوای فایل جایگزین می‌کند. قبل از ادامه مطمئن شوید نسخه پشتیبان دیگری از اطلاعات فعلی دارید.";
+      $("backupImportConfirm").hidden = false;
+      $("confirmImportBtn").focus();
+    } catch (error) {
+      toast("خواندن فایل پشتیبان ناموفق بود: " + error.message, "error");
       e.target.value = "";
     }
   };
-  document
-    .querySelectorAll("[data-close]")
-    .forEach((b) => (b.onclick = () => $(b.dataset.close).close()));
+  $("cancelImportBtn").onclick = () => {
+    pendingBackupImport = null;
+    $("backupImportConfirm").hidden = true;
+    $("importFile").value = "";
+  };
+  $("confirmImportBtn").onclick = async () => {
+    if (!pendingBackupImport) return;
+    const imported = pendingBackupImport;
+    const iconMutations = appData.links.map((link) => ({ id: link.id, data: null }));
+    for (const [id, entry] of Object.entries(imported.icons))
+      iconMutations.push({ id, data: entry.data, kind: entry.kind });
+    const saved = await commitUpdate(() => imported.data, iconMutations);
+    if (!saved) return;
+    pendingBackupImport = null;
+    $("backupImportConfirm").hidden = true;
+    $("importFile").value = "";
+    activeGroup = "all";
+    render();
+    $("backupDialog").close();
+    toast("بازیابی با موفقیت انجام شد.", "success");
+  };
+  document.querySelectorAll("[data-close]").forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.close === "globalSettingsDialog") cancelGlobalSettings();
+      else $(b.dataset.close).close();
+    };
+  });
+  applyTheme();
+  applyWidgetSettings();
   render();
 }
 document.addEventListener("DOMContentLoaded", () =>
