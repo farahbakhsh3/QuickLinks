@@ -36,6 +36,7 @@ The registry also exposes shared helpers: `get()`, `list()`, `isEnabled()`, `set
 - Preview applies the draft to widget modules without persisting it.
 - Cancel calls the registry restore lifecycle with the last committed settings snapshot.
 - Save persists the complete normalized settings object through `commitUpdate()` and the existing transactional storage path.
+- The dialog is made inert during asynchronous Save and restored in a `finally` block so a concurrent edit cannot be overwritten by the saved snapshot.
 - Widget modules do not write settings directly to Chrome Storage.
 
 ## Compatibility and canonical paths
