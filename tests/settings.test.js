@@ -245,3 +245,12 @@ test("Weather city search ignores stale results after the query changes",async()
   pending.Old([{name:"Old City",country:"Example"}]);await oldRequest;
   assert.equal(results.children.length,1);assert.match(results.children[0].textContent,/New City/);
 });
+
+test("Widget Settings Registry rejects malformed Weather locations during normalization",()=>{
+  const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={};
+  vm.runInNewContext(source,context);
+  const valid={name:" Tehran ",latitude:35.7,longitude:51.4},invalid={name:"Bad",latitude:120,longitude:0};
+  const normalized=context.WidgetSettingsRegistry.normalizeSettings({weather:{location:valid}});
+  assert.equal(normalized.weather.location.name,"Tehran");
+  assert.equal(context.WidgetSettingsRegistry.normalizeSettings({weather:{location:invalid}}).weather.location,null);
+});
