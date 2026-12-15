@@ -1411,7 +1411,7 @@ test("StorageService removes partially written chunks when a generation write fa
   const groups=[{id:"general",name:"General"}];
   await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   const activeGeneration=store.quicklinks_meta.generation;failChunk=true;
-  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(8000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
+  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(6000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
   assert.equal(store.quicklinks_meta.generation,activeGeneration);
   const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
   assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
