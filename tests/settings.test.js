@@ -254,3 +254,14 @@ test("Widget Settings Registry rejects malformed Weather locations during normal
   assert.equal(normalized.weather.location.name,"Tehran");
   assert.equal(context.WidgetSettingsRegistry.normalizeSettings({weather:{location:invalid}}).weather.location,null);
 });
+
+test("Widget enablement status text reflects the current checkbox state",()=>{
+  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  assert.match(js,/state\.textContent=checkbox\.checked\?"فعال":"غیرفعال"/);
+  assert.match(js,/state\.textContent=control\.checked\?"فعال":"غیرفعال"/);
+});
+test("Weather gear uses the same dimensions as other widget settings buttons",()=>{
+  const css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");
+  assert.match(css,/\.widget-settings-btn\{[^}]*width:30px;height:30px/);
+  assert.match(css,/\.weather-actions \.widget-settings-btn\{width:30px;height:30px;flex-basis:30px/);
+});
