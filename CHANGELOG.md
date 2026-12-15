@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Final quality and release audit (3.5)
+- Add release-integrity regressions for Manifest V3 metadata, local-only executable scripts, extension CSP, host permission scope, and empty runtime dependencies.
+- Add a single `npm run test:all` command covering unit, Chromium browser, performance, accessibility, and release-integrity tests.
+- Document the staged release-readiness matrix, manual sign-off requirements, and ordered PR merge policy.
+
+
+## [Unreleased]
+
 ### Accessibility and UX reliability (3.4)
 - Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
 - Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
