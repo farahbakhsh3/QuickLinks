@@ -33,6 +33,22 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   assert.equal(manager.validateUrl(""), false);
 });
 
+test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs before network access", async () => {
+  let fetchCalls = 0;
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
+    fetch: async () => { fetchCalls++; throw new Error("network must not be used"); },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    TextDecoder,
+  });
+  await assert.rejects(() => fetcher.fetchTitle("javascript:alert(1)"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://user:pass@example.com"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://" + "a".repeat(2050) + ".com"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://"), /آدرس/);
+  assert.equal(fetchCalls, 0);
+});
+
 test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefixes", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
   assert.equal(manager.normalizeUrl("example.com"), "https://example.com");
@@ -439,6 +455,12 @@ test("BackupManager rejects unsafe URLs, duplicate ids and invalid group referen
   const unsafe = structuredClone(base);
   unsafe.data.links[0].url = "javascript:alert(1)";
   assert.throws(() => backup.validate(unsafe), /HTTP و HTTPS/);
+  const credentialed = structuredClone(base);
+  credentialed.data.links[0].url = "https://user:pass@example.com";
+  assert.throws(() => backup.validate(credentialed), /بدون اطلاعات ورود/);
+  const missingHost = structuredClone(base);
+  missingHost.data.links[0].url = "https://";
+  assert.throws(() => backup.validate(missingHost), /بدون اطلاعات ورود/);
   const duplicate = structuredClone(base);
   duplicate.data.links.push({ ...duplicate.data.links[0], title: "Duplicate" });
   assert.throws(() => backup.validate(duplicate), /شناسه لینک تکراری/);
