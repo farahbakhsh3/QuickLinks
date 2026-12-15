@@ -213,3 +213,11 @@ test("Manifest and package metadata identify the same 2.2.0 development version"
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
   assert.equal(manifest.version,"2.2.0");assert.equal(pkg.version,"2.2.0");
 });
+
+test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
+  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const lock=js.match(/function lockSettingsDialog\(\)\{([^}]+)\}/)?.[1]||"";
+  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
+  assert.match(lock,/dialog\.inert=true/);assert.match(lock,/aria-busy/);
+  assert.match(save,/unlock=lockSettingsDialog\(\)/);assert.match(save,/finally\{/);assert.match(save,/unlock\(\)/);
+});
