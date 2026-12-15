@@ -164,8 +164,14 @@ const BackupManager = {
     return { data: cleanData, icons: cleanIcons };
   },
   async read(file) {
+    const maxBytes = 25 * 1024 * 1024;
+    if (!file || typeof file.size !== "number" || !Number.isFinite(file.size) || file.size < 0)
+      throw new Error("فایل پشتیبان معتبر نیست.");
+    if (file.size > maxBytes)
+      throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
+
     const text = await file.text();
-    if (text.length > 25 * 1024 * 1024)
+    if (new TextEncoder().encode(text).byteLength > maxBytes)
       throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
     let parsed;
     try {
