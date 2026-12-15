@@ -138,7 +138,7 @@ test("Weather settings collection reads the draft, not uninitialized or stale fo
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),listeners={};
   const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget","weatherCityName","weatherContent","weatherSettingsBtn","weatherRefreshBtn","weatherSearchBtn"];
   for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",hidden:false,replaceChildren(){},addEventListener(type,handler){listeners[id+":"+type]=handler;},setAttribute(){},append(){}});
-  const context={document:{getElementById:id=>elements.get(id)||null},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
+  const context={document:{getElementById:id=>elements.get(id)||null,createElement:()=>({className:"",textContent:"",append(){},setAttribute(){}})},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
   vm.runInNewContext(source,context);
   const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
   const initial={enabled:false,location,temperatureUnit:"fahrenheit",windSpeedUnit:"mph"};
