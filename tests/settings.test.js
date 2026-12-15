@@ -198,3 +198,18 @@ test("Settings coordinator delegates widget rendering, binding, application and 
   assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/restore\?WidgetSettingsRegistry\.restoreSettings:WidgetSettingsRegistry\.applySettings/);assert.match(js,/applyWidgetSettings\(saved,true\)/);
   assert.doesNotMatch(js,/if\(widgetId==="weather"\)/);
 });
+
+test("Weather canonical enabled state takes precedence over its legacy mirror",()=>{
+  const registrySource=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),managerSource=fs.readFileSync(path.join(root,"js/settings-manager.js"),"utf8"),context={};
+  vm.runInNewContext(registrySource,context);vm.runInNewContext(managerSource,context);
+  const normalized=context.SettingsManager.normalize({weather:{enabled:false},widgets:{weather:{enabled:true}}});
+  assert.equal(normalized.weather.enabled,false);
+  assert.equal(normalized.widgets.weather.enabled,false);
+  const enabled=context.SettingsManager.normalize({widgets:{weather:{enabled:false}}});
+  assert.equal(enabled.weather.enabled,false);
+  assert.equal(enabled.widgets.weather.enabled,false);
+});
+test("Manifest and package metadata identify the same 2.2.0 development version",()=>{
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
+  assert.equal(manifest.version,"2.2.0");assert.equal(pkg.version,"2.2.0");
+});
