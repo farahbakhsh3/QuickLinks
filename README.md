@@ -4,9 +4,9 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 2.1.0**
+> **Current code version: 2.2.0 (in development)**
 >
-> Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
+> Version 2.2.0 hardens widget settings: untouched Weather preferences are preserved on Save, Cancel restores the complete widget state, and clock/calendar previews read from the active settings draft. The widget registry now defines a shared lifecycle contract for defaults, normalization, UI binding, application, and restoration.
 
 ## Contents
 
@@ -81,6 +81,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Open each widget's dedicated settings inside the same Global Settings dialog; switching views does not close or replace the parent dialog.
 - Open the same settings view from the gear button on the dashboard widget itself.
 - Keep widget-specific changes in the shared settings draft and save them together through the Global Settings Save action.
+- Preview clock and calendar changes from the active draft immediately; Cancel restores the saved widget state without persisting temporary changes.
 - Use a responsive layout that rearranges dashboard widgets on narrower screens.
 
 ### Persian clock and Jalali calendar
