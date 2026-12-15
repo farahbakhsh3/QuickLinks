@@ -539,7 +539,7 @@ async function init() {
   systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   applyTheme();
   document.addEventListener("click", closeGroupMenus);
-  if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=>appData.settings.widgets.calendar,getClockSettings:()=>appData.settings.widgets.clock});
+  if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=> (settingsDraft||currentSettings()).widgets.calendar,getClockSettings:()=> (settingsDraft||currentSettings()).widgets.clock});
   if (typeof WeatherWidget !== "undefined") WeatherWidget.init({getSettings:()=>appData.settings.weather,onOpenSettings:()=>openGlobalSettings("weather")});
   systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
   $("settingsBtn").onclick=openGlobalSettings;
