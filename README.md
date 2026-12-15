@@ -4,7 +4,7 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current code version: 2.0.0**
+> **Current code version: 2.1.0**
 >
 > Version 1.7.1 improves the add-link workflow: the save action remains disabled while website title and favicon metadata are being retrieved. Hovering over the disabled button explains why the user must wait. Saving becomes available after both requests settle, whether they succeed or fail.
 
@@ -76,9 +76,11 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Display the clock, calendar, and weather in separate compact widget cards in the side rail.
 - Switch between light, dark, and system-synchronized themes.
 - Choose from eight accent-color presets backed by semantic CSS variables.
-- Open a dedicated Global Settings center to manage appearance and widget visibility.
-- Configure clock display (date, seconds, and 12/24-hour format), calendar detail visibility, and weather widget visibility.
-- Open the weather widget's dedicated settings directly from the Global Settings center.
+- Open a unified Global Settings center to manage appearance and widget visibility.
+- Manage clock, calendar, and weather independently with a dedicated enable/disable control and a consistent settings gear for each widget.
+- Open each widget's dedicated settings inside the same Global Settings dialog; switching views does not close or replace the parent dialog.
+- Open the same settings view from the gear button on the dashboard widget itself.
+- Keep widget-specific changes in the shared settings draft and save them together through the Global Settings Save action.
 - Use a responsive layout that rearranges dashboard widgets on narrower screens.
 
 ### Persian clock and Jalali calendar
@@ -183,7 +185,7 @@ QuickLinks uses non-modal feedback for routine success, validation, and error me
 
 ### Global settings
 
-Select the gear icon in the top bar to open **Global Settings**. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section independently controls the clock, Jalali calendar, and weather widget. Clock options include date visibility, seconds, and 12/24-hour format; calendar options control selected-day details. Use **Weather widget settings** for city and measurement-unit preferences. Changes are previewed immediately and are persisted together only when **Save changes** is selected. Cancel restores the previously saved appearance and widget visibility. The top-bar theme shortcut remains available for an immediate Light/Dark switch.
+Select the gear icon in the top bar to open **Global Settings**. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section lists the clock, Jalali calendar, and weather widgets. Each row has an independent enable/disable checkbox and a gear button. Select a gear to open that widget's dedicated settings view inside the same dialog; use **Back** to return to the widget list without losing the current draft. The same settings view is available from the gear on each dashboard widget. Clock settings control date visibility, seconds, and 12/24-hour format. Calendar settings control selected-day details. Weather settings control the selected city and measurement units. All changes remain in one draft and are committed together by **Save changes**. Cancel discards the draft and restores the saved settings. Disabling a widget hides it without deleting its preferences. The top-bar theme shortcut remains available for an immediate Light/Dark switch.
 
 
 ### Add a shortcut
@@ -408,6 +410,28 @@ Automated tests do not replace end-to-end testing in Chrome. Browser testing is 
 
 ## Version history
 
+### 2.1.0 — Unified Widget Settings
+
+- Add a shared Widget Settings Registry for clock, Jalali calendar, and weather.
+- Add a consistent gear button to each dashboard widget and each Global Settings row.
+- Replace the separate weather dialog with a dedicated in-dialog settings view.
+- Add dedicated clock, calendar, and weather settings views with Back navigation.
+- Keep appearance and widget preferences in one draft and one transactional Save/Cancel lifecycle.
+- Preserve existing weather preference fields and enabled-state compatibility.
+
+### 2.0.2 — Global Settings checkbox fix
+
+- Read checkbox state from the native input event and keep it synchronized with the settings draft.
+- Stop rebuilding the complete settings form during preview.
+- Add behavioral regression coverage for checkbox and select binding.
+
+### 2.0.1 — Non-modal feedback
+
+- Replace blocking browser alert, prompt, and confirm flows with contextual feedback and inline confirmations.
+- Keep settings surfaces open after successful saves.
+
+
+
 - **2.0.2** — Fix Global Settings checkbox interaction and preserve native checkbox state during live preview.
 
 ### 2.0.0
@@ -439,6 +463,10 @@ The detailed, version-by-version record is maintained in [CHANGELOG.md](CHANGELO
 | 1.7.0 | Inline group management and seven-custom-group limit |
 | 1.7.1 | Metadata loading indicator, save-button lock, and hover explanation |
 | 1.8.0 | Compact side-rail weather widget, city selection, forecast, local cache, and synchronized preferences |
+| 2.0.0 | Global Settings center, theme modes, accent presets, and widget visibility |
+| 2.0.1 | Non-modal contextual feedback and inline confirmations |
+| 2.0.2 | Checkbox interaction fix and behavioral regression coverage |
+| 2.1.0 | Shared widget settings registry, in-dialog settings views, and consistent widget gear buttons |
 
 ## License
 

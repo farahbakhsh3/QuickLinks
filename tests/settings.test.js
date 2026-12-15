@@ -86,3 +86,48 @@ test("Settings preview does not re-render checkbox controls after each input eve
   assert.doesNotMatch(preview,/renderSettingsDialog\(/);
   assert.match(preview,/renderAccentSelection\(/);
 });
+
+test("Widget Settings Registry declares independent settings panels for all dashboard widgets",()=>{
+  const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={Object};
+  vm.runInNewContext(source,context);
+  const widgets=context.WidgetSettingsRegistry.list();
+  assert.deepEqual(widgets.map(widget=>widget.id),["clock","calendar","weather"]);
+  assert.equal(new Set(widgets.map(widget=>widget.settingsPanelId)).size,widgets.length);
+  for(const widget of widgets){assert.ok(widget.title);assert.ok(widget.enabledPath.length>=2);assert.ok(widget.settingsPanelId.endsWith("WidgetSettingsPanel"));}
+});
+test("Global Settings uses one dialog and keeps widget settings inside its own view",()=>{
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  assert.match(html,/id="globalSettingsDialog"/);assert.doesNotMatch(html,/id="weatherSettingsDialog"/);assert.match(html,/id="widgetSettingsList"/);
+  for(const id of ["clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
+  assert.match(js,/function showWidgetSettings\(widgetId\)/);assert.match(js,/function openGlobalSettings\(widgetId=null\)/);assert.match(js,/WeatherWidget\.openSettings\(settingsDraft\.weather/);
+  assert.doesNotMatch(js,/settingsDraft&&!await saveGlobalSettings\(\)/);
+});
+test("All dashboard widgets expose an accessible shared settings gear",()=>{
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  for(const id of ["clockSettingsBtn","calendarSettingsBtn","weatherSettingsBtn"]){assert.match(html,new RegExp('id="'+id+'"[^>]*class="[^"]*widget-settings-btn'));assert.match(html,new RegExp('id="'+id+'"[^>]*aria-label="تنظیمات'));}
+  assert.match(js,/clockSettingsBtn[\s\S]*?openGlobalSettings\("clock"\)/);assert.match(js,/calendarSettingsBtn[\s\S]*?openGlobalSettings\("calendar"\)/);
+});
+test("Weather settings editor collects a draft without opening or persisting a second dialog",()=>{
+  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),html=fs.readFileSync(path.join(root,"newtab.html"),"utf8");
+  assert.match(source,/function openSettings\(draft=settings,onChange=\(\)=>\{\}\)/);assert.match(source,/function collectSettings\(\)/);assert.match(source,/function applySettings\(next\)/);
+  assert.doesNotMatch(source,/weatherSettingsDialog/);assert.doesNotMatch(source,/function persist\(/);
+  assert.match(source,/if\(editingSettings\)editingSettings\.enabled=nextEnabled/);
+  assert.match(html,/id="weatherWidgetSettingsPanel"/);assert.match(html,/id="settingsSaveBtn"/);assert.doesNotMatch(html,/id="weatherSaveBtn"/);
+});
+test("Weather settings editor returns edited measurement units and keeps the selected city in its draft",()=>{
+  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map();
+  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus"];
+  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",replaceChildren(){},addEventListener(){},showModal(){throw new Error("No nested modal is allowed");}});
+  const context={document:{getElementById:id=>elements.get(id)||null},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
+  vm.runInNewContext(source,context);
+  const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
+  const draft={enabled:true,location,temperatureUnit:"celsius",windSpeedUnit:"kmh"};
+  let changed=null;
+  context.WeatherWidget.openSettings(draft,value=>{changed=value;});
+  elements.get("weatherTemperatureUnit").value="fahrenheit";
+  elements.get("weatherTemperatureUnit").listeners?.change?.();
+  const collected=context.WeatherWidget.collectSettings();
+  assert.equal(collected.temperatureUnit,"fahrenheit");
+  assert.equal(collected.location.name,"Tehran");
+  assert.equal(collected.windSpeedUnit,"kmh");
+});
