@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Performance and resource optimization (3.3)
+- Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
+- Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
+- Document benchmark methodology and the remaining DevTools-only profiling requirements.
+
+
+## [Unreleased]
+
 ### Browser integration testing (3.2)
 - Add isolated Chromium integration tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
 - Run browser integration tests in a dedicated GitHub Actions job using Playwright and Xvfb; retain the existing dependency-light unit-test job.
