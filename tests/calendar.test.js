@@ -4,3 +4,26 @@ test("JalaliDate converts Nowruz 1405 and builds a Saturday-first grid",()=>{con
 test("JalaliDate navigates month and year boundaries",()=>{const j=load("js/calendar/jalali-date.js","JalaliDate");assert.deepEqual(JSON.parse(JSON.stringify(j.addMonths(1405,12,1))),{year:1406,month:1});assert.deepEqual(JSON.parse(JSON.stringify(j.addMonths(1405,1,-1))),{year:1404,month:12});});
 test("CalendarDataManager validates records and merges same-day events",()=>{const m=load("js/calendar/calendar-data-manager.js","CalendarDataManager");assert.equal(m.valid({date:"1405-01-01",title:{fa:"نوروز"},isHoliday:true},1405),true);assert.equal(m.valid({date:"1405-13-01",title:{fa:"bad"},isHoliday:true},1405),false);assert.equal(m.valid({date:"1405-01-02",title:"Cached event",isHoliday:false},1405),true);const x=m.normalize(1405,{dataVersion:"h",items:[{id:"h",date:"1405-01-01",title:{fa:"نوروز"},isHoliday:true}]},{dataVersion:"e",items:[{id:"e",date:"1405-01-01",title:{fa:"رویداد"},isHoliday:false}]});assert.equal(x.items.length,2);});
 test("Bundled 1405 dataset contains holiday and observance records",()=>{const d=JSON.parse(fs.readFileSync(path.join(root,"data/calendar/1405.json"),"utf8"));assert.equal(d.year,1405);assert.ok(d.items.length>=200);assert.ok(d.items.some(x=>x.date==="1405-01-01"&&x.isHoliday));assert.ok(d.items.some(x=>x.date==="1405-01-06"&&!x.isHoliday));});
+
+test("ClockManager refresh applies draft settings immediately without waiting for its interval",()=>{
+  const source=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),formats=[];
+  const FakeDateTimeFormat=function(locale,options){formats.push(options||{});this.format=()=>"formatted";};
+  const context={Intl:{DateTimeFormat:FakeDateTimeFormat},Date,setInterval:()=>1,clearInterval(){}};
+  vm.runInNewContext(source,context);
+  const settings={showSeconds:true,hourCycle:"h23"},nodes={time:{textContent:""},jalali:{hidden:false,textContent:""}};
+  const stop=context.ClockManager.start(nodes,()=>settings);
+  assert.equal(formats.length,2);
+  assert.equal(formats[1].second,"2-digit");
+  settings.showSeconds=false;settings.hourCycle="h12";
+  stop.refresh();
+  assert.equal(formats.length,3);
+  assert.equal(formats[2].second,undefined);
+  assert.equal(formats[2].hourCycle,"h12");
+  stop();
+});
+test("Calendar preview refreshes the clock and reads settings from the active draft",()=>{
+  const calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  assert.match(calendar,/function refreshSettings\(\)\{clockStop\?\.refresh\?\.\(\);renderMonth\(\);selectedDay\(\);\}/);
+  assert.match(js,/getSettings:\(\)=>\s*\(settingsDraft\|\|currentSettings\(\)\)\.widgets\.calendar/);
+  assert.match(js,/getClockSettings:\(\)=>\s*\(settingsDraft\|\|currentSettings\(\)\)\.widgets\.clock/);
+});
