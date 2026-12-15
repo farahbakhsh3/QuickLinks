@@ -171,7 +171,7 @@ const BackupManager = {
       throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
 
     const text = await file.text();
-    if (new TextEncoder().encode(text).byteLength > maxBytes)
+    if (text.length > maxBytes)
       throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
     let parsed;
     try {
