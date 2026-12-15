@@ -8,9 +8,11 @@
     "test": "node --test tests/*.test.js",
     "test:browser": "node --test tests/browser/*.test.js",
     "test:all": "npm test && npm run test:browser",
-    "test:performance": "node --test tests/browser/performance*.test.js"
+    "test:performance": "node --test tests/browser/performance*.test.js",
+    "test:accessibility": "node --test tests/browser/accessibility.audit.test.js"
   },
   "devDependencies": {
-    "playwright": "1.58.2"
+    "playwright": "1.58.2",
+    "axe-core": "4.11.0"
   }
 }
