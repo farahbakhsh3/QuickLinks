@@ -54,8 +54,9 @@ async function commitUpdate(update, iconMutation = null) {
 function currentSettings(){appData.settings=SettingsManager.normalize(appData.settings);return appData.settings;}
 function applyTheme(settings=currentSettings()){const mode=SettingsManager.apply(settings,document.documentElement,Boolean(systemThemeMedia?.matches));$("themeBtn").textContent=mode==="dark"?"☼":"◐";$("themeBtn").title=settings.theme==="system"?"پوسته مطابق سیستم‌عامل؛ برای تغییر سریع کلیک کنید":"تغییر پوسته";}
 function applyWidgetSettings(settings=currentSettings()){$("clockWidget").hidden=!settings.widgets.clock.enabled;$("calendarWidget").hidden=!settings.widgets.calendar.enabled;if(typeof CalendarWidget!=="undefined")CalendarWidget.refreshSettings();if(typeof WeatherWidget!=="undefined")WeatherWidget.applyEnabled(settings.weather.enabled);}
-function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").value=settingsDraft.theme;$("settingsClockEnabled").checked=settingsDraft.widgets.clock.enabled;$("settingsClockShowDate").checked=settingsDraft.widgets.clock.showDate;$("settingsClockShowSeconds").checked=settingsDraft.widgets.clock.showSeconds;$("settingsClockFormat").value=settingsDraft.widgets.clock.hourCycle;$("settingsCalendarEnabled").checked=settingsDraft.widgets.calendar.enabled;$("settingsCalendarDetails").checked=settingsDraft.widgets.calendar.showDetails;$("settingsWeatherEnabled").checked=settingsDraft.weather.enabled;document.querySelectorAll("[data-accent]").forEach(b=>{const selected=b.dataset.accent===settingsDraft.accent;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));});}
-function applySettingsPreview(){if(!settingsDraft)return;settingsDraft=SettingsManager.normalize(settingsDraft);applyTheme(settingsDraft);applyWidgetSettings(settingsDraft);renderSettingsDialog();setInlineStatus("globalSettingsStatus","تغییرات ذخیره‌نشده؛ برای ثبت آن‌ها ذخیره را انتخاب کنید.","info");$("settingsCancelBtn").textContent="انصراف";}
+function renderAccentSelection(){if(!settingsDraft)return;document.querySelectorAll("[data-accent]").forEach(button=>{const selected=button.dataset.accent===settingsDraft.accent;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});}
+function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").value=settingsDraft.theme;$("settingsClockEnabled").checked=settingsDraft.widgets.clock.enabled;$("settingsClockShowDate").checked=settingsDraft.widgets.clock.showDate;$("settingsClockShowSeconds").checked=settingsDraft.widgets.clock.showSeconds;$("settingsClockFormat").value=settingsDraft.widgets.clock.hourCycle;$("settingsCalendarEnabled").checked=settingsDraft.widgets.calendar.enabled;$("settingsCalendarDetails").checked=settingsDraft.widgets.calendar.showDetails;$("settingsWeatherEnabled").checked=settingsDraft.weather.enabled;renderAccentSelection();}
+function applySettingsPreview(){if(!settingsDraft)return;settingsDraft=SettingsManager.normalize(settingsDraft);applyTheme(settingsDraft);applyWidgetSettings(settingsDraft);renderAccentSelection();setInlineStatus("globalSettingsStatus","تغییرات ذخیره‌نشده؛ برای ثبت آن‌ها ذخیره را انتخاب کنید.","info");$("settingsCancelBtn").textContent="انصراف";}
 function openGlobalSettings(){settingsDraft=JSON.parse(JSON.stringify(currentSettings()));renderSettingsDialog();setInlineStatus("globalSettingsStatus","تغییرات تا زمان ذخیره فقط پیش‌نمایش هستند.","info");$("settingsCancelBtn").textContent="انصراف";$("globalSettingsDialog").showModal();}
 function cancelGlobalSettings(){settingsDraft=null;applyTheme();applyWidgetSettings();$("globalSettingsDialog").close();}
 async function saveGlobalSettings(){if(!settingsDraft)return;const next=SettingsManager.normalize(settingsDraft);$("settingsSaveBtn").disabled=true;setInlineStatus("globalSettingsStatus","در حال ذخیره تنظیمات…","info");const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));$("settingsSaveBtn").disabled=false;if(!saved){setInlineStatus("globalSettingsStatus","ذخیره انجام نشد؛ پیش‌نمایش فعلی حفظ شده است. دوباره تلاش کنید.","error");return false;}settingsDraft=JSON.parse(JSON.stringify(next));applyTheme();applyWidgetSettings();setInlineStatus("globalSettingsStatus","تنظیمات با موفقیت ذخیره شد.","success");$("settingsCancelBtn").textContent="بستن";return true;}
@@ -545,16 +546,16 @@ async function init() {
   });
   systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
   $("settingsBtn").onclick=openGlobalSettings;
-  $("settingsTheme").onchange=e=>{settingsDraft.theme=e.target.value;applySettingsPreview();};
-  document.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{settingsDraft.accent=b.dataset.accent;applySettingsPreview();});
-  const bindSetting=(id,fn)=>{$(id).onchange=e=>{fn(e.target);applySettingsPreview();};};
-  bindSetting("settingsClockEnabled",x=>settingsDraft.widgets.clock.enabled=x.checked);
-  bindSetting("settingsClockShowDate",x=>settingsDraft.widgets.clock.showDate=x.checked);
-  bindSetting("settingsClockShowSeconds",x=>settingsDraft.widgets.clock.showSeconds=x.checked);
-  bindSetting("settingsClockFormat",x=>settingsDraft.widgets.clock.hourCycle=x.value);
-  bindSetting("settingsCalendarEnabled",x=>settingsDraft.widgets.calendar.enabled=x.checked);
-  bindSetting("settingsCalendarDetails",x=>settingsDraft.widgets.calendar.showDetails=x.checked);
-  bindSetting("settingsWeatherEnabled",x=>{settingsDraft.weather.enabled=x.checked;settingsDraft.widgets.weather.enabled=x.checked;});
+  SettingsManager.bindControl($("settingsTheme"),value=>{if(!settingsDraft)return;settingsDraft.theme=value;applySettingsPreview();});
+  document.querySelectorAll("[data-accent]").forEach(button=>button.addEventListener("click",()=>{if(!settingsDraft)return;settingsDraft.accent=button.dataset.accent;applySettingsPreview();}));
+  const bindSetting=(id,update)=>SettingsManager.bindControl($(id),value=>{if(!settingsDraft)return;update(value);applySettingsPreview();});
+  bindSetting("settingsClockEnabled",value=>{settingsDraft.widgets.clock.enabled=value;});
+  bindSetting("settingsClockShowDate",value=>{settingsDraft.widgets.clock.showDate=value;});
+  bindSetting("settingsClockShowSeconds",value=>{settingsDraft.widgets.clock.showSeconds=value;});
+  bindSetting("settingsClockFormat",value=>{settingsDraft.widgets.clock.hourCycle=value;});
+  bindSetting("settingsCalendarEnabled",value=>{settingsDraft.widgets.calendar.enabled=value;});
+  bindSetting("settingsCalendarDetails",value=>{settingsDraft.widgets.calendar.showDetails=value;});
+  bindSetting("settingsWeatherEnabled",value=>{settingsDraft.weather.enabled=value;settingsDraft.widgets.weather.enabled=value;});
   document.querySelectorAll("[data-settings-panel]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-settings-panel]").forEach(i=>i.classList.toggle("active",i===b));$("appearanceSettingsPanel").hidden=b.dataset.settingsPanel!=="appearance";$("widgetSettingsPanel").hidden=b.dataset.settingsPanel!=="widgets";});
   $("settingsWeatherConfigure").onclick=async()=>{if(settingsDraft&&!await saveGlobalSettings())return;WeatherWidget.openSettings();};
   $("settingsCancelBtn").onclick=cancelGlobalSettings;$("settingsSaveBtn").onclick=saveGlobalSettings;

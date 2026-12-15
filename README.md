@@ -408,6 +408,8 @@ Automated tests do not replace end-to-end testing in Chrome. Browser testing is 
 
 ## Version history
 
+- **2.0.2** — Fix Global Settings checkbox interaction and preserve native checkbox state during live preview.
+
 ### 2.0.0
 
 - Add a dedicated Global Settings center with Appearance and Widgets sections.
