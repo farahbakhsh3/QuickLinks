@@ -1279,8 +1279,12 @@ test("IconManager prefers a synchronized favicon source URL and returns it with 
     StorageService: { async getIcon() { return null; } },
     fetch: async (url) => {
       requested.push(url);
-      return { ok: true, headers: { get: () => "image/png" },
-        blob: async () => new Blob([new Uint8Array([1])], { type: "image/png" }) };
+      let read = false;
+      return { ok: true, headers: { get: name => name === "content-type" ? "image/png" : null },
+        body: { getReader: () => ({
+          async read() { if (read) return { done: true }; read = true; return { done: false, value: new Uint8Array([1]) }; },
+          async cancel() {}, releaseLock() {},
+        }) } };
     },
     AbortController, setTimeout, clearTimeout, URL,
   });
