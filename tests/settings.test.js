@@ -119,8 +119,8 @@ test("Weather settings editor collects a draft without opening or persisting a s
 test("Weather settings editor returns edited measurement units and keeps the selected city in its draft",()=>{
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map();
   const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus"];
-  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",replaceChildren(){},addEventListener(){},showModal(){throw new Error("No nested modal is allowed");}});
-  const context={document:{getElementById:id=>elements.get(id)||null},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
+  for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",replaceChildren(){},addEventListener(type,handler){this.listeners??={};this.listeners[type]=handler;},showModal(){throw new Error("No nested modal is allowed");}});
+  const context={document:{getElementById:id=>elements.get(id)||null,createElement:()=>({className:"",textContent:"",append(){},setAttribute(){}})},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
   vm.runInNewContext(source,context);
   const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
   const draft={enabled:true,location,temperatureUnit:"celsius",windSpeedUnit:"kmh"};
@@ -136,13 +136,14 @@ test("Weather settings editor returns edited measurement units and keeps the sel
 
 test("Weather settings collection reads the draft, not uninitialized or stale form controls",()=>{
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),listeners={};
-  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget"];
+  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget","weatherCityName","weatherContent","weatherSettingsBtn","weatherRefreshBtn","weatherSearchBtn"];
   for(const id of ids)elements.set(id,{value:"",textContent:"",className:"",hidden:false,replaceChildren(){},addEventListener(type,handler){listeners[id+":"+type]=handler;},setAttribute(){},append(){}});
   const context={document:{getElementById:id=>elements.get(id)||null},Intl,Date,URL,AbortController,setTimeout,clearTimeout};
   vm.runInNewContext(source,context);
   const location={id:12,name:"Tehran",latitude:35.7,longitude:51.4,country:"Iran"};
-  const initial={enabled:true,location,temperatureUnit:"fahrenheit",windSpeedUnit:"mph"};
+  const initial={enabled:false,location,temperatureUnit:"fahrenheit",windSpeedUnit:"mph"};
   let changed=null;
+  context.WeatherWidget.init({getSettings:()=>initial});
   context.WeatherWidget.openSettings(initial,value=>{changed=value;});
   // A form that has not emitted an input event must not overwrite the current draft.
   elements.get("weatherTemperatureUnit").value="celsius";
