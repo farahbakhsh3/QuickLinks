@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Accessibility and UX reliability (3.4)
+- Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
+- Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
+- Document the boundary between automated checks and manual screen-reader, keyboard, contrast, zoom, and reflow verification.
+
+
+## [Unreleased]
+
 ### Performance and resource optimization (3.3)
 - Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
 - Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
