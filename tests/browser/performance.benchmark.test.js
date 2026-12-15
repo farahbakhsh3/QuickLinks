@@ -12,7 +12,7 @@ const extensionId = "hlemnomoachckgioealmjnlejpinebmb";
 const extensionUrl = `chrome-extension://${extensionId}/newtab.html`;
 const tinyImage = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 
-test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without network noise", async (t) => {
+test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without network noise", { timeout: 60000 }, async (t) => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "quicklinks-perf-"));
   const context = await chromium.launchPersistentContext(profile, {
     headless: false,
@@ -23,6 +23,10 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
       "--disable-dev-shm-usage",
     ],
   });
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
   t.after(async () => {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });
