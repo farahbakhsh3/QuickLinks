@@ -167,9 +167,29 @@ const IconManager = {
         .trim()
         .toLowerCase();
       if (!contentType.startsWith("image/")) return null;
-      const blob = await response.blob();
-      if (!blob.size || blob.size > this.MAX_IMAGE_BYTES) return null;
-      return new Blob([blob], { type: contentType });
+      const contentLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(contentLength) && contentLength > this.MAX_IMAGE_BYTES) return null;
+      const reader = response.body?.getReader?.();
+      if (!reader) return null;
+      const chunks = [];
+      let totalBytes = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+          totalBytes += chunk.byteLength;
+          if (totalBytes > this.MAX_IMAGE_BYTES) {
+            await reader.cancel();
+            return null;
+          }
+          chunks.push(chunk);
+        }
+      } finally {
+        reader.releaseLock?.();
+      }
+      if (!totalBytes) return null;
+      return new Blob(chunks, { type: contentType });
     } catch {
       return null;
     } finally {
