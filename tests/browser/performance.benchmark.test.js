@@ -53,7 +53,7 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
           iconType: "custom",
         })),
         groups: [{ id: "general", name: "General" }],
-        settings: appData.settings,
+        settings: { theme: "dark" },
       };
       const start = performance.now();
       await renderLinks();
