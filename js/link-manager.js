@@ -15,7 +15,7 @@ const LinkManager = {
     return {
       id: crypto.randomUUID(),
       title: String(title || "").trim(),
-      url: new URL(normalizedUrl).href,
+      url: normalizedUrl.trim(),
       groupId,
       order: Date.now(),
     };
