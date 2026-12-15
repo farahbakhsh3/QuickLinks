@@ -16,11 +16,12 @@ The entries describe user-visible changes, reliability improvements, compatibili
 - Extend Widget Settings Registry from metadata-only definitions to a shared lifecycle contract for defaults, normalization, form rendering, control binding, settings entry points, application, and restoration.
 - Delegate widget enablement, settings rendering, event binding, application, and restoration from the settings coordinator to the registry.
 - Delegate widget-specific normalization from SettingsManager to the registry while retaining the existing settings storage shape and Weather compatibility mirror.
+- Make `settings.weather.enabled` canonical; normalize the legacy `settings.widgets.weather.enabled` mirror from that value.
 - Update extension and package metadata to version 2.2.0.
 
 ### Validation
 - Add regression tests for Weather draft preservation, Cancel restoration, immediate Clock preview, Calendar preview, registry lifecycle methods, and coordinator delegation.
-- GitHub Actions run [#350](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576148589): 90 tests passed, 0 failed.
+- GitHub Actions run [#360](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49576781140): 92 tests passed, 0 failed.
 - Manual Chrome verification has not yet been recorded.
 
 ## [2.1.0] - 2026-12-15
