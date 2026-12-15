@@ -1379,3 +1379,41 @@ test("IconManager cancels a streamed favicon as soon as the byte limit is exceed
   assert.equal(await manager.fetchImage("https://example.com/large.png"),null);
   assert.equal(reads,2);assert.equal(cancelled,true);
 });
+
+test("StorageService rejects a payload over the total Sync quota before writing and preserves the active generation",async()=>{
+  const store={};let writes=0;
+  const chrome={storage:{sync:{
+    async get(){return {...store};},
+    async set(values){writes++;Object.assign(store,values);},
+    async remove(keys){for(const key of Array.isArray(keys)?keys:[keys])delete store[key];}
+  },local:{async get(){return {};},async set(){},async remove(){}}}};
+  const service=loadModule("js/storage.js","StorageService",{chrome});
+  const groups=[{id:"general",name:"General"}];
+  await service.save({links:[{id:"saved",title:"Saved",url:"https://saved.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  const activeGeneration=store.quicklinks_meta.generation;writes=0;
+  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(1500),url:"https://example.com/"+i,groupId:"general",order:i}));
+  await assert.rejects(()=>service.save({links:oversized,groups,settings:{theme:"dark"}}),/حجم کلی اطلاعات از ظرفیت Chrome Sync/);
+  assert.equal(writes,0);assert.equal(store.quicklinks_meta.generation,activeGeneration);
+  assert.equal((await service.load()).links[0].id,"saved");
+});
+test("StorageService removes partially written chunks when a generation write fails",async()=>{
+  const store={};let failChunk=false;
+  const chrome={storage:{sync:{
+    async get(){return {...store};},
+    async set(values){
+      Object.assign(store,values);
+      if(failChunk&&Object.keys(values).some(key=>/^quicklinks_v2_.*_links_/.test(key)))throw new Error("simulated partial chunk write failure");
+    },
+    async remove(keys){for(const key of Array.isArray(keys)?keys:[keys])delete store[key];}
+  },local:{async get(){return {};},async set(){},async remove(){}}}};
+  let generation=0;
+  const service=loadModule("js/storage.js","StorageService",{chrome,crypto:{randomUUID:()=>"cleanup-"+(++generation)}});
+  const groups=[{id:"general",name:"General"}];
+  await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
+  const activeGeneration=store.quicklinks_meta.generation;failChunk=true;
+  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(8000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
+  assert.equal(store.quicklinks_meta.generation,activeGeneration);
+  const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
+  assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
+  assert.equal((await service.load()).links[0].id,"old");
+});
