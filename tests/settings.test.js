@@ -80,8 +80,9 @@ test("SettingsManager binds checkbox input and select change events without repl
 test("Settings preview does not re-render checkbox controls after each input event",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   const preview=js.match(/function applySettingsPreview\(\)\{([^}]+)\}/)?.[1]||"";
-  assert.match(js,/SettingsManager\.bindControl\(\$\("settingsClockEnabled"\)/);
-  assert.match(js,/SettingsManager\.bindControl\(\$\("settingsWeatherEnabled"\)/);
+  assert.match(js,/const bindSetting=\(id,update\)=>SettingsManager\.bindControl\(\$\(id\)/);
+  assert.match(js,/bindSetting\("settingsClockEnabled"/);
+  assert.match(js,/bindSetting\("settingsWeatherEnabled"/);
   assert.doesNotMatch(preview,/renderSettingsDialog\(/);
   assert.match(preview,/renderAccentSelection\(/);
 });
