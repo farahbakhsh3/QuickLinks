@@ -221,3 +221,27 @@ test("Global Settings locks the dialog during async persistence and always unloc
   assert.match(lock,/dialog\.inert=true/);assert.match(lock,/aria-busy/);
   assert.match(save,/unlock=lockSettingsDialog\(\)/);assert.match(save,/finally\{/);assert.match(save,/unlock\(\)/);
 });
+
+test("Weather city search ignores stale results after the query changes",async()=>{
+  const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),pending={};
+  class Node{
+    constructor(tag="div"){this.tagName=tag;this.children=[];this.listeners={};this.classList={add(){},remove(){}};this.value="";this.textContent="";this.disabled=false;this.hidden=false;}
+    addEventListener(type,handler){this.listeners[type]=handler;}
+    replaceChildren(...nodes){this.children=[...nodes];}
+    append(...nodes){this.children.push(...nodes);}
+    querySelectorAll(selector){return selector==="button"?this.children.filter(node=>node.tagName==="button"):[];}
+    setAttribute(){}
+  }
+  const ids=["weatherTemperatureUnit","weatherWindUnit","weatherCitySearch","weatherLocationResults","weatherSelectedLocation","weatherSettingsStatus","weatherWidget","weatherCityName","weatherContent","weatherSettingsBtn","weatherRefreshBtn","weatherSearchBtn"];
+  for(const id of ids)elements.set(id,new Node(id==="weatherSearchBtn"?"button":"div"));
+  const context={document:{getElementById:id=>elements.get(id)||null,createElement:tag=>new Node(tag)},Intl,Date,URL,AbortController,setTimeout,clearTimeout,WeatherApi:{searchLocations:q=>new Promise(resolve=>{pending[q]=resolve;})}};
+  vm.runInNewContext(source,context);
+  context.WeatherWidget.init({getSettings:()=>({enabled:false,location:null,temperatureUnit:"celsius",windSpeedUnit:"kmh"})});
+  const input=elements.get("weatherCitySearch"),button=elements.get("weatherSearchBtn"),results=elements.get("weatherLocationResults");
+  input.value="Old";const oldRequest=button.onclick();
+  input.value="New";input.listeners.input();const newRequest=button.onclick();
+  pending.New([{name:"New City",country:"Example"}]);await newRequest;
+  assert.equal(results.children.length,1);assert.match(results.children[0].textContent,/New City/);
+  pending.Old([{name:"Old City",country:"Example"}]);await oldRequest;
+  assert.equal(results.children.length,1);assert.match(results.children[0].textContent,/New City/);
+});
