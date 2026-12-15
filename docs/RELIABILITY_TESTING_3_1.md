@@ -15,11 +15,11 @@ The repository already had useful coverage. This workstream deliberately avoids 
 
 ## Added regression coverage
 
-`tests/reliability.test.js` adds three focused behavioral regressions:
+`tests/reliability.test.js` adds two focused behavioral regressions, and the existing Sync pointer-failure test is strengthened:
 
 1. **Widget settings binding:** invokes the registered control callbacks and asserts the resulting shared draft values. This verifies behavior rather than merely checking that a binding function name exists.
 2. **Weather search sequencing:** starts two city searches, resolves the newer request first, then resolves the older request. The visible result must remain the newer query.
-3. **Sync metadata commit failure:** simulates a failure while switching the active generation pointer. The old generation must remain readable and the uncommitted chunks must be removed.
+3. **Sync metadata commit failure:** the existing `tests/core.test.js` pointer-failure regression now also asserts that uncommitted generation chunks are removed while the previous generation remains readable.
 
 The existing quota and partial-chunk-write tests remain in place.
 
