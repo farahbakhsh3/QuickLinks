@@ -9,8 +9,6 @@
 - Keep the test suite dependency-free and include the new test file through the existing Node.js test glob.
 
 ### Security and reliability
-
-### Security and reliability
 - Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit at both shortcut and site-title request boundaries; apply the same checks to backup restore.
 - Enforce the 1 MiB calendar response limit while streaming, including responses without `Content-Length`, and abort stalled requests after 10 seconds.
 - Reject backup files larger than 25 MiB before reading their contents.
