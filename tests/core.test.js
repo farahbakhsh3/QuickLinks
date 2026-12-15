@@ -460,7 +460,7 @@ test("BackupManager rejects unsafe URLs, duplicate ids and invalid group referen
   assert.throws(() => backup.validate(credentialed), /بدون اطلاعات ورود/);
   const missingHost = structuredClone(base);
   missingHost.data.links[0].url = "https://";
-  assert.throws(() => backup.validate(missingHost), /بدون اطلاعات ورود/);
+  assert.throws(() => backup.validate(missingHost), /آدرس یکی از لینک‌ها معتبر نیست/);
   const duplicate = structuredClone(base);
   duplicate.data.links.push({ ...duplicate.data.links[0], title: "Duplicate" });
   assert.throws(() => backup.validate(duplicate), /شناسه لینک تکراری/);
