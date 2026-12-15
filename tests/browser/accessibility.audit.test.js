@@ -22,6 +22,10 @@ async function createAuditPage(t) {
       "--disable-dev-shm-usage",
     ],
   });
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
   t.after(async () => {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });
@@ -54,12 +58,12 @@ async function audit(page, surface) {
   return summary;
 }
 
-test("dashboard has no critical automated WCAG 2.1 A/AA violations", async (t) => {
+test("dashboard has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await audit(page, "dashboard");
 });
 
-test("Global Settings dialog has no critical automated WCAG 2.1 A/AA violations", async (t) => {
+test("Global Settings dialog has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
