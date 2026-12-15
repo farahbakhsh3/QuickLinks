@@ -320,6 +320,10 @@ Chrome may display a broad site-access warning when the extension is installed o
 
 Website HTML is requested directly by the extension without cookies or credentials. Title extraction is performed locally. QuickLinks does not send page content to a third-party title service.
 
+Shortcut URLs are limited to absolute HTTP and HTTPS addresses. URLs containing embedded usernames or passwords, missing a hostname, or exceeding 2,048 characters are rejected. Calendar responses are limited to 1 MiB while streaming and requests time out after 10 seconds. Backup imports reject files larger than 25 MiB before reading their contents.
+
+The current broad HTTP/HTTPS host permission is required by the existing automatic title and favicon retrieval workflow for arbitrary user-entered domains. Replacing it with optional per-site permissions requires a separate user-experience and permission-flow change; this decision is tracked in the version 3.0 security hardening work.
+
 Favicon requests occur when an icon needs to be discovered or downloaded, not on every ordinary dashboard render when a local cache is available.
 
 ## Project structure
