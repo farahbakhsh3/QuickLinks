@@ -29,4 +29,4 @@ CI prints a `QUICKLINKS_PERFORMANCE_BASELINE` JSON record. Compare results only 
 
 ## Integration and CI status
 
-PR #27 was merged after PR #26. Its final workflow [#49834414008](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49834414008) passed the unit and browser jobs. The benchmark is an automated measurement baseline, not proof of acceptable performance on every device; DevTools heap, long-task, and event-listener profiling remain manual.
+PR #27 was merged after PR #26. Its final workflow [#49834414008](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49834414008) passed the unit and browser jobs. The benchmark is an automated measurement baseline, not proof of acceptable performance on every device. The final `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) also passed the browser job. DevTools heap, long-task, and event-listener profiling remain manual release gates.
