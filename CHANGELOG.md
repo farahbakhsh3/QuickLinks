@@ -2,44 +2,41 @@
 
 ## [Unreleased]
 
-### Documentation and test maintenance
-- Reconcile README, contributing guidance, project structure, release history, and all 3.x workstream documents with the merged repository state.
-- Document the successful ordered merge of PRs #24–#29 and the successful unit, browser, and release-integrity jobs on the current `main` commit.
-- Clarify that 3.x is a quality-engineering workstream; the published/stable extension version remains 2.2.0 until a separate release decision.
-- Correct the host-permission documentation: broad HTTP/HTTPS access (Option A) was retained intentionally, not left as a pending decision.
-- Add release-audit tests that keep the required documentation inventory and documented test commands synchronized.
+No unreleased changes.
 
-### Final quality and release audit (3.5)
-- Add a dedicated CI job for release-integrity tests covering Manifest V3, CSP, permission scope, and runtime dependencies.
-- Add release-integrity regressions for packaged local scripts, synchronized version metadata, and permission boundaries.
-- Add `npm run test:all` for unit, Chromium browser, performance, accessibility, and release-integrity checks.
-- Document the release-readiness matrix and manual sign-off boundaries.
+## [3.0.0] - 2026-12-16
 
-### Accessibility and UX reliability (3.4)
-- Add semantic calendar-grid and arrow-key navigation regressions.
+### Security
+- Validate shortcut and site-title fetch URLs at their input and network boundaries.
+- Accept only HTTP and HTTPS URLs; reject embedded credentials, malformed hosts, and URLs longer than 2,048 characters.
+- Enforce streamed calendar response limits and reject oversized backup imports before reading their full contents.
+- Retain broad HTTP/HTTPS host permissions (Option A) to preserve automatic title and favicon retrieval for arbitrary domains.
+
+### Reliability
+- Add behavioral regression coverage for widget settings draft callbacks and out-of-order Weather city-search responses.
+- Strengthen Chrome Sync generation-failure coverage to verify cleanup of incomplete writes while preserving the previous active generation.
+
+### Browser integration
+- Add Playwright/Chromium coverage for extension startup, Global Settings Save/Cancel, reload persistence, keyboard dialog behavior, and focus restoration.
+- Run the browser suite in a dedicated CI job.
+
+### Performance and accessibility
+- Add repeatable Chromium rendering measurements for 500, 1,000, and 2,000 shortcuts.
 - Add axe-core WCAG 2.1 A/AA scans for the dashboard and Global Settings dialog.
-- Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
+- Add semantic calendar-grid and arrow-key navigation regressions.
 
-### Performance and resource optimization (3.3)
-- Add a repeatable Chromium rendering benchmark for 500, 1,000, and 2,000 shortcuts.
-- Emit machine-readable timing and DOM-node measurements without an unvalidated hard threshold.
+### Release integrity and documentation
+- Add release-integrity tests for Manifest V3, CSP, packaged local scripts, host permission scope, runtime dependencies, and synchronized version metadata.
+- Add `npm run test:all` for unit, browser, and release-integrity suites.
+- Synchronize README, CONTRIBUTING, release history, project review, and technical workstream documentation.
+- Merge PRs #24–#29 and documentation/test audit PR #31 into `main`.
 
-### Browser integration testing (3.2)
-- Add isolated Chromium tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
-- Run browser tests in a dedicated Playwright/Xvfb CI job.
+### Validation
+- GitHub Actions run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed the unit, browser, and release jobs on the merged `main` commit.
+- Repository owner reported 10/10 manual Chrome checks successful on 2026-12-16. This owner-reported checklist does not cover cross-profile Sync, DevTools heap/listener profiling, or a complete screen-reader/WCAG audit.
+- **Release status:** 3.0.0 candidate metadata is prepared; publication remains gated on the outstanding manual sign-off items in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
 
-### Reliability and behavioral testing (3.1)
-- Add behavioral regressions for widget settings draft callbacks and out-of-order Weather city-search responses.
-- Strengthen Chrome Sync pointer-failure coverage for cleanup of incomplete generations.
-
-### Security hardening (3.0)
-- Validate shortcut and title-fetch URLs, reject embedded credentials, and enforce the 2,048-character limit.
-- Enforce streamed calendar response and backup import size limits.
-- Retain broad HTTP/HTTPS host permissions (Option A) to support automatic metadata retrieval on arbitrary domains.
-
-
-
-All notable changes to QuickLinks from the first stable release through version 2.2.0 are documented here.
+All notable changes to QuickLinks from the first stable release through version 3.0.0 are documented here.
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 

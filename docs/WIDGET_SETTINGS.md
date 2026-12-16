@@ -89,4 +89,4 @@ Adding a widget still requires its own dashboard markup and widget module. The c
 
 ## Current verification status
 
-The widget settings lifecycle and its regression coverage remain part of the stable 2.2.0 implementation. The 3.x quality work added broader browser and accessibility automation without changing the persisted settings schema. The current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed all jobs. Automated checks do not replace cross-profile Sync testing or a complete manual accessibility audit.
+The widget settings lifecycle was implemented and stabilized in version 2.2.0. The 3.0.0 release candidate adds broader browser and accessibility automation without changing the persisted settings schema. The manifest/package metadata are aligned to 3.0.0. The latest `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed all jobs. Cross-profile Sync and a complete manual accessibility audit remain open. Automated checks do not replace cross-profile Sync testing or a complete manual accessibility audit.
