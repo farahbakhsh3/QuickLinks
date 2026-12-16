@@ -56,4 +56,4 @@ The following checks remain outside this automated suite and must not be reporte
 
 ## Integration and verification status
 
-PR #25 was merged into `main` in the planned dependency order. The current `main` workflow run [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed the unit, browser, and release-integrity jobs. Cross-profile Chrome Sync and the other checks listed under Verification boundaries remain manual tasks.
+PR #25 was merged into `main` in the planned dependency order. The current `main` workflow run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed the unit, browser, and release-integrity jobs. Cross-profile Chrome Sync and the other checks listed under Verification boundaries remain manual tasks.
