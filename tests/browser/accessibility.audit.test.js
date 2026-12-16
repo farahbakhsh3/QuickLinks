@@ -32,8 +32,15 @@ async function createAuditPage(t) {
   await page.goto(extensionUrl);
   await page.locator("#linksArea").waitFor();
   const cdp = await context.newCDPSession(page);
-  await cdp.send("Page.setBypassCSP", { enabled: true });
-  await page.addScriptTag({ path: require.resolve("axe-core") });
+  const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
+  const evaluation = await cdp.send("Runtime.evaluate", {
+    expression: axeSource,
+    awaitPromise: true,
+  });
+  if (evaluation.exceptionDetails) {
+    throw new Error(`Failed to evaluate axe-core: ${evaluation.exceptionDetails.text}`);
+  }
+  await page.waitForFunction(() => typeof window.axe?.run === "function");
   return page;
 }
 
