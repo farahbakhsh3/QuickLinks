@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Accessibility and UX reliability (3.4)
+- Run the axe-core audit through Playwright's DevTools evaluation rather than DOM script injection, preserving the extension's restrictive CSP.
 - Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
 - Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
 - Document the boundary between automated checks and manual screen-reader, keyboard, contrast, zoom, and reflow verification.
