@@ -6,12 +6,13 @@ The Chromium browser job runs axe-core against two real extension states:
 
 - The dashboard after initial load.
 - The Global Settings dialog after opening it.
+- The Jalali calendar grid, including its semantic week rows, grid cells, and arrow-key navigation.
 
 The audit selects WCAG 2.0 and 2.1 Level A/AA rules. It emits machine-readable violation summaries and fails CI on critical-impact violations. Serious, moderate, and minor findings remain visible in the CI log and must be reviewed; a green run is not equivalent to a full WCAG conformance claim.
 
 ## Existing keyboard coverage
 
-The browser integration suite also checks keyboard activation of the Settings button, Escape dismissal of the dialog, and focus restoration to the invoking control.
+The browser integration suite also checks keyboard activation of the Settings button, Escape dismissal of the dialog, focus restoration to the invoking control, and arrow-key navigation within the Jalali calendar grid.
 
 ## Manual verification still required
 
