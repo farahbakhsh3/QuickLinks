@@ -48,4 +48,4 @@ The GitHub Actions result for the final commit is recorded in the pull request a
 
 ## Integration and verification status
 
-PR #24 was merged into `main` as part of the ordered 3.x integration. The current `main` workflow run [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) completed successfully, including unit, browser, and release-integrity jobs. Automated tests do not replace manual review of real external-site metadata retrieval or a security penetration test.
+PR #24 was merged into `main` as part of the ordered 3.x integration. The current `main` workflow run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) completed successfully, including unit, browser, and release-integrity jobs. Automated tests do not replace manual review of real external-site metadata retrieval or a security penetration test.
