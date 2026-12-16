@@ -11,12 +11,17 @@ Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs
 | [#26](https://github.com/farahbakhsh3/QuickLinks/pull/26) | 3.2 Browser integration | `d0f930272a846f200560509aa146770c3fee699f` |
 | [#27](https://github.com/farahbakhsh3/QuickLinks/pull/27) | 3.3 Performance benchmark | `86721600a1248390e5ba7e5f91f19634dc096a1b` |
 | [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 Accessibility and UX | `403b182af94e86a23fd58cb561eaf70e760dda0d` |
-| [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |\n| [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
+| [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
+| [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
 
 The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. The latest `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The manifest and package metadata are now aligned to 3.0.0. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
 
 
-This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.\n\n## 3.0.0 scope\n\n- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: manual Sync, DevTools, and complete assistive-technology checks remain open.
+This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
+
+## 3.0.0 scope
+
+- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: manual Sync, DevTools, and complete assistive-technology checks remain open.
 
 ## 2.2.0 — 2026-12-15
 
