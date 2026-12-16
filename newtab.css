@@ -1044,3 +1044,7 @@ select {
 .widget-settings-list{display:grid;gap:2px}.settings-widget-row{min-height:62px}.settings-switch input{width:16px;height:16px}.settings-dialog-head-actions{justify-content:flex-start}.settings-back-btn{padding:7px 10px;font-size:11px}
 .widget-settings-view{min-width:0;min-height:280px;padding:4px 2px}.widget-settings-view h3{margin:0 0 12px;font-size:14px}.settings-option{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--text);font-size:12px}.settings-option input{accent-color:var(--accent)}.widget-settings-view .settings-field{margin-top:18px}.widget-settings-view .weather-settings-status{margin-top:12px}.settings-dialog .weather-unit-grid{max-width:520px}
 @media(max-width:600px){.settings-widget-row{align-items:flex-start}.settings-widget-actions{gap:8px}.settings-widget-icon{flex-basis:30px;width:30px;height:30px}.settings-dialog-head-actions{gap:5px}.widget-settings-view{min-height:220px}}
+
+/* Calendar ARIA grid: each week is a row containing seven grid cells. */
+.calendar-days{grid-template-columns:minmax(0,1fr)}
+.calendar-week-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:inherit}

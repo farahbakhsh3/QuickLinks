@@ -398,6 +398,11 @@ test("StorageService keeps the previous generation when the pointer update fails
   const loaded = await service.load();
   assert.equal(loaded.links[0].id, "old");
   assert.equal(loaded.settings.theme, "dark");
+  const remainingChunks = Object.keys(store).filter((key) =>
+    /^quicklinks_v2_.*_links_/.test(key),
+  );
+  assert.equal(remainingChunks.length, 1);
+  assert.ok(remainingChunks[0].includes(store.quicklinks_meta.generation));
 });
 
 test("StorageService rejects a missing chunk in the active generation", async () => {

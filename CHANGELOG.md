@@ -2,6 +2,52 @@
 
 ## [Unreleased]
 
+### Final quality and release audit (3.5)
+- Add a dedicated CI job for release-integrity tests so the Manifest V3, CSP, permission, and dependency checks are enforced on every push and pull request.
+- Include the Jalali calendar's semantic grid-row and arrow-key navigation remediation from 3.4 in the final browser verification baseline.
+- Carry forward the corrected Chromium extension fixture and Appearance-panel setup, evaluate axe-core through the DevTools Runtime API without changing the extension's production CSP, and cap browser CI at 10 minutes.
+- Add release-integrity regressions for Manifest V3 metadata, local-only executable scripts, extension CSP, host permission scope, and empty runtime dependencies.
+- Add a single `npm run test:all` command covering unit, Chromium browser, performance, accessibility, and release-integrity tests.
+- Document the staged release-readiness matrix, manual sign-off requirements, and ordered PR merge policy.
+
+
+## [Unreleased]
+
+### Accessibility and UX reliability (3.4)
+- Fix critical ARIA grid violations in the Jalali calendar by grouping day cells into semantic week rows, and add roving focus with arrow-key navigation.
+- Add browser regression coverage for calendar row/cell structure, single-tab-stop behavior, and keyboard navigation.
+- Correct the inherited Chromium extension fixture path and explicitly select the Appearance panel in theme Save/Cancel tests.
+- Apply a 10-minute job-level timeout to browser CI so failed teardown cannot occupy a runner indefinitely.
+- Load axe-core with Chrome DevTools Protocol Runtime.evaluate instead of injecting a DOM script; the extension's production CSP remains unchanged.
+- Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
+- Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
+- Document the boundary between automated checks and manual screen-reader, keyboard, contrast, zoom, and reflow verification.
+
+
+## [Unreleased]
+
+### Performance and resource optimization (3.3)
+- Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
+- Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
+- Document benchmark methodology and the remaining DevTools-only profiling requirements.
+
+
+## [Unreleased]
+
+### Browser integration testing (3.2)
+- Add isolated Chromium integration tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
+- Run browser integration tests in a dedicated GitHub Actions job using Playwright and Xvfb; retain the existing dependency-light unit-test job.
+- Document browser-only verification boundaries and cross-profile Sync limitations.
+
+
+## [Unreleased]
+
+### Reliability and behavioral testing
+- Add behavioral regressions for Widget Settings Registry draft callbacks and out-of-order Weather city-search responses.
+- Strengthen the existing Chrome Sync pointer-failure regression to verify that the previous generation remains readable and uncommitted chunks are cleaned up.
+- Document the 3.1 reliability test scope, existing coverage, and browser-only verification gaps in `docs/RELIABILITY_TESTING_3_1.md`.
+- Keep the test suite dependency-free and include the new test file through the existing Node.js test glob.
+
 ### Security and reliability
 - Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit at both shortcut and site-title request boundaries; apply the same checks to backup restore.
 - Enforce the 1 MiB calendar response limit while streaming, including responses without `Content-Length`, and abort stalled requests after 10 seconds.
