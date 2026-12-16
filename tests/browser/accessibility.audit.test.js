@@ -76,3 +76,31 @@ test("Global Settings dialog has no critical automated WCAG 2.1 A/AA violations"
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
   await audit(page, "global-settings-dialog");
 });
+
+
+test("calendar grid exposes valid rows and supports arrow-key navigation", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  const structure = await page.locator("#calendarDays").evaluate((root) => ({
+    rows: root.querySelectorAll(':scope > [role="row"]').length,
+    cells: root.querySelectorAll('[role="gridcell"]').length,
+    directCells: root.querySelectorAll(':scope > [role="gridcell"]').length,
+    tabbableCells: root.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
+  }));
+
+  assert.ok(structure.rows > 0, "Calendar grid must contain week rows");
+  assert.equal(structure.cells, structure.rows * 7);
+  assert.equal(structure.directCells, 0, "Grid cells must be children of rows");
+  assert.equal(structure.tabbableCells, 1, "Only the selected calendar day is in the tab order");
+
+  const selected = page.locator('#calendarDays [role="gridcell"][aria-selected="true"]');
+  const before = await selected.getAttribute("aria-label");
+  await selected.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForFunction(() => {
+    const active = document.activeElement;
+    return active?.getAttribute("role") === "gridcell"
+      && active.getAttribute("aria-selected") === "true";
+  });
+  const after = await page.locator('#calendarDays [role="gridcell"][aria-selected="true"]').getAttribute("aria-label");
+  assert.notEqual(after, before, "ArrowLeft must move the selected calendar day");
+});
