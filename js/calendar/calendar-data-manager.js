@@ -1,22 +1,228 @@
-(function(global){"use strict";
-const ROOT="https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/";
-const LUNAR_API="https://www.persian-calendar.com/api/calendar";
-const PREFIX="quicklinks_calendar_year_",LUNAR_PREFIX="quicklinks_lunar_month_",INTERVAL=86400000;
-let bundled=null;
-function valid(item,year){if(!item||typeof item!=="object"||typeof item.date!=="string"||!(typeof item.title==="string"||typeof item.title?.fa==="string")||typeof item.isHoliday!=="boolean")return false;const match=new RegExp("^"+year+"-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$").exec(item.date);if(!match||!global.JalaliDate?.monthLength)return false;const month=Number(item.date.slice(5,7)),day=Number(item.date.slice(8,10));return day<=global.JalaliDate.monthLength(year,month);}
-function normalize(year,holidays,events){const all=[...(Array.isArray(holidays?.items)?holidays.items:[]),...(Array.isArray(events?.items)?events.items:[])];if(!all.length||all.length>1000||!all.every(x=>valid(x,year)))throw new Error("Invalid calendar dataset.");const map=new Map();for(const x of all){const id=String(x.id||x.date+"-"+(x.title.fa||x.title));map.set(id,{id,date:x.date,title:typeof x.title==="string"?x.title:x.title.fa,isHoliday:x.isHoliday,categories:Array.isArray(x.categories)?x.categories.filter(v=>typeof v==="string").slice(0,8):[]});}return{schemaVersion:1,year,dataVersion:[holidays.dataVersion||"unknown",events.dataVersion||"unknown"].join("+"),source:"FarsiUI / University of Tehran Calendar Center",items:[...map.values()].sort((a,b)=>a.date.localeCompare(b.date))};}
-async function json(url){const r=await fetch(url,{credentials:"omit",cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);const size=Number(r.headers.get("content-length")||0);if(size>1048576)throw new Error("Calendar response too large.");return r.json();}
-async function bundledYear(year){if(year!==1405)return null;if(bundled)return bundled;const r=await fetch("data/calendar/1405.json");if(!r.ok)throw new Error("Bundled calendar unavailable.");const d=await r.json();if(d.year!==year||!Array.isArray(d.items)||!d.items.every(x=>valid(x,year)))throw new Error("Bundled calendar invalid.");bundled={schemaVersion:1,year,dataVersion:d.sourceVersions?Object.values(d.sourceVersions).join("+"):"bundled",source:d.source||"bundled",items:d.items.map(x=>({id:String(x.id),date:x.date,title:typeof x.title==="string"?x.title:x.title.fa,isHoliday:x.isHoliday,categories:Array.isArray(x.categories)?x.categories.filter(v=>typeof v==="string").slice(0,8):[]}))};return bundled;}
-async function cacheRead(year){if(!global.chrome?.storage?.local)return null;const r=await chrome.storage.local.get(PREFIX+year),d=r[PREFIX+year];return d&&d.year===year&&Array.isArray(d.items)&&d.items.every(x=>valid(x,year))?d:null;}
-async function cacheWrite(year,data){if(global.chrome?.storage?.local)await chrome.storage.local.set({[PREFIX+year]:{...data,cachedAt:Date.now()}});}
-async function remote(year){const base=ROOT+year+"/";const [h,e]=await Promise.all([json(base+"holidays.json"),json(base+"events.json")]);if(h.year!==year||e.year!==year)throw new Error("Calendar year mismatch.");return normalize(year,h,e);}
-async function loadYear(year,onUpdate){const [base,cached]=await Promise.all([bundledYear(year).catch(()=>null),cacheRead(year).catch(()=>null)]);let current=cached||base;if(current)onUpdate?.(current);if(!cached||Date.now()-(cached.cachedAt||0)>=INTERVAL){try{const fresh=await remote(year);await cacheWrite(year,fresh);current=fresh;onUpdate?.(fresh);}catch(error){if(!current)throw error;}}return current;}
-async function loadLunarMonth(year,month){const key=LUNAR_PREFIX+year+"_"+month;if(global.chrome?.storage?.local){const r=await chrome.storage.local.get(key),cached=r[key];if(cached&&cached.year===year&&cached.month===month&&Date.now()-cached.cachedAt<INTERVAL)return cached.days;}
-const payload=await json(LUNAR_API+"?year="+encodeURIComponent(year)+"&month="+encodeURIComponent(month));
-if(payload.year!==year||payload.month!==month||!Array.isArray(payload.calendar))throw new Error("Invalid lunar calendar response.");
-const days={};for(const week of payload.calendar){if(!Array.isArray(week))continue;for(const cell of week){const sh=cell?.sh,h=cell?.hijri;if(!sh||!h||sh.year!==year||sh.month!==month||![sh.day,h.year,h.month,h.day].every(Number.isInteger))continue;days[[year,String(month).padStart(2,"0"),String(sh.day).padStart(2,"0")].join("-")]={year:h.year,month:h.month,day:h.day,monthName:h.month_name_fa||"",verified:h.estimate===false,estimate:h.estimate===true};}}
-if(!Object.keys(days).length)throw new Error("No verified lunar dates in response.");
-if(global.chrome?.storage?.local)await chrome.storage.local.set({[key]:{year,month,days,cachedAt:Date.now()}});
-return days;}
-global.CalendarDataManager={loadYear,loadLunarMonth,normalize,valid};
+(function (global) {
+  "use strict";
+
+  const ROOT = "https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/";
+  const LUNAR_API = "https://www.persian-calendar.com/api/calendar";
+  const PREFIX = "quicklinks_calendar_year_";
+  const LUNAR_PREFIX = "quicklinks_lunar_month_";
+  const INTERVAL = 86400000;
+  const MAX_RESPONSE_BYTES = 1024 * 1024;
+  const REQUEST_TIMEOUT_MS = 10000;
+  let bundled = null;
+
+  function valid(item, year) {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      typeof item.date !== "string" ||
+      !(typeof item.title === "string" || typeof item.title?.fa === "string") ||
+      typeof item.isHoliday !== "boolean"
+    ) return false;
+
+    const match = new RegExp("^" + year + "-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$").exec(item.date);
+    if (!match || !global.JalaliDate?.monthLength) return false;
+
+    const month = Number(item.date.slice(5, 7));
+    const day = Number(item.date.slice(8, 10));
+    return day <= global.JalaliDate.monthLength(year, month);
+  }
+
+  function normalize(year, holidays, events) {
+    const all = [
+      ...(Array.isArray(holidays?.items) ? holidays.items : []),
+      ...(Array.isArray(events?.items) ? events.items : []),
+    ];
+    if (!all.length || all.length > 1000 || !all.every((item) => valid(item, year)))
+      throw new Error("Invalid calendar dataset.");
+
+    const map = new Map();
+    for (const item of all) {
+      const title = typeof item.title === "string" ? item.title : item.title.fa;
+      const id = String(item.id || item.date + "-" + title);
+      map.set(id, {
+        id,
+        date: item.date,
+        title,
+        isHoliday: item.isHoliday,
+        categories: Array.isArray(item.categories)
+          ? item.categories.filter((value) => typeof value === "string").slice(0, 8)
+          : [],
+      });
+    }
+
+    return {
+      schemaVersion: 1,
+      year,
+      dataVersion: [holidays.dataVersion || "unknown", events.dataVersion || "unknown"].join("+"),
+      source: "FarsiUI / University of Tehran Calendar Center",
+      items: [...map.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    };
+  }
+
+  async function json(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let reader;
+
+    try {
+      const response = await fetch(url, {
+        credentials: "omit",
+        cache: "no-cache",
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+
+      const contentLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(contentLength) && contentLength > MAX_RESPONSE_BYTES)
+        throw new Error("Calendar response too large.");
+
+      if (!response.body?.getReader)
+        throw new Error("Calendar response streaming is unavailable.");
+
+      reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      let bytesRead = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytesRead += value.byteLength;
+        if (bytesRead > MAX_RESPONSE_BYTES) {
+          await reader.cancel();
+          throw new Error("Calendar response too large.");
+        }
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error("Calendar response contains invalid JSON.");
+      }
+    } catch (error) {
+      if (error?.name === "AbortError")
+        throw new Error("Calendar request timed out.");
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+      if (reader) {
+        try { reader.releaseLock(); } catch {}
+      }
+    }
+  }
+
+  async function bundledYear(year) {
+    if (year !== 1405) return null;
+    if (bundled) return bundled;
+
+    const data = await json("data/calendar/1405.json");
+    if (data.year !== year || !Array.isArray(data.items) || !data.items.every((item) => valid(item, year)))
+      throw new Error("Bundled calendar invalid.");
+
+    bundled = {
+      schemaVersion: 1,
+      year,
+      dataVersion: data.sourceVersions ? Object.values(data.sourceVersions).join("+") : "bundled",
+      source: data.source || "bundled",
+      items: data.items.map((item) => ({
+        id: String(item.id),
+        date: item.date,
+        title: typeof item.title === "string" ? item.title : item.title.fa,
+        isHoliday: item.isHoliday,
+        categories: Array.isArray(item.categories)
+          ? item.categories.filter((value) => typeof value === "string").slice(0, 8)
+          : [],
+      })),
+    };
+    return bundled;
+  }
+
+  async function cacheRead(year) {
+    if (!global.chrome?.storage?.local) return null;
+    const result = await chrome.storage.local.get(PREFIX + year);
+    const data = result[PREFIX + year];
+    return data && data.year === year && Array.isArray(data.items) && data.items.every((item) => valid(item, year))
+      ? data
+      : null;
+  }
+
+  async function cacheWrite(year, data) {
+    if (global.chrome?.storage?.local)
+      await chrome.storage.local.set({ [PREFIX + year]: { ...data, cachedAt: Date.now() } });
+  }
+
+  async function remote(year) {
+    const base = ROOT + year + "/";
+    const [holidays, events] = await Promise.all([
+      json(base + "holidays.json"),
+      json(base + "events.json"),
+    ]);
+    if (holidays.year !== year || events.year !== year)
+      throw new Error("Calendar year mismatch.");
+    return normalize(year, holidays, events);
+  }
+
+  async function loadYear(year, onUpdate) {
+    const [base, cached] = await Promise.all([
+      bundledYear(year).catch(() => null),
+      cacheRead(year).catch(() => null),
+    ]);
+    let current = cached || base;
+    if (current) onUpdate?.(current);
+
+    if (!cached || Date.now() - (cached.cachedAt || 0) >= INTERVAL) {
+      try {
+        const fresh = await remote(year);
+        await cacheWrite(year, fresh);
+        current = fresh;
+        onUpdate?.(fresh);
+      } catch (error) {
+        if (!current) throw error;
+      }
+    }
+    return current;
+  }
+
+  async function loadLunarMonth(year, month) {
+    const key = LUNAR_PREFIX + year + "_" + month;
+    if (global.chrome?.storage?.local) {
+      const result = await chrome.storage.local.get(key);
+      const cached = result[key];
+      if (cached && cached.year === year && cached.month === month && Date.now() - cached.cachedAt < INTERVAL)
+        return cached.days;
+    }
+
+    const payload = await json(LUNAR_API + "?year=" + encodeURIComponent(year) + "&month=" + encodeURIComponent(month));
+    if (payload.year !== year || payload.month !== month || !Array.isArray(payload.calendar))
+      throw new Error("Invalid lunar calendar response.");
+
+    const days = {};
+    for (const week of payload.calendar) {
+      if (!Array.isArray(week)) continue;
+      for (const cell of week) {
+        const solar = cell?.sh;
+        const hijri = cell?.hijri;
+        if (!solar || !hijri || solar.year !== year || solar.month !== month ||
+          ![solar.day, hijri.year, hijri.month, hijri.day].every(Number.isInteger))
+          continue;
+        days[[year, String(month).padStart(2, "0"), String(solar.day).padStart(2, "0")].join("-")] = {
+          year: hijri.year,
+          month: hijri.month,
+          day: hijri.day,
+          monthName: typeof hijri.month_name_fa === "string" ? hijri.month_name_fa.slice(0, 40) : "",
+          verified: hijri.estimate === false,
+          estimate: hijri.estimate === true,
+        };
+      }
+    }
+    if (!Object.keys(days).length) throw new Error("No verified lunar dates in response.");
+
+    if (global.chrome?.storage?.local)
+      await chrome.storage.local.set({ [key]: { year, month, days, cachedAt: Date.now() } });
+    return days;
+  }
+
+  global.CalendarDataManager = { loadYear, loadLunarMonth, normalize, valid };
 })(globalThis);

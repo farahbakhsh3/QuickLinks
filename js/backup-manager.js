@@ -94,8 +94,13 @@ const BackupManager = {
       } catch {
         fail("آدرس یکی از لینک‌ها معتبر نیست.");
       }
-      if (!["http:", "https:"].includes(parsedUrl.protocol))
-        fail("فقط آدرس‌های HTTP و HTTPS مجاز هستند.");
+      if (
+        !["http:", "https:"].includes(parsedUrl.protocol) ||
+        !parsedUrl.hostname ||
+        parsedUrl.username ||
+        parsedUrl.password
+      )
+        fail("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
       if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
       linkIds.add(link.id);
       let iconSourceUrl = null;
@@ -164,8 +169,14 @@ const BackupManager = {
     return { data: cleanData, icons: cleanIcons };
   },
   async read(file) {
+    const maxBytes = 25 * 1024 * 1024;
+    if (!file || typeof file.size !== "number" || !Number.isFinite(file.size) || file.size < 0)
+      throw new Error("فایل پشتیبان معتبر نیست.");
+    if (file.size > maxBytes)
+      throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
+
     const text = await file.text();
-    if (text.length > 25 * 1024 * 1024)
+    if (text.length > maxBytes)
       throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
     let parsed;
     try {

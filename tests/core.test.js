@@ -24,10 +24,29 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   const manager = loadModule("js/link-manager.js", "LinkManager");
   assert.equal(manager.validateUrl("https://example.com"), true);
   assert.equal(manager.validateUrl("http://localhost:8080/path"), true);
+  assert.equal(manager.validateUrl("https://user:pass@example.com"), false);
+  assert.equal(manager.validateUrl("https://example.com/" + "x".repeat(2050)), false);
+  assert.equal(manager.validateUrl("https://"), false);
   assert.equal(manager.validateUrl("javascript:alert(1)"), false);
   assert.equal(manager.validateUrl("file:///tmp/test"), false);
   assert.equal(manager.validateUrl("not a url"), false);
   assert.equal(manager.validateUrl(""), false);
+});
+
+test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs before network access", async () => {
+  let fetchCalls = 0;
+  const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
+    fetch: async () => { fetchCalls++; throw new Error("network must not be used"); },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    TextDecoder,
+  });
+  await assert.rejects(() => fetcher.fetchTitle("javascript:alert(1)"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://user:pass@example.com"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://" + "a".repeat(2050) + ".com"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("https://"), /آدرس/);
+  assert.equal(fetchCalls, 0);
 });
 
 test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefixes", () => {
@@ -272,6 +291,7 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
     StorageService: service,
   });
   const file = {
+    size: 100,
     async text() {
       return JSON.stringify({
         format: "QuickLinksBackup",
@@ -298,6 +318,7 @@ test("BackupManager rejects an invalid backup format", async () => {
   await assert.rejects(
     () =>
       backup.read({
+        size: 100,
         async text() {
           return JSON.stringify({
             format: "Other",
@@ -434,6 +455,12 @@ test("BackupManager rejects unsafe URLs, duplicate ids and invalid group referen
   const unsafe = structuredClone(base);
   unsafe.data.links[0].url = "javascript:alert(1)";
   assert.throws(() => backup.validate(unsafe), /HTTP و HTTPS/);
+  const credentialed = structuredClone(base);
+  credentialed.data.links[0].url = "https://user:pass@example.com";
+  assert.throws(() => backup.validate(credentialed), /بدون اطلاعات ورود/);
+  const missingHost = structuredClone(base);
+  missingHost.data.links[0].url = "https://";
+  assert.throws(() => backup.validate(missingHost), /آدرس یکی از لینک‌ها معتبر نیست/);
   const duplicate = structuredClone(base);
   duplicate.data.links.push({ ...duplicate.data.links[0], title: "Duplicate" });
   assert.throws(() => backup.validate(duplicate), /شناسه لینک تکراری/);
@@ -459,8 +486,9 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   await assert.rejects(
     () =>
       backup.read({
+        size: 25 * 1024 * 1024 + 1,
         async text() {
-          return " ".repeat(25 * 1024 * 1024 + 1);
+          throw new Error("File must be rejected before reading.");
         },
       }),
     /۲۵ مگابایت/,
@@ -1416,4 +1444,20 @@ test("StorageService removes partially written chunks when a generation write fa
   const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
   assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
   assert.equal((await service.load()).links[0].id,"old");
+});
+
+
+test("BackupManager rejects oversized files before reading their contents", async () => {
+  const backup = loadModule("js/backup-manager.js", "BackupManager", {
+    StorageService: { normalize: (value) => value },
+  });
+  let readCalled = false;
+  await assert.rejects(
+    () => backup.read({
+      size: 25 * 1024 * 1024 + 1,
+      async text() { readCalled = true; throw new Error("should not read"); },
+    }),
+    /حجم فایل پشتیبان بیش از ۲۵ مگابایت است/,
+  );
+  assert.equal(readCalled, false);
 });

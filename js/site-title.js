@@ -1,5 +1,6 @@
 const SiteTitleFetcher = {
   MAX_HTML_BYTES: 256 * 1024,
+  MAX_URL_LENGTH: 2048,
   CONNECTION_TIMEOUT_MS: 12000,
   BODY_TIMEOUT_MS: 8000,
 
@@ -87,8 +88,14 @@ const SiteTitleFetcher = {
     } catch {
       throw new Error("آدرس وب‌سایت معتبر نیست.");
     }
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      throw new Error("فقط آدرس‌های HTTP و HTTPS پشتیبانی می‌شوند.");
+    if (
+      url.length > this.MAX_URL_LENGTH ||
+      !["http:", "https:"].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      throw new Error("آدرس وب‌سایت معتبر نیست؛ فقط HTTP/HTTPS بدون اطلاعات ورود و حداکثر ۲۰۴۸ نویسه مجاز است.");
     }
 
     const controller = new AbortController();
