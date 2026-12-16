@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Accessibility and UX reliability (3.4)
+- Fix critical ARIA grid violations in the Jalali calendar by grouping day cells into semantic week rows, and add roving focus with arrow-key navigation.
+- Add browser regression coverage for calendar row/cell structure, single-tab-stop behavior, and keyboard navigation.
 - Correct the inherited Chromium extension fixture path and explicitly select the Appearance panel in theme Save/Cancel tests.
 - Apply a 10-minute job-level timeout to browser CI so failed teardown cannot occupy a runner indefinitely.
 - Load axe-core with Chrome DevTools Protocol Runtime.evaluate instead of injecting a DOM script; the extension's production CSP remains unchanged.
