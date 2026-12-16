@@ -31,3 +31,8 @@ A complete accessibility audit cannot be established from axe-core alone. The fo
 - Critical-impact findings fail CI.
 - Lower-impact findings are reported, not silently ignored.
 - Manual assistive-technology checks are explicitly recorded as pending until executed.
+
+
+## Integration and CI status
+
+PR #28 was merged after PR #27. Its final workflow [#49836648385](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49836648385) passed the unit and browser jobs. Automated axe-core checks and calendar keyboard regressions are green; they do not establish full WCAG conformance. Screen-reader, complete keyboard, contrast, zoom, and reflow verification remain manual.
