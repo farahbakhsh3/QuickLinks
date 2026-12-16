@@ -5,7 +5,7 @@
 ### Accessibility and UX reliability (3.4)
 - Correct the inherited Chromium extension fixture path and explicitly select the Appearance panel in theme Save/Cancel tests.
 - Apply a 10-minute job-level timeout to browser CI so failed teardown cannot occupy a runner indefinitely.
-- Inject axe-core through a test-only Chrome DevTools Protocol CSP bypass; the extension's production CSP remains unchanged.
+- Load axe-core with Chrome DevTools Protocol Runtime.evaluate instead of injecting a DOM script; the extension's production CSP remains unchanged.
 - Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
 - Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
 - Document the boundary between automated checks and manual screen-reader, keyboard, contrast, zoom, and reflow verification.
