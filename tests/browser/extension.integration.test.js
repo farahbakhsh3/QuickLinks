@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = path.resolve(__dirname, "../..");
 const extensionId = "hlemnomoachckgioealmjnlejpinebmb";
 const extensionUrl = `chrome-extension://${extensionId}/newtab.html`;
 
@@ -55,6 +55,8 @@ test("Global Settings Cancel restores the committed theme preview", { timeout: 6
 
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="appearance"]').click();
+  await page.locator("#appearanceSettingsPanel").waitFor({ state: "visible" });
   await page.locator("#settingsTheme").selectOption("light");
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
 
@@ -67,6 +69,8 @@ test("Global Settings Save persists the selected theme after a full page reload"
   const { page } = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="appearance"]').click();
+  await page.locator("#appearanceSettingsPanel").waitFor({ state: "visible" });
   await page.locator("#settingsTheme").selectOption("light");
   await page.locator("#settingsSaveBtn").click();
 
