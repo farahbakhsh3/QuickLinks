@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Reliability and behavioral testing
+- Add behavioral regressions for Widget Settings Registry draft callbacks and out-of-order Weather city-search responses.
+- Strengthen the existing Chrome Sync pointer-failure regression to verify that the previous generation remains readable and uncommitted chunks are cleaned up.
+- Document the 3.1 reliability test scope, existing coverage, and browser-only verification gaps in `docs/RELIABILITY_TESTING_3_1.md`.
+- Keep the test suite dependency-free and include the new test file through the existing Node.js test glob.
+
 ### Security and reliability
 - Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit at both shortcut and site-title request boundaries; apply the same checks to backup restore.
 - Enforce the 1 MiB calendar response limit while streaming, including responses without `Content-Length`, and abort stalled requests after 10 seconds.
