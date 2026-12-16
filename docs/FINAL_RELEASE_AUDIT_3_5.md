@@ -26,15 +26,18 @@ The CI workflow runs unit tests, Chromium browser tests, and release-integrity c
 
 | Area | Evidence | Status |
 |---|---|---|
-| 3.0 URL/input security hardening | Regression tests and security documentation | Implemented; PR review/merge pending |
-| 3.1 behavioral reliability | 107-test CI baseline and targeted regressions | Implemented; PR review/merge pending |
-| 3.2 browser integration | Playwright Chromium tests and CI job | Automated coverage added; CI result required |
-| 3.2 cross-profile Chrome Sync | Two signed-in Chrome profiles | Manual verification required |
-| 3.3 rendering performance | 500/1,000/2,000-card Chromium benchmark | Measurement added; stable baseline and DevTools profiling required |
-| 3.3 memory/leak profiling | Chrome DevTools heap snapshots and listener inspection | Manual verification required |
-| 3.4 accessibility automation | axe-core dashboard and settings scans | Automated coverage added; CI result and findings review required |
-| 3.4 assistive technology | Screen reader, full keyboard, contrast, zoom/reflow | Manual verification required |
-| 3.5 release integrity | Automated metadata/CSP/permission checks and documentation | Automated gate added; final CI required |
+| 3.0 URL/input security hardening | Regression tests and security documentation; PR #24 | Merged into `main`; automated validation green |
+| 3.1 behavioral reliability | Targeted behavioral regressions; PR #25 | Merged into `main`; automated validation green |
+| 3.2 browser integration | Playwright Chromium tests; PR #26 | Merged; unit and browser CI passed |
+| 3.2 cross-profile Chrome Sync | Two signed-in Chrome profiles | Manual verification still required |
+| 3.3 rendering performance | 500/1,000/2,000-card Chromium benchmark; PR #27 | Merged; benchmark job passed; device profiling remains |
+| 3.3 memory/leak profiling | Chrome DevTools heap snapshots and listener inspection | Manual verification still required |
+| 3.4 accessibility automation | axe-core dashboard/settings scans and calendar keyboard regressions; PR #28 | Merged; browser CI passed |
+| 3.4 assistive technology | Screen reader, full keyboard, contrast, zoom/reflow | Manual verification still required |
+| 3.5 release integrity | Manifest/CSP/permission/dependency checks; PR #29 | Merged; release CI passed |
+| Current integration | All PRs #24–#29 merged in dependency order | Current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444): unit, browser, and release jobs passed |
+
+The 3.x quality-engineering work is integrated into `main`. It does not change the stable extension version (2.2.0) and does not mean that all manual release checks have been completed.
 
 ## Manual sign-off checklist
 
@@ -49,8 +52,8 @@ Do not mark 3.x release-ready until the following are completed on supported Chr
 - [ ] Complete screen-reader checks and contrast/zoom/reflow checks.
 - [ ] Review every axe-core violation and record accepted exceptions with rationale.
 - [ ] Confirm the full CI matrix is green on the final head commit.
-- [ ] Review all stacked PRs in order before merging.
+- [x] Merge PRs #24–#29 in dependency order using regular merge commits.
 
 ## Merge and release policy
 
-The 3.x branches are intentionally stacked so each phase can be reviewed independently. Merge in order: 3.0, 3.1, 3.2, 3.3, 3.4, then 3.5. Do not merge a later phase while its base phase remains unreviewed. This work does not publish a release or change the stable extension version; version changes require a separate release decision after manual sign-off.
+The 3.x branches were intentionally stacked and have now been merged in order: PR #24 (3.0), #25 (3.1), #26 (3.2), #27 (3.3), #28 (3.4), and #29 (3.5). All six PRs are closed as merged. This work does not publish a release or change the stable extension version; version changes require a separate release decision after the outstanding manual sign-off checks are complete.
