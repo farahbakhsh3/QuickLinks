@@ -32,3 +32,8 @@ The GitHub Actions workflow installs the pinned Playwright package and its Chrom
 - Browser tests cover startup, settings Save/Cancel, reload persistence, and keyboard dialog behavior.
 - CI executes both test layers.
 - No application runtime code or persisted data schema is changed in this step.
+
+
+## Integration and CI status
+
+PR #26 was merged after PR #25. The final PR workflow [#49833803907](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49833803907) passed both the unit and browser jobs. The current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) also passed all jobs. Cross-profile Sync and real signed-in Chrome behavior remain outside this automated suite.
