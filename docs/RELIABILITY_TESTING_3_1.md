@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This workstream improves confidence in existing behavior without adding product features or changing the persisted data format. It builds on the 3.0 security-hardening branch and keeps the default branch unchanged.
+This workstream improves confidence in existing behavior without adding product features or changing the persisted data format. It builds on the 3.0 security-hardening workstream. PR #25 was merged after PR #24, and both phases are now part of `main`.
 
 ## Baseline audit
 
@@ -52,3 +52,8 @@ The following checks remain outside this automated suite and must not be reporte
 - CI runs the full test suite on this branch.
 - No product feature, storage schema, or broad application refactor is included.
 - Browser-only checks and their results are recorded separately before release readiness is claimed.
+
+
+## Integration and verification status
+
+PR #25 was merged into `main` in the planned dependency order. The current `main` workflow run [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed the unit, browser, and release-integrity jobs. Cross-profile Chrome Sync and the other checks listed under Verification boundaries remain manual tasks.
