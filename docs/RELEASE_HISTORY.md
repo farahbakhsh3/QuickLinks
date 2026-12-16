@@ -1,8 +1,8 @@
 # Release History
 
-## 3.x quality-engineering program — 2026-12-16
+## 3.0.0 release candidate — 2026-12-16
 
-The 3.x series is a quality-engineering workstream, not a published extension release. All six stacked pull requests were merged into `main` using regular merge commits in dependency order:
+Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31:
 
 | PR | Workstream | Merge commit |
 |---|---|---|
@@ -13,10 +13,10 @@ The 3.x series is a quality-engineering workstream, not a published extension re
 | [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 Accessibility and UX | `403b182af94e86a23fd58cb561eaf70e760dda0d` |
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
 
-The current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed the unit, browser, and release-integrity jobs. This does not close the manual sign-off items documented in `docs/FINAL_RELEASE_AUDIT_3_5.md`. The stable extension version remains 2.2.0; no 3.x release has been published.
+The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. The latest `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The manifest and package metadata are now aligned to 3.0.0. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
 
 
-This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
+This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.\n\n## 3.0.0 scope\n\n- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: manual Sync, DevTools, and complete assistive-technology checks remain open.
 
 ## 2.2.0 — 2026-12-15
 
