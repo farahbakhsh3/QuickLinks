@@ -482,7 +482,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29 and the documentation/test audit PR #31 have been merged into `main`. The latest `main` CI run passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29 and the documentation/test audit PR #31 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
