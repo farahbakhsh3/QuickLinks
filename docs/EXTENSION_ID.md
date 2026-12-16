@@ -12,7 +12,7 @@ The public `key` property in `manifest.json` is what makes Chrome derive the sam
 
 On every device:
 
-1. Use the same QuickLinks 1.6.0 source tree.
+1. Use the same current QuickLinks source tree on every device.
 2. Open `chrome://extensions` and enable Developer mode.
 3. Load the directory containing `manifest.json`.
 4. Verify the ID shown by Chrome is `hlemnomoachckgioealmjnlejpinebmb`.
