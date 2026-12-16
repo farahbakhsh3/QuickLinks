@@ -1,5 +1,21 @@
 # Release History
 
+## 3.x quality-engineering program — 2026-12-16
+
+The 3.x series is a quality-engineering workstream, not a published extension release. All six stacked pull requests were merged into `main` using regular merge commits in dependency order:
+
+| PR | Workstream | Merge commit |
+|---|---|---|
+| [#24](https://github.com/farahbakhsh3/QuickLinks/pull/24) | 3.0 Security hardening | `705703e7a4ffc28c4ecf1bed06a05c3e541d6793` |
+| [#25](https://github.com/farahbakhsh3/QuickLinks/pull/25) | 3.1 Reliability testing | `ef5b1abc648eb947fde13c398ad8f69f26245cb8` |
+| [#26](https://github.com/farahbakhsh3/QuickLinks/pull/26) | 3.2 Browser integration | `d0f930272a846f200560509aa146770c3fee699f` |
+| [#27](https://github.com/farahbakhsh3/QuickLinks/pull/27) | 3.3 Performance benchmark | `86721600a1248390e5ba7e5f91f19634dc096a1b` |
+| [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 Accessibility and UX | `403b182af94e86a23fd58cb561eaf70e760dda0d` |
+| [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
+
+The current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed the unit, browser, and release-integrity jobs. This does not close the manual sign-off items documented in `docs/FINAL_RELEASE_AUDIT_3_5.md`. The stable extension version remains 2.2.0; no 3.x release has been published.
+
+
 This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
 
 ## 2.2.0 — 2026-12-15

@@ -85,3 +85,8 @@ Adding a widget still requires its own dashboard markup and widget module. The c
 - Add immediate clock refresh for settings previews.
 - Extend the registry with a lifecycle contract and delegate coordinator operations to it.
 - Retain the existing storage shape and Weather enabled-state compatibility mirror.
+
+
+## Current verification status
+
+The widget settings lifecycle and its regression coverage remain part of the stable 2.2.0 implementation. The 3.x quality work added broader browser and accessibility automation without changing the persisted settings schema. The current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) passed all jobs. Automated checks do not replace cross-profile Sync testing or a complete manual accessibility audit.

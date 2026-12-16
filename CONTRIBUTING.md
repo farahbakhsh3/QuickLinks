@@ -5,15 +5,16 @@ Thank you for considering a contribution to QuickLinks.
 ## Development setup
 
 1. Fork or clone the repository.
-2. Use Node.js 18 or newer.
+2. Use Node.js 22 or newer.
 3. Load the project as an unpacked extension from `chrome://extensions`.
-4. Run the automated tests:
+4. Install the development-only test dependencies and run the full automated suite:
 
    ```bash
-   npm test
+   npm install
+   npm run test:all
    ```
 
-No build step or third-party package installation is currently required.
+For a faster unit-only run, use `npm test`. The project has no build step or runtime npm dependencies. Playwright and axe-core are development-only dependencies for browser and accessibility tests.
 
 ## Before submitting a change
 
@@ -21,7 +22,9 @@ No build step or third-party package installation is currently required.
 - Keep application logic separated into focused modules under `js/`.
 - Do not add a dependency unless it provides clear value.
 - Validate external input, especially URLs and imported backup data.
-- Add or update unit tests for behavior changes.
+- Add or update unit and browser regression tests for behavior changes.
+- Keep README, CHANGELOG, release history, and affected technical documents synchronized.
+- Run `npm run test:all` before requesting review; report manual checks separately from CI results.
 - Manually test affected UI behavior in Chrome.
 - Update `README.md` and `CHANGELOG.md` when user-facing behavior changes.
 
