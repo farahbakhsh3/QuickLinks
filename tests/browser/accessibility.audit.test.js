@@ -31,10 +31,9 @@ async function createAuditPage(t) {
   const page = await context.newPage();
   await page.goto(extensionUrl);
   await page.locator("#linksArea").waitFor();
-  const cdp = await context.newCDPSession(page);\n  await cdp.send("Page.setBypassCSP", { enabled: true });\n  const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
-  // Execute through Playwright's DevTools evaluation instead of DOM script injection.
-  // DOM injection is correctly blocked by the extension page CSP.
-  await page.evaluate(axeSource);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Page.setBypassCSP", { enabled: true });
+  await page.addScriptTag({ path: require.resolve("axe-core") });
   return page;
 }
 
