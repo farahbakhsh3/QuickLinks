@@ -35,4 +35,4 @@ A complete accessibility audit cannot be established from axe-core alone. The fo
 
 ## Integration and CI status
 
-PR #28 was merged after PR #27. Its final workflow [#49836648385](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49836648385) passed the unit and browser jobs. Automated axe-core checks and calendar keyboard regressions are green; they do not establish full WCAG conformance. Screen-reader, complete keyboard, contrast, zoom, and reflow verification remain manual.
+PR #28 was merged after PR #27. Its final workflow [#49836648385](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49836648385) passed the unit and browser jobs. Automated axe-core checks and calendar keyboard regressions are green, including in the final `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841); they do not establish full WCAG conformance. Screen-reader, complete keyboard, contrast, zoom, and reflow verification remain manual release gates.
