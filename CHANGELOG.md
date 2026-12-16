@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Final quality and release audit (3.5)
-- Carry forward the corrected Chromium extension fixture and Appearance-panel setup, run axe-core through DevTools without weakening CSP, and cap browser CI at 10 minutes.
+- Carry forward the corrected Chromium extension fixture and Appearance-panel setup, inject axe-core through a test-only DevTools CSP bypass without changing the extension's production CSP, and cap browser CI at 10 minutes.
 - Add release-integrity regressions for Manifest V3 metadata, local-only executable scripts, extension CSP, host permission scope, and empty runtime dependencies.
 - Add a single `npm run test:all` command covering unit, Chromium browser, performance, accessibility, and release-integrity tests.
 - Document the staged release-readiness matrix, manual sign-off requirements, and ordered PR merge policy.
