@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Browser integration testing (3.2)
+- Fix the Playwright extension test fixture to load the repository root instead of the `tests` directory.
+- Limit the Chromium CI job to 10 minutes so a stalled browser process cannot consume the runner for hours.
 - Add isolated Chromium integration tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
 - Run browser integration tests in a dedicated GitHub Actions job using Playwright and Xvfb; retain the existing dependency-light unit-test job.
 - Document browser-only verification boundaries and cross-profile Sync limitations.
