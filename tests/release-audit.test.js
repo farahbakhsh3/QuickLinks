@@ -45,3 +45,29 @@ test("runtime package dependencies remain empty", () => {
   assert.ok(pkg.devDependencies.playwright);
   assert.ok(pkg.devDependencies["axe-core"]);
 });
+
+
+test("quality documentation and test commands remain synchronized", () => {
+  const requiredDocs = [
+    "docs/SECURITY_HARDENING_V3.md",
+    "docs/RELIABILITY_TESTING_3_1.md",
+    "docs/BROWSER_INTEGRATION_TESTING_3_2.md",
+    "docs/PERFORMANCE_OPTIMIZATION_3_3.md",
+    "docs/ACCESSIBILITY_AUDIT_3_4.md",
+    "docs/FINAL_RELEASE_AUDIT_3_5.md",
+    "docs/RELEASE_HISTORY.md",
+    "docs/WIDGET_SETTINGS.md",
+  ];
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  for (const relativePath of requiredDocs) {
+    assert.ok(fs.existsSync(path.join(root, relativePath)), `Missing documentation: ${relativePath}`);
+    assert.ok(readme.includes(relativePath), `README must link ${relativePath}`);
+  }
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  assert.equal(pkg.scripts["test:all"], "npm test && npm run test:browser && npm run test:release");
+  assert.ok(pkg.scripts["test:browser"].includes("tests/browser/*.test.js"));
+  assert.ok(pkg.scripts["test:release"].includes("tests/release-audit.test.js"));
+  assert.match(readme, /npm run test:all/);
+  assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
+});
