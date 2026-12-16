@@ -1,6 +1,6 @@
 # Version 3.0 Security Hardening
 
-This document records the first security-hardening workstream for QuickLinks. Changes are developed on `release/3.0-infrastructure-stability-security`; the default `main` branch is not modified.
+This document records the first security-hardening workstream for QuickLinks. Changes were developed on `release/3.0-infrastructure-stability-security` and integrated into `main` through PR #24. The workstream is complete; its documented manual verification boundaries remain applicable.
 
 ## Completed in this workstream
 
@@ -44,3 +44,8 @@ This decision does not authorize sending page content, cookies, or credentials t
 The existing implementation already enforces the 1 MiB streamed calendar response cap, the 10-second calendar request timeout, the 25 MiB backup pre-read cap, and escaped dynamic HTML interpolation. This workstream adds regression coverage for credentialed/malformed URLs at the title-fetch and backup-import boundaries, plus calendar stream overflow and timeout behavior.
 
 The GitHub Actions result for the final commit is recorded in the pull request after CI completes. The suite is Node-based. It does not replace manual verification in Chrome, including title retrieval, favicon retrieval, calendar fallback, and backup import behavior.
+
+
+## Integration and verification status
+
+PR #24 was merged into `main` as part of the ordered 3.x integration. The current `main` workflow run [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444) completed successfully, including unit, browser, and release-integrity jobs. Automated tests do not replace manual review of real external-site metadata retrieval or a security penetration test.
