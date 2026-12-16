@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Final quality and release audit (3.5)
+- Include the Jalali calendar's semantic grid-row and arrow-key navigation remediation from 3.4 in the final browser verification baseline.
 - Carry forward the corrected Chromium extension fixture and Appearance-panel setup, evaluate axe-core through the DevTools Runtime API without changing the extension's production CSP, and cap browser CI at 10 minutes.
 - Add release-integrity regressions for Manifest V3 metadata, local-only executable scripts, extension CSP, host permission scope, and empty runtime dependencies.
 - Add a single `npm run test:all` command covering unit, Chromium browser, performance, accessibility, and release-integrity tests.
