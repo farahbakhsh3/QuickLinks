@@ -322,7 +322,7 @@ Website HTML is requested directly by the extension without cookies or credentia
 
 Shortcut URLs are limited to absolute HTTP and HTTPS addresses. URLs containing embedded usernames or passwords, missing a hostname, or exceeding 2,048 characters are rejected. Calendar responses are limited to 1 MiB while streaming and requests time out after 10 seconds. Backup imports reject files larger than 25 MiB before reading their contents.
 
-The current broad HTTP/HTTPS host permission is required by the existing automatic title and favicon retrieval workflow for arbitrary user-entered domains. Replacing it with optional per-site permissions requires a separate user-experience and permission-flow change. See [Version 3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md) for the audit findings and the pending permission decision.
+The current broad HTTP/HTTPS host permission is required by the existing automatic title and favicon retrieval workflow for arbitrary user-entered domains. Replacing it with optional per-site permissions requires a separate user-experience and permission-flow change. See [Version 3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md) for the audit findings and the documented decision to retain broad HTTP/HTTPS host permissions (Option A).
 
 Favicon requests occur when an icon needs to be discovered or downloaded, not on every ordinary dashboard render when a local cache is available.
 
@@ -358,13 +358,25 @@ QuickLinks/
 │   ├── data-transaction.js
 │   └── storage.js
 ├── docs/
+│   ├── ACCESSIBILITY_AUDIT_3_4.md
+│   ├── BROWSER_INTEGRATION_TESTING_3_2.md
+│   ├── EXTENSION_ID.md
+│   ├── FINAL_RELEASE_AUDIT_3_5.md
+│   ├── PERFORMANCE_OPTIMIZATION_3_3.md
+│   ├── PROJECT_REVIEW.md
 │   ├── RELEASE_HISTORY.md
 │   ├── RELIABILITY_TESTING_3_1.md
+│   ├── SECURITY_HARDENING_V3.md
 │   └── WIDGET_SETTINGS.md
 ├── tests/
+│   ├── browser/
+│   │   ├── accessibility.audit.test.js
+│   │   ├── extension.integration.test.js
+│   │   └── performance.benchmark.test.js
 │   ├── calendar.test.js
 │   ├── core.test.js
 │   ├── reliability.test.js
+│   ├── release-audit.test.js
 │   ├── settings.test.js
 │   └── weather.test.js
 ├── .github/
@@ -381,21 +393,39 @@ QuickLinks/
 └── LICENSE
 ```
 
+
+
+### Quality and architecture documents
+
+- [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md)
+- [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md)
+- [3.2 Browser Integration Testing](docs/BROWSER_INTEGRATION_TESTING_3_2.md)
+- [3.3 Performance Optimization](docs/PERFORMANCE_OPTIMIZATION_3_3.md)
+- [3.4 Accessibility Audit](docs/ACCESSIBILITY_AUDIT_3_4.md)
+- [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md)
+- [Release History](docs/RELEASE_HISTORY.md)
+- [Widget Settings Architecture](docs/WIDGET_SETTINGS.md)
+
 ## Development and tests
 
-The project uses Node.js's built-in test runner. No third-party test dependencies are required.
+The project uses Node.js 22 and its built-in test runner. The extension has no runtime npm dependencies. Playwright and axe-core are development-only dependencies used by the optional Chromium integration and accessibility suites.
 
-Run the complete test suite:
-
-```bash
-npm test
-```
-
-Or run the test files directly:
+Install development dependencies and run the complete automated suite:
 
 ```bash
-node --test tests/*.test.js
+npm install
+npm run test:all
 ```
+
+Run individual layers when needed:
+
+```bash
+npm test                 # Node.js unit and behavioral tests
+npm run test:browser     # Chromium integration, performance, and accessibility tests
+npm run test:release     # Manifest, CSP, permissions, and release-integrity tests
+```
+
+The browser suite requires Playwright's Chromium and a display server (CI uses Xvfb).
 
 The automated tests cover:
 
@@ -413,9 +443,9 @@ The automated tests cover:
 - Out-of-order Weather city-search response suppression and weather API/cache behavior.
 - Stable Chrome Extension ID verification.
 
-GitHub Actions runs the complete test suite on pushes and pull requests. The workflow uses Node.js 22. Run `npm test` for unit tests, `npm run test:browser` for Chromium extension integration, performance, and accessibility checks, `npm run test:release` for release-integrity checks, or `npm run test:all` for the complete automated suite. The browser suite requires Playwright's Chromium and a display server (CI uses Xvfb).
+GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
-**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.1 Reliability and Behavioral Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration Testing](docs/BROWSER_INTEGRATION_TESTING_3_2.md), and [3.3 Performance and Resource Optimization](docs/PERFORMANCE_OPTIMIZATION_3_3.md), and [3.4 Accessibility and UX Reliability](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Quality and Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md), [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration](docs/BROWSER_INTEGRATION_TESTING_3_2.md), [3.3 Performance](docs/PERFORMANCE_OPTIMIZATION_3_3.md), [3.4 Accessibility](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### Manual Chrome verification — 2026-12-16
 
@@ -447,6 +477,8 @@ This is a manual verification report supplied by the repository owner, not an in
 - Manual cross-device Sync and full browser-level visual testing should be performed on the target Chrome profiles/devices.
 
 ## Version history
+
+The 3.x workstreams are a quality-engineering program, not a published product version. PRs #24–#29 have been merged into `main` in dependency order, and the latest `main` CI run passed all three jobs. The current stable extension version remains **2.2.0**; no 3.x release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance
 
