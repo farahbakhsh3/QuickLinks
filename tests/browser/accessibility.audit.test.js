@@ -31,7 +31,9 @@ async function createAuditPage(t) {
   const page = await context.newPage();
   await page.goto(extensionUrl);
   await page.locator("#linksArea").waitFor();
-  await page.addScriptTag({ path: require.resolve("axe-core") });
+  const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
+  // Use DevTools evaluation; DOM script injection is blocked by extension CSP.
+  await page.evaluate(axeSource);
   return page;
 }
 
