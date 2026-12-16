@@ -11,7 +11,7 @@ The repository test suite now includes:
 - Existing Node.js regression tests for URL validation, backup import, Chrome Sync generation integrity, settings lifecycle, weather race handling, calendar validation, and safe rendering.
 - Chromium extension integration tests for startup, Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
 - A repeatable 500/1,000/2,000 shortcut rendering benchmark with machine-readable timing and DOM-node output.
-- axe-core WCAG 2.1 A/AA scans for the dashboard and Global Settings dialog.
+- axe-core WCAG 2.1 A/AA scans for the dashboard and Global Settings dialog, plus semantic calendar-grid and arrow-key navigation regression checks.
 - Release metadata checks for Manifest V3, synchronized package/extension versions, packaged local scripts, CSP restrictions, host permission scope, and absence of runtime npm dependencies.
 
 Run all automated checks with:
@@ -20,7 +20,7 @@ Run all automated checks with:
 npm run test:all
 ```
 
-The CI workflow runs unit tests and the Chromium suite in separate jobs. The Chromium suite includes the performance and accessibility audit files.
+The CI workflow runs unit tests, Chromium browser tests, and release-integrity checks in separate jobs. The Chromium suite includes the performance and accessibility audit files.
 
 ## Release-readiness matrix
 
