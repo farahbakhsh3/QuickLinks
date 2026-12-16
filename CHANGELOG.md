@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Performance and resource optimization (3.3)
+- Fix the browser fixture path and explicitly activate the Appearance panel before theme Save/Cancel assertions; cap the browser job at 10 minutes.
 - Run browser integration checks with the corrected repository-root extension fixture and a bounded 10-minute CI job inherited from the 3.2 test hardening.
 - Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
 - Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
