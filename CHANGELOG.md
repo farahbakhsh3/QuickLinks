@@ -2,61 +2,41 @@
 
 ## [Unreleased]
 
+### Documentation and test maintenance
+- Reconcile README, contributing guidance, project structure, release history, and all 3.x workstream documents with the merged repository state.
+- Document the successful ordered merge of PRs #24–#29 and the successful unit, browser, and release-integrity jobs on the current `main` commit.
+- Clarify that 3.x is a quality-engineering workstream; the published/stable extension version remains 2.2.0 until a separate release decision.
+- Correct the host-permission documentation: broad HTTP/HTTPS access (Option A) was retained intentionally, not left as a pending decision.
+- Add release-audit tests that keep the required documentation inventory and documented test commands synchronized.
+
 ### Final quality and release audit (3.5)
-- Add a dedicated CI job for release-integrity tests so the Manifest V3, CSP, permission, and dependency checks are enforced on every push and pull request.
-- Include the Jalali calendar's semantic grid-row and arrow-key navigation remediation from 3.4 in the final browser verification baseline.
-- Carry forward the corrected Chromium extension fixture and Appearance-panel setup, evaluate axe-core through the DevTools Runtime API without changing the extension's production CSP, and cap browser CI at 10 minutes.
-- Add release-integrity regressions for Manifest V3 metadata, local-only executable scripts, extension CSP, host permission scope, and empty runtime dependencies.
-- Add a single `npm run test:all` command covering unit, Chromium browser, performance, accessibility, and release-integrity tests.
-- Document the staged release-readiness matrix, manual sign-off requirements, and ordered PR merge policy.
-
-
-## [Unreleased]
+- Add a dedicated CI job for release-integrity tests covering Manifest V3, CSP, permission scope, and runtime dependencies.
+- Add release-integrity regressions for packaged local scripts, synchronized version metadata, and permission boundaries.
+- Add `npm run test:all` for unit, Chromium browser, performance, accessibility, and release-integrity checks.
+- Document the release-readiness matrix and manual sign-off boundaries.
 
 ### Accessibility and UX reliability (3.4)
-- Fix critical ARIA grid violations in the Jalali calendar by grouping day cells into semantic week rows, and add roving focus with arrow-key navigation.
-- Add browser regression coverage for calendar row/cell structure, single-tab-stop behavior, and keyboard navigation.
-- Correct the inherited Chromium extension fixture path and explicitly select the Appearance panel in theme Save/Cancel tests.
-- Apply a 10-minute job-level timeout to browser CI so failed teardown cannot occupy a runner indefinitely.
-- Load axe-core with Chrome DevTools Protocol Runtime.evaluate instead of injecting a DOM script; the extension's production CSP remains unchanged.
-- Add axe-core WCAG 2.1 A/AA scans for the live dashboard and Global Settings dialog in Chromium.
+- Add semantic calendar-grid and arrow-key navigation regressions.
+- Add axe-core WCAG 2.1 A/AA scans for the dashboard and Global Settings dialog.
 - Fail browser CI on critical-impact accessibility findings and report lower-impact findings for review.
-- Document the boundary between automated checks and manual screen-reader, keyboard, contrast, zoom, and reflow verification.
-
-
-## [Unreleased]
 
 ### Performance and resource optimization (3.3)
-- Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
-- Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
-- Document benchmark methodology and the remaining DevTools-only profiling requirements.
-
-
-## [Unreleased]
+- Add a repeatable Chromium rendering benchmark for 500, 1,000, and 2,000 shortcuts.
+- Emit machine-readable timing and DOM-node measurements without an unvalidated hard threshold.
 
 ### Browser integration testing (3.2)
-- Add isolated Chromium integration tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
-- Run browser integration tests in a dedicated GitHub Actions job using Playwright and Xvfb; retain the existing dependency-light unit-test job.
-- Document browser-only verification boundaries and cross-profile Sync limitations.
+- Add isolated Chromium tests for extension startup, Global Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
+- Run browser tests in a dedicated Playwright/Xvfb CI job.
 
+### Reliability and behavioral testing (3.1)
+- Add behavioral regressions for widget settings draft callbacks and out-of-order Weather city-search responses.
+- Strengthen Chrome Sync pointer-failure coverage for cleanup of incomplete generations.
 
-## [Unreleased]
+### Security hardening (3.0)
+- Validate shortcut and title-fetch URLs, reject embedded credentials, and enforce the 2,048-character limit.
+- Enforce streamed calendar response and backup import size limits.
+- Retain broad HTTP/HTTPS host permissions (Option A) to support automatic metadata retrieval on arbitrary domains.
 
-### Reliability and behavioral testing
-- Add behavioral regressions for Widget Settings Registry draft callbacks and out-of-order Weather city-search responses.
-- Strengthen the existing Chrome Sync pointer-failure regression to verify that the previous generation remains readable and uncommitted chunks are cleaned up.
-- Document the 3.1 reliability test scope, existing coverage, and browser-only verification gaps in `docs/RELIABILITY_TESTING_3_1.md`.
-- Keep the test suite dependency-free and include the new test file through the existing Node.js test glob.
-
-### Security and reliability
-- Validate shortcut URLs with a strict HTTP/HTTPS allowlist, reject embedded credentials, and enforce the 2,048-character URL limit at both shortcut and site-title request boundaries; apply the same checks to backup restore.
-- Enforce the 1 MiB calendar response limit while streaming, including responses without `Content-Length`, and abort stalled requests after 10 seconds.
-- Reject backup files larger than 25 MiB before reading their contents.
-- Audit dynamic `innerHTML` use: interpolated group, link, and option values are HTML-escaped; remaining uses are static markup. Keep this as a regression-review requirement.
-
-### Validation
-- Add regression tests for site-title URL validation and backup URL credential rejection; retain existing tests for streamed calendar size limits without Content-Length, calendar request timeouts, and backup pre-read size rejection.
-- Retain broad HTTP/HTTPS host permissions (Option A) to preserve automatic metadata retrieval on arbitrary domains; document the permission rationale.
 
 
 All notable changes to QuickLinks from the first stable release through version 2.2.0 are documented here.
