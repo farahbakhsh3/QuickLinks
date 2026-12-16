@@ -131,7 +131,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 
 - Google Chrome with Manifest V3 support.
 - Node.js 22 or newer to run the automated tests. Playwright downloads Chromium for the optional browser integration suite.
-- No build tools, frameworks, bundlers, or third-party test packages are required for normal development or extension use.
+- No build tools, frameworks, bundlers, or runtime npm dependencies are required. The full browser test suite uses Playwright and axe-core as development-only dependencies.
 
 ## Installation (unpacked extension)
 
@@ -442,6 +442,10 @@ The automated tests cover:
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
 - Out-of-order Weather city-search response suppression and weather API/cache behavior.
 - Stable Chrome Extension ID verification.
+- Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
+- Performance measurements for 500, 1,000, and 2,000 shortcuts.
+- axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
+- Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
