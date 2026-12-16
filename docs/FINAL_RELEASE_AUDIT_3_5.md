@@ -1,59 +1,76 @@
-# QuickLinks 3.5 — Final Quality and Release Audit
+# QuickLinks 3.0.0 — Final Release Audit
 
-## Audit scope
+## Release identity
 
-This final 3.x audit consolidates security, reliability, browser behavior, performance measurement, accessibility automation, documentation, and release metadata.
+| Item | Value |
+|---|---|
+| Target version | 3.0.0 |
+| Repository state | Release candidate |
+| Manifest version | 3.0.0 |
+| Package version | 3.0.0 |
+| Latest published release | 2.2.0 |
+| Public 3.0.0 tag/release | Not published |
+| Main commit at finalization | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
+
+The 3.0.0 candidate consolidates the 3.0–3.5 quality-engineering workstreams. It does not introduce a new application framework, runtime npm dependency, or persisted settings-schema migration.
+
+## Integrated work
+
+All implementation and documentation PRs are merged into `main`:
+
+| PR | Scope | Status |
+|---|---|---|
+| [#24](https://github.com/farahbakhsh3/QuickLinks/pull/24) | 3.0 security hardening | Merged |
+| [#25](https://github.com/farahbakhsh3/QuickLinks/pull/25) | 3.1 reliability and behavioral tests | Merged |
+| [#26](https://github.com/farahbakhsh3/QuickLinks/pull/26) | 3.2 browser integration | Merged |
+| [#27](https://github.com/farahbakhsh3/QuickLinks/pull/27) | 3.3 performance measurements | Merged |
+| [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 accessibility automation | Merged |
+| [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 release-integrity audit | Merged |
+| [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | Merged |
 
 ## Automated release gates
 
-The repository test suite now includes:
-
-- Existing Node.js regression tests for URL validation, backup import, Chrome Sync generation integrity, settings lifecycle, weather race handling, calendar validation, and safe rendering.
-- Chromium extension integration tests for startup, Settings Save/Cancel, reload persistence, and keyboard dialog behavior.
-- A repeatable 500/1,000/2,000 shortcut rendering benchmark with machine-readable timing and DOM-node output.
-- axe-core WCAG 2.1 A/AA scans for the dashboard and Global Settings dialog, plus semantic calendar-grid and arrow-key navigation regression checks.
-- Release metadata checks for Manifest V3, synchronized package/extension versions, packaged local scripts, CSP restrictions, host permission scope, and absence of runtime npm dependencies.
-
-Run all automated checks with:
+The complete local command is:
 
 ```bash
+npm install
 npm run test:all
 ```
 
-The CI workflow runs unit tests, Chromium browser tests, and release-integrity checks in separate jobs. The Chromium suite includes the performance and accessibility audit files.
+The merged `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) completed successfully:
 
-## Release-readiness matrix
+| CI job | Result |
+|---|---|
+| `unit` | Passed |
+| `browser` | Passed |
+| `release` | Passed |
 
-| Area | Evidence | Status |
-|---|---|---|
-| 3.0 URL/input security hardening | Regression tests and security documentation; PR #24 | Merged into `main`; automated validation green |
-| 3.1 behavioral reliability | Targeted behavioral regressions; PR #25 | Merged into `main`; automated validation green |
-| 3.2 browser integration | Playwright Chromium tests; PR #26 | Merged; unit and browser CI passed |
-| 3.2 cross-profile Chrome Sync | Two signed-in Chrome profiles | Manual verification still required |
-| 3.3 rendering performance | 500/1,000/2,000-card Chromium benchmark; PR #27 | Merged; benchmark job passed; device profiling remains |
-| 3.3 memory/leak profiling | Chrome DevTools heap snapshots and listener inspection | Manual verification still required |
-| 3.4 accessibility automation | axe-core dashboard/settings scans and calendar keyboard regressions; PR #28 | Merged; browser CI passed |
-| 3.4 assistive technology | Screen reader, full keyboard, contrast, zoom/reflow | Manual verification still required |
-| 3.5 release integrity | Manifest/CSP/permission/dependency checks; PR #29 | Merged; release CI passed |
-| Current integration | All PRs #24–#29 merged in dependency order | Current `main` workflow [#49837893444](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49837893444): unit, browser, and release jobs passed |
+The release-integrity suite verifies Manifest V3, matching manifest/package versions, local packaged scripts, CSP restrictions, host-permission scope, absence of runtime npm dependencies, required documentation links, and test-command consistency.
 
-The 3.x quality-engineering work is integrated into `main`. It does not change the stable extension version (2.2.0) and does not mean that all manual release checks have been completed.
+## Manual verification evidence
 
-## Manual sign-off checklist
+The repository owner reported 10/10 manual Chrome checks successful on 2026-12-16. The reported checks covered shortcut creation and metadata retrieval, editing/deletion, group management, Global Settings, widget settings, Save/Cancel, live previews, Weather city/unit controls, drag-and-drop, resizing, keyboard navigation, and responsive window sizes.
 
-Do not mark 3.x release-ready until the following are completed on supported Chrome installations:
+This is owner-reported evidence. It is not an independently executed CI test and does not establish full WCAG conformance.
 
-- [ ] Verify Chrome Sync across two independent profiles signed into the intended Google account.
-- [ ] Verify recovery after a real network interruption and a Sync quota failure.
-- [ ] Verify host-permission prompts and title/favicon retrieval on representative external domains.
-- [ ] Capture DevTools performance traces and heap snapshots for large dashboards.
-- [ ] Review benchmark trends across repeated runs; set thresholds only after a stable baseline exists.
-- [ ] Complete keyboard-only traversal of all dialogs, widgets, calendar controls, and drag/drop alternatives.
-- [ ] Complete screen-reader checks and contrast/zoom/reflow checks.
-- [ ] Review every axe-core violation and record accepted exceptions with rationale.
-- [ ] Confirm the full CI matrix is green on the final head commit.
-- [x] Merge PRs #24–#29 in dependency order using regular merge commits.
+## Remaining release blockers
 
-## Merge and release policy
+The following checks are not evidenced as complete and must remain open:
 
-The 3.x branches were intentionally stacked and have now been merged in order: PR #24 (3.0), #25 (3.1), #26 (3.2), #27 (3.3), #28 (3.4), and #29 (3.5). All six PRs are closed as merged. This work does not publish a release or change the stable extension version; version changes require a separate release decision after the outstanding manual sign-off checks are complete.
+- [ ] Verify Chrome Sync across two independent signed-in Chrome profiles.
+- [ ] Verify recovery after a real network interruption and a real Sync quota failure.
+- [ ] Verify host-permission prompts and metadata retrieval across representative external domains.
+- [ ] Capture Chrome DevTools performance traces, heap snapshots, long-task data, and event-listener leak checks on representative devices.
+- [ ] Review performance trends across repeated runs and representative hardware.
+- [ ] Complete full keyboard-only traversal of all dialogs, widgets, calendar controls, and drag/drop alternatives.
+- [ ] Complete screen-reader checks for dynamic content, weather results, calendar cells, and feedback announcements.
+- [ ] Verify contrast across all accent presets and light/dark themes, plus 200%/400% zoom, reflow, reduced motion, and high-contrast settings.
+- [ ] Review all axe-core findings and document accepted exceptions with rationale.
+
+The reported 10/10 Chrome checklist does not close these separate checks.
+
+## Release decision
+
+**Status: release candidate prepared; not approved for public publication yet.**
+
+The source metadata is set to 3.0.0 and all automated CI jobs pass. Do not create the public `v3.0.0` tag or GitHub Release until the remaining manual blockers above are completed and recorded. Once signed off, run the full CI matrix on the exact release commit, create the tag, and publish release notes from CHANGELOG.md.
