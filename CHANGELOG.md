@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Performance and resource optimization (3.3)
+- Run browser integration checks with the corrected repository-root extension fixture and a bounded 10-minute CI job inherited from the 3.2 test hardening.
+- Add a repeatable Chromium dashboard rendering benchmark for 500, 1,000, and 2,000 shortcuts, isolating DOM rendering from remote favicon traffic.
+- Emit machine-readable timing and DOM-node measurements in CI without introducing an unvalidated hard performance threshold.
+- Document benchmark methodology and the remaining DevTools-only profiling requirements.
+
+
+## [Unreleased]
+
 ### Browser integration testing (3.2)
 - Fix the Playwright extension test fixture to load the repository root instead of the `tests` directory.
 - Make the theme Save/Cancel browser checks explicitly select the Appearance panel before interacting with its controls.

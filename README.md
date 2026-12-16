@@ -415,7 +415,7 @@ The automated tests cover:
 
 GitHub Actions runs the complete test suite on pushes and pull requests. The workflow uses Node.js 22. Run `npm test` for unit tests, `npm run test:browser` for Chromium extension integration tests, or `npm run test:all` for both. The browser suite requires Playwright's Chromium and a display server (CI uses Xvfb).
 
-**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.1 Reliability and Behavioral Testing](docs/RELIABILITY_TESTING_3_1.md) and [3.2 Browser Integration Testing](docs/BROWSER_INTEGRATION_TESTING_3_2.md).
+**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.1 Reliability and Behavioral Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration Testing](docs/BROWSER_INTEGRATION_TESTING_3_2.md), and [3.3 Performance and Resource Optimization](docs/PERFORMANCE_OPTIMIZATION_3_3.md).
 
 ### Manual Chrome verification — 2026-12-16
 
