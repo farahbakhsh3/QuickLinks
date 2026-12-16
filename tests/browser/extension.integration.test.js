@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = path.resolve(__dirname, "../..");
 const extensionId = "hlemnomoachckgioealmjnlejpinebmb";
 const extensionUrl = `chrome-extension://${extensionId}/newtab.html`;
 
