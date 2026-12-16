@@ -4,9 +4,9 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
 
-> **Current stable version: 2.2.0**
+> **Release candidate: 3.0.0 — not yet published**
 >
-> Version 2.2.0 hardens settings and storage: untouched Weather preferences are preserved, Save locks the dialog during persistence, Cancel restores widget state, and clock/calendar previews read the active draft. Favicon downloads are size-limited while streaming, city search ignores stale responses, and Sync quota failures preserve the previous data generation.
+> The repository's extension and package metadata are aligned to 3.0.0. The latest published release remains 2.2.0 until the 3.0.0 release gates are signed off and a GitHub Release is published. Version 3.0.0 consolidates the security, reliability, browser-integration, performance-measurement, accessibility-automation, and release-integrity work described below.
 
 ## Contents
 
@@ -482,7 +482,19 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-The 3.x workstreams are a quality-engineering program, not a published product version. PRs #24–#29 have been merged into `main` in dependency order, and the latest `main` CI run passed all three jobs. The current stable extension version remains **2.2.0**; no 3.x release has been published.
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29 and the documentation/test audit PR #31 have been merged into `main`. The latest `main` CI run passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+
+### 3.0.0 — Security and quality release candidate
+
+- Validate shortcut and metadata-fetch URLs, reject embedded credentials, and enforce URL length limits.
+- Bound calendar responses and backup imports; retain the documented HTTP/HTTPS host-permission decision.
+- Add behavioral reliability regressions for widget settings and stale Weather searches.
+- Add Playwright/Chromium integration tests for startup, Save/Cancel, persistence, and keyboard dialog behavior.
+- Add repeatable 500/1,000/2,000-shortcut performance measurements.
+- Add axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.
+- Add release-integrity checks for Manifest V3, CSP, packaged scripts, permissions, dependencies, and synchronized version metadata.
+- PRs #24–#29 and #31 are merged; the latest main CI run passed all three jobs.
+- **Release status:** candidate only. Cross-profile Sync, failure-recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance
 
