@@ -12,7 +12,6 @@
 - Align backup favicon-source URL validation with the persisted-data validation contract.
 - Bound Weather API response streaming to 1 MiB and cover oversized, invalid-JSON, and timeout responses.
 - Resolve cached shortcut icons concurrently and cap automatic favicon acquisition at three concurrent jobs, with deterministic concurrency regression coverage.
-- Block automatic metadata/icon requests to private and reserved IP literals, common local hostnames, and unvalidated redirects; preserve local shortcut navigation.
 - Add architecture checks for script packaging/order, DOM ID integrity, manifest resources, and test-command wiring.
 - Add Chromium user-flow coverage for shortcut CRUD, group lifecycle/reassignment, backup restore confirmation, and widget visibility persistence.
 - Add regression tests for invalid persisted URLs, duplicate shortcut IDs, invalid group references, and group-name boundaries.
