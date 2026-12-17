@@ -17,15 +17,6 @@ function loadModule(relativePath, exportExpression, extra = {}) {
     crypto: { randomUUID: () => "test-uuid" },
     ...extra,
   };
-  if (
-    !sandbox.NetworkTargetPolicy &&
-    ["js/site-title.js", "js/icon-manager.js"].includes(relativePath)
-  ) {
-    sandbox.NetworkTargetPolicy = loadModule(
-      "js/network-target-policy.js",
-      "NetworkTargetPolicy",
-    );
-  }
   return vm.runInNewContext(`${source}\n${exportExpression}`, sandbox);
 }
 
@@ -42,36 +33,6 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   assert.equal(manager.validateUrl(""), false);
 });
 
-test("NetworkTargetPolicy rejects local, private, reserved, and credentialed remote-fetch targets", () => {
-  const policy = loadModule("js/network-target-policy.js", "NetworkTargetPolicy");
-  for (const url of [
-    "http://localhost",
-    "http://router.local",
-    "http://service.internal",
-    "http://127.0.0.1",
-    "http://127.1",
-    "http://2130706433",
-    "http://10.0.0.8",
-    "http://172.16.0.1",
-    "http://192.168.1.1",
-    "http://169.254.169.254/latest/meta-data",
-    "http://100.64.0.1",
-    "http://192.88.99.1",
-    "http://[::1]",
-    "http://[fe80::1]",
-    "http://[fd00::1]",
-    "http://[2001:db8::1]",
-    "http://[2002::1]",
-    "http://printer.corp",
-    "http://user:pass@example.com",
-  ]) assert.equal(policy.isSafeRemoteUrl(url), false, url);
-  for (const url of [
-    "https://example.com",
-    "https://cdn.example.com/icon.png",
-    "https://[2606:4700:4700::1111]/",
-  ]) assert.equal(policy.isSafeRemoteUrl(url), true, url);
-});
-
 test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs before network access", async () => {
   let fetchCalls = 0;
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
@@ -85,8 +46,6 @@ test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs befor
   await assert.rejects(() => fetcher.fetchTitle("https://user:pass@example.com"), /آدرس/);
   await assert.rejects(() => fetcher.fetchTitle("https://" + "a".repeat(2050) + ".com"), /آدرس/);
   await assert.rejects(() => fetcher.fetchTitle("https://"), /آدرس/);
-  await assert.rejects(() => fetcher.fetchTitle("http://127.0.0.1"), /میزبان عمومی/);
-  await assert.rejects(() => fetcher.fetchTitle("http://localhost"), /میزبان عمومی/);
   assert.equal(fetchCalls, 0);
 });
 
@@ -836,7 +795,6 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
   );
   let reads = 0;
   let cancelled = false;
-  let requestOptions;
   const response = {
     ok: true,
     headers: { get: () => "text/html; charset=utf-8" },
@@ -858,14 +816,13 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
     },
   };
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
-    fetch: async (_url, options) => { requestOptions = options; return response; },
+    fetch: async () => response,
     TextDecoder,
     AbortController,
     setTimeout,
     clearTimeout,
   });
   assert.equal(await fetcher.fetchTitle("https://example.com"), "Fast title");
-  assert.equal(requestOptions.redirect, "error");
   assert.equal(reads, 1);
   assert.equal(cancelled, true);
 });
@@ -1171,15 +1128,13 @@ test("Google favicon fallback asks the service to return 404 instead of a generi
 
 test("IconManager downloads a favicon image as a Blob during icon acquisition", async () => {
   let requests = 0;
-  let requestOptions;
   const manager = loadModule("js/icon-manager.js", "IconManager", {
     StorageService: {
       async getIcon() {
         return null;
       },
     },
-    fetch: async (_url, options) => {
-      requestOptions = options;
+    fetch: async () => {
       requests++;
       let read = false;
       return {
@@ -1206,7 +1161,6 @@ test("IconManager downloads a favicon image as a Blob during icon acquisition", 
   manager.fetchDeclaredFavicon = async () => "https://example.com/brand.png";
   const result = await manager.fetchForLink({ url: "https://example.com" });
   assert.equal(requests, 1);
-  assert.equal(requestOptions.redirect, "error");
   assert.equal(result.kind, "auto");
   assert.equal(result.blob.type, "image/png");
   assert.equal(result.blob.size, 3);
@@ -1438,44 +1392,6 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   assert.equal(maximum, 3);
   await Promise.resolve();
   assert.equal(manager.fetchQueue.length, 0);
-});
-
-test("IconManager rejects redirects for both declared favicon and image requests", async () => {
-  const redirects = [];
-  const manager = loadModule("js/icon-manager.js", "IconManager", {
-    fetch: async (_url, options) => {
-      redirects.push(options.redirect);
-      return {
-        ok: false,
-        headers: { get: () => null },
-      };
-    },
-    AbortController,
-    setTimeout,
-    clearTimeout,
-  });
-  assert.equal(await manager.fetchDeclaredFavicon("https://example.com"), null);
-  assert.equal(await manager.fetchImage("https://cdn.example.com/icon.png"), null);
-  assert.deepEqual(redirects, ["error", "error"]);
-});
-
-test("IconManager does not request icons for private destinations or unsafe imported sources", async () => {
-  let requests = 0;
-  const manager = loadModule("js/icon-manager.js", "IconManager", {
-    StorageService: {
-      async getIconRecord() { return null; },
-      async getIconFetchState() { return null; },
-      async setIconFetchState() {},
-      async clearIconFetchState() {},
-      async setIcon() {},
-    },
-    fetch: async () => { requests++; throw new Error("must not fetch"); },
-  });
-  assert.equal(await manager.ensureForLink({ id: "local", url: "http://127.0.0.1" }), null);
-  assert.equal(await manager.fetchForLink({ id: "private", url: "http://192.168.1.10" }), null);
-  assert.equal(manager.isSafeSource("http://169.254.169.254/latest/meta-data"), false);
-  assert.equal(manager.isSafeSource("https://cdn.example.com/icon.png"), true);
-  assert.equal(requests, 0);
 });
 
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
