@@ -60,7 +60,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 ## Test inventory
 
-The baseline suite contained 113 Node.js unit/behavioral tests, 4 Chromium integration tests, 3 accessibility tests, 1 performance benchmark, and 6 release-integrity tests.
+The PR #34 post-merge baseline was verified by CI run [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114): 119 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (138 cases).
 
 This branch adds:
 
@@ -70,7 +70,7 @@ This branch adds:
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
 - 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The expected automated inventory after this branch's additions is 130 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 7 axe-core accessibility tests, 2 performance benchmarks, and 8 release-integrity tests (155 test cases in total). The final counts and pass/fail status must be taken from CI on the exact branch head. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The expected automated inventory after this branch's additions is 126 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 7 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (150 test cases in total). The final counts and pass/fail status must be taken from CI on the exact branch head. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
