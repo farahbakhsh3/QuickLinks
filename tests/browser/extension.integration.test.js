@@ -81,8 +81,19 @@ test("Global Settings Save persists the selected theme after a full page reload"
       ? meta.settings?.theme === "light"
       : all.quicklinksData?.settings?.theme === "light";
   });
+  await page.waitForFunction(
+    () => document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت")
+      && !document.getElementById("settingsSaveBtn")?.disabled,
+    null,
+    { timeout: 15000 },
+  );
   await page.reload();
   await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(
+    () => document.documentElement.getAttribute("data-theme-mode") === "light",
+    null,
+    { timeout: 15000 },
+  );
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
 
   await page.locator("#settingsBtn").click();
