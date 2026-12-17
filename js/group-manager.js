@@ -9,7 +9,7 @@ const GroupManager = {
       throw new Error("نام گروه نباید بیشتر از ۳۵ نویسه باشد.");
     if (groups.filter((group) => group.id !== "general").length >= this.MAX_GROUPS)
       throw new Error("حداکثر ۷ گروه قابل ایجاد است.");
-    if (groups.some((group) => group.name.toLowerCase() === normalizedName.toLowerCase()))
+    if (groups.some((group) => group.name.toLocaleLowerCase() === normalizedName.toLocaleLowerCase()))
       throw new Error("این گروه از قبل وجود دارد.");
     return { id: crypto.randomUUID(), name: normalizedName };
   },
@@ -23,7 +23,7 @@ const GroupManager = {
       throw new Error("نام گروه نباید بیشتر از ۳۵ نویسه باشد.");
     if (groups.some((item) =>
       item.id !== group.id &&
-      item.name.toLowerCase() === normalizedName.toLowerCase()
+      item.name.toLocaleLowerCase() === normalizedName.toLocaleLowerCase()
     ))
       throw new Error("این نام گروه از قبل وجود دارد.");
     return { ...group, name: normalizedName };
