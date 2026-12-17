@@ -90,16 +90,12 @@ test("Global Settings Save persists the selected theme after a full page reload"
       ? meta.settings?.theme === "light"
       : all.quicklinksData?.settings?.theme === "light";
   });
-  const persistedBeforeReload = await page.evaluate(async () => {
-    const all = await chrome.storage.sync.get(null);
-    return {
-      theme: all.quicklinks_meta?.settings?.theme ?? all.quicklinksData?.settings?.theme,
-      generation: all.quicklinks_meta?.generation ?? null,
-    };
-  });
-  console.log("QUICKLINKS_SETTINGS_BEFORE_RELOAD " + JSON.stringify(persistedBeforeReload));
   await page.reload();
   await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(
+    () => document.documentElement.getAttribute("data-theme-mode") === "light",
+    { timeout: 15000 },
+  );
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
 
   await page.locator("#settingsBtn").click();
