@@ -1,5 +1,11 @@
 # Changelog
 
+
+## [Unreleased]
+
+### Improved
+- Add 16px of vertical spacing between the page header and dashboard content.
+
 ## [3.9.0] - 2026-12-17
 
 ### Changed
