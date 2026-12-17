@@ -68,8 +68,9 @@ This branch adds:
 - 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
 - 4 Chromium user-flow tests.
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
+- 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 123 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 1 performance benchmark, and 6 release-integrity tests (141 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 124 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (143 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
@@ -83,9 +84,9 @@ Automated tests do not establish all production conditions. The following still 
 
 ## Recommended sequence
 
-1. Merge this audit branch only after the complete CI matrix passes.
+1. Merge the current follow-up only after the complete CI matrix passes.
 2. Address cross-context Sync conflict handling before claiming multi-tab reliability.
-3. Rework icon loading with batched local reads and bounded remote concurrency; measure cold-cache and warm-cache performance separately.
+3. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
 4. Expand accessibility coverage and make serious axe-core findings fail CI.
 5. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
 6. Add a lockfile and reproducible dependency installation.
