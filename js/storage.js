@@ -173,7 +173,6 @@ const StorageService = {
         !link.url.trim() ||
         link.url.length > 2048 ||
         typeof link.groupId !== "string" ||
-        !groupIds.has(link.groupId) ||
         !Number.isFinite(link.order) ||
         link.order < 0
       )
@@ -194,6 +193,9 @@ const StorageService = {
         throw new Error("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
 
       const id = link.id.trim();
+      const groupId = link.groupId.trim();
+      if (!groupIds.has(groupId))
+        throw new Error("گروه لینک ذخیره‌شده معتبر نیست.");
       if (linkIds.has(id))
         throw new Error("شناسه لینک ذخیره‌شده تکراری است.");
       linkIds.add(id);
