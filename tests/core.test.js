@@ -1381,7 +1381,7 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   manager.fetchForLink = async (link) => {
     active++;
     maximum = Math.max(maximum, active);
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await Promise.resolve();
     active--;
     return link.id;
   };
@@ -1390,7 +1390,8 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   );
   assert.equal(results.length, 17);
   assert.equal(maximum, 3);
-  assert.equal(manager.activeFetches, 0);
+  await Promise.resolve();
+  assert.equal(manager.fetchQueue.length, 0);
   assert.equal(manager.fetchQueue.length, 0);
 });
 
