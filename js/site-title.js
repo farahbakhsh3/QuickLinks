@@ -97,6 +97,9 @@ const SiteTitleFetcher = {
     ) {
       throw new Error("آدرس وب‌سایت معتبر نیست؛ فقط HTTP/HTTPS بدون اطلاعات ورود و حداکثر ۲۰۴۸ نویسه مجاز است.");
     }
+    if (!NetworkTargetPolicy.isSafeRemoteUrl(parsed.href)) {
+      throw new Error("برای دریافت خودکار عنوان، نشانی باید یک میزبان عمومی اینترنتی باشد.");
+    }
 
     const controller = new AbortController();
     let phase = "connection";
@@ -108,7 +111,7 @@ const SiteTitleFetcher = {
       const response = await fetch(parsed.href, {
         method: "GET",
         credentials: "omit",
-        redirect: "follow",
+        // Do not follow redirects: the final destination cannot be checked before the request.\n        redirect: "error",
         signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml" },
       });
