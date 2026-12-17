@@ -448,13 +448,14 @@ The automated tests cover:
 - Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
 - Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group creation limit. Storage and backup retain a separate 100-group compatibility cap for imported/synchronized data.
 - Shortcut filtering, ordering, and drag-and-drop state.
-- Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
+- Jalali date calculations, calendar grid behavior, holiday/event data validation, lunar API/cache validation, fresh/stale cache behavior, timeout fallback, and offline/remote data fallback.
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
 - Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
 - Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
-- axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
+- axe-core WCAG 2.1 A/AA scans that fail on serious/critical findings across six UI surfaces, plus semantic calendar keyboard-navigation regressions.
+- Release-integrity checks for `package-lock.json` alignment and reproducible `npm ci` installation.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 - Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
 - Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
