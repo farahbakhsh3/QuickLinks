@@ -26,3 +26,19 @@ test("WeatherApi translates aborted requests into a timeout error",async()=>{
  const a=load("js/weather/weather-api.js","WeatherApi",{setTimeout(callback){callback();return 1;},clearTimeout(){},fetch:async(_url,options)=>{assert.equal(options.signal.aborted,true);const error=new Error("aborted");error.name="AbortError";throw error;}});
  await assert.rejects(()=>a.requestJson("https://weather.example/data"),/بیش از زمان مجاز/);
 });
+
+test("Weather startup refresh survives reapplying unchanged settings",async()=>{
+ let resolveCache,fetchCalls=0;
+ const nodes=new Map();
+ const makeNode=()=>({children:[],classList:{add(){},remove(){}},addEventListener(){},setAttribute(){},replaceChildren(...items){this.children=items;},append(...items){this.children.push(...items);},querySelectorAll(){return[];}});
+ const document={getElementById(id){if(!nodes.has(id))nodes.set(id,makeNode());return nodes.get(id);},createElement(){return makeNode();}};
+ const settings={enabled:true,location:{id:1,name:"Kassel",country:"Germany",latitude:51.31,longitude:9.49},temperatureUnit:"celsius",windSpeedUnit:"kmh"};
+ const forecast={location:{name:"Kassel",country:"Germany"},current:{temperature:8,apparentTemperature:6,humidity:72,precipitationProbability:20,windSpeed:14,weatherCode:2},hourly:[],daily:[],fetchedAt:Date.now()};
+ const widget=load("js/weather/weather-widget.js","WeatherWidget",{document,WeatherApi:{describeCode:()=>["نیمه‌ابری","⛅"],async fetchForecast(){fetchCalls++;return forecast;}},WeatherCache:{load:()=>new Promise(resolve=>{resolveCache=resolve;}),async save(){return true;}}});
+ widget.init({getSettings:()=>settings});
+ widget.applySettings({...settings,location:{...settings.location}});
+ resolveCache(null);
+ await new Promise(resolve=>setTimeout(resolve,0));
+ assert.equal(fetchCalls,1,"unchanged settings must not invalidate the startup request");
+ assert.ok(nodes.get("weatherContent").children.length>0,"the forecast must render without a manual refresh");
+});
