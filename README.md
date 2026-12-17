@@ -496,7 +496,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The 3.0.0 production-hardening follow-up is being prepared on `release/3.0.0-production-hardening`; its changes are not yet part of `main`. The latest post-PR #34 baseline `main` CI run [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, and #34 have been merged into `main`. The 3.0.0 production-hardening follow-up is being prepared on `release/3.0.0-production-hardening`; its changes are not yet part of `main`. The latest post-PR #34 baseline `main` CI run [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
@@ -510,7 +510,7 @@ Version **3.0.0** is the current release candidate in the repository. PRs #24–
 - Validate lunar calendar API/cache payloads and fall back to valid stale cache when refresh fails.
 - Pin development dependencies with `package-lock.json` and use `npm ci` in CI.
 - Add release-integrity checks for Manifest V3, CSP, packaged scripts, permissions, dependencies, and synchronized version metadata.
-- PRs #24–#29 and #31–#32 are merged. The production-hardening follow-up is still on its dedicated branch and requires its own full CI run.
+- PRs #24–#29, #31–#32, and #34 are merged. The production-hardening follow-up is still on its dedicated branch and requires its own full CI run.
 - **Release status:** candidate only. Cross-profile Sync, real quota/network recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance
