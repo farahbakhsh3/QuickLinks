@@ -40,7 +40,7 @@
           </button>
         </div>
       </header>
-      <div id="appFeedback" class="app-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="appFeedback" class="app-feedback" role="region" aria-label="اعلان‌ها" aria-live="polite" aria-atomic="false" hidden></div>
 
       <section class="welcome">
         <div>
@@ -103,10 +103,6 @@
             <input id="groupEditorInput" type="text" maxlength="35" placeholder="نام گروه" aria-label="نام گروه" />
             <div class="inline-editor-actions"><button type="button" id="groupEditorCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="groupEditorSaveBtn" class="primary-btn">ذخیره</button></div>
             <p id="groupEditorStatus" class="inline-status" data-base-class="inline-status" role="status" aria-live="polite"></p>
-          </section>
-          <section id="groupConfirmPanel" class="inline-confirm" hidden>
-            <p id="groupConfirmMessage"></p>
-            <div class="inline-editor-actions"><button type="button" id="groupConfirmCancelBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteGroupBtn" class="secondary-btn danger-btn">حذف گروه</button></div>
           </section>
           <section id="linksArea" class="links-area"></section>
         </section>
@@ -174,10 +170,6 @@
           تصویر آیکون‌ها در IndexedDB همین دستگاه ذخیره می‌شود. منبع آیکون خودکار
           با Chrome Sync منتقل می‌شود تا دستگاه دیگر بتواند تصویر را یک‌بار دریافت و محلی ذخیره کند.
         </p>
-        <div id="linkDeleteConfirm" class="inline-confirm" hidden>
-          <p id="linkDeleteMessage"></p>
-          <div class="inline-editor-actions"><button type="button" id="cancelDeleteLinkBtn" class="secondary-btn">انصراف</button><button type="button" id="confirmDeleteLinkBtn" class="secondary-btn danger-btn">حذف لینک</button></div>
-        </div>
         <div class="dialog-actions">
           <button
             type="button"

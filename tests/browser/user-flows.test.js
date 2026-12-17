@@ -74,10 +74,18 @@ test("shortcut create, edit, and delete flows persist the expected records", { t
 
   await page.locator("#linksArea .link-card:not(.add-link-card) .card-menu").click();
   await page.locator("#deleteLinkBtn").click();
-  await page.locator("#linkDeleteConfirm").waitFor({ state: "visible" });
-  await page.locator("#confirmDeleteLinkBtn").click();
   await page.locator("#linkDialog").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#linksArea .link-card:not(.add-link-card)").count(), 0);
+  const linkUndo = page.locator("#appFeedback [data-undo-toast] [data-toast-undo]").last();
+  await linkUndo.waitFor({ state: "visible" });
+
+  const deletedData = await page.evaluate(async () => StorageService.load());
+  assert.equal(deletedData.links.length, 0);
+  await linkUndo.click();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
+  const restoredData = await page.evaluate(async () => StorageService.load());
+  assert.equal(restoredData.links.length, 1);
+  assert.equal(restoredData.links[0].title, "Updated shortcut");
 
   const stored = await page.evaluate(async () => chrome.storage.sync.get(null));
   assert.equal(stored.quicklinks_meta.storageVersion, 2);
@@ -109,13 +117,44 @@ test("group create, rename, and delete preserve shortcut assignments", { timeout
 
   await page.locator(`#groupsArea [data-group-menu-toggle="${renamedId}"]`).click();
   await page.locator(`#groupsArea [data-delete-group="${renamedId}"]`).click();
-  await page.locator("#groupConfirmPanel").waitFor({ state: "visible" });
-  await page.locator("#confirmDeleteGroupBtn").click();
   await page.locator("#groupsArea [data-group]").filter({ hasText: "Projects" }).waitFor({ state: "detached" });
   assert.equal(
     await page.locator("#linksArea .link-card:not(.add-link-card) .link-group").textContent(),
     "عمومی",
   );
+
+  const groupUndo = page.locator("#appFeedback [data-undo-toast] [data-toast-undo]").last();
+  await groupUndo.waitFor({ state: "visible" });
+  await groupUndo.click();
+  await page.locator("#groupsArea [data-group]").filter({ hasText: "Projects" }).waitFor();
+  assert.equal(
+    await page.locator("#linksArea .link-card:not(.add-link-card) .link-group").textContent(),
+    "Projects",
+  );
+});
+
+
+test("consecutive shortcut deletions keep independent five-second undo actions", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await createLink(page, { title: "Undo first", url: "https://example.test/undo-first" });
+  await createLink(page, { title: "Undo second", url: "https://example.test/undo-second" });
+
+  for (const title of ["Undo first", "Undo second"]) {
+    const card = page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: title });
+    await card.locator(".card-menu").click();
+    await page.locator("#linkDialog").waitFor({ state: "visible" });
+    await page.locator("#deleteLinkBtn").click();
+    await page.locator("#linkDialog").waitFor({ state: "hidden" });
+  }
+
+  const undoButtons = page.locator("#appFeedback [data-undo-toast] [data-toast-undo]");
+  assert.equal(await undoButtons.count(), 2, "each deletion must retain its own Undo toast");
+  await undoButtons.nth(0).click();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Undo first" }).waitFor();
+  assert.equal(await undoButtons.count(), 1);
+  await undoButtons.first().click();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Undo second" }).waitFor();
+  assert.equal(await page.locator("#linksArea .link-card:not(.add-link-card)").count(), 2);
 });
 
 test("backup restore replaces the current dashboard only after confirmation", { timeout: 60000 }, async (t) => {

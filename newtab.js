@@ -14,19 +14,56 @@ let systemThemeMedia = null;
 let groupEditorMode = null;
 let groupEditorId = null;
 let pendingBackupImport = null;
-let feedbackTimer = null;
 const $ = (id) => document.getElementById(id);
 const dialogs = ["linkDialog", "backupDialog"];
 
-function toast(message, type = "info") {
+function dismissToast(item) {
+  if (!item) return;
+  clearTimeout(item.feedbackTimer);
+  item.remove();
+  const region = $("appFeedback");
+  if (region && !region.childElementCount) region.hidden = true;
+}
+function toast(message, type = "info", undo = null) {
   const region = $("appFeedback");
   if (!region) return;
-  region.textContent = String(message);
-  region.className = "app-feedback " + type;
+  region.querySelectorAll(".app-feedback-item:not([data-undo-toast])").forEach(dismissToast);
+  const item = document.createElement("div");
+  item.className = "app-feedback-item " + type;
+  item.setAttribute("role", type === "error" ? "alert" : "status");
+  const content = document.createElement("span");
+  content.className = "app-feedback-message";
+  content.textContent = String(message);
+  item.append(content);
+  if (typeof undo === "function") {
+    item.dataset.undoToast = "true";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "app-feedback-action";
+    button.dataset.toastUndo = "true";
+    button.textContent = "بازگردانی";
+    button.setAttribute("aria-label", "بازگردانی عملیات حذف");
+    item.append(button);
+    button.addEventListener("click", async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      clearTimeout(item.feedbackTimer);
+      try {
+        const restored = await undo();
+        if (!restored) throw new Error("عملیات بازگردانی تکمیل نشد.");
+        dismissToast(item);
+        toast("عملیات حذف بازگردانی شد.", "success");
+      } catch (error) {
+        button.disabled = false;
+        toast("بازگردانی ناموفق بود: " + error.message, "error");
+        item.feedbackTimer = setTimeout(() => dismissToast(item), 5000);
+      }
+    });
+  }
+  region.append(item);
   region.hidden = false;
-  region.setAttribute("role", type === "error" ? "alert" : "status");
-  clearTimeout(feedbackTimer);
-  feedbackTimer = setTimeout(() => { region.hidden = true; }, 5000);
+  item.feedbackTimer = setTimeout(() => dismissToast(item), 5000);
+  return item;
 }
 function setInlineStatus(id, message, type = "info") {
   const region = $(id);
@@ -169,18 +206,39 @@ async function saveGroupEditor() {
   }
 }
 async function deleteGroup(groupId) {
-  const group = appData.groups.find((item) => item.id === groupId);
-  if (!group || groupId === "general") return;
-  $("groupConfirmMessage").textContent = `گروه «${group.name}» حذف شود؟ لینک‌های آن به گروه عمومی منتقل می‌شوند.`;
-  $("groupConfirmPanel").hidden = false;
-  $("confirmDeleteGroupBtn").onclick = async () => {
-    const saved = await commitUpdate((data) => GroupManager.remove(data, groupId));
-    if (!saved) return;
-    $("groupConfirmPanel").hidden = true;
-    if (activeGroup === groupId) activeGroup = "all";
+  if (!groupId || groupId === "general") return;
+  let snapshot = null;
+  const wasActive = activeGroup === groupId;
+  const saved = await commitUpdate((data) => {
+    const index = data.groups.findIndex((item) => item.id === groupId);
+    if (index < 0) throw new Error("گروه موردنظر دیگر وجود ندارد.");
+    const group = data.groups[index];
+    snapshot = {
+      group: { ...group },
+      index,
+      linkIds: data.links.filter((link) => link.groupId === groupId).map((link) => link.id),
+    };
+    return GroupManager.remove(data, groupId);
+  });
+  if (!saved || !snapshot) return;
+  if (wasActive) activeGroup = "all";
+  render();
+  toast(`گروه «${snapshot.group.name}» حذف شد؛ لینک‌های آن به گروه عمومی منتقل شدند.`, "success", async () => {
+    const restored = await commitUpdate((data) => {
+      if (data.groups.some((group) => group.id === groupId))
+        throw new Error("گروهی با این شناسه از قبل وجود دارد.");
+      data.groups.splice(Math.min(snapshot.index, data.groups.length), 0, { ...snapshot.group });
+      const affectedLinkIds = new Set(snapshot.linkIds);
+      data.links = data.links.map((link) =>
+        affectedLinkIds.has(link.id) && link.groupId === "general" ? { ...link, groupId } : link
+      );
+      return data;
+    });
+    if (!restored) return false;
+    if (wasActive && activeGroup === "all") activeGroup = groupId;
     render();
-    toast("گروه حذف شد و لینک‌های آن به گروه عمومی منتقل شدند.", "success");
-  };
+    return true;
+  });
 }
 async function renderLinks() {
   const renderId = ++renderSequence;
@@ -413,7 +471,6 @@ function getNewLinkGroupSelection() {
 }
 function openAdd() {
   $("linkForm").reset();
-  $("linkDeleteConfirm").hidden = true;
   setInlineStatus("linkFormStatus", "", "info");
   $("linkId").value = "";
   $("linkDialogTitle").textContent = "افزودن لینک";
@@ -529,7 +586,40 @@ async function saveLink(e) {
   $("linkDialog").close();
   render();
 }
-async function init() {
+async function deleteLink(id) {
+  if (!id) return;
+  let iconRecord = null;
+  try {
+    iconRecord = await StorageService.getIconRecord(id);
+  } catch (error) {
+    toast("دریافت اطلاعات آیکون برای حذف ناموفق بود: " + error.message, "error");
+    return;
+  }
+  let deletedLink = null;
+  const saved = await commitUpdate((data) => {
+    const index = data.links.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error("لینک موردنظر دیگر وجود ندارد.");
+    deletedLink = { ...data.links[index] };
+    return { ...data, links: data.links.filter((item) => item.id !== id) };
+  }, { id, data: null });
+  if (!saved || !deletedLink) return;
+  $("linkDialog").close();
+  render();
+  toast(`لینک «${deletedLink.title}» حذف شد.`, "success", async () => {
+    const restored = await commitUpdate((data) => {
+      if (data.links.some((item) => item.id === deletedLink.id))
+        throw new Error("این لینک از قبل وجود دارد.");
+      const groupExists = data.groups.some((group) => group.id === deletedLink.groupId);
+      data.links.push({ ...deletedLink, groupId: groupExists ? deletedLink.groupId : "general" });
+      return data;
+    }, iconRecord ? { id, data: iconRecord.dataUrl, kind: iconRecord.kind } : null);
+    if (!restored) return false;
+    render();
+    return true;
+  });
+}
+
+async function init()
   appData = await StorageService.load();
   appData.settings = SettingsManager.normalize(appData.settings);
   transactions = DataTransaction.create(
@@ -558,7 +648,6 @@ async function init() {
   $("settingsCancelBtn").onclick=cancelGlobalSettings;$("settingsSaveBtn").onclick=saveGlobalSettings;
   $("groupEditorSaveBtn").onclick=saveGroupEditor;
   $("groupEditorCancelBtn").onclick=closeGroupEditor;
-  $("groupConfirmCancelBtn").onclick=()=>$("groupConfirmPanel").hidden=true;
   $("globalSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();cancelGlobalSettings();});
   $("themeBtn").onclick=async()=>{const s=currentSettings(),mode=SettingsManager.resolveTheme(s.theme,Boolean(systemThemeMedia?.matches)),theme=mode==="dark"?"light":"dark";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme}}));if(saved)applyTheme();};
   $("searchInput").oninput = (e) => {
@@ -603,26 +692,14 @@ async function init() {
       return;
     fetchSiteMetadata();
   };
-  $("deleteLinkBtn").onclick = () => {
-    const link = appData.links.find((item) => item.id === $("linkId").value);
-    if (!link) return;
-    $("linkDeleteMessage").textContent = `لینک «${link.title}» حذف شود؟`;
-    $("linkDeleteConfirm").hidden = false;
-  };
-  $("cancelDeleteLinkBtn").onclick = () => { $("linkDeleteConfirm").hidden = true; };
-  $("confirmDeleteLinkBtn").onclick = async () => {
-    const id = $("linkId").value;
-    const link = appData.links.find((item) => item.id === id);
-    if (!link) return;
-    const saved = await commitUpdate(
-      (data) => ({ ...data, links: data.links.filter((item) => item.id !== id) }),
-      { id, data: null },
-    );
-    if (!saved) return;
-    $("linkDialog").close();
-    $("linkDeleteConfirm").hidden = true;
-    render();
-    toast("لینک حذف شد.", "success");
+  $("deleteLinkBtn").onclick = async () => {
+    const button = $("deleteLinkBtn");
+    button.disabled = true;
+    try {
+      await deleteLink($("linkId").value);
+    } finally {
+      button.disabled = false;
+    }
   };
   $("iconFile").onchange = async (e) => {
     try {
