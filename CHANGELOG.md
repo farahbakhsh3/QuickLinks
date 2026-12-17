@@ -15,6 +15,7 @@ _No unreleased changes._
 - Fail axe-core CI checks on serious and critical findings across the dashboard, Global Settings, shortcut editor, backup dialog, group editor, and Weather widget settings.
 - Add a committed lockfile for Playwright and axe-core and switch browser CI installation to `npm ci`.
 - Add release-integrity coverage for package/lockfile alignment and reproducible dependency installation.
+- Add a generous 1,000 ms CI regression guardrail for rendering 2,000 shortcut cards.
 - Preserve the product decision to support private and intranet HTTP(S) shortcut destinations; cross-profile Chrome Sync conflict handling remains a documented limitation.
 
 ### Security
