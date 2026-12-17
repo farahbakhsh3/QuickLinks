@@ -253,16 +253,16 @@ test("StorageService rejects unsafe or inconsistent records loaded from Sync", (
   assert.throws(() => service.normalize({ links: [link], groups: [{ id: "general", name: "G".repeat(36) }] }), /اطلاعات یکی از گروه‌ها/);
 });
 
-test("StorageService enforces the UI group limit and normalized link identity", () => {
+test("StorageService enforces the import compatibility cap and normalized link identity", () => {
   const service = loadModule("js/storage.js", "StorageService");
   const groupManager = loadModule("js/group-manager.js", "GroupManager");
   const groups = [
     { id: "general", name: "General" },
-    ...Array.from({ length: 7 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+    ...Array.from({ length: 99 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
   ];
-  assert.equal(service.MAX_GROUPS, 8);
-  assert.equal(groupManager.MAX_GROUPS + 1, service.MAX_GROUPS);
-  assert.equal(service.normalize({ links: [], groups }).groups.length, 8);
+  assert.equal(service.MAX_GROUPS, 100);
+  assert.equal(groupManager.MAX_GROUPS, 7);
+  assert.equal(service.normalize({ links: [], groups }).groups.length, 100);
   assert.throws(
     () => service.normalize({ links: [], groups: [...groups, { id: "extra", name: "Extra" }] }),
     /تعداد گروه‌های ذخیره‌شده/,
@@ -288,7 +288,7 @@ test("BackupManager enforces the same group and normalized identifier invariants
   const backup = loadModule("js/backup-manager.js", "BackupManager", { StorageService: storage, URL });
   const groups = [
     { id: "general", name: "General" },
-    ...Array.from({ length: 7 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+    ...Array.from({ length: 99 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
   ];
   const payload = {
     format: "QuickLinksBackup",
@@ -300,7 +300,7 @@ test("BackupManager enforces the same group and normalized identifier invariants
     },
   };
   assert.equal(backup.MAX_GROUPS, storage.MAX_GROUPS);
-  assert.equal(backup.validate(payload).data.groups.length, 8);
+  assert.equal(backup.validate(payload).data.groups.length, 100);
   assert.throws(
     () => backup.validate({ ...payload, data: { ...payload.data, groups: [...groups, { id: "extra", name: "Extra" }] } }),
     /تعداد لینک‌ها یا گروه‌ها/,
