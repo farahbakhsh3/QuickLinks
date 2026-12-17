@@ -423,7 +423,7 @@ The project uses Node.js 22 and its built-in test runner. The extension has no r
 Install development dependencies and run the complete automated suite:
 
 ```bash
-npm install
+npm ci
 npm run test:all
 ```
 
