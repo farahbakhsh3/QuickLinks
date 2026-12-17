@@ -440,7 +440,7 @@ The automated tests cover:
 - URL validation, normalization, and shortcut creation.
 - Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
-- IndexedDB icon persistence, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
+- IndexedDB icon persistence, concurrent cached-icon lookup, bounded automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
 - Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
 - Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
@@ -451,7 +451,7 @@ The automated tests cover:
 - Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
-- Performance measurements for 500, 1,000, and 2,000 shortcuts.
+- Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
 - axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 - Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
