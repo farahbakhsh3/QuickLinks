@@ -52,6 +52,19 @@ test("development dependencies are locked and CI uses npm ci", () => {
   assert.doesNotMatch(workflow, /npm install --no-package-lock/);
 });
 
+test("development dependencies are locked and CI uses npm ci", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+  const workflow = fs.readFileSync(path.join(root, ".github/workflows/tests.yml"), "utf8");
+  assert.equal(lock.lockfileVersion, 3);
+  assert.equal(lock.version, pkg.version);
+  assert.deepEqual(lock.packages[""].devDependencies, pkg.devDependencies);
+  for (const [name, version] of Object.entries(pkg.devDependencies))
+    assert.equal(lock.packages[`node_modules/${name}`].version, version);
+  assert.match(workflow, /npm ci/);
+  assert.doesNotMatch(workflow, /npm install --no-package-lock/);
+});
+
 test("runtime package dependencies remain empty", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.deepEqual(pkg.dependencies || {}, {});
