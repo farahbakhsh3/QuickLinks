@@ -438,7 +438,7 @@ The browser suite requires Playwright's Chromium and a display server (CI uses X
 The automated tests cover:
 
 - URL validation, normalization, and shortcut creation.
-- Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
+- Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior. Public metadata/icon requests reject private or reserved IP targets and redirects; local/intranet shortcuts remain usable but require manual metadata.
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
 - IndexedDB icon persistence, concurrent cached-icon lookup, bounded automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
