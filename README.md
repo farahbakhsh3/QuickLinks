@@ -442,13 +442,13 @@ The automated tests cover:
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
 - IndexedDB icon persistence, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
-- Backup format validation, normalization, and version 1/version 2 compatibility.
-- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, and transactional rollback.
-- Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group limit.
+- Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
+- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
+- Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group creation limit. Storage and backup retain a separate 100-group compatibility cap for imported/synchronized data.
 - Shortcut filtering, ordering, and drag-and-drop state.
 - Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
-- Out-of-order Weather city-search response suppression and weather API/cache behavior.
+- Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
 - Performance measurements for 500, 1,000, and 2,000 shortcuts.
