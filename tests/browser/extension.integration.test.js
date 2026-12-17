@@ -58,16 +58,7 @@ test("Global Settings Cancel restores the committed theme preview", { timeout: 6
   await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#appearanceSettingsPanel").waitFor({ state: "visible" });
   await page.locator("#settingsTheme").selectOption("light");
-  const afterReload = await page.evaluate(async () => {
-    const all = await chrome.storage.sync.get(null);
-    return {
-      domTheme: document.documentElement.getAttribute("data-theme-mode"),
-      storedTheme: all.quicklinks_meta?.settings?.theme ?? all.quicklinksData?.settings?.theme,
-      generation: all.quicklinks_meta?.generation ?? null,
-    };
-  });
-  console.log("QUICKLINKS_SETTINGS_AFTER_RELOAD " + JSON.stringify(afterReload));
-  assert.equal(afterReload.domTheme, "light");
+  assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
 
   await page.locator("#settingsCancelBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
@@ -90,13 +81,31 @@ test("Global Settings Save persists the selected theme after a full page reload"
       ? meta.settings?.theme === "light"
       : all.quicklinksData?.settings?.theme === "light";
   });
+  const beforeReload = await page.evaluate(async () => {
+    const all = await chrome.storage.sync.get(null);
+    return {
+      keys: Object.keys(all),
+      meta: all.quicklinks_meta,
+      legacyTheme: all.quicklinksData?.settings?.theme ?? null,
+    };
+  });
+  console.log("QUICKLINKS_SYNC_BEFORE_RELOAD " + JSON.stringify(beforeReload));
+  page.on("pageerror", (error) => console.log("QUICKLINKS_PAGE_ERROR " + error.message));
   await page.reload();
   await page.locator("#linksArea").waitFor();
-  await page.waitForFunction(
-    () => document.documentElement.getAttribute("data-theme-mode") === "light",
-    { timeout: 15000 },
-  );
-  assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
+  await page.waitForTimeout(1000);
+  const afterReload = await page.evaluate(async () => {
+    const all = await chrome.storage.sync.get(null);
+    return {
+      keys: Object.keys(all),
+      storedTheme: all.quicklinks_meta?.settings?.theme ?? all.quicklinksData?.settings?.theme ?? null,
+      meta: all.quicklinks_meta ?? null,
+      domTheme: document.documentElement.getAttribute("data-theme-mode"),
+      feedback: document.querySelector("#appFeedback")?.textContent ?? null,
+    };
+  });
+  console.log("QUICKLINKS_SYNC_AFTER_RELOAD " + JSON.stringify(afterReload));
+  assert.equal(afterReload.domTheme, "light", JSON.stringify(afterReload));
 
   await page.locator("#settingsBtn").click();
   assert.equal(await page.locator("#settingsTheme").inputValue(), "light");
