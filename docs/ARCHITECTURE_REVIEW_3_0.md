@@ -54,26 +54,20 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 | Medium | Accessibility automation fails only on critical axe-core findings and scans the dashboard and Global Settings surfaces. | Serious/moderate violations and dialogs/widgets outside those surfaces may remain undetected. | Fail CI on serious and critical findings; audit link editor, backup dialog, group editor, weather settings, and calendar states. |
 | Medium | Performance tests report elapsed time and DOM node counts but define no regression threshold. | A performance regression can pass CI as long as all cards render. | Establish stable baselines on a controlled runner and use trend/threshold checks with tolerances. |
 | Medium | Calendar lunar-month loading and several offline/cache failure paths have no direct behavioral tests. | API shape changes and malformed lunar responses may not be caught. | Add fixture-based tests for valid, invalid, stale-cache, timeout, and recovery cases. |
-| Medium | Weather API response parsing has no explicit streamed response-size ceiling. | A malformed or unexpectedly large upstream response can consume excess memory. | Add a bounded JSON reader and response-shape limits. |
 | Medium | There is no committed package lockfile; CI installs with `npm install --no-package-lock`. | Transitive development dependency resolution is not fully reproducible. | Generate and commit a lockfile, then use `npm ci` in CI. |
 | Low | Several modules and parts of `newtab.html` are compressed into very long lines. | Code review, blame, diffs, and debugging are harder than necessary. | Apply a consistent formatter in a separate formatting-only change. |
 | Low | No lint/format gate or coverage threshold is configured. | Dead code, style drift, and untested branches can accumulate. | Introduce ESLint/Prettier and coverage reporting in a separate change after agreeing on rules and thresholds. |
 
 ## Test inventory
 
-The baseline suite contained:
-
-- 123 Node.js unit/behavioral tests after this audit branch's structural, data-integrity, and bounded-weather-response regressions.
-- 8 Chromium integration and user-flow tests.
-- 3 automated accessibility tests.
-- 1 performance benchmark.
-- 6 release-integrity tests.
+The baseline suite contained 113 Node.js unit/behavioral tests, 4 Chromium integration tests, 3 accessibility tests, 1 performance benchmark, and 6 release-integrity tests.
 
 This branch adds:
 
 - 3 architecture/structure tests.
-- 4 persistence/group-domain regression tests (including normalized-ID collision and group-limit boundaries).
+- 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
 - 4 Chromium user-flow tests.
+- 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
 
 The current automated inventory is 123 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 1 performance benchmark, and 6 release-integrity tests (141 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
@@ -93,7 +87,7 @@ Automated tests do not establish all production conditions. The following still 
 2. Address cross-context Sync conflict handling before claiming multi-tab reliability.
 3. Rework icon loading with batched local reads and bounded remote concurrency; measure cold-cache and warm-cache performance separately.
 4. Expand accessibility coverage and make serious axe-core findings fail CI.
-5. Add calendar lunar and Weather malformed-response/size-limit tests.
+5. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
 6. Add a lockfile and reproducible dependency installation.
 7. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
 
