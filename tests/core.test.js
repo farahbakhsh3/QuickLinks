@@ -1435,6 +1435,25 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   assert.equal(manager.fetchQueue.length, 0);
 });
 
+test("IconManager rejects redirects for both declared favicon and image requests", async () => {
+  const redirects = [];
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    fetch: async (_url, options) => {
+      redirects.push(options.redirect);
+      return {
+        ok: false,
+        headers: { get: () => null },
+      };
+    },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+  });
+  assert.equal(await manager.fetchDeclaredFavicon("https://example.com"), null);
+  assert.equal(await manager.fetchImage("https://cdn.example.com/icon.png"), null);
+  assert.deepEqual(redirects, ["error", "error"]);
+});
+
 test("IconManager does not request icons for private destinations or unsafe imported sources", async () => {
   let requests = 0;
   const manager = loadModule("js/icon-manager.js", "IconManager", {
