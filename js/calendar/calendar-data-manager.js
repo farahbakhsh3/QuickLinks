@@ -199,7 +199,7 @@
     const entries = Object.entries(cached.days);
     if (!entries.length || entries.length > 31) return false;
     return entries.every(([date, value]) => {
-      const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(date);
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
       if (!match || Number(match[1]) !== year || Number(match[2]) !== month) return false;
       const solarDay = Number(match[3]);
       return (
