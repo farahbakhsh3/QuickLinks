@@ -829,6 +829,7 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
   );
   let reads = 0;
   let cancelled = false;
+  let requestOptions;
   const response = {
     ok: true,
     headers: { get: () => "text/html; charset=utf-8" },
@@ -850,13 +851,14 @@ test("SiteTitleFetcher reads only the HTML head and cancels the rest of a large 
     },
   };
   const fetcher = loadModule("js/site-title.js", "SiteTitleFetcher", {
-    fetch: async () => response,
+    fetch: async (_url, options) => { requestOptions = options; return response; },
     TextDecoder,
     AbortController,
     setTimeout,
     clearTimeout,
   });
   assert.equal(await fetcher.fetchTitle("https://example.com"), "Fast title");
+  assert.equal(requestOptions.redirect, "error");
   assert.equal(reads, 1);
   assert.equal(cancelled, true);
 });
