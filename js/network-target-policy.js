@@ -16,6 +16,7 @@ const NetworkTargetPolicy = {
       (a === 192 && b === 168) ||
       (a === 192 && b === 0 && c === 0) ||
       (a === 192 && b === 0 && c === 2) ||
+      (a === 192 && b === 88 && c === 99) ||
       (a === 198 && (b === 18 || b === 19)) ||
       (a === 198 && b === 51 && c === 100) ||
       (a === 203 && b === 0 && c === 113) ||
@@ -29,7 +30,9 @@ const NetworkTargetPolicy = {
     return (
       Number.isFinite(prefix) &&
       (prefix & 0xe000) === 0x2000 &&
-      !host.startsWith("2001:db8:")
+      !host.startsWith("2001:db8:") &&
+      !host.startsWith("2001:0:") &&
+      !host.startsWith("2002:")
     );
   },
   isSafeRemoteUrl(value) {
@@ -56,6 +59,11 @@ const NetworkTargetPolicy = {
       host.endsWith(".local") ||
       host.endsWith(".internal") ||
       host.endsWith(".lan") ||
+      host.endsWith(".home") ||
+      host.endsWith(".corp") ||
+      host.endsWith(".intranet") ||
+      host.endsWith(".private") ||
+      host.endsWith(".localdomain") ||
       host === "home.arpa" ||
       host.endsWith(".home.arpa") ||
       host.endsWith(".onion") ||
