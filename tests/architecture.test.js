@@ -18,7 +18,7 @@ function walk(directory) {
 }
 
 function scriptSources() {
-  return [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
+  return [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
 }
 
 test("all extension scripts are packaged, unique, and loaded in dependency order", () => {
@@ -54,7 +54,7 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
 });
 
 test("HTML IDs are unique and literal JavaScript element references resolve", () => {
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, "HTML must not contain duplicate IDs");
   const available = new Set(ids);
   const referenced = new Set();
@@ -63,9 +63,9 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
   for (const file of sources) {
     const source = fs.readFileSync(file, "utf8");
     for (const expression of [
-      /\\$\\(["']([^"']+)["']\\)/g,
-      /\\bel\\(["']([^"']+)["']\\)/g,
-      /getElementById\\(["']([^"']+)["']\\)/g,
+      /\$\(["']([^"']+)["']\)/g,
+      /\bel\(["']([^"']+)["']\)/g,
+      /getElementById\(["']([^"']+)["']\)/g,
     ]) {
       for (const match of source.matchAll(expression)) referenced.add(match[1]);
     }
@@ -76,7 +76,7 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
   const missing = [...referenced].filter((id) => !available.has(id) && !dynamicallyCreated.has(id));
   assert.deepEqual(missing, [], `JavaScript references missing HTML IDs: ${missing.join(", ")}`);
 
-  const labels = [...html.matchAll(/\\bfor=["']([^"']+)["']/g)].map((match) => match[1]);
+  const labels = [...html.matchAll(/\bfor=["']([^"']+)["']/g)].map((match) => match[1]);
   for (const id of labels) assert.ok(available.has(id), `Label references missing control: ${id}`);
 });
 
