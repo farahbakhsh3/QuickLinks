@@ -25,6 +25,7 @@ For a faster unit-only run, use `npm test`. The project has no build step or run
 - Add or update unit, architecture, and browser regression tests for behavior changes.
 - Keep script dependencies and DOM element references synchronized; architecture tests enforce the packaged script graph and static ID references.
 - Keep README, CHANGELOG, release history, and affected technical documents synchronized.
+- Preserve the committed dependency lockfile and use `npm ci`; do not update development dependencies without regenerating and reviewing `package-lock.json`.
 - Run `npm run test:all` before requesting review; this includes unit/architecture, Chromium integration, performance/accessibility, and release-integrity tests.
 - Review `docs/ARCHITECTURE_REVIEW_3_0.md` before proposing broad structural changes; report manual checks separately from CI results.
 - Manually test affected UI behavior in Chrome.
