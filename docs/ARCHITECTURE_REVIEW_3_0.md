@@ -45,7 +45,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
-| Mitigated — residual DNS risk | Automatic title/favicon fetches previously accepted private destinations and followed redirects. | A crafted backup or shortcut could trigger requests to local services. | A shared policy now blocks literal private/reserved IPv4, non-global IPv6, localhost and common intranet suffixes. Metadata and icon fetches reject redirects. DNS names that resolve to private addresses cannot be reliably detected by URL-only browser code; fully eliminating that residual risk requires a controlled server-side resolver/proxy. Intranet shortcuts remain navigable, but automatic title/icon retrieval is skipped. |
+| High — accepted product risk | Automatic metadata/favicon retrieval accepts arbitrary HTTP(S) destinations, including loopback and private-network addresses. Imported iconSourceUrl values can also point to such destinations. | A crafted backup or shortcut may cause the extension to issue requests to local-network services. | The documented product decision intentionally permits intranet and local-service shortcuts. Do not silently block these destinations. If stronger protection is required, add an explicit user-confirmation flow for metadata acquisition from private targets and review imported backups; URL-only checks cannot guarantee DNS destination safety. |
 | High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
 | Addressed | `renderLinks()` previously awaited each icon lookup sequentially, and automatic favicon acquisition had no concurrency cap. | Large dashboards could serialize local reads and start too many remote requests at once. | Rendering now resolves cached icons concurrently; automatic acquisitions use a queue capped at three concurrent jobs. Unit and deterministic browser benchmark coverage verifies the bound. A real-device cold-cache network/IndexedDB profile remains a manual performance check. |
 | Medium | The main dashboard timing benchmark still stubs icon reads and downloads. | It isolates DOM rendering and does not represent complete cold-cache startup latency or memory use. | Keep the deterministic cold-cache queue benchmark as a concurrency regression, and add real IndexedDB/network cold-start profiling on representative hardware before setting a CI threshold. |
@@ -68,9 +68,9 @@ This branch adds:
 - 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
 - 4 Chromium user-flow tests.
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
-- 1 unit regression for the icon acquisition concurrency cap, 1 network-target policy regression, 2 redirect/private-target behavior regressions, and 1 browser benchmark for the deterministic cold-cache acquisition queue.
+- 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 126 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (146 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 123 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (143 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
@@ -78,18 +78,19 @@ Automated tests do not establish all production conditions. The following still 
 
 - Chrome Sync conflict behavior across independent profiles and simultaneous New Tab pages.
 - Real network interruption and quota recovery.
-- Host-permission prompts and metadata acquisition on representative external sites; URL-only checks cannot detect a public hostname that resolves to a private address.
+- Host-permission prompts and metadata acquisition on representative external sites. The product intentionally permits private-network destinations; this remains an accepted trust-boundary risk rather than an SSRF mitigation.
 - Cold-cache performance on representative hardware, including heap and event-listener profiling.
 - Screen-reader behavior, complete keyboard traversal, contrast, zoom/reflow, and reduced-motion behavior.
 
 ## Recommended sequence
 
 1. Merge the current follow-up only after the complete CI matrix passes.
-2. Address cross-context Sync conflict handling before claiming multi-tab reliability.
-3. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
-4. Expand accessibility coverage and make serious axe-core findings fail CI.
-5. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
-6. Add a lockfile and reproducible dependency installation.
-7. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
+2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
+3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
+4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
+5. Expand accessibility coverage and make serious axe-core findings fail CI.
+6. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
+7. Add a lockfile and reproducible dependency installation.
+8. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
 
 **Architecture verdict:** the project has a sound lightweight foundation, but it is not yet at the level where a green CI run alone proves production-grade reliability. The highest-value next work is persistence conflict handling and cold-cache icon performance, not adding more user-facing features.
