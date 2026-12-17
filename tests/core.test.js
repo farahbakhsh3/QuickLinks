@@ -281,7 +281,7 @@ test("StorageService chunks a large link collection across sync records", async 
   const service = loadModule("js/storage.js", "StorageService", { chrome });
   const links = Array.from({ length: 45 }, (_, i) => ({
     id: `id-${i}`,
-    title: `Link ${i} ${"x".repeat(180)}`,
+    title: `Link ${i} ${"x".repeat(55)}`,
     url: `https://example.com/${i}`,
     groupId: "general",
     order: i,
@@ -1450,7 +1450,7 @@ test("StorageService rejects a payload over the total Sync quota before writing 
   const groups=[{id:"general",name:"General"}];
   await service.save({links:[{id:"saved",title:"Saved",url:"https://saved.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   const activeGeneration=store.quicklinks_meta.generation;writes=0;
-  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(1500),url:"https://example.com/"+i,groupId:"general",order:i}));
+  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(65),url:"https://example.com/"+ "x".repeat(1700) + "/" + i,groupId:"general",order:i}));
   await assert.rejects(()=>service.save({links:oversized,groups,settings:{theme:"dark"}}),/حجم کلی اطلاعات از ظرفیت Chrome Sync/);
   assert.equal(writes,0);assert.equal(store.quicklinks_meta.generation,activeGeneration);
   assert.equal((await service.load()).links[0].id,"saved");
@@ -1470,7 +1470,7 @@ test("StorageService removes partially written chunks when a generation write fa
   const groups=[{id:"general",name:"General"}];
   await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   const activeGeneration=store.quicklinks_meta.generation;failChunk=true;
-  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(6000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
+  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(60),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
   assert.equal(store.quicklinks_meta.generation,activeGeneration);
   const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
   assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));
