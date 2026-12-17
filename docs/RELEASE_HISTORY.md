@@ -1,5 +1,19 @@
 # Release History
 
+## 3.9.0 release candidate — 2026-12-17
+
+**Status:** Candidate prepared; not yet published or merged to `main`.
+
+**Release scope:**
+- Remove the introductory welcome hero from the New Tab dashboard and its unused CSS.
+- Make **Appearance** the default Global Settings view.
+- Fix the settings-button click handler so the browser click event is not mistaken for a widget identifier.
+- Retain the five-second independent Undo flow for shortcut and custom-group deletion.
+- Align `manifest.json`, `package.json`, and `package-lock.json` to version 3.9.0.
+- Add architecture, settings, and Chromium regression coverage for the updated dashboard and settings entry behavior.
+
+The release remains subject to the manual production gates in the [repository audit](GITHUB_REPOSITORY_AUDIT_2026-12-17.md). See the [3.9.0 release notes](RELEASE_NOTES_3.9.0.md).
+
 ## 3.0.0 release candidate — 2026-12-17
 
 Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by PR #31, PR #32, PR #34, PR #36, and production-hardening PR #37:

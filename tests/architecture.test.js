@@ -107,3 +107,13 @@ test("Manifest resources and package test commands match the project layout", ()
     "npm test && npm run test:browser && npm run test:release",
   );
 });
+
+test("dashboard omits the welcome hero and Global Settings defaults to Appearance", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
+  assert.doesNotMatch(html, /فضای کاری شخصی شما|امروز از کجا شروع می‌کنید|لینک‌های پراستفاده‌تان/);
+  assert.doesNotMatch(html, /class=["']welcome["']/);
+  assert.doesNotMatch(styles, /\.welcome|\.subheading/);
+  assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
+  assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+});

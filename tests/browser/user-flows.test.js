@@ -233,3 +233,15 @@ test("widget visibility settings persist across a full dashboard reload", { time
     false,
   );
 });
+
+test("Global Settings opens on Appearance and the welcome hero is absent", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  assert.equal(await page.locator(".welcome").count(), 0);
+  assert.equal(await page.getByText("امروز از کجا شروع می‌کنید؟").count(), 0);
+
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  assert.equal((await page.locator('[data-settings-panel="appearance"]').getAttribute("class")).includes("active"), true);
+  assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), true);
+  assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
+});

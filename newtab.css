@@ -129,28 +129,12 @@ button {
   color: var(--text);
   border: 1px solid var(--line);
 }
-.welcome {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  margin: 70px 0 34px;
-}
 .eyebrow {
   color: var(--accent);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.3px;
   margin: 0 0 8px;
-}
-.welcome h1 {
-  font-size: 30px;
-  margin: 0;
-  font-weight: 700;
-}
-.subheading {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 10px 0 0;
 }
 .date-chip {
   color: var(--muted);
@@ -551,10 +535,6 @@ select {
 @media (max-width: 650px) {
   .app-shell {
     padding: 18px 15px;
-  }
-  .welcome {
-    margin: 45px 0 25px;
-    display: block;
   }
   .date-chip {
     display: inline-block;

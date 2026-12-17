@@ -4,9 +4,9 @@
 
 The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement. Automatic favicon acquisition is queued with a maximum of three concurrent jobs; cached icon lookups are resolved concurrently.
 
-> **Release candidate: 3.0.0 — not yet published**
+> **Release candidate: 3.9.0 — not yet published**
 >
-> The repository's extension, package, and lockfile metadata are aligned to 3.0.0. Production-hardening PR #37 is merged into `main`; its exact-head CI passed 126 unit tests, 17 Chromium browser tests, and 7 release-integrity tests. The latest published release remains 2.2.0: 3.0.0 is still a release candidate because cross-profile Sync, private-network metadata-fetch risk review, and manual accessibility/performance sign-off remain open. See the [GitHub repository audit](docs/GITHUB_REPOSITORY_AUDIT_2026-12-17.md).
+> The extension manifest, package metadata, and lockfile are aligned to 3.9.0. This release removes the introductory welcome hero and opens Global Settings directly on **Appearance**. It also includes independent five-second Undo toasts for shortcut and custom-group deletion. The latest published release remains 2.2.0. Publication remains gated on the manual cross-profile Sync, network-recovery, accessibility, performance, and repository-governance checks in the [release audit](docs/GITHUB_REPOSITORY_AUDIT_2026-12-17.md).
 
 ## Contents
 
@@ -26,6 +26,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - [Development and tests](#development-and-tests)
 - [Known limitations](#known-limitations)
 - [Version history](#version-history)
+- [Release notes 3.9.0](docs/RELEASE_NOTES_3.9.0.md)
 - [License](#license)
 
 ## Features
@@ -75,6 +76,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 
 ### Dashboard and appearance
 
+- Start directly with dashboard content; the introductory welcome hero has been removed.
 - Use the central links panel for search, group filters, and shortcut cards.
 - Display the clock, calendar, and weather in separate compact widget cards in the side rail.
 - Switch between light, dark, and system-synchronized themes.
@@ -190,7 +192,7 @@ QuickLinks uses non-modal feedback for routine success, validation, and error me
 
 ### Global settings
 
-Select the gear icon in the top bar to open **Global Settings**. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section lists the clock, Jalali calendar, and weather widgets. Each row has an independent enable/disable checkbox and a gear button. Select a gear to open that widget's dedicated settings view inside the same dialog; use **Back** to return to the widget list without losing the current draft. The same settings view is available from the gear on each dashboard widget. Clock settings control date visibility, seconds, and 12/24-hour format. Calendar settings control selected-day details. Weather settings control the selected city and measurement units. All changes remain in one draft and are committed together by **Save changes**. Cancel discards the draft and restores the saved settings. Disabling a widget hides it without deleting its preferences. The top-bar theme shortcut remains available for an immediate Light/Dark switch.
+Select the gear icon in the top bar to open **Global Settings**. The dialog opens on **Appearance** by default. The Appearance section supports Light, Dark, or System theme modes and eight accent-color presets. The Widgets section lists the clock, Jalali calendar, and weather widgets. Each row has an independent enable/disable checkbox and a gear button. Select a gear to open that widget's dedicated settings view inside the same dialog; use **Back** to return to the widget list without losing the current draft. The same settings view is available from the gear on each dashboard widget. Clock settings control date visibility, seconds, and 12/24-hour format. Calendar settings control selected-day details. Weather settings control the selected city and measurement units. All changes remain in one draft and are committed together by **Save changes**. Cancel discards the draft and restores the saved settings. Disabling a widget hides it without deleting its preferences. The top-bar theme shortcut remains available for an immediate Light/Dark switch.
 
 
 ### Add a shortcut

@@ -265,3 +265,9 @@ test("Weather gear uses the same dimensions as other widget settings buttons",()
   assert.match(css,/\.widget-settings-btn\{[^}]*width:30px;height:30px/);
   assert.match(css,/\.weather-actions \.widget-settings-btn\{width:30px;height:30px;flex-basis:30px/);
 });
+
+test("Global Settings opens on Appearance and ignores the settings button click event", () => {
+  const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  assert.match(js, /function showSettingsOverview\(panel="appearance"\)/);
+  assert.match(js, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+});

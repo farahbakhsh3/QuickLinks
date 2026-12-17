@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.0] - 2026-12-17
 
 ### Changed
+- Remove the introductory welcome hero from the New Tab dashboard and its unused styles.
+- Open Global Settings on **Appearance** by default; preserve direct navigation to widget-specific settings.
 - Replace shortcut and custom-group deletion confirmation panels with immediate deletion and independent five-second Undo toasts.
 - Restore a deleted shortcut's cached local icon and its original group when available; restore a deleted group's affected shortcut assignments without overwriting later user changes.
 - Keep explicit confirmation for full-dashboard replacement during backup restore.
