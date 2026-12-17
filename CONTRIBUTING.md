@@ -22,9 +22,11 @@ For a faster unit-only run, use `npm test`. The project has no build step or run
 - Keep application logic separated into focused modules under `js/`.
 - Do not add a dependency unless it provides clear value.
 - Validate external input, especially URLs and imported backup data.
-- Add or update unit and browser regression tests for behavior changes.
+- Add or update unit, architecture, and browser regression tests for behavior changes.
+- Keep script dependencies and DOM element references synchronized; architecture tests enforce the packaged script graph and static ID references.
 - Keep README, CHANGELOG, release history, and affected technical documents synchronized.
-- Run `npm run test:all` before requesting review; report manual checks separately from CI results.
+- Run `npm run test:all` before requesting review; this includes unit/architecture, Chromium integration, performance/accessibility, and release-integrity tests.
+- Review `docs/ARCHITECTURE_REVIEW_3_0.md` before proposing broad structural changes; report manual checks separately from CI results.
 - Manually test affected UI behavior in Chrome.
 - Update `README.md` and `CHANGELOG.md` when user-facing behavior changes.
 

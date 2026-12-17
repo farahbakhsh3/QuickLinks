@@ -3,6 +3,10 @@ const IconManager = {
   MAX_IMAGE_BYTES: 1024 * 1024,
   FETCH_TIMEOUT_MS: 7000,
   IMAGE_TIMEOUT_MS: 8000,
+  MAX_CONCURRENT_FETCHES: 3,
+  activeFetches: 0,
+  fetchQueue: [],
+  scheduledFetches: new Map(),
   inflight: new Map(),
 
   favicon(url) {
@@ -262,6 +266,34 @@ const IconManager = {
   async getForLink(link) {
     return (await StorageService.getIcon(link.id)) || this.defaultIcon();
   },
+  scheduleFetch(link) {
+    const key = link?.url || link?.id;
+    if (this.scheduledFetches.has(key)) return this.scheduledFetches.get(key);
+    let resolveTask;
+    const task = new Promise((resolve) => {
+      resolveTask = resolve;
+    });
+    this.scheduledFetches.set(key, task);
+    this.fetchQueue.push({ link, resolve: resolveTask, key, task });
+    this.drainFetchQueue();
+    return task;
+  },
+  drainFetchQueue() {
+    const limit = Math.max(1, this.MAX_CONCURRENT_FETCHES || 1);
+    while (this.activeFetches < limit && this.fetchQueue.length) {
+      const job = this.fetchQueue.shift();
+      this.activeFetches++;
+      Promise.resolve()
+        .then(() => this.fetchForLink(job.link))
+        .then(job.resolve, () => job.resolve(null))
+        .finally(() => {
+          this.activeFetches--;
+          if (this.scheduledFetches.get(job.key) === job.task)
+            this.scheduledFetches.delete(job.key);
+          this.drainFetchQueue();
+        });
+    }
+  },
   async ensureForLink(link) {
     if (!link?.id || !link.url || ["custom", "default"].includes(link.iconType))
       return null;
@@ -281,7 +313,7 @@ const IconManager = {
       attemptedAt: Date.now(),
     });
     try {
-      const fetched = await this.fetchForLink(link);
+      const fetched = await this.scheduleFetch(link);
       if (!fetched) return null;
       await StorageService.setIcon(link.id, fetched.blob, fetched.kind);
       await StorageService.clearIconFetchState(link.id);

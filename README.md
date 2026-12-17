@@ -22,6 +22,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - [Storage, synchronization, and backups](#storage-synchronization-and-backups)
 - [Permissions and privacy](#permissions-and-privacy)
 - [Project structure](#project-structure)
+- [Architecture review](#architecture-review)
 - [Development and tests](#development-and-tests)
 - [Known limitations](#known-limitations)
 - [Version history](#version-history)
@@ -322,6 +323,8 @@ Website HTML is requested directly by the extension without cookies or credentia
 
 Shortcut URLs are limited to absolute HTTP and HTTPS addresses. URLs containing embedded usernames or passwords, missing a hostname, or exceeding 2,048 characters are rejected. Calendar responses are limited to 1 MiB while streaming and requests time out after 10 seconds. Backup imports reject files larger than 25 MiB before reading their contents.
 
+Private-network and intranet HTTP/HTTPS destinations are intentionally supported for user-managed shortcuts. This compatibility choice means automatic metadata/favicon retrieval is not an SSRF boundary; review imported backups from untrusted sources.
+
 The current broad HTTP/HTTPS host permission is required by the existing automatic title and favicon retrieval workflow for arbitrary user-entered domains. Replacing it with optional per-site permissions requires a separate user-experience and permission-flow change. See [Version 3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md) for the audit findings and the documented decision to retain broad HTTP/HTTPS host permissions (Option A).
 
 Favicon requests occur when an icon needs to be discovered or downloaded, not on every ordinary dashboard render when a local cache is available.
@@ -359,6 +362,7 @@ QuickLinks/
 │   └── storage.js
 ├── docs/
 │   ├── ACCESSIBILITY_AUDIT_3_4.md
+│   ├── ARCHITECTURE_REVIEW_3_0.md
 │   ├── BROWSER_INTEGRATION_TESTING_3_2.md
 │   ├── EXTENSION_ID.md
 │   ├── FINAL_RELEASE_AUDIT_3_5.md
@@ -369,6 +373,7 @@ QuickLinks/
 │   ├── SECURITY_HARDENING_V3.md
 │   └── WIDGET_SETTINGS.md
 ├── tests/
+│   ├── architecture.test.js
 │   ├── browser/
 │   │   ├── accessibility.audit.test.js
 │   │   ├── extension.integration.test.js
@@ -395,6 +400,10 @@ QuickLinks/
 
 
 
+### Architecture review
+
+The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). It distinguishes issues addressed by the current audit from remaining risks such as cross-context Sync conflicts and cold-cache icon-loading performance.
+
 ### Quality and architecture documents
 
 - [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md)
@@ -403,6 +412,7 @@ QuickLinks/
 - [3.3 Performance Optimization](docs/PERFORMANCE_OPTIMIZATION_3_3.md)
 - [3.4 Accessibility Audit](docs/ACCESSIBILITY_AUDIT_3_4.md)
 - [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md)
+- [3.0 Architecture and Test-Coverage Review](docs/ARCHITECTURE_REVIEW_3_0.md)
 - [Release History](docs/RELEASE_HISTORY.md)
 - [Widget Settings Architecture](docs/WIDGET_SETTINGS.md)
 
@@ -432,20 +442,22 @@ The automated tests cover:
 - URL validation, normalization, and shortcut creation.
 - Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
-- IndexedDB icon persistence, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
+- IndexedDB icon persistence, concurrent cached-icon lookup, bounded and deduplicated automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
-- Backup format validation, normalization, and version 1/version 2 compatibility.
-- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, and transactional rollback.
-- Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group limit.
+- Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
+- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
+- Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group creation limit. Storage and backup retain a separate 100-group compatibility cap for imported/synchronized data.
 - Shortcut filtering, ordering, and drag-and-drop state.
 - Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
-- Out-of-order Weather city-search response suppression and weather API/cache behavior.
+- Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
-- Performance measurements for 500, 1,000, and 2,000 shortcuts.
+- Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
 - axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
+- Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
+- Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
@@ -482,7 +494,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29 and the documentation/test audit PR #31 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 

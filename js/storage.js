@@ -82,6 +82,7 @@ const IconDatabase = {
 };
 
 const StorageService = {
+  MAX_GROUPS: 100,
   async load() {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
@@ -117,13 +118,128 @@ const StorageService = {
     return this.normalize(all.quicklinksData || DEFAULT_DATA);
   },
   normalize(data) {
+    const source = data && typeof data === "object" ? data : {};
+    const rawGroups =
+      Array.isArray(source.groups) && source.groups.length
+        ? source.groups
+        : DEFAULT_DATA.groups;
+
+    if (rawGroups.length > this.MAX_GROUPS)
+      throw new Error("تعداد گروه‌های ذخیره‌شده بیش از حد مجاز است.");
+
+    const groupIds = new Set();
+    const groupNames = new Set();
+    const groups = rawGroups.map((group) => {
+      if (
+        !group ||
+        typeof group.id !== "string" ||
+        !group.id.trim() ||
+        group.id.length > 128 ||
+        typeof group.name !== "string" ||
+        !group.name.trim() ||
+        group.name.trim().length > 35
+      )
+        throw new Error("اطلاعات یکی از گروه‌های ذخیره‌شده معتبر نیست.");
+
+      const id = group.id.trim();
+      const name = group.name.trim();
+      const normalizedName = name.toLocaleLowerCase();
+      if (groupIds.has(id) || groupNames.has(normalizedName))
+        throw new Error("شناسه یا نام گروه ذخیره‌شده تکراری است.");
+
+      groupIds.add(id);
+      groupNames.add(normalizedName);
+      return { id, name };
+    });
+
+    if (!groupIds.has("general"))
+      throw new Error("گروه عمومی در اطلاعات ذخیره‌شده وجود ندارد.");
+
+    const rawLinks = Array.isArray(source.links) ? source.links : [];
+    if (rawLinks.length > 1000)
+      throw new Error("تعداد لینک‌های ذخیره‌شده بیش از حد مجاز است.");
+
+    const linkIds = new Set();
+    const links = rawLinks.map((link) => {
+      if (
+        !link ||
+        typeof link.id !== "string" ||
+        !link.id.trim() ||
+        link.id.length > 128 ||
+        typeof link.title !== "string" ||
+        !link.title.trim() ||
+        link.title.trim().length > 70 ||
+        typeof link.url !== "string" ||
+        !link.url.trim() ||
+        link.url.length > 2048 ||
+        typeof link.groupId !== "string" ||
+        !Number.isFinite(link.order) ||
+        link.order < 0
+      )
+        throw new Error("اطلاعات یکی از لینک‌های ذخیره‌شده معتبر نیست.");
+
+      let url;
+      try {
+        url = new URL(link.url);
+      } catch {
+        throw new Error("آدرس یکی از لینک‌های ذخیره‌شده معتبر نیست.");
+      }
+      if (
+        !["http:", "https:"].includes(url.protocol) ||
+        !url.hostname ||
+        url.username ||
+        url.password
+      )
+        throw new Error("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
+
+      const id = link.id.trim();
+      const groupId = link.groupId.trim();
+      if (!groupIds.has(groupId))
+        throw new Error("اطلاعات یکی از لینک‌های ذخیره‌شده معتبر نیست.");
+      if (linkIds.has(id))
+        throw new Error("شناسه لینک ذخیره‌شده تکراری است.");
+      linkIds.add(id);
+
+      let iconSourceUrl = null;
+      if (typeof link.iconSourceUrl === "string" && link.iconSourceUrl.length <= 2048) {
+        try {
+          const sourceUrl = new URL(link.iconSourceUrl);
+          if (
+            ["http:", "https:"].includes(sourceUrl.protocol) &&
+            sourceUrl.hostname &&
+            !sourceUrl.username &&
+            !sourceUrl.password
+          )
+            iconSourceUrl = sourceUrl.href;
+        } catch {}
+      }
+
+      const normalizedLink = {
+        ...link,
+        id,
+        title: link.title.trim(),
+        url: url.href,
+        groupId,
+      };
+      if (Object.hasOwn(link, "iconType")) {
+        normalizedLink.iconType = ["auto", "custom", "default"].includes(link.iconType)
+          ? link.iconType
+          : "auto";
+      }
+      if (Object.hasOwn(link, "iconSourceUrl"))
+        normalizedLink.iconSourceUrl = iconSourceUrl;
+      return normalizedLink;
+    });
+
+    const settings =
+      source.settings && typeof source.settings === "object" && !Array.isArray(source.settings)
+        ? source.settings
+        : {};
+
     return {
-      links: Array.isArray(data.links) ? data.links : [],
-      groups:
-        Array.isArray(data.groups) && data.groups.length
-          ? data.groups
-          : DEFAULT_DATA.groups,
-      settings: { ...DEFAULT_DATA.settings, ...(data.settings || {}) },
+      links,
+      groups,
+      settings: { ...DEFAULT_DATA.settings, ...settings },
     };
   },
   async save(data) {

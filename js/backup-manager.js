@@ -1,4 +1,5 @@
 const BackupManager = {
+  MAX_GROUPS: 100,
   async download(data) {
     const icons = {};
     let iconBytes = 0;
@@ -46,7 +47,7 @@ const BackupManager = {
       fail("ساختار یا نسخه فایل پشتیبان معتبر نیست.");
     }
     const { links, groups } = parsed.data;
-    if (links.length > 1000 || groups.length < 1 || groups.length > 100)
+    if (links.length > 1000 || groups.length < 1 || groups.length > this.MAX_GROUPS)
       fail("تعداد لینک‌ها یا گروه‌ها خارج از محدوده مجاز است.");
     const groupIds = new Set(),
       groupNames = new Set();
@@ -61,10 +62,11 @@ const BackupManager = {
         group.name.trim().length > 35
       )
         fail("اطلاعات یکی از گروه‌ها معتبر نیست.");
+      const id = group.id.trim();
       const name = group.name.trim().toLocaleLowerCase();
-      if (groupIds.has(group.id) || groupNames.has(name))
+      if (groupIds.has(id) || groupNames.has(name))
         fail("شناسه یا نام گروه تکراری است.");
-      groupIds.add(group.id);
+      groupIds.add(id);
       groupNames.add(name);
     }
     if (!groupIds.has("general"))
@@ -83,7 +85,6 @@ const BackupManager = {
         !link.url.trim() ||
         link.url.length > 2048 ||
         typeof link.groupId !== "string" ||
-        !groupIds.has(link.groupId) ||
         !Number.isFinite(link.order) ||
         link.order < 0
       )
@@ -101,21 +102,29 @@ const BackupManager = {
         parsedUrl.password
       )
         fail("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
-      if (linkIds.has(link.id)) fail("شناسه لینک تکراری است.");
-      linkIds.add(link.id);
+      const id = link.id.trim();
+      const groupId = link.groupId.trim();
+      if (!groupIds.has(groupId)) fail("اطلاعات یکی از لینک‌ها معتبر نیست.");
+      if (linkIds.has(id)) fail("شناسه لینک تکراری است.");
+      linkIds.add(id);
       let iconSourceUrl = null;
-      if (typeof link.iconSourceUrl === "string") {
+      if (typeof link.iconSourceUrl === "string" && link.iconSourceUrl.length <= 2048) {
         try {
           const source = new URL(link.iconSourceUrl);
-          if (["http:", "https:"].includes(source.protocol))
+          if (
+            ["http:", "https:"].includes(source.protocol) &&
+            source.hostname &&
+            !source.username &&
+            !source.password
+          )
             iconSourceUrl = source.href;
         } catch {}
       }
       return {
-        id: link.id,
+        id,
         title: link.title.trim(),
         url: parsedUrl.href,
-        groupId: link.groupId,
+        groupId,
         order: link.order,
         iconType: ["auto", "custom", "default"].includes(link.iconType)
           ? link.iconType
@@ -161,7 +170,7 @@ const BackupManager = {
     const cleanData = StorageService.normalize({
       links: cleanLinks,
       groups: groups.map((group) => ({
-        id: group.id,
+        id: group.id.trim(),
         name: group.name.trim(),
       })),
       settings: { ...(parsed.data.settings || {}), theme },

@@ -1,0 +1,96 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+
+function walk(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const absolute = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(absolute) : [absolute];
+  });
+}
+
+function scriptSources() {
+  return [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
+}
+
+test("all extension scripts are packaged, unique, and loaded in dependency order", () => {
+  const sources = scriptSources();
+  assert.ok(sources.length > 0, "The New Tab page must load application scripts");
+  assert.equal(new Set(sources).size, sources.length, "A script must not be loaded more than once");
+
+  for (const source of sources) {
+    assert.ok(!source.startsWith("/") && !source.includes(".."), `Unsafe script path: ${source}`);
+    assert.ok(fs.existsSync(path.join(root, source)), `Missing packaged script: ${source}`);
+  }
+
+  const position = new Map(sources.map((source, index) => [source, index]));
+  const before = (dependency, consumer) => {
+    assert.ok(position.has(dependency), `Missing dependency script: ${dependency}`);
+    assert.ok(position.has(consumer), `Missing consumer script: ${consumer}`);
+    assert.ok(position.get(dependency) < position.get(consumer), `${dependency} must load before ${consumer}`);
+  };
+
+  before("js/widget-settings-registry.js", "js/settings-manager.js");
+  before("js/storage.js", "js/data-transaction.js");
+  before("js/storage.js", "js/icon-manager.js");
+  before("js/link-manager.js", "newtab.js");
+  before("js/group-manager.js", "newtab.js");
+  before("js/backup-manager.js", "newtab.js");
+  before("js/site-title.js", "newtab.js");
+  before("js/calendar/jalali-date.js", "js/calendar/calendar-data-manager.js");
+  before("js/calendar/clock-manager.js", "js/calendar/calendar-widget.js");
+  before("js/calendar/calendar-data-manager.js", "js/calendar/calendar-widget.js");
+  before("js/weather/weather-api.js", "js/weather/weather-widget.js");
+  before("js/weather/weather-cache.js", "js/weather/weather-widget.js");
+  assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
+});
+
+test("HTML IDs are unique and literal JavaScript element references resolve", () => {
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "HTML must not contain duplicate IDs");
+  const available = new Set(ids);
+  const referenced = new Set();
+  const sources = [path.join(root, "newtab.js"), ...walk(path.join(root, "js")).filter((file) => file.endsWith(".js"))];
+
+  for (const file of sources) {
+    const source = fs.readFileSync(file, "utf8");
+    for (const expression of [
+      /\$\(["']([^"']+)["']\)/g,
+      /\bel\(["']([^"']+)["']\)/g,
+      /getElementById\(["']([^"']+)["']\)/g,
+    ]) {
+      for (const match of source.matchAll(expression)) referenced.add(match[1]);
+    }
+  }
+
+  // This control is created dynamically by renderFilters(), not declared in the static markup.
+  const dynamicallyCreated = new Set(["addGroupBtn"]);
+  const missing = [...referenced].filter((id) => !available.has(id) && !dynamicallyCreated.has(id));
+  assert.deepEqual(missing, [], `JavaScript references missing HTML IDs: ${missing.join(", ")}`);
+
+  const labels = [...html.matchAll(/\bfor=["']([^"']+)["']/g)].map((match) => match[1]);
+  for (const id of labels) assert.ok(available.has(id), `Label references missing control: ${id}`);
+});
+
+test("Manifest resources and package test commands match the project layout", () => {
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(fs.existsSync(path.join(root, manifest.chrome_url_overrides.newtab)));
+  for (const iconPath of Object.values(manifest.icons))
+    assert.ok(fs.existsSync(path.join(root, iconPath)), `Missing manifest icon: ${iconPath}`);
+
+  assert.equal(packageJson.scripts.test, "node --test tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js");
+  assert.ok(packageJson.scripts["test:browser"].includes("tests/browser/*.test.js"));
+  assert.ok(packageJson.scripts["test:release"].includes("tests/release-audit.test.js"));
+  assert.equal(
+    packageJson.scripts["test:all"],
+    "npm test && npm run test:browser && npm run test:release",
+  );
+});

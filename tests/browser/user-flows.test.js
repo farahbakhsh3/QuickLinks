@@ -1,0 +1,185 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const projectRoot = path.resolve(__dirname, "../..");
+const extensionId = "hlemnomoachckgioealmjnlejpinebmb";
+const extensionUrl = `chrome-extension://${extensionId}/newtab.html`;
+
+async function openExtension(t) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "quicklinks-flows-"));
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: false,
+    args: [
+      `--disable-extensions-except=${projectRoot}`,
+      `--load-extension=${projectRoot}`,
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+    ],
+  });
+  context.setDefaultTimeout(15000);
+  context.setDefaultNavigationTimeout(15000);
+  t.after(async () => {
+    await context.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+  });
+
+  const page = await context.newPage();
+  await page.goto(extensionUrl);
+  await page.locator("#linksArea").waitFor();
+  await page.evaluate(async () => {
+    await chrome.storage.sync.clear();
+    await chrome.storage.local.clear();
+  });
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.evaluate(() => {
+    SiteTitleFetcher.fetchTitle = async () => "Fetched website title";
+    IconManager.fetchForLink = async () => null;
+    IconManager.ensureForLink = async () => null;
+  });
+  return page;
+}
+
+async function createLink(page, { title, url, groupId = "general" }) {
+  await page.locator(".add-link-card").click();
+  await page.locator("#linkUrl").fill(url);
+  await page.locator("#linkTitle").fill(title);
+  await page.locator("#linkGroup").selectOption(groupId);
+  await page.waitForFunction(() => !document.querySelector("#saveLinkBtn").disabled);
+  await page.locator("#saveLinkBtn").click();
+  await page.locator("#linkDialog").waitFor({ state: "hidden" });
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: title }).waitFor();
+}
+
+test("shortcut create, edit, and delete flows persist the expected records", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await createLink(page, {
+    title: "First shortcut",
+    url: "https://example.test/first",
+  });
+
+  assert.equal(await page.locator("#linksArea .link-card:not(.add-link-card)").count(), 1);
+  await page.locator("#linksArea .link-card:not(.add-link-card) .card-menu").click();
+  await page.locator("#linkDialog").waitFor({ state: "visible" });
+  await page.locator("#linkTitle").fill("Updated shortcut");
+  await page.locator("#saveLinkBtn").click();
+  await page.locator("#linkDialog").waitFor({ state: "hidden" });
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
+
+  await page.locator("#linksArea .link-card:not(.add-link-card) .card-menu").click();
+  await page.locator("#deleteLinkBtn").click();
+  await page.locator("#linkDeleteConfirm").waitFor({ state: "visible" });
+  await page.locator("#confirmDeleteLinkBtn").click();
+  await page.locator("#linkDialog").waitFor({ state: "hidden" });
+  assert.equal(await page.locator("#linksArea .link-card:not(.add-link-card)").count(), 0);
+
+  const stored = await page.evaluate(async () => chrome.storage.sync.get(null));
+  assert.equal(stored.quicklinks_meta.storageVersion, 2);
+  assert.equal(stored.quicklinks_meta.chunkCount, 1);
+});
+
+test("group create, rename, and delete preserve shortcut assignments", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#addGroupBtn").click();
+  await page.locator("#groupEditorInput").fill("Work");
+  await page.locator("#groupEditorSaveBtn").click();
+  await page.locator("#groupsArea [data-group]").filter({ hasText: "Work" }).waitFor();
+
+  const groupButton = page.locator("#groupsArea [data-group]").filter({ hasText: "Work" });
+  const groupId = await groupButton.getAttribute("data-group");
+  await page.locator(`#groupsArea [data-group-menu-toggle="${groupId}"]`).click();
+  await page.locator(`#groupsArea [data-rename-group="${groupId}"]`).click();
+  await page.locator("#groupEditorInput").fill("Projects");
+  await page.locator("#groupEditorSaveBtn").click();
+  await page.locator("#groupsArea [data-group]").filter({ hasText: "Projects" }).waitFor();
+
+  const renamedButton = page.locator("#groupsArea [data-group]").filter({ hasText: "Projects" });
+  const renamedId = await renamedButton.getAttribute("data-group");
+  await createLink(page, {
+    title: "Project shortcut",
+    url: "https://example.test/project",
+    groupId: renamedId,
+  });
+
+  await page.locator(`#groupsArea [data-group-menu-toggle="${renamedId}"]`).click();
+  await page.locator(`#groupsArea [data-delete-group="${renamedId}"]`).click();
+  await page.locator("#groupConfirmPanel").waitFor({ state: "visible" });
+  await page.locator("#confirmDeleteGroupBtn").click();
+  await page.locator("#groupsArea [data-group]").filter({ hasText: "Projects" }).waitFor({ state: "detached" });
+  assert.equal(
+    await page.locator("#linksArea .link-card:not(.add-link-card) .link-group").textContent(),
+    "عمومی",
+  );
+});
+
+test("backup restore replaces the current dashboard only after confirmation", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await createLink(page, {
+    title: "Existing shortcut",
+    url: "https://existing.example",
+  });
+
+  const backup = {
+    format: "QuickLinksBackup",
+    version: 2,
+    exportedAt: "2026-12-17T00:00:00.000Z",
+    data: {
+      links: [{
+        id: "restored-link",
+        title: "Restored shortcut",
+        url: "https://restored.example/",
+        groupId: "general",
+        order: 1,
+        iconType: "default",
+      }],
+      groups: [{ id: "general", name: "عمومی" }],
+      settings: { theme: "dark" },
+    },
+    icons: {},
+  };
+
+  await page.locator("#backupBtn").click();
+  await page.locator("#backupDialog").waitFor({ state: "visible" });
+  await page.locator("#importFile").setInputFiles({
+    name: "quicklinks-test-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await page.locator("#backupImportConfirm").waitFor({ state: "visible" });
+  await page.locator("#confirmImportBtn").click();
+  await page.locator("#backupDialog").waitFor({ state: "hidden" });
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Restored shortcut" }).waitFor();
+  assert.equal(
+    await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Existing shortcut" }).count(),
+    0,
+  );
+});
+
+test("widget visibility settings persist across a full dashboard reload", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator('[data-settings-panel="widgets"]').click();
+  const weatherToggle = page.locator('#widgetSettingsList input[data-widget-enabled="weather"]');
+  assert.equal(await weatherToggle.isChecked(), true);
+  await weatherToggle.uncheck();
+  await page.locator("#settingsSaveBtn").click();
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+  assert.equal(await page.locator("#weatherWidget").isVisible(), false);
+
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  assert.equal(await page.locator("#weatherWidget").isVisible(), false);
+  await page.locator("#settingsBtn").click();
+  await page.locator('[data-settings-panel="widgets"]').click();
+  assert.equal(
+    await page.locator('#widgetSettingsList input[data-widget-enabled="weather"]').isChecked(),
+    false,
+  );
+});

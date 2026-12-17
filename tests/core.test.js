@@ -123,6 +123,15 @@ test("GroupManager rejects empty and duplicate group names", () => {
   assert.throws(() => manager.create("work", groups), /از قبل/);
 });
 
+test("GroupManager enforces the same 35-character name limit as backup import", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  assert.equal(manager.MAX_GROUP_NAME_LENGTH, 35);
+  assert.equal(manager.create("G".repeat(35), groups).name.length, 35);
+  assert.throws(() => manager.create("G".repeat(36), groups), /۳۵ نویسه/);
+  assert.throws(() => manager.rename(groups[1], "P".repeat(36), groups), /۳۵ نویسه/);
+});
+
 test("GroupManager renames a custom group without changing its id", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
@@ -214,7 +223,7 @@ test("StorageService saves and reloads sync data", async () => {
       {
         id: "a",
         title: "A",
-        url: "https://a.example",
+        url: "https://a.example/",
         groupId: "general",
         order: 1,
       },
@@ -225,6 +234,104 @@ test("StorageService saves and reloads sync data", async () => {
   await service.save(expected);
   const actual = await service.load();
   assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+});
+
+test("StorageService rejects unsafe or inconsistent records loaded from Sync", () => {
+  const service = loadModule("js/storage.js", "StorageService");
+  const groups = [{ id: "general", name: "General" }];
+  const link = { id: "one", title: "Example", url: "https://example.com", groupId: "general", order: 1 };
+  assert.equal(service.normalize({ links: [link], groups }).links[0].url, "https://example.com/");
+
+  for (const url of ["javascript:alert(1)", "data:text/html,test", "file:///tmp/test", "https://user:pass@example.com", "https://"]) {
+    assert.throws(
+      () => service.normalize({ links: [{ ...link, url }], groups }),
+      /HTTP و HTTPS|آدرس یکی از لینک‌ها/,
+    );
+  }
+  assert.throws(() => service.normalize({ links: [link, { ...link, id: "two", groupId: "missing" }], groups }), /اطلاعات یکی از لینک‌ها/);
+  assert.throws(() => service.normalize({ links: [link, { ...link, title: "Duplicate" }], groups }), /شناسه لینک ذخیره‌شده تکراری/);
+  assert.throws(() => service.normalize({ links: [link], groups: [{ id: "general", name: "G".repeat(36) }] }), /اطلاعات یکی از گروه‌ها/);
+});
+
+test("StorageService enforces the import compatibility cap and normalized link identity", () => {
+  const service = loadModule("js/storage.js", "StorageService");
+  const groupManager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [
+    { id: "general", name: "General" },
+    ...Array.from({ length: 99 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+  ];
+  assert.equal(service.MAX_GROUPS, 100);
+  assert.equal(groupManager.MAX_GROUPS, 7);
+  assert.equal(service.normalize({ links: [], groups }).groups.length, 100);
+  assert.throws(
+    () => service.normalize({ links: [], groups: [...groups, { id: "extra", name: "Extra" }] }),
+    /تعداد گروه‌های ذخیره‌شده/,
+  );
+
+  const link = { id: "item-1", title: "Item", url: "https://item.example", groupId: "general", order: 1 };
+  assert.throws(
+    () => service.normalize({ links: [link, { ...link, id: " item-1 " }], groups: groups.slice(0, 1) }),
+    /شناسه لینک ذخیره‌شده تکراری/,
+  );
+  assert.equal(
+    service.normalize({ links: [{ ...link, groupId: " general " }], groups: groups.slice(0, 1) }).links[0].groupId,
+    "general",
+  );
+  assert.throws(
+    () => service.normalize({ links: [], groups: [{ id: "general", name: "General" }, { id: " general ", name: "Other" }] }),
+    /شناسه یا نام گروه ذخیره‌شده تکراری/,
+  );
+});
+
+test("BackupManager enforces the same group and normalized identifier invariants as Sync storage", () => {
+  const storage = loadModule("js/storage.js", "StorageService");
+  const backup = loadModule("js/backup-manager.js", "BackupManager", { StorageService: storage, URL });
+  const groups = [
+    { id: "general", name: "General" },
+    ...Array.from({ length: 99 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+  ];
+  const payload = {
+    format: "QuickLinksBackup",
+    version: 1,
+    data: {
+      links: [{ id: "item-1", title: "Item", url: "https://item.example", groupId: "general", order: 1 }],
+      groups,
+      settings: { theme: "dark" },
+    },
+  };
+  assert.equal(backup.MAX_GROUPS, storage.MAX_GROUPS);
+  assert.equal(backup.validate(payload).data.groups.length, 100);
+  assert.throws(
+    () => backup.validate({ ...payload, data: { ...payload.data, groups: [...groups, { id: "extra", name: "Extra" }] } }),
+    /تعداد لینک‌ها یا گروه‌ها/,
+  );
+  assert.throws(
+    () => backup.validate({
+      ...payload,
+      data: { ...payload.data, links: [payload.data.links[0], { ...payload.data.links[0], id: " item-1 " }] },
+    }),
+    /شناسه لینک تکراری/,
+  );
+  const normalized = backup.validate({
+    ...payload,
+    data: {
+      ...payload.data,
+      groups: [{ id: " general ", name: " General " }],
+      links: [{ ...payload.data.links[0], id: " item-1 ", groupId: " general " }],
+    },
+  });
+  assert.equal(normalized.data.groups[0].id, "general");
+  assert.equal(normalized.data.links[0].id, "item-1");
+  assert.equal(normalized.data.links[0].groupId, "general");
+  const unsafeIconSource = backup.validate({
+    ...payload,
+    data: {
+      ...payload.data,
+      groups: [{ id: "general", name: "General" }],
+      links: [{ ...payload.data.links[0], iconSourceUrl: "https://user:pass@icons.example/favicon.ico" }],
+    },
+  });
+  assert.equal(unsafeIconSource.data.links[0].iconSourceUrl, null);
 });
 
 test("StorageService chunks a large link collection across sync records", async () => {
@@ -255,8 +362,8 @@ test("StorageService chunks a large link collection across sync records", async 
   const service = loadModule("js/storage.js", "StorageService", { chrome });
   const links = Array.from({ length: 45 }, (_, i) => ({
     id: `id-${i}`,
-    title: `Link ${i} ${"x".repeat(180)}`,
-    url: `https://example.com/${i}`,
+    title: `Link ${i} ${"x".repeat(60)}`,
+    url: `https://example.com/${"p".repeat(80)}/${i}`,
     groupId: "general",
     order: i,
   }));
@@ -500,14 +607,13 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   );
 });
 
-test("link rendering ignores an asynchronous result after a newer render starts", () => {
+test("link rendering resolves cached icons concurrently and ignores stale render results", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("const renderId = ++renderSequence;"));
+  assert.ok(source.includes("const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));"));
   assert.ok(source.includes("if (renderId !== renderSequence) return;"));
-  assert.ok(
-    source.indexOf("const icon=await IconManager.getForLink(link)") <
-      source.indexOf("if (renderId !== renderSequence) return;"),
-  );
+  assert.ok(source.indexOf("const icons = await Promise.all") < source.indexOf("if (renderId !== renderSequence) return;"));
+  assert.match(source, /const icon = icons\[index\];/);
 });
 
 test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
@@ -1267,6 +1373,45 @@ test("Opening an uncached shortcut for editing uses the local default without fe
   assert.match(editSource, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
 });
 
+test("IconManager bounds concurrent automatic favicon acquisitions", async () => {
+  let active = 0;
+  let maximum = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager");
+  manager.MAX_CONCURRENT_FETCHES = 3;
+  manager.fetchForLink = async (link) => {
+    active++;
+    maximum = Math.max(maximum, active);
+    await Promise.resolve();
+    active--;
+    return link.id;
+  };
+  const results = await Promise.all(
+    Array.from({ length: 17 }, (_, index) => manager.scheduleFetch({ id: String(index) })),
+  );
+  assert.equal(results.length, 17);
+  assert.equal(maximum, 3);
+  await Promise.resolve();
+  assert.equal(manager.fetchQueue.length, 0);
+});
+
+test("IconManager deduplicates queued favicon acquisition for the same URL", async () => {
+  let calls = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager");
+  manager.fetchForLink = async () => {
+    calls++;
+    await Promise.resolve();
+    return "shared-result";
+  };
+  const jobs = Array.from({ length: 5 }, (_, index) =>
+    manager.scheduleFetch({ id: `shortcut-${index}`, url: "https://same.example.com" }),
+  );
+  const results = await Promise.all(jobs);
+  assert.deepEqual(results, Array(5).fill("shared-result"));
+  assert.equal(calls, 1);
+  await Promise.resolve();
+  assert.equal(manager.scheduledFetches.size, 0);
+});
+
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
   let now = 1000000, attempts = 0;
   const states = new Map();
@@ -1424,7 +1569,7 @@ test("StorageService rejects a payload over the total Sync quota before writing 
   const groups=[{id:"general",name:"General"}];
   await service.save({links:[{id:"saved",title:"Saved",url:"https://saved.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   const activeGeneration=store.quicklinks_meta.generation;writes=0;
-  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(1500),url:"https://example.com/"+i,groupId:"general",order:i}));
+  const oversized=Array.from({length:100},(_,i)=>({id:"large-"+i,title:"L".repeat(65),url:"https://example.com/"+ "x".repeat(1700) + "/" + i,groupId:"general",order:i}));
   await assert.rejects(()=>service.save({links:oversized,groups,settings:{theme:"dark"}}),/حجم کلی اطلاعات از ظرفیت Chrome Sync/);
   assert.equal(writes,0);assert.equal(store.quicklinks_meta.generation,activeGeneration);
   assert.equal((await service.load()).links[0].id,"saved");
@@ -1444,7 +1589,7 @@ test("StorageService removes partially written chunks when a generation write fa
   const groups=[{id:"general",name:"General"}];
   await service.save({links:[{id:"old",title:"Old",url:"https://old.example",groupId:"general",order:1}],groups,settings:{theme:"dark"}});
   const activeGeneration=store.quicklinks_meta.generation;failChunk=true;
-  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(6000),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
+  await assert.rejects(()=>service.save({links:[{id:"new",title:"N".repeat(60),url:"https://new.example",groupId:"general",order:1}],groups,settings:{theme:"light"}}),/simulated partial chunk write failure/);
   assert.equal(store.quicklinks_meta.generation,activeGeneration);
   const remaining=Object.keys(store).filter(key=>/^quicklinks_v2_.*_links_/.test(key));
   assert.equal(remaining.length,1);assert.ok(remaining[0].includes(activeGeneration));

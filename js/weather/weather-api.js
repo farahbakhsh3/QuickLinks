@@ -1,7 +1,21 @@
 (function(global){"use strict";
-const FORECAST="https://api.open-meteo.com/v1/forecast",GEOCODING="https://geocoding-api.open-meteo.com/v1/search",TIMEOUT=12000;
+const FORECAST="https://api.open-meteo.com/v1/forecast",GEOCODING="https://geocoding-api.open-meteo.com/v1/search",TIMEOUT=12000,MAX_RESPONSE_BYTES=1024*1024;
 const CODES={0:["آسمان صاف","☀️"],1:["عمدتاً صاف","🌤️"],2:["نیمه‌ابری","⛅"],3:["ابری","☁️"],45:["مه‌آلود","🌫️"],48:["مه یخ‌زده","🌫️"],51:["نم‌نم باران","🌦️"],53:["باران ریز","🌦️"],55:["باران ریز شدید","🌧️"],56:["نم‌نم یخ‌زده","🌧️"],57:["باران یخ‌زده","🌧️"],61:["باران خفیف","🌧️"],63:["باران","🌧️"],65:["باران شدید","🌧️"],66:["باران یخ‌زده خفیف","🌧️"],67:["باران یخ‌زده شدید","🌧️"],71:["برف خفیف","🌨️"],73:["برف","🌨️"],75:["برف شدید","❄️"],77:["دانه‌های برف","❄️"],80:["رگبار خفیف","🌦️"],81:["رگبار","🌧️"],82:["رگبار شدید","🌧️"],85:["رگبار برف","🌨️"],86:["رگبار برف شدید","❄️"],95:["رعدوبرق","⛈️"],96:["رعدوبرق و تگرگ","⛈️"],99:["رعدوبرق و تگرگ شدید","⛈️"]};
-async function requestJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TIMEOUT);try{const r=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",signal:controller.signal});if(!r.ok)throw new Error("Weather service returned HTTP "+r.status);return await r.json();}catch(e){if(e?.name==="AbortError")throw new Error("درخواست هواشناسی بیش از زمان مجاز طول کشید.");throw e;}finally{clearTimeout(timer);}}
+async function requestJson(url){
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TIMEOUT);let reader;
+try{
+const r=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",signal:controller.signal});
+if(!r.ok)throw new Error("Weather service returned HTTP "+r.status);
+const contentLength=Number(r.headers?.get?.("content-length"));
+if(Number.isFinite(contentLength)&&contentLength>MAX_RESPONSE_BYTES)throw new Error("Weather response too large.");
+if(!r.body?.getReader)throw new Error("Weather response streaming is unavailable.");
+reader=r.body.getReader();const decoder=new TextDecoder();let text="",bytesRead=0;
+while(true){const{done,value}=await reader.read();if(done)break;bytesRead+=value.byteLength;if(bytesRead>MAX_RESPONSE_BYTES){await reader.cancel();throw new Error("Weather response too large.");}text+=decoder.decode(value,{stream:true});}
+text+=decoder.decode();
+try{return JSON.parse(text);}catch{throw new Error("Weather response contains invalid JSON.");}
+}catch(e){if(e?.name==="AbortError")throw new Error("درخواست هواشناسی بیش از زمان مجاز طول کشید.");throw e;}
+finally{clearTimeout(timer);if(reader){try{reader.releaseLock();}catch{}}}
+}
 const finite=v=>Number.isFinite(v)?v:null;
 function describeCode(code){return CODES[code]||["وضعیت نامشخص","🌡️"];}
 async function searchLocations(query){const name=String(query||"").trim();if(name.length<2)return[];const p=new URLSearchParams({name,count:"8",language:"fa",format:"json"}),data=await requestJson(GEOCODING+"?"+p);return(Array.isArray(data?.results)?data.results:[]).filter(x=>x&&typeof x.name==="string"&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180).map(x=>({id:finite(x.id),name:x.name.slice(0,100),admin1:typeof x.admin1==="string"?x.admin1.slice(0,100):"",country:typeof x.country==="string"?x.country.slice(0,100):"",latitude:x.latitude,longitude:x.longitude,timezone:typeof x.timezone==="string"?x.timezone:"auto"}));}

@@ -209,7 +209,7 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
   assert.equal(enabled.weather.enabled,false);
   assert.equal(enabled.widgets.weather.enabled,false);
 });
-test("Manifest and package metadata identify the same 2.2.0 development version",()=>{
+test("Manifest and package metadata identify the same 3.0.0 release candidate version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
   assert.equal(manifest.version,"3.0.0");assert.equal(pkg.version,"3.0.0");
 });

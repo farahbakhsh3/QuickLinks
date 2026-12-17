@@ -2,7 +2,23 @@
 
 ## [Unreleased]
 
-No unreleased changes.
+### Reliability and validation
+- Validate persisted Chrome Sync groups and shortcut records before exposing them to the UI.
+- Align group-name limits across the editor, domain rules, and backup import validation.
+
+### Tests and architecture
+- Preserve the seven-custom-group creation rule while applying a separate 100-group compatibility cap to Chrome Sync and backup imports.
+- Reject duplicate shortcut IDs after whitespace normalization and normalize backup group references before import.
+- Align backup favicon-source URL validation with the persisted-data validation contract.
+- Bound Weather API response streaming to 1 MiB and cover oversized, invalid-JSON, and timeout responses.
+- Resolve cached shortcut icons concurrently and cap automatic favicon acquisition at three concurrent jobs; deduplicate requests for the same URL and cover both behaviors with regression tests.
+- Add architecture checks for script packaging/order, DOM ID integrity, manifest resources, and test-command wiring.
+- Add Chromium user-flow coverage for shortcut CRUD, group lifecycle/reassignment, backup restore confirmation, and widget visibility persistence.
+- Add regression tests for invalid persisted URLs, duplicate shortcut IDs, invalid group references, and group-name boundaries.
+- Add a repository architecture and test-coverage review.
+
+### CI
+- Upgrade checkout/setup-node actions to v5 and restrict workflow permissions to contents read.
 
 ## [3.0.0] - 2026-12-16
 

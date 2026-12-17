@@ -73,3 +73,56 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
 
   console.log("QUICKLINKS_PERFORMANCE_BASELINE " + JSON.stringify(results));
 });
+
+test("cold-cache icon acquisition keeps network work within the configured concurrency bound", { timeout: 30000 }, async (t) => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "quicklinks-icon-perf-"));
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: false,
+    args: [
+      `--disable-extensions-except=${projectRoot}`,
+      `--load-extension=${projectRoot}`,
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+    ],
+  });
+  t.after(async () => {
+    await context.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+  });
+  const page = await context.newPage();
+  await page.goto(extensionUrl);
+  const result = await page.evaluate(async () => {
+    const previousFetch = IconManager.fetchForLink;
+    let active = 0;
+    let maximum = 0;
+    let completed = 0;
+    IconManager.fetchForLink = async (link) => {
+      active++;
+      maximum = Math.max(maximum, active);
+      await new Promise((resolve) => setTimeout(resolve, 8));
+      active--;
+      completed++;
+      return link.id;
+    };
+    const started = performance.now();
+    try {
+      const links = Array.from({ length: 120 }, (_, index) => ({ id: `cold-${index}` }));
+      const values = await Promise.all(links.map((link) => IconManager.scheduleFetch(link)));
+      return {
+        requested: links.length,
+        completed,
+        returned: values.length,
+        maximumConcurrent: maximum,
+        configuredLimit: IconManager.MAX_CONCURRENT_FETCHES,
+        elapsedMs: Number((performance.now() - started).toFixed(2)),
+      };
+    } finally {
+      IconManager.fetchForLink = previousFetch;
+    }
+  });
+  console.log("QUICKLINKS_COLD_ICON_QUEUE " + JSON.stringify(result));
+  assert.equal(result.completed, 120);
+  assert.equal(result.returned, 120);
+  assert.ok(result.maximumConcurrent <= result.configuredLimit);
+  assert.ok(result.configuredLimit > 0);
+});
