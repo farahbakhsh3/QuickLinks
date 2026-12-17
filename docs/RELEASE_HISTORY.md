@@ -1,6 +1,6 @@
 # Release History
 
-## 3.0.0 release candidate — 2026-12-16
+## 3.0.0 release candidate — 2026-12-17
 
 Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31:
 
@@ -14,14 +14,14 @@ Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
 | [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
 
-The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. The latest `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The manifest and package metadata are now aligned to 3.0.0. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
+The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. The baseline `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The manifest and package metadata are aligned to 3.0.0. Additional production-hardening changes are being prepared on `release/3.0.0-production-hardening` and are not yet merged into `main`. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
 
 
 This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
 
 ## 3.0.0 scope
 
-- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: manual Sync, DevTools, and complete assistive-technology checks remain open.
+- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: the production-hardening follow-up adds cross-page write locking, stale-generation checks, lunar API/cache validation, stronger axe-core gates, and a dependency lockfile. Cross-profile Sync, DevTools, and complete assistive-technology checks remain open.
 
 ## 2.2.0 — 2026-12-15
 
