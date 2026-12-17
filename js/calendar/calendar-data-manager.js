@@ -185,43 +185,137 @@
     return current;
   }
 
+  function validLunarCache(cached, year, month) {
+    if (
+      !cached ||
+      cached.year !== year ||
+      cached.month !== month ||
+      !Number.isFinite(cached.cachedAt) ||
+      !cached.days ||
+      typeof cached.days !== "object" ||
+      Array.isArray(cached.days)
+    ) return false;
+
+    const entries = Object.entries(cached.days);
+    if (!entries.length || entries.length > 31) return false;
+    return entries.every(([date, value]) => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+      if (!match || Number(match[1]) !== year || Number(match[2]) !== month) return false;
+      const solarDay = Number(match[3]);
+      return (
+        solarDay >= 1 &&
+        solarDay <= global.JalaliDate.monthLength(year, month) &&
+        value &&
+        typeof value === "object" &&
+        Number.isInteger(value.year) &&
+        value.year >= 1 &&
+        value.year <= 9999 &&
+        Number.isInteger(value.month) &&
+        value.month >= 1 &&
+        value.month <= 12 &&
+        Number.isInteger(value.day) &&
+        value.day >= 1 &&
+        value.day <= 30 &&
+        typeof value.monthName === "string" &&
+        typeof value.verified === "boolean" &&
+        typeof value.estimate === "boolean"
+      );
+    });
+  }
+
   async function loadLunarMonth(year, month) {
+    if (
+      !Number.isInteger(year) ||
+      year < 1 ||
+      year > 9999 ||
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12
+    ) throw new Error("Invalid Jalali year or month.");
+
     const key = LUNAR_PREFIX + year + "_" + month;
+    let cached = null;
     if (global.chrome?.storage?.local) {
-      const result = await chrome.storage.local.get(key);
-      const cached = result[key];
-      if (cached && cached.year === year && cached.month === month && Date.now() - cached.cachedAt < INTERVAL)
-        return cached.days;
+      try {
+        const result = await chrome.storage.local.get(key);
+        const candidate = result[key];
+        if (validLunarCache(candidate, year, month)) cached = candidate;
+        if (cached && Date.now() - cached.cachedAt < INTERVAL) return cached.days;
+      } catch {}
     }
 
-    const payload = await json(LUNAR_API + "?year=" + encodeURIComponent(year) + "&month=" + encodeURIComponent(month));
-    if (payload.year !== year || payload.month !== month || !Array.isArray(payload.calendar))
-      throw new Error("Invalid lunar calendar response.");
+    try {
+      const payload = await json(
+        LUNAR_API + "?year=" + encodeURIComponent(year) + "&month=" + encodeURIComponent(month),
+      );
+      if (
+        payload.year !== year ||
+        payload.month !== month ||
+        !Array.isArray(payload.calendar) ||
+        payload.calendar.length < 1 ||
+        payload.calendar.length > 6 ||
+        !payload.calendar.every((week) => Array.isArray(week) && week.length <= 7)
+      ) throw new Error("Invalid lunar calendar response.");
 
-    const days = {};
-    for (const week of payload.calendar) {
-      if (!Array.isArray(week)) continue;
-      for (const cell of week) {
-        const solar = cell?.sh;
-        const hijri = cell?.hijri;
-        if (!solar || !hijri || solar.year !== year || solar.month !== month ||
-          ![solar.day, hijri.year, hijri.month, hijri.day].every(Number.isInteger))
-          continue;
-        days[[year, String(month).padStart(2, "0"), String(solar.day).padStart(2, "0")].join("-")] = {
-          year: hijri.year,
-          month: hijri.month,
-          day: hijri.day,
-          monthName: typeof hijri.month_name_fa === "string" ? hijri.month_name_fa.slice(0, 40) : "",
-          verified: hijri.estimate === false,
-          estimate: hijri.estimate === true,
-        };
+      const days = {};
+      for (const week of payload.calendar) {
+        for (const cell of week) {
+          if (!cell || typeof cell !== "object") continue;
+          const solar = cell.sh;
+          const hijri = cell.hijri;
+          if (!solar && !hijri) continue;
+          if (
+            !solar ||
+            !hijri ||
+            solar.year !== year ||
+            solar.month !== month ||
+            !Number.isInteger(solar.day) ||
+            solar.day < 1 ||
+            solar.day > global.JalaliDate.monthLength(year, month) ||
+            !Number.isInteger(hijri.year) ||
+            hijri.year < 1 ||
+            hijri.year > 9999 ||
+            !Number.isInteger(hijri.month) ||
+            hijri.month < 1 ||
+            hijri.month > 12 ||
+            !Number.isInteger(hijri.day) ||
+            hijri.day < 1 ||
+            hijri.day > 30
+          ) throw new Error("Invalid lunar calendar date.");
+          const date = [
+            year,
+            String(month).padStart(2, "0"),
+            String(solar.day).padStart(2, "0"),
+          ].join("-");
+          if (Object.hasOwn(days, date))
+            throw new Error("Duplicate solar date in lunar calendar.");
+          days[date] = {
+            year: hijri.year,
+            month: hijri.month,
+            day: hijri.day,
+            monthName: typeof hijri.month_name_fa === "string"
+              ? hijri.month_name_fa.slice(0, 40)
+              : "",
+            verified: hijri.estimate === false,
+            estimate: hijri.estimate === true,
+          };
+        }
       }
-    }
-    if (!Object.keys(days).length) throw new Error("No verified lunar dates in response.");
+      if (!Object.keys(days).length)
+        throw new Error("No valid lunar dates in response.");
 
-    if (global.chrome?.storage?.local)
-      await chrome.storage.local.set({ [key]: { year, month, days, cachedAt: Date.now() } });
-    return days;
+      if (global.chrome?.storage?.local) {
+        try {
+          await chrome.storage.local.set({
+            [key]: { year, month, days, cachedAt: Date.now() },
+          });
+        } catch {}
+      }
+      return days;
+    } catch (error) {
+      if (cached) return cached.days;
+      throw error;
+    }
   }
 
   global.CalendarDataManager = { loadYear, loadLunarMonth, normalize, valid };
