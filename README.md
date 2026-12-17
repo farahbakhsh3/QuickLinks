@@ -2,7 +2,7 @@
 
 **QuickLinks** is a lightweight Chrome extension that replaces the default New Tab page with a customizable, Persian (RTL) dashboard for website shortcuts, groups, search, themes, a live clock, a Jalali calendar, and a compact weather widget.
 
-The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement.
+The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. It has no framework, bundler, build step, or runtime dependency installation requirement. Automatic favicon acquisition is queued with a maximum of three concurrent jobs; cached icon lookups are resolved concurrently.
 
 > **Release candidate: 3.0.0 — not yet published**
 >
@@ -461,7 +461,7 @@ The automated tests cover:
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
-**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, large-dashboard performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. See [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md), [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration](docs/BROWSER_INTEGRATION_TESTING_3_2.md), [3.3 Performance](docs/PERFORMANCE_OPTIMIZATION_3_3.md), [3.4 Accessibility](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, real-device cold-cache performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. PR #34 adds persisted-data validation, Weather response limits, architecture checks, user-flow tests, and bounded icon acquisition; it does not close these manual verification gaps. See [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md), [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration](docs/BROWSER_INTEGRATION_TESTING_3_2.md), [3.3 Performance](docs/PERFORMANCE_OPTIMIZATION_3_3.md), [3.4 Accessibility](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### Manual Chrome verification — 2026-12-16
 
@@ -494,7 +494,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, and the post-merge architecture/test audit PR #34 are merged into `main`. PR #34 passed 119 unit tests, 13 browser tests, and release-integrity checks. Its deterministic icon-acquisition test verified a maximum of three concurrent jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
