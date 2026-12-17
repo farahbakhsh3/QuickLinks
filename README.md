@@ -442,7 +442,7 @@ The automated tests cover:
 - URL validation, normalization, and shortcut creation.
 - Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
-- IndexedDB icon persistence, concurrent cached-icon lookup, bounded automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
+- IndexedDB icon persistence, concurrent cached-icon lookup, bounded and deduplicated automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
 - Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
 - Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, normalized-ID collision checks, Web Locks across New Tab pages, and stale-generation conflict rejection.
@@ -496,7 +496,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The 3.0.0 production-hardening follow-up is being prepared on `release/3.0.0-production-hardening`; its changes are not yet part of `main`. The latest baseline `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The 3.0.0 production-hardening follow-up is being prepared on `release/3.0.0-production-hardening`; its changes are not yet part of `main`. The latest post-PR #34 baseline `main` CI run [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
