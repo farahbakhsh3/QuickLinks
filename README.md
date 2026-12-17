@@ -323,6 +323,8 @@ Website HTML is requested directly by the extension without cookies or credentia
 
 Shortcut URLs are limited to absolute HTTP and HTTPS addresses. URLs containing embedded usernames or passwords, missing a hostname, or exceeding 2,048 characters are rejected. Calendar responses are limited to 1 MiB while streaming and requests time out after 10 seconds. Backup imports reject files larger than 25 MiB before reading their contents.
 
+Private-network and intranet HTTP/HTTPS destinations are intentionally supported for user-managed shortcuts. This compatibility choice means automatic metadata/favicon retrieval is not an SSRF boundary; review imported backups from untrusted sources.
+
 The current broad HTTP/HTTPS host permission is required by the existing automatic title and favicon retrieval workflow for arbitrary user-entered domains. Replacing it with optional per-site permissions requires a separate user-experience and permission-flow change. See [Version 3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md) for the audit findings and the documented decision to retain broad HTTP/HTTPS host permissions (Option A).
 
 Favicon requests occur when an icon needs to be discovered or downloaded, not on every ordinary dashboard render when a local cache is available.
