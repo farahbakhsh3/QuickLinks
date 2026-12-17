@@ -106,7 +106,8 @@ const IconManager = {
       const response = await fetch(parsed.href, {
         method: "GET",
         credentials: "omit",
-        // Reject redirects so a public URL cannot redirect the extension to a local service.\n        redirect: "error",
+        // Reject redirects so a public URL cannot redirect the extension to a local service.
+        redirect: "error",
         signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml" },
       });
@@ -159,7 +160,8 @@ const IconManager = {
       const response = await fetch(url, {
         method: "GET",
         credentials: "omit",
-        redirect: "follow",
+        // Reject redirects because the destination cannot be validated before navigation.
+        redirect: "error",
         signal: controller.signal,
         headers: {
           Accept: "image/avif,image/webp,image/png,image/svg+xml,image/*",
