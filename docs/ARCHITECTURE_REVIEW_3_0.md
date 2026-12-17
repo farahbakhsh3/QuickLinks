@@ -99,4 +99,8 @@ Automated tests do not establish all production conditions. The following still 
 6. Consider splitting `newtab.js` and adding a formatting/lint gate in small, behavior-preserving changes.
 7. Prune historical branches only after confirming they are no longer needed for recovery or audit.
 
+### Weather startup refresh race — fixed in follow-up
+
+`WeatherWidget.init()` starts the initial forecast request before the application finishes applying widget settings. The startup coordinator then calls `WidgetSettingsRegistry.applySettings()`, which previously incremented the Weather request sequence even when the effective settings were unchanged. That made the in-flight startup request stale and silently discarded its result; clicking Refresh created a newer request and masked the defect. `applySettings()` now invalidates an in-flight request only when the effective enabled state, selected location, or measurement-unit cache key changes. A DOM-mocked regression test reproduces the startup ordering and asserts that the forecast is fetched and rendered without user interaction. This fix addresses the lifecycle race; API/network failures remain a separate condition handled by the existing timeout, cached-forecast fallback, and visible error state.
+
 **Architecture verdict:** the automated foundation is materially stronger and the latest PR CI is green. The project is free of active PR/issue backlog, but it is not yet free of production risks: cross-profile Sync, private-network metadata access, manual accessibility, real-device performance, and unprotected main remain unresolved.

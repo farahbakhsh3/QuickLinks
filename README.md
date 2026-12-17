@@ -106,6 +106,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - Search for and select a city manually. QuickLinks does not request browser geolocation.
 - Choose Celsius or Fahrenheit and a preferred wind-speed unit.
 - Cache the latest forecast locally on each device and display cached data while refreshing or when the network is unavailable.
+- Automatically start the initial forecast refresh when New Tab opens; unchanged settings application must not cancel that request.
 - Synchronize the selected city and weather preferences with dashboard settings; forecast data itself remains local.
 - Retrieve forecast and geocoding data from [Open-Meteo](https://open-meteo.com/), with a visible source attribution. No API key is embedded in the extension.
 - Send only the city search query and selected city coordinates to Open-Meteo; do not request browser geolocation.

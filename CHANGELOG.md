@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Prevent the initial Weather forecast request from being invalidated when the widget settings are reapplied unchanged during New Tab startup.
+- Add a regression test for the startup lifecycle race so the forecast renders without a manual refresh click.
+
 ## [3.0.0] - 2026-12-17
 
 ### Reliability and data integrity
