@@ -18,7 +18,7 @@ The 3.0.0 candidate consolidates the 3.0–3.5 quality-engineering workstreams. 
 
 ## Integrated work
 
-The foundational release work below is merged into `main`. PRs #33 and #34 remain open; the production-hardening branch carries their relevant work forward and adds further fixes. Do not treat the branch changes as part of `main` until its follow-up PR is merged:
+The foundational release work below is merged into `main`. PR #33 was closed without merging and its relevant changes were carried into PR #34. PR #34 has since merged as `2562e0107e435e54768d062f1d5403fff0bc6801`; the production-hardening branch adds further fixes on top of that baseline. Do not treat the branch changes as part of `main` until its follow-up PR is merged:
 
 | PR | Scope | Status |
 |---|---|---|
@@ -30,8 +30,8 @@ The foundational release work below is merged into `main`. PRs #33 and #34 remai
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 release-integrity audit | Merged |
 | [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | Merged |
 | [#32](https://github.com/farahbakhsh3/QuickLinks/pull/32) | Prepare 3.0.0 release candidate | Merged |
-| [#33](https://github.com/farahbakhsh3/QuickLinks/pull/33) | Architecture/test audit | Open — superseded by production-hardening follow-up |
-| [#34](https://github.com/farahbakhsh3/QuickLinks/pull/34) | Icon loading concurrency | Open — carried forward by production-hardening follow-up |
+| [#33](https://github.com/farahbakhsh3/QuickLinks/pull/33) | Architecture/test audit | Closed — changes carried into #34 |
+| [#34](https://github.com/farahbakhsh3/QuickLinks/pull/34) | Icon loading concurrency and architecture regression coverage | Merged |
 
 ## Automated release gates
 
@@ -42,7 +42,7 @@ npm ci
 npm run test:all
 ```
 
-The merged `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) completed successfully:
+The post-PR #34 `main` workflow [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) completed successfully:
 
 | CI job | Result |
 |---|---|
