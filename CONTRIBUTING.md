@@ -7,14 +7,14 @@ Thank you for considering a contribution to QuickLinks.
 1. Fork or clone the repository.
 2. Use Node.js 22 or newer.
 3. Load the project as an unpacked extension from `chrome://extensions`.
-4. Install the development-only test dependencies and run the full automated suite:
+4. Install the exact development dependency graph from the committed lockfile and run the full automated suite:
 
    ```bash
-   npm install
+   npm ci
    npm run test:all
    ```
 
-For a faster unit-only run, use `npm test`. The project has no build step or runtime npm dependencies. Playwright and axe-core are development-only dependencies for browser and accessibility tests.
+For a faster unit-only run, use `npm test`. The project has no build step or runtime npm dependencies. Playwright and axe-core are development-only dependencies for browser and accessibility tests. Keep `package-lock.json` synchronized with `package.json` and use `npm ci` in CI.
 
 ## Before submitting a change
 
