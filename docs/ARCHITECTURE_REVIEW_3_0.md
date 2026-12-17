@@ -30,7 +30,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 ### Addressed in this audit branch
 
-1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. The audit branch validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before the data is exposed to the UI.
+1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. The audit branch validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before the data is exposed to the UI. Automatic metadata and icon requests are additionally restricted to public-looking targets, with redirects rejected.
 2. **Group-name limits were inconsistent.** The editor allowed 40 characters while backup validation accepted at most 35. A group could therefore be created and exported but then rejected during restore. The editor and domain rules now use the same 35-character limit.
 3. **Structural integrity was not directly tested.** The new architecture tests check packaged script existence, dependency ordering, unique HTML IDs, literal JavaScript-to-DOM references, manifest resources, and test-command wiring.
 4. **Browser tests omitted primary user workflows.** New Chromium tests cover shortcut create/edit/delete, group create/rename/delete and reassignment, backup replacement confirmation, and widget visibility persistence.
@@ -45,7 +45,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
-| High | Automatic metadata/favicon retrieval accepts arbitrary HTTP/HTTPS destinations, including loopback and private-network addresses. Imported `iconSourceUrl` values can also point to such destinations. | A crafted backup may cause the extension to issue requests to local-network services when icons are acquired. | Decide explicitly whether intranet/localhost shortcuts are supported. If not, reject loopback, link-local, private, and special-use destinations at both initial URL and redirect boundaries; add tests for IPv4, IPv6, hostnames, and redirects. If intranet support is required, document the trust model and add user confirmation before remote metadata acquisition. |
+| Mitigated — residual DNS risk | Automatic title/favicon fetches previously accepted private destinations and followed redirects. | A crafted backup or shortcut could trigger requests to local services. | A shared policy now blocks literal private/reserved IPv4, non-global IPv6, localhost and common intranet suffixes. Metadata and icon fetches reject redirects. DNS names that resolve to private addresses cannot be reliably detected by URL-only browser code; fully eliminating that residual risk requires a controlled server-side resolver/proxy. Intranet shortcuts remain navigable, but automatic title/icon retrieval is skipped. |
 | High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
 | Addressed | `renderLinks()` previously awaited each icon lookup sequentially, and automatic favicon acquisition had no concurrency cap. | Large dashboards could serialize local reads and start too many remote requests at once. | Rendering now resolves cached icons concurrently; automatic acquisitions use a queue capped at three concurrent jobs. Unit and deterministic browser benchmark coverage verifies the bound. A real-device cold-cache network/IndexedDB profile remains a manual performance check. |
 | Medium | The main dashboard timing benchmark still stubs icon reads and downloads. | It isolates DOM rendering and does not represent complete cold-cache startup latency or memory use. | Keep the deterministic cold-cache queue benchmark as a concurrency regression, and add real IndexedDB/network cold-start profiling on representative hardware before setting a CI threshold. |
@@ -68,9 +68,9 @@ This branch adds:
 - 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
 - 4 Chromium user-flow tests.
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
-- 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
+- 1 unit regression for the icon acquisition concurrency cap, 1 network-target policy regression, 1 redirect/private-target behavior regression, and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 124 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (143 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 126 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (145 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
@@ -78,7 +78,7 @@ Automated tests do not establish all production conditions. The following still 
 
 - Chrome Sync conflict behavior across independent profiles and simultaneous New Tab pages.
 - Real network interruption and quota recovery.
-- Host-permission prompts and metadata acquisition on representative external sites.
+- Host-permission prompts and metadata acquisition on representative external sites; URL-only checks cannot detect a public hostname that resolves to a private address.
 - Cold-cache performance on representative hardware, including heap and event-listener profiling.
 - Screen-reader behavior, complete keyboard traversal, contrast, zoom/reflow, and reduced-motion behavior.
 
