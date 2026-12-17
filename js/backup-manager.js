@@ -85,7 +85,6 @@ const BackupManager = {
         !link.url.trim() ||
         link.url.length > 2048 ||
         typeof link.groupId !== "string" ||
-        !groupIds.has(link.groupId) ||
         !Number.isFinite(link.order) ||
         link.order < 0
       )
