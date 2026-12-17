@@ -123,6 +123,15 @@ test("GroupManager rejects empty and duplicate group names", () => {
   assert.throws(() => manager.create("work", groups), /از قبل/);
 });
 
+test("GroupManager enforces the same 35-character name limit as backup import", () => {
+  const manager = loadModule("js/group-manager.js", "GroupManager");
+  const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
+  assert.equal(manager.MAX_GROUP_NAME_LENGTH, 35);
+  assert.equal(manager.create("G".repeat(35), groups).name.length, 35);
+  assert.throws(() => manager.create("G".repeat(36), groups), /۳۵ نویسه/);
+  assert.throws(() => manager.rename(groups[1], "P".repeat(36), groups), /۳۵ نویسه/);
+});
+
 test("GroupManager renames a custom group without changing its id", () => {
   const manager = loadModule("js/group-manager.js", "GroupManager");
   const groups = [{ id: "general", name: "General" }, { id: "work", name: "Work" }];
@@ -225,6 +234,23 @@ test("StorageService saves and reloads sync data", async () => {
   await service.save(expected);
   const actual = await service.load();
   assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+});
+
+test("StorageService rejects unsafe or inconsistent records loaded from Sync", () => {
+  const service = loadModule("js/storage.js", "StorageService");
+  const groups = [{ id: "general", name: "General" }];
+  const link = { id: "one", title: "Example", url: "https://example.com", groupId: "general", order: 1 };
+  assert.equal(service.normalize({ links: [link], groups }).links[0].url, "https://example.com/");
+
+  for (const url of ["javascript:alert(1)", "data:text/html,test", "file:///tmp/test", "https://user:pass@example.com", "https://"]) {
+    assert.throws(
+      () => service.normalize({ links: [{ ...link, url }], groups }),
+      /HTTP و HTTPS|آدرس یکی از لینک‌ها/,
+    );
+  }
+  assert.throws(() => service.normalize({ links: [link, { ...link, id: "two", groupId: "missing" }], groups }), /اطلاعات یکی از لینک‌ها/);
+  assert.throws(() => service.normalize({ links: [link, { ...link, title: "Duplicate" }], groups }), /شناسه لینک ذخیره‌شده تکراری/);
+  assert.throws(() => service.normalize({ links: [link], groups: [{ id: "general", name: "G".repeat(36) }] }), /اطلاعات یکی از گروه‌ها/);
 });
 
 test("StorageService chunks a large link collection across sync records", async () => {
