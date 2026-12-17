@@ -10,7 +10,7 @@ QuickLinks is a small, dependency-light Manifest V3 extension with a useful sepa
 
 The architecture is nevertheless only partially modular. The application is assembled from ordered classic scripts that publish globals, while `newtab.js` coordinates most UI state and workflows. This keeps packaging simple but makes dependency order, integration behavior, and large-scale maintenance more fragile.
 
-The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite, and release-integrity tests passed. The review found that this result did not cover several important user workflows or some of the highest-risk runtime conditions. This audit branch adds structural checks and browser-level user-flow coverage, and hardens persisted-data validation.
+The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite, and release-integrity tests passed. The review found that this result did not cover several important user workflows or some of the highest-risk runtime conditions. This audit branch adds structural checks and browser-level user-flow coverage, hardens persisted-data validation, and bounds Weather API response streaming.
 
 ## Current structure
 
