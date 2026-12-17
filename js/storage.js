@@ -82,6 +82,7 @@ const IconDatabase = {
 };
 
 const StorageService = {
+  MAX_GROUPS: 8,
   async load() {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
@@ -123,7 +124,7 @@ const StorageService = {
         ? source.groups
         : DEFAULT_DATA.groups;
 
-    if (rawGroups.length > 100)
+    if (rawGroups.length > this.MAX_GROUPS)
       throw new Error("تعداد گروه‌های ذخیره‌شده بیش از حد مجاز است.");
 
     const groupIds = new Set();
@@ -192,9 +193,10 @@ const StorageService = {
       )
         throw new Error("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
 
-      if (linkIds.has(link.id))
+      const id = link.id.trim();
+      if (linkIds.has(id))
         throw new Error("شناسه لینک ذخیره‌شده تکراری است.");
-      linkIds.add(link.id);
+      linkIds.add(id);
 
       let iconSourceUrl = null;
       if (typeof link.iconSourceUrl === "string" && link.iconSourceUrl.length <= 2048) {
@@ -212,7 +214,7 @@ const StorageService = {
 
       const normalizedLink = {
         ...link,
-        id: link.id.trim(),
+        id,
         title: link.title.trim(),
         url: url.href,
         groupId: link.groupId,
