@@ -2,7 +2,18 @@
 
 ## [Unreleased]
 
-No unreleased changes.
+### Reliability and validation
+- Validate persisted Chrome Sync groups and shortcut records before exposing them to the UI.
+- Align group-name limits across the editor, domain rules, and backup import validation.
+
+### Tests and architecture
+- Add architecture checks for script packaging/order, DOM ID integrity, manifest resources, and test-command wiring.
+- Add Chromium user-flow coverage for shortcut CRUD, group lifecycle/reassignment, backup restore confirmation, and widget visibility persistence.
+- Add regression tests for invalid persisted URLs, duplicate shortcut IDs, invalid group references, and group-name boundaries.
+- Add a repository architecture and test-coverage review.
+
+### CI
+- Upgrade checkout/setup-node actions to v5 and restrict workflow permissions to contents read.
 
 ## [3.0.0] - 2026-12-16
 
