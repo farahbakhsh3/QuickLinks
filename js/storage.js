@@ -83,9 +83,11 @@ const IconDatabase = {
 
 const StorageService = {
   MAX_GROUPS: 100,
+  lastLoadedGeneration: undefined,
   async load() {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
+    this.lastLoadedGeneration = meta?.storageVersion === 2 ? meta.generation : null;
     if (meta?.storageVersion === 2) {
       if (
         !/^[a-z0-9-]{1,64}$/i.test(meta.generation || "") ||
@@ -267,6 +269,17 @@ const StorageService = {
     if (metaSize > chunkLimit)
       throw new Error("اطلاعات گروه‌ها و تنظیمات بیش از ظرفیت مجاز است.");
 
+    // Snapshot the active generation before writing chunks. The final metadata
+    // switch is allowed only if no other extension context has committed since
+    // this transaction loaded its source data.
+    let expectedGeneration = this.lastLoadedGeneration;
+    if (expectedGeneration === undefined) {
+      const initial = await chrome.storage.sync.get("quicklinks_meta");
+      expectedGeneration = initial.quicklinks_meta?.storageVersion === 2
+        ? initial.quicklinks_meta.generation
+        : null;
+    }
+
     const generation = crypto.randomUUID();
     const chunkPayload = {};
     chunks.forEach(
@@ -293,7 +306,18 @@ const StorageService = {
       throw new Error("حجم کلی اطلاعات از ظرفیت Chrome Sync بیشتر است. بخشی از لینک‌ها یا تصاویر سفارشی را حذف کنید یا از فایل پشتیبان استفاده کنید.");
     try {
       await chrome.storage.sync.set(chunkPayload);
+      const current = await chrome.storage.sync.get("quicklinks_meta");
+      const currentGeneration = current.quicklinks_meta?.storageVersion === 2
+        ? current.quicklinks_meta.generation
+        : null;
+      if (currentGeneration !== expectedGeneration)
+        throw new Error("اطلاعات در دستگاه یا صفحه دیگری تغییر کرده است. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.");
+
       await chrome.storage.sync.set({ quicklinks_meta: meta });
+      const committed = await chrome.storage.sync.get("quicklinks_meta");
+      if (committed.quicklinks_meta?.generation !== generation)
+        throw new Error("ذخیره‌سازی با تغییر هم‌زمان اطلاعات تداخل پیدا کرد. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.");
+      this.lastLoadedGeneration = generation;
     } catch (error) {
       try {
         const active = await chrome.storage.sync.get("quicklinks_meta");
