@@ -17,6 +17,15 @@ function loadModule(relativePath, exportExpression, extra = {}) {
     crypto: { randomUUID: () => "test-uuid" },
     ...extra,
   };
+  if (
+    !sandbox.NetworkTargetPolicy &&
+    ["js/site-title.js", "js/icon-manager.js"].includes(relativePath)
+  ) {
+    sandbox.NetworkTargetPolicy = loadModule(
+      "js/network-target-policy.js",
+      "NetworkTargetPolicy",
+    );
+  }
   return vm.runInNewContext(`${source}\n${exportExpression}`, sandbox);
 }
 
@@ -31,6 +40,31 @@ test("LinkManager validates only absolute HTTP and HTTPS URLs", () => {
   assert.equal(manager.validateUrl("file:///tmp/test"), false);
   assert.equal(manager.validateUrl("not a url"), false);
   assert.equal(manager.validateUrl(""), false);
+});
+
+test("NetworkTargetPolicy rejects local, private, reserved, and credentialed remote-fetch targets", () => {
+  const policy = loadModule("js/network-target-policy.js", "NetworkTargetPolicy");
+  for (const url of [
+    "http://localhost",
+    "http://router.local",
+    "http://service.internal",
+    "http://127.0.0.1",
+    "http://127.1",
+    "http://10.0.0.8",
+    "http://172.16.0.1",
+    "http://192.168.1.1",
+    "http://169.254.169.254/latest/meta-data",
+    "http://100.64.0.1",
+    "http://[::1]",
+    "http://[fe80::1]",
+    "http://[fd00::1]",
+    "http://user:pass@example.com",
+  ]) assert.equal(policy.isSafeRemoteUrl(url), false, url);
+  for (const url of [
+    "https://example.com",
+    "https://cdn.example.com/icon.png",
+    "https://[2606:4700:4700::1111]/",
+  ]) assert.equal(policy.isSafeRemoteUrl(url), true, url);
 });
 
 test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs before network access", async () => {
@@ -1392,6 +1426,25 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   assert.equal(maximum, 3);
   await Promise.resolve();
   assert.equal(manager.fetchQueue.length, 0);
+});
+
+test("IconManager does not request icons for private destinations or unsafe imported sources", async () => {
+  let requests = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager", {
+    StorageService: {
+      async getIconRecord() { return null; },
+      async getIconFetchState() { return null; },
+      async setIconFetchState() {},
+      async clearIconFetchState() {},
+      async setIcon() {},
+    },
+    fetch: async () => { requests++; throw new Error("must not fetch"); },
+  });
+  assert.equal(await manager.ensureForLink({ id: "local", url: "http://127.0.0.1" }), null);
+  assert.equal(await manager.fetchForLink({ id: "private", url: "http://192.168.1.10" }), null);
+  assert.equal(manager.isSafeSource("http://169.254.169.254/latest/meta-data"), false);
+  assert.equal(manager.isSafeSource("https://cdn.example.com/icon.png"), true);
+  assert.equal(requests, 0);
 });
 
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
