@@ -38,11 +38,11 @@ test("Application feedback avoids blocking browser alert, confirm, and prompt ca
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
   assert.doesNotMatch(js,/\b(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(weather,/\b(?:alert|confirm|prompt)\s*\(/);
-  assert.match(js,/function toast\(message, type = "info"\)/);
+  assert.match(js,/function toast\(message, type = "info", undo = null\)/);
   assert.match(js,/appFeedback/);
   assert.match(js,/groupEditor/);
   assert.match(js,/backupImportConfirm/);
-  assert.match(js,/linkDeleteConfirm/);
+  assert.doesNotMatch(js,/linkDeleteConfirm|groupConfirmPanel|confirmDeleteLinkBtn|confirmDeleteGroupBtn/);
 });
 test("Settings success feedback remains visible inside each settings surface",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
