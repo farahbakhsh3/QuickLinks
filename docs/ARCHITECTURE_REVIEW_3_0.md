@@ -2,7 +2,7 @@
 
 **Review scope:** repository structure, module boundaries, persistence and data trust boundaries, browser integration, automated tests, CI workflow, performance measurement, and accessibility automation.
 
-**Baseline reviewed:** post-merge `main` after PR #34 (2026-12-17), commit `2562e0107e435e54768d062f1d5403fff0bc6801`.
+**Baseline reviewed:** post-merge `main` after PR #37 (2026-12-17), commit `7ec334e0a56486c141f4f3e49165b9dd4b0436ff`.
 
 ## Executive assessment
 
@@ -60,9 +60,9 @@ The post-PR #36 CI run [#50024844792](https://github.com/farahbakhsh3/QuickLinks
 
 ## Test inventory
 
-The post-PR #36 baseline was verified by CI run [#50024844792](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50024844792): 119 Node.js unit/behavioral tests, 13 Chromium browser tests, and 6 release-integrity tests (138 cases).
+The post-PR #37 head was verified by CI run [#50033103235](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033103235): 126 Node.js unit/behavioral tests, 17 Chromium browser tests, and 7 release-integrity tests (150 cases). All three jobs passed.
 
-This production-hardening branch adds:
+PR #37, now merged into main, adds:
 
 - 2 persistence-concurrency regressions for Web Locks across New Tab pages and stale-generation rejection.
 - 5 lunar-calendar regressions for valid remote data, fresh cache, stale-cache fallback, malformed dates, and timeout fallback.
@@ -70,7 +70,7 @@ This production-hardening branch adds:
 - 1 release-integrity regression for lockfile/package alignment and `npm ci`.
 - A 1,000 ms CI regression guardrail for rendering 2,000 shortcut cards.
 
-The expected inventory is 126 Node.js unit/behavioral tests, 17 Chromium browser tests (4 integration, 4 user-flow, 7 accessibility, and 2 performance), and 7 release-integrity tests: 150 cases total. The final counts and pass/fail status must be taken from CI on the exact PR head.
+The verified inventory on the exact PR #37 head is 126 Node.js unit/behavioral tests, 17 Chromium browser tests (4 integration, 4 user-flow, 7 accessibility, and 2 performance), and 7 release-integrity tests: 150 cases total. All 150 passed in run #50033103235. The post-merge main workflow #50033283418 also passed all three jobs after retrying one transient keyboard-navigation timeout.
 
 ## Verification boundaries
 
@@ -82,15 +82,21 @@ Automated tests do not establish all production conditions. The following still 
 - Cold-cache performance on representative hardware, including heap and event-listener profiling.
 - Screen-reader behavior, complete keyboard traversal, contrast, zoom/reflow, and reduced-motion behavior.
 
+## Repository and merge status
+
+- PR #37 was merged into main as `7ec334e0a56486c141f4f3e49165b9dd4b0436ff`; its PR CI passed 126 unit, 17 browser, and 7 release-integrity tests.
+- The repository currently has no open PRs or open issues. Two closed PRs remain unmerged as historical records: #7 (old formatting attempt) and #33 (superseded by #34).
+- The production-hardening branch was aligned to main after squash merge. Other historical feature/release branches remain; no open PR is associated with them.
+- The repository reports no protected branches, including main. Enable branch protection/rulesets to require CI and prevent direct pushes.
+
 ## Recommended sequence
 
-1. PR #34 is merged and its reported unit, browser, and release-integrity jobs passed.
-2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
-3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
-4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests verify concurrent cached-icon lookups and a three-job acquisition cap, but do not establish device-level latency.
-5. Expand accessibility coverage and make serious axe-core findings fail CI; complete manual keyboard, screen-reader, contrast, zoom, and reflow checks.
-6. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
-7. Add a lockfile and reproducible dependency installation.
-8. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
+1. Run real Chrome Sync conflict/recovery tests across two independent profiles and after network/quota failures. Web Locks cover tabs in one profile only; Sync has no cross-profile atomic compare-and-swap.
+2. Decide whether metadata retrieval for private-network destinations needs explicit confirmation. The current intranet support decision leaves an SSRF/local-network request risk.
+3. Complete manual keyboard, screen-reader, contrast, zoom/reflow, and reduced-motion checks; automated axe-core scans are not a WCAG conformance claim.
+4. Profile real IndexedDB/network cold-cache startup, heap use, long tasks, and event-listener cleanup on representative hardware.
+5. Monitor the keyboard-navigation test timeout that failed once on the first post-merge main run and passed on retry.
+6. Consider splitting `newtab.js` and adding a formatting/lint gate in small, behavior-preserving changes.
+7. Prune historical branches only after confirming they are no longer needed for recovery or audit.
 
-**Architecture verdict:** the project has a sound lightweight foundation and materially stronger automated coverage after PR #34. A green CI run still does not prove production-grade multi-context Sync, real-device cold-cache performance, complete accessibility, or safe private-network metadata retrieval. The highest-value next work is persistence conflict handling and manual release verification, not adding more user-facing features.
+**Architecture verdict:** the automated foundation is materially stronger and the latest PR CI is green. The project is free of active PR/issue backlog, but it is not yet free of production risks: cross-profile Sync, private-network metadata access, manual accessibility, real-device performance, and unprotected main remain unresolved.
