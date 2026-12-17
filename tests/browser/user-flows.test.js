@@ -169,6 +169,7 @@ test("widget visibility settings persist across a full dashboard reload", { time
   assert.equal(await weatherToggle.isChecked(), true);
   await weatherToggle.uncheck();
   await page.locator("#settingsSaveBtn").click();
+  await page.locator("#settingsCancelBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#weatherWidget").isVisible(), false);
 
