@@ -1,26 +1,32 @@
 # Changelog
 
-## [Unreleased]
+## [3.0.0] - 2026-12-17
 
-### Reliability and validation
+### Reliability and data integrity
 - Validate persisted Chrome Sync groups and shortcut records before exposing them to the UI.
 - Align group-name limits across the editor, domain rules, and backup import validation.
-
-### Tests and architecture
 - Preserve the seven-custom-group creation rule while applying a separate 100-group compatibility cap to Chrome Sync and backup imports.
 - Reject duplicate shortcut IDs after whitespace normalization and normalize backup group references before import.
 - Align backup favicon-source URL validation with the persisted-data validation contract.
 - Bound Weather API response streaming to 1 MiB and cover oversized, invalid-JSON, and timeout responses.
-- Resolve cached shortcut icons concurrently and cap automatic favicon acquisition at three concurrent jobs; deduplicate requests for the same URL and cover both behaviors with regression tests.
+- Resolve cached shortcut icons concurrently; cap automatic favicon acquisition at three concurrent jobs and deduplicate requests for the same URL.
+
+### Architecture and browser tests
 - Add architecture checks for script packaging/order, DOM ID integrity, manifest resources, and test-command wiring.
 - Add Chromium user-flow coverage for shortcut CRUD, group lifecycle/reassignment, backup restore confirmation, and widget visibility persistence.
 - Add regression tests for invalid persisted URLs, duplicate shortcut IDs, invalid group references, and group-name boundaries.
-- Add a repository architecture and test-coverage review.
+- Add bounded/deduplicated icon-acquisition tests and a deterministic Chromium cold-cache queue benchmark.
+- Avoid running release-integrity tests twice by separating the unit test list from the release suite.
 
-### CI
+### CI and documentation
 - Upgrade checkout/setup-node actions to v5 and restrict workflow permissions to contents read.
+- Update README, CHANGELOG, project review, and architecture review to reflect the post-merge audit.
 
-## [3.0.0] - 2026-12-16
+### Validation
+- PR #34 passed all three GitHub Actions jobs: 119 unit tests, 13 browser tests, and release-integrity checks.
+- The deterministic cold-cache queue completed 120 requests with maximum concurrency exactly 3.
+- The reported 500/1,000/2,000-card rendering measurements were 14.1/44.9/92.4 ms in one CI run; these are observations, not performance thresholds.
+- Cross-profile Sync, real-device cold-cache profiling, and complete accessibility review remain manual release gates.
 
 ### Security
 - Validate shortcut and site-title fetch URLs at their input and network boundaries.
