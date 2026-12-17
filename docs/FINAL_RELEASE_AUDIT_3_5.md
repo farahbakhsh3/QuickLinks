@@ -10,9 +10,9 @@
 | Package version | 3.0.0 |
 | Latest published release | 2.2.0 |
 | Public 3.0.0 tag/release | Not published |
-| Baseline main commit | `70b8efd1705ce97c0bd6ec7f6d8aafded971c365` |
+| Post-PR #34 main commit | `1e01032edd2e321720d08fb2ee9e802df66a585b` |
 | Production-hardening branch | `release/3.0.0-production-hardening` |
-| Latest release-candidate merge on main | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
+| PR #34 merge commit | `2562e0107e435e54768d062f1d5403fff0bc6801` |
 
 The 3.0.0 candidate consolidates the 3.0–3.5 quality-engineering workstreams. It does not introduce a new application framework, runtime npm dependency, or persisted settings-schema migration.
 
