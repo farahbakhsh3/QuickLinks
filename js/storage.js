@@ -82,7 +82,7 @@ const IconDatabase = {
 };
 
 const StorageService = {
-  MAX_GROUPS: 8,
+  MAX_GROUPS: 100,
   async load() {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
