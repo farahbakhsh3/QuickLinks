@@ -210,17 +210,21 @@ const StorageService = {
         } catch {}
       }
 
-      return {
+      const normalizedLink = {
         ...link,
         id: link.id.trim(),
         title: link.title.trim(),
         url: url.href,
         groupId: link.groupId,
-        iconType: ["auto", "custom", "default"].includes(link.iconType)
-          ? link.iconType
-          : "auto",
-        iconSourceUrl,
       };
+      if (Object.hasOwn(link, "iconType")) {
+        normalizedLink.iconType = ["auto", "custom", "default"].includes(link.iconType)
+          ? link.iconType
+          : "auto";
+      }
+      if (Object.hasOwn(link, "iconSourceUrl"))
+        normalizedLink.iconSourceUrl = iconSourceUrl;
+      return normalizedLink;
     });
 
     const settings =
