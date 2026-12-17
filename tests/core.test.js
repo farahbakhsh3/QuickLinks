@@ -80,6 +80,8 @@ test("SiteTitleFetcher rejects malformed, credentialed, and oversized URLs befor
   await assert.rejects(() => fetcher.fetchTitle("https://user:pass@example.com"), /آدرس/);
   await assert.rejects(() => fetcher.fetchTitle("https://" + "a".repeat(2050) + ".com"), /آدرس/);
   await assert.rejects(() => fetcher.fetchTitle("https://"), /آدرس/);
+  await assert.rejects(() => fetcher.fetchTitle("http://127.0.0.1"), /میزبان عمومی/);
+  await assert.rejects(() => fetcher.fetchTitle("http://localhost"), /میزبان عمومی/);
   assert.equal(fetchCalls, 0);
 });
 
@@ -1164,13 +1166,15 @@ test("Google favicon fallback asks the service to return 404 instead of a generi
 
 test("IconManager downloads a favicon image as a Blob during icon acquisition", async () => {
   let requests = 0;
+  let requestOptions;
   const manager = loadModule("js/icon-manager.js", "IconManager", {
     StorageService: {
       async getIcon() {
         return null;
       },
     },
-    fetch: async () => {
+    fetch: async (_url, options) => {
+      requestOptions = options;
       requests++;
       let read = false;
       return {
@@ -1197,6 +1201,7 @@ test("IconManager downloads a favicon image as a Blob during icon acquisition", 
   manager.fetchDeclaredFavicon = async () => "https://example.com/brand.png";
   const result = await manager.fetchForLink({ url: "https://example.com" });
   assert.equal(requests, 1);
+  assert.equal(requestOptions.redirect, "error");
   assert.equal(result.kind, "auto");
   assert.equal(result.blob.type, "image/png");
   assert.equal(result.blob.size, 3);
