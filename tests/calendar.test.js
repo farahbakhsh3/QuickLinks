@@ -70,3 +70,125 @@ test("CalendarDataManager aborts requests that exceed the timeout", async () => 
   });
   await assert.rejects(() => manager.loadYear(1406), /Calendar request timed out/);
 });
+
+function createLunarManager({ cache = {}, fetchImpl, localOverrides = {}, timerOverrides = {} } = {}) {
+  const jalali = load("js/calendar/jalali-date.js", "JalaliDate");
+  const writes = [];
+  const local = {
+    async get(key) {
+      if (localOverrides.get) return localOverrides.get(key);
+      return key in cache ? { [key]: cache[key] } : {};
+    },
+    async set(value) {
+      writes.push(value);
+      Object.assign(cache, value);
+    },
+  };
+  const manager = load("js/calendar/calendar-data-manager.js", "CalendarDataManager", {
+    JalaliDate: jalali,
+    TextDecoder,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    fetch: fetchImpl || (async () => { throw new Error("unexpected network request"); }),
+    chrome: { storage: { local } },
+    ...timerOverrides,
+  });
+  return { manager, cache, writes };
+}
+
+function lunarResponse({ year = 1405, month = 1, cells } = {}) {
+  return {
+    year,
+    month,
+    calendar: [cells || [
+      { sh: { year, month, day: 1 }, hijri: { year: 1447, month: 10, day: 1, month_name_fa: "شوال", estimate: false } },
+      { sh: { year, month, day: 2 }, hijri: { year: 1447, month: 10, day: 2, month_name_fa: "شوال", estimate: true } },
+    ]],
+  };
+}
+
+function jsonStreamResponse(value) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  let sent = false;
+  return {
+    ok: true,
+    headers: { get: () => String(bytes.byteLength) },
+    body: { getReader: () => ({
+      async read() {
+        if (sent) return { done: true };
+        sent = true;
+        return { done: false, value: bytes };
+      },
+      async cancel() {},
+      releaseLock() {},
+    }) },
+  };
+}
+
+test("CalendarDataManager validates and caches lunar month dates", async () => {
+  const { manager, cache, writes } = createLunarManager({
+    fetchImpl: async (url) => {
+      assert.match(String(url), /year=1405&month=1/);
+      return jsonStreamResponse(lunarResponse());
+    },
+  });
+  const days = await manager.loadLunarMonth(1405, 1);
+  assert.equal(days["1405-01-01"].monthName, "شوال");
+  assert.equal(days["1405-01-01"].verified, true);
+  assert.equal(days["1405-01-02"].estimate, true);
+  assert.equal(writes.length, 1);
+  assert.ok(cache.quicklinks_lunar_month_1405_1.cachedAt > 0);
+});
+
+test("CalendarDataManager returns fresh valid lunar cache without a network request", async () => {
+  const key = "quicklinks_lunar_month_1405_1";
+  const days = {
+    "1405-01-01": { year: 1447, month: 10, day: 1, monthName: "شوال", verified: true, estimate: false },
+  };
+  const { manager } = createLunarManager({
+    cache: { [key]: { year: 1405, month: 1, days, cachedAt: Date.now() } },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(await manager.loadLunarMonth(1405, 1))), days);
+});
+
+test("CalendarDataManager falls back to stale lunar cache when the API is unavailable", async () => {
+  const key = "quicklinks_lunar_month_1405_1";
+  const days = {
+    "1405-01-01": { year: 1447, month: 10, day: 1, monthName: "شوال", verified: true, estimate: false },
+  };
+  const { manager } = createLunarManager({
+    cache: { [key]: { year: 1405, month: 1, days, cachedAt: Date.now() - 2 * 86400000 } },
+    fetchImpl: async () => { throw new Error("offline"); },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(await manager.loadLunarMonth(1405, 1))), days);
+});
+
+test("CalendarDataManager rejects malformed lunar payloads and invalid date boundaries", async () => {
+  const invalidDate = lunarResponse({
+    cells: [{ sh: { year: 1405, month: 1, day: 32 }, hijri: { year: 1447, month: 10, day: 1 } }],
+  });
+  const { manager } = createLunarManager({
+    fetchImpl: async () => jsonStreamResponse(invalidDate),
+  });
+  await assert.rejects(() => manager.loadLunarMonth(1405, 1), /Invalid lunar calendar date/);
+  await assert.rejects(() => manager.loadLunarMonth(1405, 13), /Invalid Jalali year or month/);
+});
+
+test("CalendarDataManager uses stale cache when lunar refresh times out", async () => {
+  const key = "quicklinks_lunar_month_1405_1";
+  const days = {
+    "1405-01-01": { year: 1447, month: 10, day: 1, monthName: "شوال", verified: true, estimate: false },
+  };
+  const { manager } = createLunarManager({
+    cache: { [key]: { year: 1405, month: 1, days, cachedAt: Date.now() - 2 * 86400000 } },
+    fetchImpl: async (_url, options) => {
+      assert.equal(options.signal.aborted, true);
+      const error = new Error("aborted");
+      error.name = "AbortError";
+      throw error;
+    },
+    timerOverrides: { setTimeout(callback) { callback(); return 1; }, clearTimeout() {} },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(await manager.loadLunarMonth(1405, 1))), days);
+});
