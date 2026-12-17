@@ -442,7 +442,7 @@ The automated tests cover:
 - URL validation, normalization, and shortcut creation.
 - Website-title metadata extraction, streaming early exit, timeout phases, and fallback behavior.
 - Favicon discovery, fallback priority, URL resolution, and asynchronous preview safeguards.
-- IndexedDB icon persistence, concurrent cached-icon lookup, bounded automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
+- IndexedDB icon persistence, concurrent cached-icon lookup, bounded and deduplicated automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
 - Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
 - Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
