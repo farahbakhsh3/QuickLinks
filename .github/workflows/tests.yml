@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 22
       - name: Install browser test dependency
-        run: npm install --no-package-lock
+        run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run Chromium extension integration tests
