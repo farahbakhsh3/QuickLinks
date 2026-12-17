@@ -22,6 +22,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 - [Storage, synchronization, and backups](#storage-synchronization-and-backups)
 - [Permissions and privacy](#permissions-and-privacy)
 - [Project structure](#project-structure)
+- [Architecture review](#architecture-review)
 - [Development and tests](#development-and-tests)
 - [Known limitations](#known-limitations)
 - [Version history](#version-history)
@@ -359,6 +360,7 @@ QuickLinks/
 │   └── storage.js
 ├── docs/
 │   ├── ACCESSIBILITY_AUDIT_3_4.md
+│   ├── ARCHITECTURE_REVIEW_3_0.md
 │   ├── BROWSER_INTEGRATION_TESTING_3_2.md
 │   ├── EXTENSION_ID.md
 │   ├── FINAL_RELEASE_AUDIT_3_5.md
@@ -369,6 +371,7 @@ QuickLinks/
 │   ├── SECURITY_HARDENING_V3.md
 │   └── WIDGET_SETTINGS.md
 ├── tests/
+│   ├── architecture.test.js
 │   ├── browser/
 │   │   ├── accessibility.audit.test.js
 │   │   ├── extension.integration.test.js
@@ -395,6 +398,10 @@ QuickLinks/
 
 
 
+### Architecture review
+
+The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). It distinguishes issues addressed by the current audit from remaining risks such as cross-context Sync conflicts and cold-cache icon-loading performance.
+
 ### Quality and architecture documents
 
 - [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md)
@@ -403,6 +410,7 @@ QuickLinks/
 - [3.3 Performance Optimization](docs/PERFORMANCE_OPTIMIZATION_3_3.md)
 - [3.4 Accessibility Audit](docs/ACCESSIBILITY_AUDIT_3_4.md)
 - [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md)
+- [3.0 Architecture and Test-Coverage Review](docs/ARCHITECTURE_REVIEW_3_0.md)
 - [Release History](docs/RELEASE_HISTORY.md)
 - [Widget Settings Architecture](docs/WIDGET_SETTINGS.md)
 
@@ -446,6 +454,8 @@ The automated tests cover:
 - Performance measurements for 500, 1,000, and 2,000 shortcuts.
 - axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
+- Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
+- Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
@@ -482,7 +492,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29 and the documentation/test audit PR #31 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
