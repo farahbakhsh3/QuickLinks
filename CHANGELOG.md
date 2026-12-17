@@ -62,7 +62,7 @@ All notable changes to QuickLinks from the first stable release through version 
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
-### Production hardening follow-up
+### Production hardening follow-up — PR #37 (merged)
 
 - Serialize data transactions across New Tab pages in the same Chrome profile with Web Locks and reload the latest persisted state after acquiring the lock.
 - Detect stale Chrome Sync generations before switching the active metadata pointer; reject detected conflicts and clean up uncommitted chunks.
@@ -72,6 +72,10 @@ The entries describe user-visible changes, reliability improvements, compatibili
 - Add a committed lockfile for Playwright and axe-core and verify package/lockfile alignment in Release Integrity tests.
 - Add a 1,000 ms CI regression guardrail for rendering 2,000 shortcut cards.
 - Preserve the existing product decision to support private and intranet HTTP(S) shortcut destinations; cross-profile Chrome Sync conflict handling remains a documented limitation.
+- Merge PR #37 as squash commit `7ec334e0a56486c141f4f3e49165b9dd4b0436ff`.
+- Verify the exact PR head in workflow [#50033103235](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033103235): 126 unit tests, 17 Chromium browser tests, and 7 release-integrity tests passed.
+- The six axe-core surfaces reported no serious or critical violations. The 2,000-card benchmark rendered in 49.7 ms in that CI run; 120 cold icon requests respected the concurrency cap of 3.
+- Post-merge `main` workflow [#50033283418](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033283418) passed all three jobs after retrying one transient keyboard-navigation browser-test failure.
 
 ## [2.2.0] - 2026-12-15
 
