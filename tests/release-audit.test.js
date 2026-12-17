@@ -85,3 +85,18 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(readme, /npm run test:all/);
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
+
+test("3.9.0 release candidate metadata and release notes are aligned", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_3.9.0.md");
+  assert.equal(manifest.version, "3.9.0");
+  assert.equal(pkg.version, "3.9.0");
+  assert.equal(lock.version, "3.9.0");
+  assert.equal(lock.packages[""].version, "3.9.0");
+  assert.ok(fs.existsSync(notesPath), "Release notes must be present");
+  const notes = fs.readFileSync(notesPath, "utf8");
+  assert.match(notes, /QuickLinks 3\.9\.0/);
+  assert.match(notes, /Release candidate/);
+});

@@ -209,9 +209,9 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
   assert.equal(enabled.weather.enabled,false);
   assert.equal(enabled.widgets.weather.enabled,false);
 });
-test("Manifest and package metadata identify the same 3.0.0 release candidate version",()=>{
+test("Manifest and package metadata identify the same 3.9.0 release candidate version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
-  assert.equal(manifest.version,"3.0.0");assert.equal(pkg.version,"3.0.0");
+  assert.equal(manifest.version,"3.9.0");assert.equal(pkg.version,"3.9.0");
 });
 
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
@@ -264,4 +264,10 @@ test("Weather gear uses the same dimensions as other widget settings buttons",()
   const css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");
   assert.match(css,/\.widget-settings-btn\{[^}]*width:30px;height:30px/);
   assert.match(css,/\.weather-actions \.widget-settings-btn\{width:30px;height:30px;flex-basis:30px/);
+});
+
+test("Global Settings opens on Appearance and ignores the settings button click event", () => {
+  const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  assert.match(js, /function showSettingsOverview\(panel="appearance"\)/);
+  assert.match(js, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
 });

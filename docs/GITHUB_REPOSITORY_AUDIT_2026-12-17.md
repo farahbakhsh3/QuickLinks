@@ -147,3 +147,17 @@ The post-merge main workflow [#50033283418](https://github.com/farahbakhsh3/Quic
 **3.0.0 remains a release candidate; do not publish yet.**
 
 The manifest, package, and lockfile all report 3.0.0. The latest public release is still v2.2.0 and there is no public v3.0.0 tag or GitHub Release. Do not increment to 3.0.1 before the first public 3.0.0 release. Publish only after the remaining manual gates above are signed off and the final main CI run is green on the exact release commit.
+
+
+## 3.9.0 release-candidate follow-up — 2026-12-17
+
+The `release/3.9.0-finalization` workstream prepares the next release candidate from the post-Undo-toast `main` commit.
+
+- Requested release version: **3.9.0**.
+- `manifest.json`, `package.json`, and `package-lock.json` are updated together.
+- The New Tab welcome hero and its unused CSS are removed.
+- Global Settings now opens on **Appearance**. The settings-button handler explicitly discards the browser click event instead of passing it as a widget identifier.
+- Architecture, settings, and Chromium tests cover the updated entry behavior.
+- Draft release notes: [RELEASE_NOTES_3.9.0.md](RELEASE_NOTES_3.9.0.md).
+
+**Release gate:** This is a prepared release candidate, not a published release. The manual checks listed above remain open: cross-profile Sync conflict/recovery, network interruption and Sync-quota recovery, private-network metadata-fetch risk acceptance, manual accessibility verification, real-device performance profiling, and main-branch protection. Do not publish until these checks are signed off and CI is green on the exact release commit.
