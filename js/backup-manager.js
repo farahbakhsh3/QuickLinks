@@ -104,7 +104,7 @@ const BackupManager = {
         fail("فقط آدرس‌های HTTP و HTTPS معتبر و بدون اطلاعات ورود مجاز هستند.");
       const id = link.id.trim();
       const groupId = link.groupId.trim();
-      if (!groupIds.has(groupId)) fail("گروه یکی از لینک‌ها معتبر نیست.");
+      if (!groupIds.has(groupId)) fail("اطلاعات یکی از لینک‌ها معتبر نیست.");
       if (linkIds.has(id)) fail("شناسه لینک تکراری است.");
       linkIds.add(id);
       let iconSourceUrl = null;
