@@ -1,6 +1,6 @@
 # گزارش بازبینی فنی و محصول QuickLinks
 
-> **وضعیت سند:** این گزارش یک snapshot تاریخی از بازبینی نسخه 2.1.0 در تاریخ 2026-12-15 است و نباید به‌عنوان ارزیابی وضعیت فعلی کد خوانده شود. یافته‌های پیگیری‌شده در بخش‌های 11 و 12 ثبت شده‌اند. پس از آن، برنامه کیفیت 3.x در PRهای #24 تا #29، #31، #32، #34 و #36 در `main` ادغام شده است. ممیزی معماری و یکپارچگی داده PR #34 نیز در CI پس از ادغام #50021148114 در هر سه job موفق بوده است؛ آزمون‌های دستی Sync بین پروفایل‌ها، پروفایل‌گیری دستگاه واقعی و audit کامل دسترس‌پذیری همچنان نیازمند اجرای جداگانه‌اند.
+> **وضعیت سند:** بخش‌های ابتدایی این گزارش snapshot تاریخی نسخه 2.1.0 هستند؛ ارزیابی جاری در بخش 17 آمده است. تا 2026-12-17، PRهای #24–#32، #34–#37 در main ادغام شده‌اند (PR #33 به‌طور مشخص با #34 جایگزین شد). PR #37 با 126 تست واحد، 17 تست مرورگر و 7 تست Release Integrity روی head نهایی خود CI سبز گرفت. مخزن در حال حاضر PR باز و Issue باز ندارد؛ دو PR قدیمی (#7 و #33) بسته و عمداً بدون merge باقی مانده‌اند. نسخه عمومی آخر 2.2.0 است و 3.0.0 هنوز منتشر نشده است.
 
 - تاریخ بازبینی: 2026-12-15
 - مخزن: `farahbakhsh3/QuickLinks`
@@ -579,3 +579,78 @@ workflow پس از ادغام [#50021148114](https://github.com/farahbakhsh3/Qui
 ۱۲۶ تست Node.js، ۱۷ تست Chromium (چهار integration، چهار user-flow، هفت accessibility و دو performance) و هفت تست Release Integrity؛ در مجموع ۱۵۰ مورد. این اعداد باید پس از اجرای workflow روی آخرین commit شاخه تأیید شوند.
 
 **وضعیت:** نسخه 3.0.0 در این شاخه به‌صورت Release Candidate آماده‌سازی می‌شود. هیچ tag یا GitHub Release عمومی ایجاد نشده و ادغام به main تا موفقیت کامل CI و بررسی دستی موارد باقی‌مانده انجام نمی‌شود.
+
+
+## 17. ممیزی نهایی GitHub و وضعیت نسخه 3.0.0 — 2026-12-17
+
+### وضعیت مخزن در زمان ممیزی
+
+| شاخص | وضعیت |
+|---|---:|
+| مخزن | `farahbakhsh3/QuickLinks` |
+| شاخه پیش‌فرض | `main` |
+| commit فعلی main | `7ec334e0a56486c141f4f3e49165b9dd4b0436ff` |
+| Pull Request باز | ۰ |
+| Issue باز | ۰ |
+| PR بسته‌شده | ۳۷ |
+| PR ادغام‌شده | ۳۵ |
+| PR بسته‌شده بدون merge | ۲ |
+| تعداد branchها | ۴۰ (شامل main) |
+| آخرین نسخه منتشرشده | 2.2.0 |
+| نسخه manifest/package/lockfile | 3.0.0 |
+
+PR #37 پس از بازگشایی، با وضعیت mergeable و بدون اختلاف با main، پس از سبز شدن CI ادغام شد. merge از نوع squash بود و commit نهایی آن `7ec334e0a56486c141f4f3e49165b9dd4b0436ff` است. شاخه منبع پس از ادغام به main هم‌تراز شد تا ۲۹ commit ادغام‌شده دوباره به‌عنوان تغییرات مستقل پیشنهاد نشوند.
+
+### وضعیت PRهای تاریخی ادغام‌نشده
+
+- [PR #7](https://github.com/farahbakhsh3/QuickLinks/pull/7): درخواست قدیمی فرمت‌بندی؛ در 2026-12-10 بدون merge بسته شد. شاخه آن نسبت به main فعلی به‌شدت قدیمی و واگراست. متن PR به‌روزرسانی شد تا صریحاً تاریخی و غیرقابل ادغام تلقی شود.
+- [PR #33](https://github.com/farahbakhsh3/QuickLinks/pull/33): ممیزی اولیه معماری؛ بدون merge بسته شد، چون PR #34 روی شاخه تازه جایگزین آن شد و تغییرات لازم را با CI موفق به main رساند. متن PR نیز این وضعیت را روشن می‌کند.
+- [PR #37](https://github.com/farahbakhsh3/QuickLinks/pull/37): hardening نهایی؛ ادغام‌شده است.
+
+بنابراین هیچ PR باز یا کار ادغام‌نشده فعال باقی نمانده است. دو PR بسته‌شده بدون merge، سابقه‌های تاریخی/جایگزین‌شده هستند و نباید دوباره باز یا ادغام شوند.
+
+### تغییرات hardening ادغام‌شده در PR #37
+
+- استفاده از Web Locks برای serial کردن تراکنش‌ها بین چند New Tab در یک Chrome profile و بارگذاری مجدد آخرین داده پس از گرفتن lock.
+- بررسی generation در Chrome Sync قبل و بعد از commit برای تشخیص writeهای stale و پاک‌سازی chunkهای commit‌نشده.
+- اعتبارسنجی پاسخ و cache تقویم قمری و استفاده از cache معتبر قبلی در صورت شکست refresh.
+- افزایش پوشش axe-core به شش سطح UI و fail کردن CI برای violationهای serious و critical.
+- اضافه شدن `package-lock.json` و جایگزینی نصب CI با `npm ci`.
+- افزودن guardrail یک‌ثانیه‌ای برای رندر ۲۰۰۰ کارت.
+
+### شواهد CI
+
+workflow مربوط به PR #37 روی head نهایی `cb795d8091e833e3b4a13a3286f84797a9b82492` در [run #50033103235](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033103235) هر سه job را با موفقیت گذراند:
+
+| Job | نتیجه |
+|---|---:|
+| Unit | 126 passed |
+| Browser | 17 passed |
+| Release Integrity | 7 passed |
+| مجموع | 150 passed |
+
+در همان اجرای CI، شش سطح axe-core هیچ violation با شدت serious یا critical نداشتند. benchmark رندر ۲۰۰۰ کارت 49.7 ms ثبت کرد؛ ۱۲۰ درخواست سرد favicon نیز با حداکثر concurrency برابر ۳ تکمیل شد.
+
+پس از merge، workflow روی main در [run #50033283418](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033283418) پس از اجرای مجدد job مرورگر سبز شد. اجرای نخست یک timeout در تست keyboard-navigation داشت؛ retry بدون تغییر کد موفق شد. این مورد به‌عنوان flaky test باید در اجرای CIهای بعدی پایش شود.
+
+### Branch hygiene و تنظیمات محافظتی
+
+- در زمان snapshot، ۴۰ branch در مخزن وجود داشت؛ بسیاری از آن‌ها شاخه‌های قدیمی feature/release هستند.
+- شاخه `release/3.0.0-production-hardening` پس از squash merge به main هم‌تراز شد و اکنون compare آن با main برابر صفر جلو/صفر عقب است.
+- سایر شاخه‌های قدیمی حذف نشده‌اند؛ چون ممکن است برای تاریخچه یا بازیابی لازم باشند. وجود آن‌ها به‌تنهایی PR باز ایجاد نمی‌کند، اما نگهداری ۴۰ branch برای مخزنی با یک شاخه اصلی، شلوغی غیرضروری ایجاد می‌کند.
+- در پاسخ فهرست branchها، مقدار `protected=false` برای همه branchها از جمله main گزارش شد. بنابراین branch protection فعال نیست. این یک ضعف governance است: الزام CI، review و جلوگیری از push مستقیم به main در سطح GitHub enforce نشده است.
+
+### نسخه و انتشار
+
+`manifest.json`، `package.json` و `package-lock.json` همگی نسخه 3.0.0 دارند. آخرین GitHub Release هنوز `v2.2.0` است و tag/release عمومی `v3.0.0` وجود ندارد. افزایش نسخه به 3.0.1 قبل از اولین انتشار 3.0.0 انجام نشود.
+
+### ریسک‌ها و کارهای باقی‌مانده
+
+1. Web Locks فقط بین تب‌های یک Chrome profile هماهنگی ایجاد می‌کند؛ Chrome Sync در چند پروفایل/دستگاه compare-and-swap اتمیک ندارد. آزمون واقعی دو پروفایل و recovery پس از قطع شبکه یا quota failure لازم است.
+2. مقصدهای private/intranet عمداً مجاز مانده‌اند؛ درخواست خودکار metadata/favicon به این مقصدها همچنان ریسک SSRF و دسترسی به شبکه داخلی دارد.
+3. بررسی دستی کامل screen reader، keyboard traversal، contrast، zoom/reflow و reduced motion هنوز انجام نشده است.
+4. cold-cache، heap، long-task و event-listener profiling باید روی Chrome واقعی و سخت‌افزار نماینده انجام شود.
+5. branch protection برای main فعال شود و شاخه‌های تاریخی پس از بررسی مالکیت و نیاز به نگهداری پاک‌سازی شوند.
+6. timeout تست keyboard-navigation که در اجرای نخست post-merge رخ داد، در چند اجرای بعدی پایش شود.
+
+**نتیجه ممیزی:** از نظر وضعیت Pull Request و Issue، مخزن فاقد کار باز یا ادغام‌نشده فعال است. PR #37 ادغام شده و CI آن سبز است. با این حال، «بدون PR باز» به معنی «بدون ریسک فنی» نیست؛ موارد cross-profile Sync، SSRF، دسترس‌پذیری دستی، profiling واقعی و branch protection همچنان نیازمند اقدام‌اند.
