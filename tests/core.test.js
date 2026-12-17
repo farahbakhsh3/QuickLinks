@@ -1394,6 +1394,24 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   assert.equal(manager.fetchQueue.length, 0);
 });
 
+test("IconManager deduplicates queued favicon acquisition for the same URL", async () => {
+  let calls = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager");
+  manager.fetchForLink = async () => {
+    calls++;
+    await Promise.resolve();
+    return "shared-result";
+  };
+  const jobs = Array.from({ length: 5 }, (_, index) =>
+    manager.scheduleFetch({ id: `shortcut-${index}`, url: "https://same.example.com" }),
+  );
+  const results = await Promise.all(jobs);
+  assert.deepEqual(results, Array(5).fill("shared-result"));
+  assert.equal(calls, 1);
+  await Promise.resolve();
+  assert.equal(manager.scheduledFetches.size, 0);
+});
+
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
   let now = 1000000, attempts = 0;
   const states = new Map();
