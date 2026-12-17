@@ -618,7 +618,7 @@ async function deleteLink(id) {
   });
 }
 
-async function init()
+async function init() {
   appData = await StorageService.load();
   appData.settings = SettingsManager.normalize(appData.settings);
   transactions = DataTransaction.create(
