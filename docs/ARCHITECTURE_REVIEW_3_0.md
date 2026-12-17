@@ -2,7 +2,7 @@
 
 **Review scope:** repository structure, module boundaries, persistence and data trust boundaries, browser integration, automated tests, CI workflow, performance measurement, and accessibility automation.
 
-**Baseline reviewed:** `main` at `70b8efd1705ce97c0bd6ec7f6d8aafded971c365`.
+**Baseline reviewed:** post-merge state after PR #34 (2026-12-17).
 
 ## Executive assessment
 
@@ -10,7 +10,7 @@ QuickLinks is a small, dependency-light Manifest V3 extension with a useful sepa
 
 The architecture is nevertheless only partially modular. The application is assembled from ordered classic scripts that publish globals, while `newtab.js` coordinates most UI state and workflows. This keeps packaging simple but makes dependency order, integration behavior, and large-scale maintenance more fragile.
 
-The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite, and release-integrity tests passed. The review found that this result did not cover several important user workflows or some of the highest-risk runtime conditions. This audit branch adds structural checks and browser-level user-flow coverage, hardens persisted-data validation, and bounds Weather API response streaming.
+The post-merge CI reported by PR #34 was green: 119 unit/behavioral tests, 13 browser tests, and release-integrity checks passed. The audit added structural checks and browser-level user-flow coverage, hardened persisted-data validation, bounded Weather API response streaming, and constrained automatic favicon acquisition concurrency.
 
 ## Current structure
 
@@ -28,9 +28,9 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 ## Findings
 
-### Addressed in this audit branch
+### Addressed and merged in PR #34
 
-1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. The audit branch validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before the data is exposed to the UI. Automatic metadata and icon requests are additionally restricted to public-looking targets, with redirects rejected.
+1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. PR #34 validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before data is exposed to the UI. Product compatibility intentionally continues to permit private-network and intranet HTTP(S) destinations. This does not eliminate SSRF exposure; URL validation alone cannot guarantee the eventual DNS destination.
 2. **Group-name limits were inconsistent.** The editor allowed 40 characters while backup validation accepted at most 35. A group could therefore be created and exported but then rejected during restore. The editor and domain rules now use the same 35-character limit.
 3. **Structural integrity was not directly tested.** The new architecture tests check packaged script existence, dependency ordering, unique HTML IDs, literal JavaScript-to-DOM references, manifest resources, and test-command wiring.
 4. **Browser tests omitted primary user workflows.** New Chromium tests cover shortcut create/edit/delete, group create/rename/delete and reassignment, backup replacement confirmation, and widget visibility persistence.
@@ -70,7 +70,7 @@ This branch adds:
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
 - 2 unit regressions for bounded/deduplicated icon acquisition and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 119 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (139 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The post-merge inventory is 119 Node.js unit/behavioral tests, 13 browser tests (integration, user-flow, accessibility, and performance coverage), and 7 release-integrity tests. PR #34 reports all three CI jobs passed. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
@@ -84,13 +84,13 @@ Automated tests do not establish all production conditions. The following still 
 
 ## Recommended sequence
 
-1. Merge the current follow-up only after the complete CI matrix passes.
+1. PR #34 is merged and its reported unit, browser, and release-integrity jobs passed.
 2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
 3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
-4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
-5. Expand accessibility coverage and make serious axe-core findings fail CI.
+4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests verify concurrent cached-icon lookups and a three-job acquisition cap, but do not establish device-level latency.
+5. Expand accessibility coverage and make serious axe-core findings fail CI; complete manual keyboard, screen-reader, contrast, zoom, and reflow checks.
 6. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
 7. Add a lockfile and reproducible dependency installation.
 8. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
 
-**Architecture verdict:** the project has a sound lightweight foundation, but it is not yet at the level where a green CI run alone proves production-grade reliability. The highest-value next work is persistence conflict handling and cold-cache icon performance, not adding more user-facing features.
+**Architecture verdict:** the project has a sound lightweight foundation and materially stronger automated coverage after PR #34. A green CI run still does not prove production-grade multi-context Sync, real-device cold-cache performance, complete accessibility, or safe private-network metadata retrieval. The highest-value next work is persistence conflict handling and manual release verification, not adding more user-facing features.
