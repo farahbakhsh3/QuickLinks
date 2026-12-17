@@ -6,6 +6,7 @@ const IconManager = {
   MAX_CONCURRENT_FETCHES: 3,
   activeFetches: 0,
   fetchQueue: [],
+  scheduledFetches: new Map(),
   inflight: new Map(),
 
   favicon(url) {
@@ -266,10 +267,16 @@ const IconManager = {
     return (await StorageService.getIcon(link.id)) || this.defaultIcon();
   },
   scheduleFetch(link) {
-    return new Promise((resolve) => {
-      this.fetchQueue.push({ link, resolve });
-      this.drainFetchQueue();
+    const key = link?.url || link?.id;
+    if (this.scheduledFetches.has(key)) return this.scheduledFetches.get(key);
+    let resolveTask;
+    const task = new Promise((resolve) => {
+      resolveTask = resolve;
     });
+    this.scheduledFetches.set(key, task);
+    this.fetchQueue.push({ link, resolve: resolveTask, key, task });
+    this.drainFetchQueue();
+    return task;
   },
   drainFetchQueue() {
     const limit = Math.max(1, this.MAX_CONCURRENT_FETCHES || 1);
@@ -281,6 +288,8 @@ const IconManager = {
         .then(job.resolve, () => job.resolve(null))
         .finally(() => {
           this.activeFetches--;
+          if (this.scheduledFetches.get(job.key) === job.task)
+            this.scheduledFetches.delete(job.key);
           this.drainFetchQueue();
         });
     }
