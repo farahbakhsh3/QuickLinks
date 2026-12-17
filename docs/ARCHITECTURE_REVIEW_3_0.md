@@ -84,7 +84,7 @@ Automated tests do not establish all production conditions. The following still 
 
 ## Recommended sequence
 
-1. Merge the current follow-up only after the complete CI matrix passes.
+1. Completed: follow-up merged in PR #34 as `2562e0107e435e54768d062f1d5403fff0bc6801`; post-merge main CI [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) passed all three jobs.
 2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
 3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
 4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
