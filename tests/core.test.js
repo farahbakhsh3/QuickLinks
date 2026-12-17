@@ -253,6 +253,68 @@ test("StorageService rejects unsafe or inconsistent records loaded from Sync", (
   assert.throws(() => service.normalize({ links: [link], groups: [{ id: "general", name: "G".repeat(36) }] }), /اطلاعات یکی از گروه‌ها/);
 });
 
+test("StorageService enforces the UI group limit and normalized link identity", () => {
+  const service = loadModule("js/storage.js", "StorageService");
+  const groups = [
+    { id: "general", name: "General" },
+    ...Array.from({ length: 7 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+  ];
+  assert.equal(service.MAX_GROUPS, 8);
+  assert.equal(service.normalize({ links: [], groups }).groups.length, 8);
+  assert.throws(
+    () => service.normalize({ links: [], groups: [...groups, { id: "extra", name: "Extra" }] }),
+    /تعداد گروه‌های ذخیره‌شده/,
+  );
+
+  const link = { id: "item-1", title: "Item", url: "https://item.example", groupId: "general", order: 1 };
+  assert.throws(
+    () => service.normalize({ links: [link, { ...link, id: " item-1 " }], groups: groups.slice(0, 1) }),
+    /شناسه لینک ذخیره‌شده تکراری/,
+  );
+});
+
+test("BackupManager enforces the same group and normalized identifier invariants as Sync storage", () => {
+  const storage = loadModule("js/storage.js", "StorageService");
+  const backup = loadModule("js/backup-manager.js", "BackupManager", { StorageService: storage, URL });
+  const groups = [
+    { id: "general", name: "General" },
+    ...Array.from({ length: 7 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
+  ];
+  const payload = {
+    format: "QuickLinksBackup",
+    version: 1,
+    data: {
+      links: [{ id: "item-1", title: "Item", url: "https://item.example", groupId: "general", order: 1 }],
+      groups,
+      settings: { theme: "dark" },
+    },
+  };
+  assert.equal(backup.MAX_GROUPS, storage.MAX_GROUPS);
+  assert.equal(backup.validate(payload).data.groups.length, 8);
+  assert.throws(
+    () => backup.validate({ ...payload, data: { ...payload.data, groups: [...groups, { id: "extra", name: "Extra" }] } }),
+    /تعداد لینک‌ها یا گروه‌ها/,
+  );
+  assert.throws(
+    () => backup.validate({
+      ...payload,
+      data: { ...payload.data, links: [payload.data.links[0], { ...payload.data.links[0], id: " item-1 " }] },
+    }),
+    /شناسه لینک تکراری/,
+  );
+  const normalized = backup.validate({
+    ...payload,
+    data: {
+      ...payload.data,
+      groups: [{ id: " general ", name: " General " }],
+      links: [{ ...payload.data.links[0], id: " item-1 ", groupId: " general " }],
+    },
+  });
+  assert.equal(normalized.data.groups[0].id, "general");
+  assert.equal(normalized.data.links[0].id, "item-1");
+  assert.equal(normalized.data.links[0].groupId, "general");
+});
+
 test("StorageService chunks a large link collection across sync records", async () => {
   const store = {};
   const chrome = {
