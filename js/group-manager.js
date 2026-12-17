@@ -1,8 +1,11 @@
 const GroupManager = {
   MAX_GROUPS: 7,
+  MAX_GROUP_NAME_LENGTH: 35,
   create(name, groups = []) {
     const normalizedName = String(name || "").trim();
     if (!normalizedName) throw new Error("نام گروه الزامی است.");
+    if (normalizedName.length > this.MAX_GROUP_NAME_LENGTH) throw new Error("نام گروه نباید بیشتر از ۳۵ نویسه باشد.");
+    if (normalizedName.length > this.MAX_GROUP_NAME_LENGTH) throw new Error("نام گروه نباید بیشتر از ۳۵ نویسه باشد.");
     if (groups.filter((group) => group.id !== "general").length >= this.MAX_GROUPS)
       throw new Error("حداکثر ۷ گروه قابل ایجاد است.");
     if (groups.some((group) => group.name.toLowerCase() === normalizedName.toLowerCase()))
