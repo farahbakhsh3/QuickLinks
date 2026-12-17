@@ -10,7 +10,7 @@
 | Package version | 3.0.0 |
 | Latest published release | 2.2.0 |
 | Public 3.0.0 tag/release | Not published |
-| Main commit at finalization | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
+| Main commit at finalization | `2562e0107e435e54768d062f1d5403fff0bc6801` |
 
 The 3.0.0 candidate consolidates the 3.0–3.5 quality-engineering workstreams. It does not introduce a new application framework, runtime npm dependency, or persisted settings-schema migration.
 
@@ -61,6 +61,7 @@ The following checks are not evidenced as complete and must remain open:
 - [ ] Verify Chrome Sync across two independent signed-in Chrome profiles.
 - [ ] Verify recovery after a real network interruption and a real Sync quota failure.
 - [ ] Verify host-permission prompts and metadata retrieval across representative external domains.
+- [ ] Review and explicitly accept the existing private-network metadata/icon-fetch trust boundary; intranet shortcuts remain supported and URL validation is not an SSRF mitigation.
 - [ ] Capture Chrome DevTools performance traces, heap snapshots, long-task data, and event-listener leak checks on representative devices.
 - [ ] Review performance trends across repeated runs and representative hardware.
 - [ ] Complete full keyboard-only traversal of all dialogs, widgets, calendar controls, and drag/drop alternatives.
