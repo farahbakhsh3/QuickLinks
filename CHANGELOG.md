@@ -7,7 +7,7 @@
 - Align group-name limits across the editor, domain rules, and backup import validation.
 
 ### Tests and architecture
-- Enforce the seven-custom-group limit at both Chrome Sync and backup import boundaries.
+- Preserve the seven-custom-group creation rule while applying a separate 100-group compatibility cap to Chrome Sync and backup imports.
 - Reject duplicate shortcut IDs after whitespace normalization and normalize backup group references before import.
 - Align backup favicon-source URL validation with the persisted-data validation contract.
 - Bound Weather API response streaming to 1 MiB and cover oversized, invalid-JSON, and timeout responses.
