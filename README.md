@@ -6,7 +6,7 @@ The extension uses **Manifest V3**, plain JavaScript, CSS, HTML, Chrome Storage,
 
 > **Release candidate: 3.0.0 — not yet published**
 >
-> The repository's extension and package metadata are aligned to 3.0.0. The latest published release remains 2.2.0 until the 3.0.0 release gates are signed off and a GitHub Release is published. Version 3.0.0 consolidates the security, reliability, browser-integration, performance-measurement, accessibility-automation, and release-integrity work described below.
+> The repository's extension, package, and lockfile metadata are aligned to 3.0.0. Production-hardening PR #37 is merged into `main`; its exact-head CI passed 126 unit tests, 17 Chromium browser tests, and 7 release-integrity tests. The latest published release remains 2.2.0: 3.0.0 is still a release candidate because cross-profile Sync, private-network metadata-fetch risk review, and manual accessibility/performance sign-off remain open. See the [GitHub repository audit](docs/GITHUB_REPOSITORY_AUDIT_2026-12-17.md).
 
 ## Contents
 
@@ -414,6 +414,7 @@ The full repository-structure, module-boundary, persistence, performance, CI, an
 - [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md)
 - [3.0 Architecture and Test-Coverage Review](docs/ARCHITECTURE_REVIEW_3_0.md)
 - [Release History](docs/RELEASE_HISTORY.md)
+- [GitHub Repository Audit — 2026-12-17](docs/GITHUB_REPOSITORY_AUDIT_2026-12-17.md)
 - [Widget Settings Architecture](docs/WIDGET_SETTINGS.md)
 
 ## Development and tests
@@ -462,7 +463,7 @@ The automated tests cover:
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
-**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. Cross-profile Chrome Sync, host-permission behavior, real-device cold-cache performance, and a complete keyboard/screen-reader accessibility audit remain separate release checks. PR #34 adds persisted-data validation, Weather response limits, architecture checks, user-flow tests, and bounded icon acquisition; it does not close these manual verification gaps. See [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md), [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration](docs/BROWSER_INTEGRATION_TESTING_3_2.md), [3.3 Performance](docs/PERFORMANCE_OPTIMIZATION_3_3.md), [3.4 Accessibility](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+**Verification boundary:** Node.js tests use VM contexts and lightweight DOM/storage fakes. They do not replace end-to-end testing in Chrome. PR #37 adds Web Locks for New Tab pages in the same Chrome profile, Sync-generation conflict detection, lunar API/cache validation, serious/critical axe-core gates across six UI surfaces, a committed development lockfile, and a 2,000-card rendering regression guardrail. Cross-profile Chrome Sync is still not an atomic compare-and-swap; real two-profile/network-recovery tests, host-permission checks, private-network trust-boundary review, real-device cold-cache profiling, and complete keyboard/screen-reader accessibility sign-off remain release checks. See [3.0 Security Hardening](docs/SECURITY_HARDENING_V3.md), [3.1 Reliability Testing](docs/RELIABILITY_TESTING_3_1.md), [3.2 Browser Integration](docs/BROWSER_INTEGRATION_TESTING_3_2.md), [3.3 Performance](docs/PERFORMANCE_OPTIMIZATION_3_3.md), [3.4 Accessibility](docs/ACCESSIBILITY_AUDIT_3_4.md), and [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### Manual Chrome verification — 2026-12-16
 
