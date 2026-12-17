@@ -70,7 +70,7 @@ This branch adds:
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
 - 1 unit regression for the icon acquisition concurrency cap, 1 network-target policy regression, 2 redirect/private-target behavior regressions, and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 127 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (146 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 126 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (146 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
