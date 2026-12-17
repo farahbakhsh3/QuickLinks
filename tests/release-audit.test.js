@@ -55,6 +55,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/PERFORMANCE_OPTIMIZATION_3_3.md",
     "docs/ACCESSIBILITY_AUDIT_3_4.md",
     "docs/FINAL_RELEASE_AUDIT_3_5.md",
+    "docs/ARCHITECTURE_REVIEW_3_0.md",
     "docs/RELEASE_HISTORY.md",
     "docs/WIDGET_SETTINGS.md",
   ];
