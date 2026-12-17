@@ -72,6 +72,13 @@ test("shortcut create, edit, and delete flows persist the expected records", { t
   await page.locator("#linkDialog").waitFor({ state: "hidden" });
   await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
 
+  const linkId = await page.evaluate(async () => (await StorageService.load()).links[0].id);
+  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  await page.evaluate(async ({ id, dataUrl }) => StorageService.setIcon(id, dataUrl, "custom"), {
+    id: linkId,
+    dataUrl: iconDataUrl,
+  });
+
   await page.locator("#linksArea .link-card:not(.add-link-card) .card-menu").click();
   await page.locator("#deleteLinkBtn").click();
   await page.locator("#linkDialog").waitFor({ state: "hidden" });
@@ -81,11 +88,15 @@ test("shortcut create, edit, and delete flows persist the expected records", { t
 
   const deletedData = await page.evaluate(async () => StorageService.load());
   assert.equal(deletedData.links.length, 0);
+  assert.equal(await page.evaluate(async (id) => StorageService.getIconRecord(id), linkId), null);
   await linkUndo.click();
   await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
   const restoredData = await page.evaluate(async () => StorageService.load());
   assert.equal(restoredData.links.length, 1);
   assert.equal(restoredData.links[0].title, "Updated shortcut");
+  const restoredIcon = await page.evaluate(async (id) => StorageService.getIconRecord(id), linkId);
+  assert.equal(restoredIcon.kind, "custom");
+  assert.equal(restoredIcon.dataUrl, iconDataUrl);
 
   const stored = await page.evaluate(async () => chrome.storage.sync.get(null));
   assert.equal(stored.quicklinks_meta.storageVersion, 2);

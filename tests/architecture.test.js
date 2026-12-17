@@ -88,7 +88,7 @@ test("shortcut and group deletion use undo toasts; full backup replacement remai
   assert.match(html, /id=["']confirmImportBtn["']/);
   assert.match(source, /async function deleteLink\(/);
   assert.match(source, /async function deleteGroup\(/);
-  assert.match(source, /dataUndoToast/);
+  assert.match(source, /item\.dataset\.undoToast = "true"/);
   assert.match(source, /setTimeout\(\(\) => dismissToast\(item\), 5000\)/);
   assert.match(source, /button\.dataset\.toastUndo = "true"/);
 });
