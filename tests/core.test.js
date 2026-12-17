@@ -255,11 +255,13 @@ test("StorageService rejects unsafe or inconsistent records loaded from Sync", (
 
 test("StorageService enforces the UI group limit and normalized link identity", () => {
   const service = loadModule("js/storage.js", "StorageService");
+  const groupManager = loadModule("js/group-manager.js", "GroupManager");
   const groups = [
     { id: "general", name: "General" },
     ...Array.from({ length: 7 }, (_, index) => ({ id: `group-${index}`, name: `Group ${index}` })),
   ];
   assert.equal(service.MAX_GROUPS, 8);
+  assert.equal(groupManager.MAX_GROUPS + 1, service.MAX_GROUPS);
   assert.equal(service.normalize({ links: [], groups }).groups.length, 8);
   assert.throws(
     () => service.normalize({ links: [], groups: [...groups, { id: "extra", name: "Extra" }] }),
@@ -270,6 +272,14 @@ test("StorageService enforces the UI group limit and normalized link identity", 
   assert.throws(
     () => service.normalize({ links: [link, { ...link, id: " item-1 " }], groups: groups.slice(0, 1) }),
     /شناسه لینک ذخیره‌شده تکراری/,
+  );
+  assert.equal(
+    service.normalize({ links: [{ ...link, groupId: " general " }], groups: groups.slice(0, 1) }).links[0].groupId,
+    "general",
+  );
+  assert.throws(
+    () => service.normalize({ links: [], groups: [{ id: "general", name: "General" }, { id: " general ", name: "Other" }] }),
+    /شناسه یا نام گروه ذخیره‌شده تکراری/,
   );
 });
 
@@ -313,6 +323,15 @@ test("BackupManager enforces the same group and normalized identifier invariants
   assert.equal(normalized.data.groups[0].id, "general");
   assert.equal(normalized.data.links[0].id, "item-1");
   assert.equal(normalized.data.links[0].groupId, "general");
+  const unsafeIconSource = backup.validate({
+    ...payload,
+    data: {
+      ...payload.data,
+      groups: [{ id: "general", name: "General" }],
+      links: [{ ...payload.data.links[0], iconSourceUrl: "https://user:pass@icons.example/favicon.ico" }],
+    },
+  });
+  assert.equal(unsafeIconSource.data.links[0].iconSourceUrl, null);
 });
 
 test("StorageService chunks a large link collection across sync records", async () => {
