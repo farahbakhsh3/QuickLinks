@@ -62,6 +62,17 @@ All notable changes to QuickLinks from the first stable release through version 
 
 The entries describe user-visible changes, reliability improvements, compatibility changes, and important implementation details. Dates use ISO 8601 format.
 
+### Production hardening follow-up
+
+- Serialize data transactions across New Tab pages in the same Chrome profile with Web Locks and reload the latest persisted state after acquiring the lock.
+- Detect stale Chrome Sync generations before switching the active metadata pointer; reject detected conflicts and clean up uncommitted chunks.
+- Validate lunar API payloads and cached solar/Hijri date relationships; use valid stale cache when refresh fails.
+- Add lunar regressions for valid data, fresh cache, stale-cache fallback, malformed dates, and timeout.
+- Fail axe-core CI checks on serious and critical findings across the dashboard, Global Settings, shortcut editor, backup dialog, group editor, and Weather widget settings.
+- Add a committed lockfile for Playwright and axe-core and verify package/lockfile alignment in Release Integrity tests.
+- Add a 1,000 ms CI regression guardrail for rendering 2,000 shortcut cards.
+- Preserve the existing product decision to support private and intranet HTTP(S) shortcut destinations; cross-profile Chrome Sync conflict handling remains a documented limitation.
+
 ## [2.2.0] - 2026-12-15
 
 ### Fixed
