@@ -538,6 +538,7 @@ QuickLinks پایه مناسبی دارد و نیازی به بازنویسی ن
 - ارتقای تست axe-core به شکست روی serious و critical و افزودن audit برای فرم لینک، Backup، ویرایش گروه و تنظیمات Weather.
 - افزودن `package-lock.json` و استفاده از `npm ci` در job مرورگر.
 - افزودن تست Release Integrity برای تطابق نسخه و lockfile.
+- افزودن guardrail یک‌ثانیه‌ای برای رندر ۲۰۰۰ کارت در benchmark مرورگر؛ این حد برای کشف regression شدید است، نه ادعای latency دستگاه واقعی.
 
 ### محدودیت‌هایی که هنوز بسته نشده‌اند
 
