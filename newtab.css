@@ -1032,3 +1032,8 @@ select {
 /* Calendar ARIA grid: each week is a row containing seven grid cells. */
 .calendar-days{grid-template-columns:minmax(0,1fr)}
 .calendar-week-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:inherit}
+
+/* Add clear vertical separation between the header and dashboard panels. */
+.dashboard-content {
+  margin-top: 16px;
+}
