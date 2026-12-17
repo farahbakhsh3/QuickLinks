@@ -8,7 +8,6 @@ _No unreleased changes._
 
 ### Production hardening and architecture
 - Deduplicate concurrent favicon fetches for the same URL to avoid redundant network requests.
-
 - Serialize data transactions across New Tab pages in the same Chrome profile with Web Locks and reload the latest persisted state after acquiring the lock.
 - Detect stale Chrome Sync generations before switching the active metadata pointer; reject conflicting writes and clean up their uncommitted chunks.
 - Validate lunar-month API responses and cached solar/Hijri date relationships; use valid stale cache when refresh fails.
