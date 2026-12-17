@@ -7,7 +7,12 @@ const DataTransaction = {
 
     function commit(update, iconMutations = null) {
       const execute = async () => {
-        const previous = clone(readData());
+        // Reload after acquiring the cross-tab lock. A page's in-memory snapshot
+        // may be stale when another New Tab page committed while this one was open.
+        const latest = typeof storage.load === "function"
+          ? await storage.load()
+          : readData();
+        const previous = clone(latest);
         const next = update(clone(previous));
         if (
           !next ||
@@ -68,7 +73,13 @@ const DataTransaction = {
         return next;
       };
 
-      const task = queue.then(execute, execute);
+      const run = () => {
+        const locks = typeof navigator !== "undefined" ? navigator.locks : null;
+        if (locks?.request)
+          return locks.request("quicklinks-sync-data-transaction", { mode: "exclusive" }, execute);
+        return execute();
+      };
+      const task = queue.then(run, run);
       queue = task.catch(() => undefined);
       return task;
     }
