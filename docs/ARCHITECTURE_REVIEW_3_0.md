@@ -104,3 +104,12 @@ Automated tests do not establish all production conditions. The following still 
 `WeatherWidget.init()` starts the initial forecast request before the application finishes applying widget settings. The startup coordinator then calls `WidgetSettingsRegistry.applySettings()`, which previously incremented the Weather request sequence even when the effective settings were unchanged. That made the in-flight startup request stale and silently discarded its result; clicking Refresh created a newer request and masked the defect. `applySettings()` now invalidates an in-flight request only when the effective enabled state, selected location, or measurement-unit cache key changes. A DOM-mocked regression test reproduces the startup ordering and asserts that the forecast is fetched and rendered without user interaction. This fix addresses the lifecycle race; API/network failures remain a separate condition handled by the existing timeout, cached-forecast fallback, and visible error state.
 
 **Architecture verdict:** the automated foundation is materially stronger and the latest PR CI is green. The project is free of active PR/issue backlog, but it is not yet free of production risks: cross-profile Sync, private-network metadata access, manual accessibility, real-device performance, and unprotected main remain unresolved.
+
+
+## Follow-up — deletion feedback and Undo
+
+The shortcut and custom-group deletion flows no longer use inline confirmation panels. Both operations commit immediately and expose an independent five-second Undo toast. The toast region supports multiple concurrent actions; a later deletion or an unrelated status notification does not discard an earlier pending Undo.
+
+Undo is applied as a new serialized data transaction against the latest persisted state. Shortcut restoration preserves the original record and cached local icon when available; if its former group no longer exists, it falls back to General to keep the data valid. Group restoration reinserts the group at its prior array position and restores only affected shortcuts that remain in General, avoiding overwriting later user moves. Full backup replacement remains explicitly confirmed because it replaces the complete dashboard rather than deleting one item.
+
+Chromium coverage now exercises shortcut and group Undo plus two consecutive deletions whose Undo actions remain independently available. This is UI-level recovery for the five-second window, not a durable recycle bin: once the toast expires, the deletion is final.

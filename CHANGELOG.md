@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+- Replace shortcut and custom-group deletion confirmation panels with immediate deletion and independent five-second Undo toasts.
+- Restore a deleted shortcut's cached local icon and its original group when available; restore a deleted group's affected shortcut assignments without overwriting later user changes.
+- Keep explicit confirmation for full-dashboard replacement during backup restore.
+
 ### Fixed
 - Prevent the initial Weather forecast request from being invalidated when the widget settings are reapplied unchanged during New Tab startup.
 - Add a regression test for the startup lifecycle race so the forecast renders without a manual refresh click.
+- Add browser coverage for shortcut/group Undo and multiple pending deletion toasts.
 
 ## [3.0.0] - 2026-12-17
 

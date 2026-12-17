@@ -80,6 +80,19 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
   for (const id of labels) assert.ok(available.has(id), `Label references missing control: ${id}`);
 });
 
+
+test("shortcut and group deletion use undo toasts; full backup replacement remains confirmed", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
+  assert.match(html, /id=["']backupImportConfirm["']/);
+  assert.match(html, /id=["']confirmImportBtn["']/);
+  assert.match(source, /async function deleteLink\(/);
+  assert.match(source, /async function deleteGroup\(/);
+  assert.match(source, /item\.dataset\.undoToast = "true"/);
+  assert.match(source, /setTimeout\(\(\) => dismissToast\(item\), 5000\)/);
+  assert.match(source, /button\.dataset\.toastUndo = "true"/);
+});
+
 test("Manifest resources and package test commands match the project layout", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.ok(fs.existsSync(path.join(root, manifest.chrome_url_overrides.newtab)));

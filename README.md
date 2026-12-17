@@ -186,7 +186,7 @@ Chrome treats installations with different Extension IDs as separate extensions 
 
 ### Feedback and confirmations
 
-QuickLinks uses non-modal feedback for routine success, validation, and error messages. Messages appear in the relevant form or in a brief dashboard notification without interrupting the current task. Group creation and renaming use an inline editor. Destructive actions such as deleting a shortcut or group, and replacing dashboard data during backup restore, require explicit confirmation in the relevant interface rather than a browser confirmation dialog. Full dialogs remain for workflows that need a separate, focused workspace, such as editing a shortcut, configuring settings, and managing backups.
+QuickLinks uses non-modal feedback for routine success, validation, and error messages. Group creation and renaming use an inline editor. Deleting a shortcut or custom group happens immediately and displays a five-second **Undo** toast. Each deletion has its own timer and Undo action, so a later deletion does not replace an earlier pending Undo. Restoring a deleted shortcut also restores its locally cached icon when one was present. Restoring a deleted group returns its affected shortcuts to their previous group assignment. Replacing the complete dashboard during backup restore remains an explicitly confirmed operation.
 
 ### Global settings
 
@@ -208,7 +208,7 @@ If title retrieval fails, enter the title manually. If favicon retrieval fails, 
 
 ### Edit or delete a shortcut
 
-Use the shortcut card's menu to edit or delete it. Opening the edit dialog uses the local icon cache and does not trigger a network request just to display an uncached icon.
+Use the shortcut card's menu to edit or delete it. Deletion is immediate; use the **Undo** action in the five-second toast to restore the shortcut and its cached local icon. Opening the edit dialog uses the local icon cache and does not trigger a network request just to display an uncached icon.
 
 ### Manage groups
 
@@ -218,7 +218,7 @@ Use the shortcut card's menu to edit or delete it. Opening the edit dialog uses 
 - Select the **＋** control after the filters to create a group.
 - Up to seven custom groups are allowed. **General** is built in and is excluded from the count.
 - **General** cannot be renamed or deleted.
-- Deleting a custom group moves its shortcuts to **General**.
+- Deleting a custom group moves its shortcuts to **General**. The five-second **Undo** toast restores the group and the previous assignments of shortcuts that were moved.
 - Renaming a group preserves its internal ID, so existing shortcuts remain assigned to it.
 
 ### Reorder shortcuts
@@ -460,7 +460,7 @@ The automated tests cover:
 - Release-integrity checks for `package-lock.json` alignment and reproducible `npm ci` installation.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 - Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
-- Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
+- Chromium user flows for shortcut CRUD, group lifecycle and reassignment, independent Undo actions for consecutive deletions, backup restore confirmation, and widget visibility persistence.
 
 GitHub Actions runs three independent jobs on pushes and pull requests: `unit`, `browser`, and `release`. The browser job runs the integration, performance, and axe-core accessibility suites sequentially. `npm run test:all` runs all three layers locally.
 
