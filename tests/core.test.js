@@ -1392,7 +1392,6 @@ test("IconManager bounds concurrent automatic favicon acquisitions", async () =>
   assert.equal(maximum, 3);
   await Promise.resolve();
   assert.equal(manager.fetchQueue.length, 0);
-  assert.equal(manager.fetchQueue.length, 0);
 });
 
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
