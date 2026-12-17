@@ -2,7 +2,7 @@
 
 ## 3.0.0 release candidate — 2026-12-17
 
-Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31 and architecture/performance/test follow-up PR #34:
+Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31, release-candidate metadata PR #32, architecture/performance/test follow-up PR #34, and release-audit PR #36:
 
 | PR | Workstream | Merge commit |
 |---|---|---|
@@ -13,16 +13,20 @@ Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs
 | [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 Accessibility and UX | `403b182af94e86a23fd58cb561eaf70e760dda0d` |
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
 | [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
+| [#32](https://github.com/farahbakhsh3/QuickLinks/pull/32) | Version 3.0.0 release-candidate metadata | `70b8efd1705ce97c0bd6ec7f6d8aafded971c365` |
 | [#34](https://github.com/farahbakhsh3/QuickLinks/pull/34) | Architecture, icon-loading performance, and test-suite follow-up | `2562e0107e435e54768d062f1d5403fff0bc6801` |
+| [#36](https://github.com/farahbakhsh3/QuickLinks/pull/36) | Final release audit after PR #34 | `e0a03cfb60347e1a238716a8c86e5f5f73deaff1` |
+| [#37](https://github.com/farahbakhsh3/QuickLinks/pull/37) | Production hardening for 3.0.0 | Open — no merge commit yet |
+| [#36](https://github.com/farahbakhsh3/QuickLinks/pull/36) | Final release audit after PR #34 | `e0a03cfb60347e1a238716a8c86e5f5f73deaff1` |
 
-The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. Architecture/test follow-up PR #34 was squash-merged as commit `2562e0107e435e54768d062f1d5403fff0bc6801`. The post-merge `main` workflow [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) passed unit, browser, and release-integrity jobs. The manifest and package metadata are now aligned to 3.0.0. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
+The documentation/test audit PR #31 was merged as commit `8e7110be0436c713d8c3e41a87150244ee9c04a3`. Architecture/test follow-up PR #34 was squash-merged as commit `2562e0107e435e54768d062f1d5403fff0bc6801`. The post-PR #36 `main` workflow [#50024844792](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50024844792) passed unit, browser, and release-integrity jobs. PR #37 adds a production-hardening follow-up on a dedicated branch; its CI must be checked separately before merge. The manifest and package metadata are now aligned to 3.0.0. The latest published release remains 2.2.0; no v3.0.0 tag or public release has been created. Publication remains gated on the manual checks in `docs/FINAL_RELEASE_AUDIT_3_5.md`.
 
 
 This file records release scope and implementation commits. The complete chronological feature and fix list is maintained in CHANGELOG.md.
 
 ## 3.0.0 scope
 
-- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- All PRs #24–#29 and #31 merged; automated CI passed on the finalized main commit.\n- Candidate only: manual Sync, DevTools, and complete assistive-technology checks remain open.
+- Security hardening for shortcut URLs, title retrieval, calendar responses, and backup imports.\n- Behavioral reliability tests for settings and asynchronous Weather search.\n- Playwright/Chromium integration coverage for core extension flows.\n- Repeatable rendering benchmarks for 500, 1,000, and 2,000 shortcuts.\n- axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.\n- Release-integrity checks and synchronized release metadata.\n- PRs #24–#29, #31, #32, #34, and #36 are merged; PR #37 is the production-hardening follow-up and remains open.\n- Candidate only: cross-profile Sync, DevTools, and complete assistive-technology checks remain open.
 
 ## 2.2.0 — 2026-12-15
 

@@ -402,7 +402,7 @@ QuickLinks/
 
 ### Architecture review
 
-The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). It distinguishes issues addressed by the current audit from remaining risks such as cross-context Sync conflicts and cold-cache icon-loading performance.
+The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). The production-hardening follow-up adds cross-page write serialization, stale-generation checks, lunar API/cache validation, stronger accessibility gates, reproducible development installs, and a performance regression guardrail. Cross-profile Sync and manual accessibility/performance sign-off remain release risks.
 
 ### Quality and architecture documents
 
@@ -418,12 +418,12 @@ The full repository-structure, module-boundary, persistence, performance, CI, an
 
 ## Development and tests
 
-The project uses Node.js 22 and its built-in test runner. The extension has no runtime npm dependencies. Playwright and axe-core are development-only dependencies used by the optional Chromium integration and accessibility suites.
+The project uses Node.js 22 and its built-in test runner. The extension has no runtime npm dependencies. Playwright and axe-core are development-only dependencies used by the optional Chromium integration and accessibility suites. Their versions and transitive dependencies are pinned in `package-lock.json`; use `npm ci` for reproducible installs.
 
-Install development dependencies and run the complete automated suite:
+Install the exact development dependency graph from the committed lockfile and run the complete automated suite:
 
 ```bash
-npm install
+npm ci
 npm run test:all
 ```
 
@@ -448,13 +448,14 @@ The automated tests cover:
 - Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
 - Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group creation limit. Storage and backup retain a separate 100-group compatibility cap for imported/synchronized data.
 - Shortcut filtering, ordering, and drag-and-drop state.
-- Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
+- Jalali date calculations, calendar grid behavior, holiday/event data validation, lunar API/cache validation, fresh/stale cache behavior, timeout fallback, and offline/remote data fallback.
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
 - Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
 - Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
-- axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
+- axe-core WCAG 2.1 A/AA scans that fail on serious/critical findings across six UI surfaces, plus semantic calendar keyboard-navigation regressions.
+- Release-integrity checks for `package-lock.json` alignment and reproducible `npm ci` installation.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 - Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
 - Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
@@ -494,7 +495,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, and the post-merge architecture/test audit PR #34 are merged into `main`. PR #34 passed 119 unit tests, 13 browser tests, and release-integrity checks. Its deterministic icon-acquisition test verified a maximum of three concurrent jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, #34, and #36 are merged into `main`. PR #34 passed 119 unit tests, 13 browser tests, and release-integrity checks. Its deterministic icon-acquisition test verified a maximum of three concurrent jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
@@ -502,10 +503,10 @@ Version **3.0.0** is the current release candidate in the repository. PRs #24–
 - Bound calendar responses and backup imports; retain the documented HTTP/HTTPS host-permission decision.
 - Add behavioral reliability regressions for widget settings and stale Weather searches.
 - Add Playwright/Chromium integration tests for startup, Save/Cancel, persistence, and keyboard dialog behavior.
-- Add repeatable 500/1,000/2,000-shortcut performance measurements.
-- Add axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.
+- Add repeatable 500/1,000/2,000-shortcut performance measurements, with a 1,000 ms CI regression guardrail for 2,000 cards.
+- Add axe-core WCAG 2.1 A/AA automation that blocks serious and critical findings across six UI surfaces, plus calendar keyboard-navigation regressions.
 - Add release-integrity checks for Manifest V3, CSP, packaged scripts, permissions, dependencies, and synchronized version metadata.
-- PRs #24–#29 and #31 are merged; the latest main CI run passed all three jobs.
+- PRs #24–#29, #31, #32, #34, and #36 are merged; the production-hardening follow-up is under review on its dedicated branch.
 - **Release status:** candidate only. Cross-profile Sync, failure-recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance

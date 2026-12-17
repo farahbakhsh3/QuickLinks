@@ -10,7 +10,7 @@ QuickLinks is a small, dependency-light Manifest V3 extension with a useful sepa
 
 The architecture is nevertheless only partially modular. The application is assembled from ordered classic scripts that publish globals, while `newtab.js` coordinates most UI state and workflows. This keeps packaging simple but makes dependency order, integration behavior, and large-scale maintenance more fragile.
 
-The post-merge CI on `main` passed: 119 unit/behavioral tests, 13 browser tests, and release-integrity checks. The audit added structural checks and browser-level user-flow coverage, hardened persisted-data validation, bounded Weather API response streaming, and constrained automatic favicon acquisition concurrency.
+The post-PR #36 CI run [#50024844792](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50024844792) on `main` passed 119 unit/behavioral tests, 13 browser tests, and 6 release-integrity tests. This production-hardening branch adds cross-page write serialization, stale-generation detection, lunar API/cache validation, expanded accessibility gates, reproducible development installs, and a performance regression guardrail.
 
 ## Current structure
 
@@ -46,31 +46,31 @@ The post-merge CI on `main` passed: 119 unit/behavioral tests, 13 browser tests,
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
 | High — accepted product risk | Automatic metadata/favicon retrieval accepts arbitrary HTTP(S) destinations, including loopback and private-network addresses. Imported iconSourceUrl values can also point to such destinations. | A crafted backup or shortcut may cause the extension to issue requests to local-network services. | The documented product decision intentionally permits intranet and local-service shortcuts. Do not silently block these destinations. If stronger protection is required, add an explicit user-confirmation flow for metadata acquisition from private targets and review imported backups; URL-only checks cannot guarantee DNS destination safety. |
-| High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
+| High | Web Locks now serialize New Tab page transactions within one Chrome profile, and `StorageService` checks the active generation before switching metadata. Chrome Sync does not provide an atomic compare-and-swap shared across separate profiles/devices. | Cross-profile writes can still race in a narrow window; users may need to reload and retry after a detected conflict. | Keep generation preflight/post-commit verification, surface conflicts clearly, and complete real two-profile tests before claiming cross-device conflict-free writes. |
 | Addressed | `renderLinks()` previously awaited each icon lookup sequentially, and automatic favicon acquisition had no concurrency cap. | Large dashboards could serialize local reads and start too many remote requests at once. | Rendering now resolves cached icons concurrently; automatic acquisitions use a queue capped at three concurrent jobs. Unit and deterministic browser benchmark coverage verifies the bound. A real-device cold-cache network/IndexedDB profile remains a manual performance check. |
 | Medium | The main dashboard timing benchmark still stubs icon reads and downloads. | It isolates DOM rendering and does not represent complete cold-cache startup latency or memory use. | Keep the deterministic cold-cache queue benchmark as a concurrency regression, and add real IndexedDB/network cold-start profiling on representative hardware before setting a CI threshold. |
 | Medium | `newtab.js` is a 700+ line orchestration module that owns settings, groups, links, backup, rendering, and event binding. | Changes in one workflow can affect unrelated UI behavior; tests rely on source inspection for some wiring. | Split by application feature behind explicit interfaces, preserving behavior and avoiding a broad rewrite. |
 | Medium | Runtime modules use classic scripts and shared globals. Dependency order is encoded in `newtab.html`. | A script reorder or missing global can cause runtime failures that syntax tests do not catch. | Keep the no-build approach if desired, but document module dependencies and enforce them with architecture tests. Consider ES modules only as a separate migration. |
-| Medium | Accessibility automation fails only on critical axe-core findings and scans the dashboard and Global Settings surfaces. | Serious/moderate violations and dialogs/widgets outside those surfaces may remain undetected. | Fail CI on serious and critical findings; audit link editor, backup dialog, group editor, weather settings, and calendar states. |
-| Medium | Performance tests report elapsed time and DOM node counts but define no regression threshold. | A performance regression can pass CI as long as all cards render. | Establish stable baselines on a controlled runner and use trend/threshold checks with tolerances. |
-| Medium | Calendar lunar-month loading and several offline/cache failure paths have no direct behavioral tests. | API shape changes and malformed lunar responses may not be caught. | Add fixture-based tests for valid, invalid, stale-cache, timeout, and recovery cases. |
-| Medium | There is no committed package lockfile; CI installs with `npm install --no-package-lock`. | Transitive development dependency resolution is not fully reproducible. | Generate and commit a lockfile, then use `npm ci` in CI. |
+| Addressed in branch | axe-core now fails on serious and critical findings and scans the dashboard, Global Settings, shortcut editor, backup dialog, group editor, and Weather widget settings. | Automated scans cannot replace manual assistive-technology and visual checks. | Keep manual screen-reader, contrast, zoom/reflow, reduced-motion, and full keyboard sign-off as release gates. |
+| Addressed in branch | The 2,000-shortcut benchmark now has a generous 1,000 ms regression guardrail in addition to recording timings and DOM nodes. | The guardrail catches major regressions but is not a precise device-level performance target. | Keep detailed DevTools/heap/long-task profiling as a manual check and revisit the threshold when runner baselines are stable. |
+| Addressed in branch | Lunar-month loading validates cache payloads and remote solar/Hijri date relationships, and has tests for valid responses, fresh cache, stale-cache fallback, malformed dates, and timeout fallback. | Upstream API availability and real network behavior remain external dependencies. | Keep fixtures deterministic and manually verify the live API when its contract changes. |
+| Addressed in branch | `package-lock.json` pins Playwright, axe-core, and their dependency graph; browser CI uses `npm ci`. | Lockfile updates must remain synchronized with `package.json`. | Keep the release-integrity test that verifies package/lockfile alignment and use `npm ci` locally and in CI. |
 | Low | Several modules and parts of `newtab.html` are compressed into very long lines. | Code review, blame, diffs, and debugging are harder than necessary. | Apply a consistent formatter in a separate formatting-only change. |
 | Low | No lint/format gate or coverage threshold is configured. | Dead code, style drift, and untested branches can accumulate. | Introduce ESLint/Prettier and coverage reporting in a separate change after agreeing on rules and thresholds. |
 
 ## Test inventory
 
-The baseline suite contained 113 Node.js unit/behavioral tests, 4 Chromium integration tests, 3 accessibility tests, 1 performance benchmark, and 6 release-integrity tests.
+The post-PR #36 baseline was verified by CI run [#50024844792](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50024844792): 119 Node.js unit/behavioral tests, 13 Chromium browser tests, and 6 release-integrity tests (138 cases).
 
-This branch adds:
+This production-hardening branch adds:
 
-- 3 architecture/structure tests.
-- 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
-- 4 Chromium user-flow tests.
-- 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
-- 2 unit regressions for bounded/deduplicated icon acquisition and 1 browser benchmark for the deterministic cold-cache acquisition queue.
+- 2 persistence-concurrency regressions for Web Locks across New Tab pages and stale-generation rejection.
+- 5 lunar-calendar regressions for valid remote data, fresh cache, stale-cache fallback, malformed dates, and timeout fallback.
+- 4 additional axe-core scans for the shortcut editor, backup dialog, group editor, and Weather widget settings.
+- 1 release-integrity regression for lockfile/package alignment and `npm ci`.
+- A 1,000 ms CI regression guardrail for rendering 2,000 shortcut cards.
 
-The post-merge inventory is 119 Node.js unit/behavioral tests, 13 browser tests (integration, user-flow, accessibility, and performance coverage), and 7 release-integrity tests. The post-merge main workflow #50021148114 passed all three CI jobs. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The expected inventory is 126 Node.js unit/behavioral tests, 17 Chromium browser tests (4 integration, 4 user-flow, 7 accessibility, and 2 performance), and 7 release-integrity tests: 150 cases total. The final counts and pass/fail status must be taken from CI on the exact PR head.
 
 ## Verification boundaries
 

@@ -60,17 +60,21 @@ async function audit(page, surface) {
     incomplete: result.incomplete.length,
   };
   console.log("QUICKLINKS_ACCESSIBILITY_AUDIT " + JSON.stringify(summary));
-  const critical = result.violations.filter((item) => item.impact === "critical");
-  assert.equal(critical.length, 0, `Critical accessibility violations on ${surface}: ${critical.map((item) => item.id).join(", ")}`);
+  const blocking = result.violations.filter((item) => ["critical", "serious"].includes(item.impact));
+  assert.equal(
+    blocking.length,
+    0,
+    `Serious/critical accessibility violations on ${surface}: ${blocking.map((item) => item.id + " (" + item.nodes.length + ")").join(", ")}`,
+  );
   return summary;
 }
 
-test("dashboard has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+test("dashboard has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await audit(page, "dashboard");
 });
 
-test("Global Settings dialog has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+test("Global Settings dialog has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
@@ -103,4 +107,33 @@ test("calendar grid exposes valid rows and supports arrow-key navigation", { tim
   });
   const after = await page.locator('#calendarDays [role="gridcell"][aria-selected="true"]').getAttribute("aria-label");
   assert.notEqual(after, before, "ArrowLeft must move the selected calendar day");
+});
+
+test("shortcut editor has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  await page.locator(".add-link-card").click();
+  await page.locator("#linkDialog").waitFor({ state: "visible" });
+  await audit(page, "shortcut-editor");
+});
+
+test("backup dialog has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  await page.locator("#backupBtn").click();
+  await page.locator("#backupDialog").waitFor({ state: "visible" });
+  await audit(page, "backup-dialog");
+});
+
+test("group editor has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  await page.locator("#addGroupBtn").click();
+  await page.locator("#groupEditor").waitFor({ state: "visible" });
+  await audit(page, "group-editor");
+});
+
+test("widget settings view has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  await page.locator("#weatherSettingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator("#weatherWidgetSettingsPanel").waitFor({ state: "visible" });
+  await audit(page, "weather-widget-settings");
 });
