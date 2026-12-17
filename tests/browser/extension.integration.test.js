@@ -77,10 +77,24 @@ test("Global Settings Save persists the selected theme after a full page reload"
   await page.waitForFunction(async () => {
     const all = await chrome.storage.sync.get(null);
     const meta = all.quicklinks_meta;
-    return meta?.storageVersion === 2
+    const saved = meta?.storageVersion === 2
       ? meta.settings?.theme === "light"
       : all.quicklinksData?.settings?.theme === "light";
+    if (saved) {
+      window.__quicklinksSyncSnapshot = {
+        keys: Object.keys(all),
+        meta: meta ?? null,
+        legacyTheme: all.quicklinksData?.settings?.theme ?? null,
+      };
+    }
+    return saved;
   });
+  await page.waitForFunction(
+    () => document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت")
+      && !document.getElementById("settingsSaveBtn")?.disabled,
+    null,
+    { timeout: 15000 },
+  );
   const beforeReload = await page.evaluate(async () => {
     const all = await chrome.storage.sync.get(null);
     return {
@@ -89,6 +103,8 @@ test("Global Settings Save persists the selected theme after a full page reload"
       legacyTheme: all.quicklinksData?.settings?.theme ?? null,
     };
   });
+  const firstSnapshot = await page.evaluate(() => window.__quicklinksSyncSnapshot ?? null);
+  console.log("QUICKLINKS_SYNC_FIRST_SNAPSHOT " + JSON.stringify(firstSnapshot));
   console.log("QUICKLINKS_SYNC_BEFORE_RELOAD " + JSON.stringify(beforeReload));
   page.on("pageerror", (error) => console.log("QUICKLINKS_PAGE_ERROR " + error.message));
   await page.reload();
