@@ -27,6 +27,7 @@ All implementation and documentation PRs are merged into `main`:
 | [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 accessibility automation | Merged |
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 release-integrity audit | Merged |
 | [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | Merged |
+| [#34](https://github.com/farahbakhsh3/QuickLinks/pull/34) | 3.0 architecture, icon-loading performance, and test-suite follow-up | Merged |
 
 ## Automated release gates
 
@@ -37,7 +38,7 @@ npm install
 npm run test:all
 ```
 
-The merged `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) completed successfully:
+The post-merge `main` workflow [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114) on commit `2562e0107e435e54768d062f1d5403fff0bc6801` completed successfully:
 
 | CI job | Result |
 |---|---|
@@ -45,7 +46,7 @@ The merged `main` workflow [#49872142841](https://github.com/farahbakhsh3/QuickL
 | `browser` | Passed |
 | `release` | Passed |
 
-The release-integrity suite verifies Manifest V3, matching manifest/package versions, local packaged scripts, CSP restrictions, host-permission scope, absence of runtime npm dependencies, required documentation links, and test-command consistency.
+The release-integrity suite verifies Manifest V3, matching manifest/package versions, local packaged scripts, CSP restrictions, host-permission scope, absence of runtime npm dependencies, required documentation links, and test-command consistency. The unit command now excludes the separately executed release suite, avoiding duplicate release-test execution.
 
 ## Manual verification evidence
 
