@@ -69,12 +69,12 @@ async function audit(page, surface) {
   return summary;
 }
 
-test("dashboard has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+test("dashboard has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await audit(page, "dashboard");
 });
 
-test("Global Settings dialog has no critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+test("Global Settings dialog has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
