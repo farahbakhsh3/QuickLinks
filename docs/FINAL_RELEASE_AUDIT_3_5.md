@@ -19,7 +19,7 @@ The 3.0.0 candidate includes the 3.0–3.5 quality-engineering workstreams and t
 
 ## Integrated work
 
-The security, reliability, browser-integration, performance, accessibility, release-integrity, documentation, and post-merge architecture work is integrated into `main`. PR #37 contains additional production-hardening changes and remains separate from `main`.
+The security, reliability, browser-integration, performance, accessibility, release-integrity, documentation, and post-merge architecture work is integrated into `main`. PR #37 contains additional production-hardening changes and remains separate from `main`. PR #37 contains additional production-hardening changes and remains separate from `main`.
 
 | PR | Scope | Status |
 |---|---|---|
@@ -27,6 +27,8 @@ The security, reliability, browser-integration, performance, accessibility, rele
 | #31 | Documentation and test audit | Merged |
 | #32 | Version 3.0.0 release-candidate metadata | Merged |
 | #34 | Architecture, data-integrity, bounded icon loading, and test coverage | Merged |
+| #36 | Final 3.0.0 release audit after PR #34 | Merged |
+| #37 | Production hardening: cross-page persistence, lunar validation, accessibility, lockfile, performance guardrail | Open — CI and manual release gates pending |
 | #36 | Final 3.0.0 release audit after PR #34 | Merged |
 | #37 | Production hardening: cross-page persistence, lunar validation, accessibility, lockfile, performance guardrail | Open — CI and manual release gates pending |
 | #33 | Superseded audit attempt | Closed; replaced by #34 |
@@ -63,6 +65,7 @@ npm run test:all
 - Limit streamed Weather API responses to 1 MiB and test oversized, malformed JSON, and timeout cases.
 - Resolve cached icons concurrently; limit automatic favicon acquisition to three concurrent jobs and deduplicate queued requests.
 - PR #37 adds Web Locks across New Tab pages in one profile, stale-generation checks, lunar API/cache validation, serious/critical axe-core gates across six surfaces, a dependency lockfile, and a 2,000-card render guardrail.
+- PR #37 adds Web Locks across New Tab pages in one profile, stale-generation checks, lunar API/cache validation, serious/critical axe-core gates across six surfaces, a dependency lockfile, and a 2,000-card render guardrail.
 - Add architecture checks for script order, DOM IDs, manifest resources, and test command wiring.
 - Add Chromium user-flow tests for shortcut CRUD, group lifecycle, backup restore confirmation, and widget visibility persistence.
 - Restrict workflow permissions to `contents: read` and use checkout/setup-node v5.
@@ -79,7 +82,7 @@ npm run test:all
 
 The following checks are not evidenced as complete and must remain open:
 
-- [ ] Verify Chrome Sync across two independent signed-in Chrome profiles. Web Locks coordinate pages only within one profile; generation checks are not a cross-profile atomic compare-and-swap.
+- [ ] Verify Chrome Sync across two independent signed-in Chrome profiles. Web Locks coordinate pages only within one profile; generation checks are not a cross-profile atomic compare-and-swap. Web Locks coordinate pages only within one profile; generation checks are not a cross-profile atomic compare-and-swap.
 - [ ] Verify recovery after a real network interruption and a real Sync quota failure.
 - [ ] Verify conflict behavior with multiple New Tab pages open simultaneously.
 - [ ] Verify host-permission prompts and metadata retrieval on representative external domains.
@@ -90,6 +93,8 @@ The following checks are not evidenced as complete and must remain open:
 - [ ] Complete screen-reader checks for dynamic content, weather results, calendar cells, and feedback announcements.
 - [ ] Verify contrast across all accent presets and light/dark themes, plus 200%/400% zoom, reflow, reduced motion, and high-contrast settings.
 - [ ] Review all axe-core findings and document accepted exceptions with rationale.
+- [ ] Verify PR #37's complete CI matrix on its exact final head.
+- [ ] Confirm `npm ci` succeeds from the committed lockfile on a clean runner.
 - [ ] Verify PR #37's complete CI matrix on its exact final head.
 - [ ] Confirm `npm ci` succeeds from the committed lockfile on a clean runner.
 
