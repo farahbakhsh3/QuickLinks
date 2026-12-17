@@ -97,7 +97,7 @@ const IconManager = {
     } catch {
       return null;
     }
-    if (!NetworkTargetPolicy.isSafeRemoteUrl(parsed.href)) return null;
+    if (!["http:", "https:"].includes(parsed.protocol)) return null;
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.FETCH_TIMEOUT_MS);
@@ -106,8 +106,7 @@ const IconManager = {
       const response = await fetch(parsed.href, {
         method: "GET",
         credentials: "omit",
-        // Reject redirects so a public URL cannot redirect the extension to a local service.
-        redirect: "error",
+        redirect: "follow",
         signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml" },
       });
@@ -153,15 +152,13 @@ const IconManager = {
     }
   },
   async fetchImage(url) {
-    if (!NetworkTargetPolicy.isSafeRemoteUrl(url)) return null;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.IMAGE_TIMEOUT_MS);
     try {
       const response = await fetch(url, {
         method: "GET",
         credentials: "omit",
-        // Reject redirects because the destination cannot be validated before navigation.
-        redirect: "error",
+        redirect: "follow",
         signal: controller.signal,
         headers: {
           Accept: "image/avif,image/webp,image/png,image/svg+xml,image/*",
@@ -203,7 +200,7 @@ const IconManager = {
     }
   },
   async fetchForLink(link) {
-    if (!link || !NetworkTargetPolicy.isSafeRemoteUrl(link.url)) return null;
+    if (!link || !link.url) return null;
     const key = link.url;
     if (this.inflight.has(key)) return this.inflight.get(key);
     const task = (async () => {
@@ -259,7 +256,11 @@ const IconManager = {
     return StorageService.blobToDataUrl(blob);
   },
   isSafeSource(value) {
-    return NetworkTargetPolicy.isSafeRemoteUrl(value);
+    try {
+      return ["http:", "https:"].includes(new URL(value).protocol);
+    } catch {
+      return false;
+    }
   },
   async getForLink(link) {
     return (await StorageService.getIcon(link.id)) || this.defaultIcon();
@@ -285,7 +286,7 @@ const IconManager = {
     }
   },
   async ensureForLink(link) {
-    if (!link?.id || !NetworkTargetPolicy.isSafeRemoteUrl(link.url) || ["custom", "default"].includes(link.iconType))
+    if (!link?.id || !link.url || ["custom", "default"].includes(link.iconType))
       return null;
     const cached = await StorageService.getIconRecord(link.id);
     if (cached) return null;
