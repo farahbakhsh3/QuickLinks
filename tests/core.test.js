@@ -190,6 +190,8 @@ test("StorageService saves and reloads sync data", async () => {
       sync: {
         async get(keys) {
           if (keys === null) return { ...store };
+          if (typeof keys === "string")
+            return keys in store ? { [keys]: store[keys] } : {};
           if (Array.isArray(keys))
             return Object.fromEntries(
               keys.filter((k) => k in store).map((k) => [k, store[k]]),
@@ -340,7 +342,10 @@ test("StorageService chunks a large link collection across sync records", async 
     storage: {
       sync: {
         async get(keys) {
-          return keys === null ? { ...store } : {};
+          if (keys === null) return { ...store };
+          if (typeof keys === "string")
+            return keys in store ? { [keys]: store[keys] } : {};
+          return {};
         },
         async set(values) {
           Object.assign(store, values);
