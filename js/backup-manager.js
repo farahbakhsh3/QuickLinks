@@ -1,5 +1,5 @@
 const BackupManager = {
-  MAX_GROUPS: 8,
+  MAX_GROUPS: 100,
   async download(data) {
     const icons = {};
     let iconBytes = 0;
