@@ -195,7 +195,7 @@ const StorageService = {
       const id = link.id.trim();
       const groupId = link.groupId.trim();
       if (!groupIds.has(groupId))
-        throw new Error("گروه لینک ذخیره‌شده معتبر نیست.");
+        throw new Error("اطلاعات یکی از لینک‌های ذخیره‌شده معتبر نیست.");
       if (linkIds.has(id))
         throw new Error("شناسه لینک ذخیره‌شده تکراری است.");
       linkIds.add(id);
