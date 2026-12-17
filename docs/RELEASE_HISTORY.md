@@ -2,7 +2,7 @@
 
 ## 3.0.0 release candidate — 2026-12-17
 
-Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31:
+Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs #24–#29 were merged into `main` in dependency order, followed by documentation/test audit PR #31 and release-candidate PR #32:
 
 | PR | Workstream | Merge commit |
 |---|---|---|
@@ -12,7 +12,7 @@ Version 3.0.0 consolidates the security and quality-engineering workstreams. PRs
 | [#27](https://github.com/farahbakhsh3/QuickLinks/pull/27) | 3.3 Performance benchmark | `86721600a1248390e5ba7e5f91f19634dc096a1b` |
 | [#28](https://github.com/farahbakhsh3/QuickLinks/pull/28) | 3.4 Accessibility and UX | `403b182af94e86a23fd58cb561eaf70e760dda0d` |
 | [#29](https://github.com/farahbakhsh3/QuickLinks/pull/29) | 3.5 Final release audit | `197d886709f6909518a5e8e7cb0b040d3caebdde` |
-| [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `70b8efd1705ce97c0bd6ec7f6d8aafded971c365` |
+| [#31](https://github.com/farahbakhsh3/QuickLinks/pull/31) | Documentation and test audit | `8e7110be0436c713d8c3e41a87150244ee9c04a3` |
 | [#32](https://github.com/farahbakhsh3/QuickLinks/pull/32) | Prepare 3.0.0 release candidate | `70b8efd1705ce97c0bd6ec7f6d8aafded971c365` |
 | [#34](https://github.com/farahbakhsh3/QuickLinks/pull/34) | Icon loading concurrency and architecture regression coverage | `2562e0107e435e54768d062f1d5403fff0bc6801` |
 
