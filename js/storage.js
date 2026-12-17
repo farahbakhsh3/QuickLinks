@@ -217,7 +217,7 @@ const StorageService = {
         id,
         title: link.title.trim(),
         url: url.href,
-        groupId: link.groupId,
+        groupId,
       };
       if (Object.hasOwn(link, "iconType")) {
         normalizedLink.iconType = ["auto", "custom", "default"].includes(link.iconType)
