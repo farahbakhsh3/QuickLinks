@@ -205,12 +205,14 @@ async function renderLinks() {
       '<strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.';
     area.appendChild(emptyState);
   }
-  for (const link of links) {
+  const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));
+  if (renderId !== renderSequence) return;
+  for (let index = 0; index < links.length; index++) {
+    const link = links[index];
+    const icon = icons[index];
     const card = document.createElement("article");
     card.className = "link-card";
     card.dataset.id = link.id;
-    const icon = await IconManager.getForLink(link);
-    if (renderId !== renderSequence) return;
     card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     const iconImage = card.querySelector(".link-icon");
     IconManager.attachFallback(iconImage, icon);
