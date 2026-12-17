@@ -10,7 +10,7 @@ QuickLinks is a small, dependency-light Manifest V3 extension with a useful sepa
 
 The architecture is nevertheless only partially modular. The application is assembled from ordered classic scripts that publish globals, while `newtab.js` coordinates most UI state and workflows. This keeps packaging simple but makes dependency order, integration behavior, and large-scale maintenance more fragile.
 
-The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite, and release-integrity tests passed. The review found that this result did not cover several important user workflows or some of the highest-risk runtime conditions. This audit branch adds structural checks and browser-level user-flow coverage, hardens persisted-data validation, and bounds Weather API response streaming.
+The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite, and release-integrity tests passed. The review found that this result did not cover several important user workflows or some of the highest-risk runtime conditions. The production-hardening branch adds structural checks and browser-level user-flow coverage, hardens persisted-data validation, bounds Weather API responses, serializes writes across New Tab pages where Web Locks are available, detects stale Sync generations before metadata commit, validates lunar cache/API data, expands accessibility gates, and pins development dependencies.
 
 ## Current structure
 
@@ -30,7 +30,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 ### Addressed in this audit branch
 
-1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. The audit branch validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before the data is exposed to the UI. Automatic metadata and icon requests are additionally restricted to public-looking targets, with redirects rejected.
+1. **Persisted Chrome Sync data was not validated at the storage boundary.** The previous `StorageService.normalize()` only checked whether top-level collections were arrays. A malformed or legacy synchronized record could therefore reach rendering and navigation without the same URL and relationship checks applied to backup imports. The audit branch validates stored group identities/names, link identities/titles/URLs/group references/order, and optional icon-source URLs before the data is exposed to the UI. Private and intranet HTTP(S) destinations remain intentionally supported under the documented product decision; this is not a public-network-only SSRF mitigation.
 2. **Group-name limits were inconsistent.** The editor allowed 40 characters while backup validation accepted at most 35. A group could therefore be created and exported but then rejected during restore. The editor and domain rules now use the same 35-character limit.
 3. **Structural integrity was not directly tested.** The new architecture tests check packaged script existence, dependency ordering, unique HTML IDs, literal JavaScript-to-DOM references, manifest resources, and test-command wiring.
 4. **Browser tests omitted primary user workflows.** New Chromium tests cover shortcut create/edit/delete, group create/rename/delete and reassignment, backup replacement confirmation, and widget visibility persistence.
@@ -46,15 +46,15 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
 | High — accepted product risk | Automatic metadata/favicon retrieval accepts arbitrary HTTP(S) destinations, including loopback and private-network addresses. Imported iconSourceUrl values can also point to such destinations. | A crafted backup or shortcut may cause the extension to issue requests to local-network services. | The documented product decision intentionally permits intranet and local-service shortcuts. Do not silently block these destinations. If stronger protection is required, add an explicit user-confirmation flow for metadata acquisition from private targets and review imported backups; URL-only checks cannot guarantee DNS destination safety. |
-| High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
+| High | Web Locks now serialize transactions across New Tab pages in the same Chrome profile, and `StorageService` checks the active generation before switching metadata. Chrome Sync does not provide an atomic compare-and-swap shared across separate Chrome profiles/devices. | Cross-profile writes can still race in a narrow window; users may need to reload and retry after a detected conflict. | Keep the generation preflight/post-commit verification, surface conflicts clearly, and complete real two-profile tests before claiming cross-device conflict-free writes. |
 | Addressed | `renderLinks()` previously awaited each icon lookup sequentially, and automatic favicon acquisition had no concurrency cap. | Large dashboards could serialize local reads and start too many remote requests at once. | Rendering now resolves cached icons concurrently; automatic acquisitions use a queue capped at three concurrent jobs. Unit and deterministic browser benchmark coverage verifies the bound. A real-device cold-cache network/IndexedDB profile remains a manual performance check. |
 | Medium | The main dashboard timing benchmark still stubs icon reads and downloads. | It isolates DOM rendering and does not represent complete cold-cache startup latency or memory use. | Keep the deterministic cold-cache queue benchmark as a concurrency regression, and add real IndexedDB/network cold-start profiling on representative hardware before setting a CI threshold. |
 | Medium | `newtab.js` is a 700+ line orchestration module that owns settings, groups, links, backup, rendering, and event binding. | Changes in one workflow can affect unrelated UI behavior; tests rely on source inspection for some wiring. | Split by application feature behind explicit interfaces, preserving behavior and avoiding a broad rewrite. |
 | Medium | Runtime modules use classic scripts and shared globals. Dependency order is encoded in `newtab.html`. | A script reorder or missing global can cause runtime failures that syntax tests do not catch. | Keep the no-build approach if desired, but document module dependencies and enforce them with architecture tests. Consider ES modules only as a separate migration. |
-| Medium | Accessibility automation fails only on critical axe-core findings and scans the dashboard and Global Settings surfaces. | Serious/moderate violations and dialogs/widgets outside those surfaces may remain undetected. | Fail CI on serious and critical findings; audit link editor, backup dialog, group editor, weather settings, and calendar states. |
+| Addressed in branch | axe-core now fails on serious and critical findings and scans the dashboard, Global Settings, shortcut editor, backup dialog, group editor, and Weather widget settings. | Automated scans still cannot replace manual assistive-technology and visual checks. | Keep manual screen-reader, contrast, zoom/reflow, reduced-motion, and full keyboard sign-off as release gates. |
 | Medium | Performance tests report elapsed time and DOM node counts but define no regression threshold. | A performance regression can pass CI as long as all cards render. | Establish stable baselines on a controlled runner and use trend/threshold checks with tolerances. |
-| Medium | Calendar lunar-month loading and several offline/cache failure paths have no direct behavioral tests. | API shape changes and malformed lunar responses may not be caught. | Add fixture-based tests for valid, invalid, stale-cache, timeout, and recovery cases. |
-| Medium | There is no committed package lockfile; CI installs with `npm install --no-package-lock`. | Transitive development dependency resolution is not fully reproducible. | Generate and commit a lockfile, then use `npm ci` in CI. |
+| Addressed in branch | Lunar-month loading now validates the cached payload and remote solar/Hijri date relationships, and has tests for valid responses, fresh cache, stale-cache fallback, malformed dates, and timeout fallback. | Upstream API availability and real network behavior remain external dependencies. | Keep fixtures deterministic and manually verify the live API when changing its contract. |
+| Addressed in branch | `package-lock.json` pins Playwright, axe-core, and their dependency graph; the browser CI job uses `npm ci`. | Lockfile updates must remain synchronized with `package.json`. | Keep the release-integrity test that verifies package/lockfile alignment and use `npm ci` locally and in CI. |
 | Low | Several modules and parts of `newtab.html` are compressed into very long lines. | Code review, blame, diffs, and debugging are harder than necessary. | Apply a consistent formatter in a separate formatting-only change. |
 | Low | No lint/format gate or coverage threshold is configured. | Dead code, style drift, and untested branches can accumulate. | Introduce ESLint/Prettier and coverage reporting in a separate change after agreeing on rules and thresholds. |
 
@@ -70,13 +70,13 @@ This branch adds:
 - 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
 - 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
 
-The current automated inventory is 123 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (143 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The expected automated inventory after this branch's additions is 130 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 7 axe-core accessibility tests, 2 performance benchmarks, and 8 release-integrity tests (155 test cases in total). The final counts and pass/fail status must be taken from CI on the exact branch head. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
 Automated tests do not establish all production conditions. The following still require real Chrome profiles/devices or explicit manual sign-off:
 
-- Chrome Sync conflict behavior across independent profiles and simultaneous New Tab pages.
+- Chrome Sync conflict behavior across two independent Chrome profiles/devices. Web Locks cover New Tab pages within one profile; they do not coordinate separate profiles.
 - Real network interruption and quota recovery.
 - Host-permission prompts and metadata acquisition on representative external sites. The product intentionally permits private-network destinations; this remains an accepted trust-boundary risk rather than an SSRF mitigation.
 - Cold-cache performance on representative hardware, including heap and event-listener profiling.
@@ -88,9 +88,8 @@ Automated tests do not establish all production conditions. The following still 
 2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
 3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
 4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
-5. Expand accessibility coverage and make serious axe-core findings fail CI.
-6. Add calendar lunar failure-path tests for valid, invalid, stale-cache, timeout, and recovery cases.
-7. Add a lockfile and reproducible dependency installation.
-8. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
+5. Complete manual accessibility verification with screen readers, contrast, zoom/reflow, reduced motion, and keyboard-only navigation.
+6. Complete real two-profile Chrome Sync conflict/recovery tests.
+7. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
 
 **Architecture verdict:** the project has a sound lightweight foundation, but it is not yet at the level where a green CI run alone proves production-grade reliability. The highest-value next work is persistence conflict handling and cold-cache icon performance, not adding more user-facing features.
