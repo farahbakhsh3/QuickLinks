@@ -763,6 +763,107 @@ test("DataTransaction serializes concurrent updates against the latest committed
   assert.equal(saveCount, 2);
 });
 
+test("DataTransaction reloads the latest persisted state under a cross-page Web Lock", async () => {
+  let persisted = {
+    links: [],
+    groups: [{ id: "general", name: "General" }],
+    settings: { theme: "dark" },
+  };
+  let lockQueue = Promise.resolve();
+  const locks = {
+    request(_name, _options, callback) {
+      const task = lockQueue.then(callback, callback);
+      lockQueue = task.catch(() => undefined);
+      return task;
+    },
+  };
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const storage = {
+    async load() { return clone(persisted); },
+    async save(value) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      persisted = clone(value);
+    },
+    async getIcon() { return null; },
+    async setIcon() {},
+    async removeIcon() {},
+  };
+  const createCoordinator = () => {
+    let local = clone(persisted);
+    return loadModule("js/data-transaction.js", "DataTransaction", {
+      navigator: { locks },
+    }).create(storage, () => local, (value) => { local = value; });
+  };
+  const first = createCoordinator();
+  const second = createCoordinator();
+  await Promise.all([
+    first.commit((next) => ({ ...next, links: [...next.links, { id: "first" }] })),
+    second.commit((next) => ({ ...next, links: [...next.links, { id: "second" }] })),
+  ]);
+  assert.deepEqual(persisted.links.map((item) => item.id).sort(), ["first", "second"]);
+});
+
+test("StorageService refuses to replace a newer Chrome Sync generation", async () => {
+  const store = {
+    quicklinks_meta: {
+      storageVersion: 2,
+      generation: "active",
+      chunkCount: 1,
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark" },
+    },
+    quicklinks_v2_active_links_0: [{
+      id: "existing", title: "Existing", url: "https://existing.example",
+      groupId: "general", order: 1,
+    }],
+  };
+  const chrome = {
+    storage: {
+      sync: {
+        async get(key) {
+          if (key === "quicklinks_meta") return { quicklinks_meta: store.quicklinks_meta };
+          return { ...store };
+        },
+        async set(values) {
+          Object.assign(store, values);
+          if (Object.keys(values).some((key) => key.startsWith("quicklinks_v2_conflict-test_links_"))) {
+            store.quicklinks_meta = {
+              storageVersion: 2,
+              generation: "other-context",
+              chunkCount: 1,
+              groups: [{ id: "general", name: "General" }],
+              settings: { theme: "light" },
+            };
+            store.quicklinks_v2_other_context_links_0 = [{
+              id: "other", title: "Other", url: "https://other.example",
+              groupId: "general", order: 1,
+            }];
+          }
+        },
+        async remove(keys) {
+          for (const key of Array.isArray(keys) ? keys : [keys]) delete store[key];
+        },
+      },
+      local: { async get() { return {}; }, async set() {}, async remove() {} },
+    },
+  };
+  const service = loadModule("js/storage.js", "StorageService", {
+    chrome,
+    crypto: { randomUUID: () => "conflict-test" },
+  });
+  await service.load();
+  await assert.rejects(
+    () => service.save({
+      links: [{ id: "new", title: "New", url: "https://new.example", groupId: "general", order: 1 }],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark" },
+    }),
+    /اطلاعات در دستگاه یا صفحه دیگری تغییر کرده است/,
+  );
+  assert.equal(store.quicklinks_meta.generation, "other-context");
+  assert.ok(!Object.keys(store).some((key) => key.startsWith("quicklinks_v2_conflict-test_links_")));
+});
+
 test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("transactions.commit(update, iconMutation)"));
