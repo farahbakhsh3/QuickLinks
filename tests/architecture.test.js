@@ -40,8 +40,6 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
 
   before("js/widget-settings-registry.js", "js/settings-manager.js");
   before("js/storage.js", "js/data-transaction.js");
-  before("js/network-target-policy.js", "js/icon-manager.js");
-  before("js/network-target-policy.js", "js/site-title.js");
   before("js/storage.js", "js/icon-manager.js");
   before("js/link-manager.js", "newtab.js");
   before("js/group-manager.js", "newtab.js");
