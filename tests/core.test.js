@@ -607,14 +607,13 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
   );
 });
 
-test("link rendering ignores an asynchronous result after a newer render starts", () => {
+test("link rendering resolves cached icons concurrently and ignores stale render results", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   assert.ok(source.includes("const renderId = ++renderSequence;"));
+  assert.ok(source.includes("const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));"));
   assert.ok(source.includes("if (renderId !== renderSequence) return;"));
-  assert.ok(
-    source.indexOf("const icon=await IconManager.getForLink(link)") <
-      source.indexOf("if (renderId !== renderSequence) return;"),
-  );
+  assert.ok(source.indexOf("const icons = await Promise.all") < source.indexOf("if (renderId !== renderSequence) return;"));
+  assert.match(source, /const icon = icons\[index\];/);
 });
 
 test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
@@ -1372,6 +1371,27 @@ test("Opening an uncached shortcut for editing uses the local default without fe
   assert.match(editSource, /StorageService\.getIconRecord\(id\)/);
   assert.doesNotMatch(editSource, /IconManager\.fetchForLink/);
   assert.match(editSource, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
+});
+
+test("IconManager bounds concurrent automatic favicon acquisitions", async () => {
+  let active = 0;
+  let maximum = 0;
+  const manager = loadModule("js/icon-manager.js", "IconManager");
+  manager.MAX_CONCURRENT_FETCHES = 3;
+  manager.fetchForLink = async (link) => {
+    active++;
+    maximum = Math.max(maximum, active);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    active--;
+    return link.id;
+  };
+  const results = await Promise.all(
+    Array.from({ length: 17 }, (_, index) => manager.scheduleFetch({ id: String(index) })),
+  );
+  assert.equal(results.length, 17);
+  assert.equal(maximum, 3);
+  assert.equal(manager.activeFetches, 0);
+  assert.equal(manager.fetchQueue.length, 0);
 });
 
 test("IconManager retries missing automatic icons only after the local six-hour cooldown", async () => {
