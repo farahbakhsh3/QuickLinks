@@ -39,6 +39,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 ### Remaining architectural risks
 
+| High | Automatic metadata/favicon retrieval accepts arbitrary HTTP/HTTPS destinations, including loopback and private-network addresses. Imported `iconSourceUrl` values can also point to such destinations. | A crafted backup may cause the extension to issue requests to local-network services when icons are acquired. | Decide explicitly whether intranet/localhost shortcuts are supported. If not, reject loopback, link-local, private, and special-use destinations at both initial URL and redirect boundaries; add tests for IPv4, IPv6, hostnames, and redirects. If intranet support is required, document the trust model and add user confirmation before remote metadata acquisition. |
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
 | High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
