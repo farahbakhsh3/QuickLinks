@@ -111,7 +111,8 @@ const SiteTitleFetcher = {
       const response = await fetch(parsed.href, {
         method: "GET",
         credentials: "omit",
-        // Do not follow redirects: the final destination cannot be checked before the request.\n        redirect: "error",
+        // Do not follow redirects: the final destination cannot be checked before the request.
+        redirect: "error",
         signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml" },
       });
