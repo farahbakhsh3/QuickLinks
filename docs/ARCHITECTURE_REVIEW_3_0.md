@@ -36,12 +36,15 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 4. **Browser tests omitted primary user workflows.** New Chromium tests cover shortcut create/edit/delete, group create/rename/delete and reassignment, backup replacement confirmation, and widget visibility persistence.
 5. **The CI actions emitted a Node.js 20 deprecation warning.** The workflow now uses the v5 releases of checkout/setup-node and explicitly limits workflow permissions to repository contents read access.
 6. **A settings test name described the old 2.2.0 version while asserting 3.0.0.** The description has been corrected.
+7. **Group-count validation did not match the domain limit.** Storage and backup validation now allow at most eight groups total: the protected General group plus seven custom groups.
+8. **Normalized shortcut IDs could collide.** Sync and backup validation now trim IDs before checking uniqueness, and backup group references are normalized before relationship validation.
+9. **Backup icon-source metadata used weaker URL checks than Sync normalization.** Backup validation now applies the same HTTP/HTTPS, hostname, credential, and length constraints before accepting the source URL.
 
 ### Remaining architectural risks
 
-| High | Automatic metadata/favicon retrieval accepts arbitrary HTTP/HTTPS destinations, including loopback and private-network addresses. Imported `iconSourceUrl` values can also point to such destinations. | A crafted backup may cause the extension to issue requests to local-network services when icons are acquired. | Decide explicitly whether intranet/localhost shortcuts are supported. If not, reject loopback, link-local, private, and special-use destinations at both initial URL and redirect boundaries; add tests for IPv4, IPv6, hostnames, and redirects. If intranet support is required, document the trust model and add user confirmation before remote metadata acquisition. |
 | Priority | Finding | Impact | Recommended direction |
 |---|---|---|---|
+| High | Automatic metadata/favicon retrieval accepts arbitrary HTTP/HTTPS destinations, including loopback and private-network addresses. Imported `iconSourceUrl` values can also point to such destinations. | A crafted backup may cause the extension to issue requests to local-network services when icons are acquired. | Decide explicitly whether intranet/localhost shortcuts are supported. If not, reject loopback, link-local, private, and special-use destinations at both initial URL and redirect boundaries; add tests for IPv4, IPv6, hostnames, and redirects. If intranet support is required, document the trust model and add user confirmation before remote metadata acquisition. |
 | High | `DataTransaction` serializes writes only inside one page instance. Multiple open New Tab pages can still read the same old snapshot and overwrite one another through Chrome Sync. | Lost updates across tabs/profiles are possible. | Add optimistic generation checks and a conflict/reload policy; test two independent extension contexts. |
 | High | `renderLinks()` awaits `IconManager.getForLink()` sequentially for each card. Missing icons can also trigger independent background acquisition attempts. | Cold-cache startup can become slow and may create a burst of remote requests on large dashboards. | Batch IndexedDB reads and add a bounded favicon-fetch queue with cancellation/deduplication. |
 | High | The performance benchmark replaces both `getForLink` and `ensureForLink` with stubs. | It measures DOM rendering with icons removed from the cost model, not cold-cache dashboard startup. | Add separate warm-cache and cold-cache scenarios with bounded network fixtures; record median/p95 and memory. |
@@ -59,8 +62,8 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 The baseline suite contained:
 
-- 113 Node.js unit/behavioral tests.
-- 4 Chromium integration tests.
+- 120 Node.js unit/behavioral tests after this audit branch's structural and data-integrity regressions.
+- 8 Chromium integration and user-flow tests.
 - 3 automated accessibility tests.
 - 1 performance benchmark.
 - 6 release-integrity tests.
@@ -68,10 +71,10 @@ The baseline suite contained:
 This branch adds:
 
 - 3 architecture/structure tests.
-- 2 persistence/group-domain regression tests.
+- 4 persistence/group-domain regression tests (including normalized-ID collision and group-limit boundaries).
 - 4 Chromium user-flow tests.
 
-The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 120 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 1 performance benchmark, and 6 release-integrity tests (138 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
