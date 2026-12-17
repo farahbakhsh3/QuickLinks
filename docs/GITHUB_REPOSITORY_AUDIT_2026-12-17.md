@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-17  
 **Repository:** [farahbakhsh3/QuickLinks](https://github.com/farahbakhsh3/QuickLinks)  
-**Main commit:** `7ec334e0a56486c141f4f3e49165b9dd4b0436ff`
+**PR #37 merge commit:** `7ec334e0a56486c141f4f3e49165b9dd4b0436ff`
 
 ## Release identity
 
