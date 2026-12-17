@@ -12,7 +12,6 @@ const extensionId = "hlemnomoachckgioealmjnlejpinebmb";
 const extensionUrl = `chrome-extension://${extensionId}/newtab.html`;
 const tinyImage = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const MAX_2000_CARD_RENDER_MS = 1000;
-const MAX_2000_CARD_RENDER_MS = 1000;
 
 test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without network noise", { timeout: 60000 }, async (t) => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "quicklinks-perf-"));
@@ -71,11 +70,6 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
     }, { count, tinyImage });
     results.push(result);
     assert.equal(result.rendered, count, `Expected ${count} shortcut cards`);
-    if (count === 2000)
-      assert.ok(
-        result.elapsedMs < MAX_2000_CARD_RENDER_MS,
-        `Rendering 2,000 shortcuts exceeded the ${MAX_2000_CARD_RENDER_MS} ms regression guardrail`,
-      );
     if (count === 2000)
       assert.ok(
         result.elapsedMs < MAX_2000_CARD_RENDER_MS,
