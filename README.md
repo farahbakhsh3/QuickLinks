@@ -496,7 +496,7 @@ This is a manual verification report supplied by the repository owner, not an in
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, #34, and #36 are merged into `main`. PR #34 passed 119 unit tests, 13 browser tests, and release-integrity checks. Its deterministic icon-acquisition test verified a maximum of three concurrent jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, #32, #34, #36, and #37 are merged into `main`. PR #37 passed 126 unit tests, 17 Chromium browser tests, and 7 release-integrity tests on its exact head; the post-merge `main` workflow [#50033283418](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50033283418) passed all three jobs after one browser-test retry. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
