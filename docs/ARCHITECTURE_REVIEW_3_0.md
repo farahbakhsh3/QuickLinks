@@ -39,6 +39,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 7. **Group-count validation did not match the domain limit.** Storage and backup validation now allow at most eight groups total: the protected General group plus seven custom groups.
 8. **Normalized shortcut IDs could collide.** Sync and backup validation now trim IDs before checking uniqueness, and backup group references are normalized before relationship validation.
 9. **Backup icon-source metadata used weaker URL checks than Sync normalization.** Backup validation now applies the same HTTP/HTTPS, hostname, credential, and length constraints before accepting the source URL.
+10. **Weather API responses had no streamed size ceiling.** The weather client now enforces a one-megabyte response limit, rejects malformed JSON, and retains abort-timeout handling.
 
 ### Remaining architectural risks
 
@@ -62,7 +63,7 @@ The baseline CI was green: 113 unit/behavioral tests, the Chromium browser suite
 
 The baseline suite contained:
 
-- 120 Node.js unit/behavioral tests after this audit branch's structural and data-integrity regressions.
+- 123 Node.js unit/behavioral tests after this audit branch's structural, data-integrity, and bounded-weather-response regressions.
 - 8 Chromium integration and user-flow tests.
 - 3 automated accessibility tests.
 - 1 performance benchmark.
@@ -74,7 +75,7 @@ This branch adds:
 - 4 persistence/group-domain regression tests (including normalized-ID collision and group-limit boundaries).
 - 4 Chromium user-flow tests.
 
-The current automated inventory is 120 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 1 performance benchmark, and 6 release-integrity tests (138 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
+The current automated inventory is 123 Node.js unit/behavioral tests, 8 Chromium integration/user-flow tests, 3 axe-core accessibility tests, 1 performance benchmark, and 6 release-integrity tests (141 test cases in total). The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
 ## Verification boundaries
 
