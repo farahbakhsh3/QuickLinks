@@ -445,16 +445,17 @@ The automated tests cover:
 - IndexedDB icon persistence, concurrent cached-icon lookup, bounded automatic favicon acquisition, local-only rendering, legacy icon migration, and custom/default/automatic icon behavior.
 - Automatic icon source synchronization, lazy retrieval, and retry throttling.
 - Backup format validation, normalization, version 1/version 2 compatibility, normalized identifiers, and safe group-reference restoration.
-- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, and normalized-ID collision checks.
+- Chrome Sync chunking, quota preflight, generation-based persistence, failed chunk cleanup, metadata-commit failure recovery, transactional rollback, normalized-ID collision checks, Web Locks across New Tab pages, and stale-generation conflict rejection.
 - Group creation, rename, deletion, duplicate/empty-name validation, and the seven-custom-group creation limit. Storage and backup retain a separate 100-group compatibility cap for imported/synchronized data.
 - Shortcut filtering, ordering, and drag-and-drop state.
-- Jalali date calculations, calendar grid behavior, holiday/event data validation, and offline/remote data fallback.
+- Jalali date calculations, calendar grid behavior, holiday/event data validation, lunar API/cache validation, fresh/stale cache behavior, timeout fallback, and offline/remote data fallback.
 - Settings normalization, widget registry lifecycle, control callbacks, draft preservation, and Save/Cancel regression checks.
 - Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
 - Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
-- axe-core WCAG 2.1 A/AA scans and semantic calendar keyboard-navigation regressions.
+- axe-core WCAG 2.1 A/AA scans that fail on serious/critical findings across six UI surfaces, plus semantic calendar keyboard-navigation regressions.
+- Release-integrity checks for `package-lock.json` alignment and reproducible `npm ci` installation.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
 - Architecture checks for packaged script existence/order, unique HTML IDs, JavaScript element references, manifest resources, and test-command wiring.
 - Chromium user flows for shortcut CRUD, group lifecycle and reassignment, backup restore confirmation, and widget visibility persistence.
@@ -509,7 +510,7 @@ Version **3.0.0** is the current release candidate in the repository. PRs #24–
 - Validate lunar calendar API/cache payloads and fall back to valid stale cache when refresh fails.
 - Pin development dependencies with `package-lock.json` and use `npm ci` in CI.
 - Add release-integrity checks for Manifest V3, CSP, packaged scripts, permissions, dependencies, and synchronized version metadata.
-- PRs #24–#29 and #31 are merged; the latest main CI run passed all three jobs.
+- PRs #24–#29 and #31–#32 are merged. The production-hardening follow-up is still on its dedicated branch and requires its own full CI run.
 - **Release status:** candidate only. Cross-profile Sync, real quota/network recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance
