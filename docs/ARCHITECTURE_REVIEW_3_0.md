@@ -84,12 +84,11 @@ Automated tests do not establish all production conditions. The following still 
 
 ## Recommended sequence
 
-1. Merge the current follow-up only after the complete CI matrix passes.
-2. Decide whether metadata acquisition for private-network destinations should require explicit user confirmation, without breaking the documented intranet shortcut workflow.
-3. Address cross-context Sync conflict handling before claiming multi-tab reliability.
-4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests now verify concurrent cached-icon lookups and a three-job acquisition cap, but do not claim device-level latency results.
+1. Merge the production-hardening follow-up only after the complete CI matrix passes.
+2. Keep the product decision that permits private/intranet HTTP(S) shortcuts explicit; consider a user-confirmation flow only as a separate product/security change.
+3. Complete real two-profile Chrome Sync conflict/recovery tests; Web Locks do not coordinate separate profiles.
+4. Profile real IndexedDB/network cold-cache startup on representative hardware; automated tests verify concurrency bounds but do not establish device-level latency.
 5. Complete manual accessibility verification with screen readers, contrast, zoom/reflow, reduced motion, and keyboard-only navigation.
-6. Complete real two-profile Chrome Sync conflict/recovery tests.
-7. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
+6. Split `newtab.js` and reformat compressed modules incrementally, each with behavior-preserving tests.
 
 **Architecture verdict:** the project has a sound lightweight foundation, but it is not yet at the level where a green CI run alone proves production-grade reliability. The highest-value next work is persistence conflict handling and cold-cache icon performance, not adding more user-facing features.
