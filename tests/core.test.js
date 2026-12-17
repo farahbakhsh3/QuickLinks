@@ -223,7 +223,7 @@ test("StorageService saves and reloads sync data", async () => {
       {
         id: "a",
         title: "A",
-        url: "https://a.example",
+        url: "https://a.example/",
         groupId: "general",
         order: 1,
       },
