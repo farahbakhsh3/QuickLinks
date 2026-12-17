@@ -281,8 +281,8 @@ test("StorageService chunks a large link collection across sync records", async 
   const service = loadModule("js/storage.js", "StorageService", { chrome });
   const links = Array.from({ length: 45 }, (_, i) => ({
     id: `id-${i}`,
-    title: `Link ${i} ${"x".repeat(55)}`,
-    url: `https://example.com/${i}`,
+    title: `Link ${i} ${"x".repeat(65)}`,
+    url: `https://example.com/${"p".repeat(80)}/${i}`,
     groupId: "general",
     order: i,
   }));
