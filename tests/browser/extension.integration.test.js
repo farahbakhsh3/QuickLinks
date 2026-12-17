@@ -58,7 +58,16 @@ test("Global Settings Cancel restores the committed theme preview", { timeout: 6
   await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#appearanceSettingsPanel").waitFor({ state: "visible" });
   await page.locator("#settingsTheme").selectOption("light");
-  assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
+  const afterReload = await page.evaluate(async () => {
+    const all = await chrome.storage.sync.get(null);
+    return {
+      domTheme: document.documentElement.getAttribute("data-theme-mode"),
+      storedTheme: all.quicklinks_meta?.settings?.theme ?? all.quicklinksData?.settings?.theme,
+      generation: all.quicklinks_meta?.generation ?? null,
+    };
+  });
+  console.log("QUICKLINKS_SETTINGS_AFTER_RELOAD " + JSON.stringify(afterReload));
+  assert.equal(afterReload.domTheme, "light");
 
   await page.locator("#settingsCancelBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
@@ -81,6 +90,14 @@ test("Global Settings Save persists the selected theme after a full page reload"
       ? meta.settings?.theme === "light"
       : all.quicklinksData?.settings?.theme === "light";
   });
+  const persistedBeforeReload = await page.evaluate(async () => {
+    const all = await chrome.storage.sync.get(null);
+    return {
+      theme: all.quicklinks_meta?.settings?.theme ?? all.quicklinksData?.settings?.theme,
+      generation: all.quicklinks_meta?.generation ?? null,
+    };
+  });
+  console.log("QUICKLINKS_SETTINGS_BEFORE_RELOAD " + JSON.stringify(persistedBeforeReload));
   await page.reload();
   await page.locator("#linksArea").waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme-mode"), "light");
