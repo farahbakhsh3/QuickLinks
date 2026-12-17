@@ -292,7 +292,7 @@ QuickLinks uses Chrome Sync for compact dashboard records and IndexedDB for icon
 
 ### Chrome Sync reliability
 
-Shortcut records are split into multiple storage items to stay within per-item size limits. QuickLinks checks the estimated total Sync payload and item count before writing. Updates use generation-based writes: new chunks are written first, then the active metadata pointer is switched, and obsolete generations are cleaned up afterward. If a generation write fails before the pointer changes, partially written chunks are removed and the previous generation remains active. UI mutations are serialized and transactional so the interface is updated only after storage succeeds. Associated local icon mutations are rolled back when required.
+Shortcut records are split into multiple storage items to stay within per-item size limits. QuickLinks checks the estimated total Sync payload and item count before writing. Updates use generation-based writes: new chunks are written first, then the active metadata pointer is switched, and obsolete generations are cleaned up afterward. If a generation write fails before the pointer changes, partially written chunks are removed and the previous generation remains active. UI mutations are serialized and transactional so the interface is updated only after storage succeeds. Web Locks serialize transactions across New Tab pages in the same Chrome profile when supported. Storage generation checks detect stale writes before the active metadata pointer changes; Chrome Sync has no atomic cross-profile compare-and-swap, so independent profiles still require explicit conflict testing. Associated local icon mutations are rolled back when required.
 
 Chrome still enforces total storage quotas and write-rate limits. QuickLinks cannot bypass these limits.
 
@@ -402,7 +402,7 @@ QuickLinks/
 
 ### Architecture review
 
-The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). It distinguishes issues addressed by the current audit from remaining risks such as cross-context Sync conflicts and cold-cache icon-loading performance.
+The full repository-structure, module-boundary, persistence, performance, CI, and test-coverage review is recorded in [Architecture Review 3.0](docs/ARCHITECTURE_REVIEW_3_0.md). The 3.0.0 production-hardening work adds cross-page write serialization, stale-generation conflict checks, lunar API/cache validation, stricter automated accessibility gates, and a locked development dependency graph. Cross-profile Sync races and manual accessibility/performance sign-off remain release risks.
 
 ### Quality and architecture documents
 
@@ -490,11 +490,12 @@ This is a manual verification report supplied by the repository owner, not an in
 - Title retrieval may fail for inaccessible websites, blocked responses, or pages whose title is generated only by JavaScript. Users can enter or edit the title manually.
 - The calendar's bundled offline event data covers 1405. Future-year event coverage depends on the upstream FarsiUI data publication.
 - The extension interface is Persian and right-to-left (RTL).
-- Manual cross-device Sync and full browser-level visual testing should be performed on the target Chrome profiles/devices.
+- Web Locks do not coordinate separate Chrome profiles or devices. Generation checks reduce stale-write risk but cannot provide an atomic cross-profile transaction; verify this with two signed-in profiles before release.
+- Full browser-level visual and assistive-technology testing remains a manual release requirement.
 
 ## Version history
 
-Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The latest `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
+Version **3.0.0** is the current release candidate in the repository. PRs #24–#29, #31, and #32 have been merged into `main`. The 3.0.0 production-hardening follow-up is being prepared on `release/3.0.0-production-hardening`; its changes are not yet part of `main`. The latest baseline `main` CI run [#49872142841](https://github.com/farahbakhsh3/QuickLinks/actions/runs/49872142841) passed unit, browser, and release-integrity jobs. The latest published release remains **2.2.0**: 3.0.0 has not been tagged or published. Publication is gated on the remaining manual checks in [3.5 Final Release Audit](docs/FINAL_RELEASE_AUDIT_3_5.md).
 
 ### 3.0.0 — Security and quality release candidate
 
@@ -503,10 +504,13 @@ Version **3.0.0** is the current release candidate in the repository. PRs #24–
 - Add behavioral reliability regressions for widget settings and stale Weather searches.
 - Add Playwright/Chromium integration tests for startup, Save/Cancel, persistence, and keyboard dialog behavior.
 - Add repeatable 500/1,000/2,000-shortcut performance measurements.
-- Add axe-core WCAG 2.1 A/AA automation and calendar keyboard-navigation regressions.
+- Add axe-core WCAG 2.1 A/AA automation that blocks serious and critical findings across six primary UI surfaces, plus calendar keyboard-navigation regressions.
+- Serialize data transactions across New Tab pages in one profile and reject stale Chrome Sync generations before commit.
+- Validate lunar calendar API/cache payloads and fall back to valid stale cache when refresh fails.
+- Pin development dependencies with `package-lock.json` and use `npm ci` in CI.
 - Add release-integrity checks for Manifest V3, CSP, packaged scripts, permissions, dependencies, and synchronized version metadata.
 - PRs #24–#29 and #31 are merged; the latest main CI run passed all three jobs.
-- **Release status:** candidate only. Cross-profile Sync, failure-recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
+- **Release status:** candidate only. Cross-profile Sync, real quota/network recovery, DevTools profiling, and complete assistive-technology/accessibility sign-off remain open. No public 3.0.0 release has been published.
 
 ### 2.2.0 — Reliability, stability, and performance
 
