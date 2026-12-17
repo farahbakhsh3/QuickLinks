@@ -453,7 +453,7 @@ The automated tests cover:
 - Out-of-order Weather city-search response suppression, cache behavior, a 1 MiB streamed API response limit, malformed-JSON rejection, and timeout handling.
 - Stable Chrome Extension ID verification.
 - Chromium startup, settings persistence, keyboard dialog, and focus-restoration behavior.
-- Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark.
+- Performance measurements for 500, 1,000, and 2,000 shortcuts, plus a deterministic cold-cache icon-acquisition concurrency benchmark and a 1,000 ms regression guardrail for 2,000 cards.
 - axe-core WCAG 2.1 A/AA scans that fail on serious/critical findings across six UI surfaces, plus semantic calendar keyboard-navigation regressions.
 - Release-integrity checks for `package-lock.json` alignment and reproducible `npm ci` installation.
 - Manifest, CSP, local script, permission-scope, dependency, and documentation-integrity checks.
@@ -504,7 +504,7 @@ Version **3.0.0** is the current release candidate in the repository. PRs #24–
 - Bound calendar responses and backup imports; retain the documented HTTP/HTTPS host-permission decision.
 - Add behavioral reliability regressions for widget settings and stale Weather searches.
 - Add Playwright/Chromium integration tests for startup, Save/Cancel, persistence, and keyboard dialog behavior.
-- Add repeatable 500/1,000/2,000-shortcut performance measurements.
+- Add repeatable 500/1,000/2,000-shortcut performance measurements with a 1,000 ms 2,000-card regression guardrail.
 - Add axe-core WCAG 2.1 A/AA automation that blocks serious and critical findings across six primary UI surfaces, plus calendar keyboard-navigation regressions.
 - Serialize data transactions across New Tab pages in one profile and reject stale Chrome Sync generations before commit.
 - Validate lunar calendar API/cache payloads and fall back to valid stale cache when refresh fails.
