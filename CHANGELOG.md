@@ -2,25 +2,20 @@
 
 ## [Unreleased]
 
-### Reliability and validation
-- Validate persisted Chrome Sync groups and shortcut records before exposing them to the UI.
-- Align group-name limits across the editor, domain rules, and backup import validation.
+_No unreleased changes._
 
-### Tests and architecture
-- Preserve the seven-custom-group creation rule while applying a separate 100-group compatibility cap to Chrome Sync and backup imports.
-- Reject duplicate shortcut IDs after whitespace normalization and normalize backup group references before import.
-- Align backup favicon-source URL validation with the persisted-data validation contract.
-- Bound Weather API response streaming to 1 MiB and cover oversized, invalid-JSON, and timeout responses.
-- Resolve cached shortcut icons concurrently and cap automatic favicon acquisition at three concurrent jobs, with deterministic concurrency regression coverage.
-- Add architecture checks for script packaging/order, DOM ID integrity, manifest resources, and test-command wiring.
-- Add Chromium user-flow coverage for shortcut CRUD, group lifecycle/reassignment, backup restore confirmation, and widget visibility persistence.
-- Add regression tests for invalid persisted URLs, duplicate shortcut IDs, invalid group references, and group-name boundaries.
-- Add a repository architecture and test-coverage review.
+## [3.0.0] - 2026-12-17
 
-### CI
-- Upgrade checkout/setup-node actions to v5 and restrict workflow permissions to contents read.
+### Production hardening and architecture
 
-## [3.0.0] - 2026-12-16
+- Serialize data transactions across New Tab pages in the same Chrome profile with Web Locks and reload the latest persisted state after acquiring the lock.
+- Detect stale Chrome Sync generations before switching the active metadata pointer; reject conflicting writes and clean up their uncommitted chunks.
+- Validate lunar-month API responses and cached solar/Hijri date relationships; use valid stale cache when refresh fails.
+- Expand lunar calendar regression tests for valid data, fresh cache, stale-cache fallback, malformed dates, and timeout behavior.
+- Fail axe-core CI checks on serious and critical findings across the dashboard, Global Settings, shortcut editor, backup dialog, group editor, and Weather widget settings.
+- Add a committed lockfile for Playwright and axe-core and switch browser CI installation to `npm ci`.
+- Add release-integrity coverage for package/lockfile alignment and reproducible dependency installation.
+- Preserve the product decision to support private and intranet HTTP(S) shortcut destinations; cross-profile Chrome Sync conflict handling remains a documented limitation.
 
 ### Security
 - Validate shortcut and site-title fetch URLs at their input and network boundaries.
