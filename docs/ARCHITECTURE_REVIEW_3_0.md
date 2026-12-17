@@ -2,7 +2,7 @@
 
 **Review scope:** repository structure, module boundaries, persistence and data trust boundaries, browser integration, automated tests, CI workflow, performance measurement, and accessibility automation.
 
-**Baseline reviewed:** `main` at `70b8efd1705ce97c0bd6ec7f6d8aafded971c365`.
+**Baseline reviewed:** `main` at `1e01032edd2e321720d08fb2ee9e802df66a585b` (post-PR #34 audit).
 
 ## Executive assessment
 
@@ -62,13 +62,13 @@ The post-PR #34 baseline CI run [#50021148114](https://github.com/farahbakhsh3/Q
 
 The PR #34 post-merge baseline was verified by CI run [#50021148114](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50021148114): 119 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 3 axe-core accessibility tests, 2 performance benchmarks, and 6 release-integrity tests (138 cases).
 
-This branch adds:
+This production-hardening branch adds:
 
-- 3 architecture/structure tests.
-- 4 persistence/group-domain regression tests (including normalized-ID collision, group-limit, and normalized group-reference boundaries).
-- 4 Chromium user-flow tests.
-- 3 Weather API response-boundary tests for oversized payloads, malformed JSON, and timeout behavior.
-- 1 unit regression for the icon acquisition concurrency cap and 1 browser benchmark for the deterministic cold-cache acquisition queue.
+- 2 persistence-concurrency regressions for Web Locks across New Tab pages and stale-generation rejection.
+- 5 lunar-calendar regressions for valid remote data, fresh cache, stale-cache fallback, malformed dates, and timeout fallback.
+- 4 additional axe-core scans for the shortcut editor, backup dialog, group editor, and Weather widget settings.
+- 1 release-integrity regression for lockfile/package alignment and `npm ci`.
+- A committed npm lockfile and CI migration from `npm install --no-package-lock` to `npm ci`.
 
 The expected automated inventory after this branch's additions is 126 Node.js unit/behavioral tests, 4 Chromium integration tests, 4 Chromium user-flow tests, 7 axe-core accessibility tests, 2 performance benchmarks, and 7 release-integrity tests (150 test cases in total). The final counts and pass/fail status must be taken from CI on the exact branch head. The complete suite is run by `npm run test:all`. CI keeps unit, browser, and release-integrity checks in separate jobs so failures remain attributable.
 
