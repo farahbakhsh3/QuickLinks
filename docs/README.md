@@ -20,7 +20,7 @@ This directory separates **current implementation guidance** from **historical e
 
 The files under [archive/](archive/README.md) preserve earlier version-specific architecture reviews, audits, and workstream reports. They are retained for traceability, not as current operational instructions.
 
-Release history is recorded in the root [CHANGELOG](../CHANGELOG.md) and [GitHub Releases](https://github.com/farahbakhsh3/QuickLinks/releases). The detailed [release history](RELEASE_HISTORY.md) is a historical companion, not a second source of current implementation truth.
+Release history is recorded in the root [CHANGELOG](../CHANGELOG.md) and [GitHub Releases](https://github.com/farahbakhsh3/QuickLinks/releases). The detailed [release history](archive/RELEASE_HISTORY.md) is a historical companion, not a second source of current implementation truth.
 
 ## Documentation ownership rules
 
