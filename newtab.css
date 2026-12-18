@@ -1037,3 +1037,15 @@ select {
 .dashboard-content {
   margin-top: 16px;
 }
+
+.footer-version {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .footer {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}
