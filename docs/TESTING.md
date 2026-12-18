@@ -2,6 +2,8 @@
 
 > **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 ## 1. Test strategy
 
 QuickLinks has three automated validation layers:
