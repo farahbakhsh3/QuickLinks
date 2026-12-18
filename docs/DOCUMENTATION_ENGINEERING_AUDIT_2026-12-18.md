@@ -349,6 +349,25 @@ Avoid brittle tests that assert every historical filename must appear in README.
 
 ---
 
+### DOC-013 — Documentation index contains a broken release-history link
+
+**Severity:** P2 — documentation navigation defect  
+**Confidence:** Confirmed
+
+**Evidence**
+
+The redesigned tree moves `docs/RELEASE_HISTORY.md` to `docs/archive/RELEASE_HISTORY.md`, but `docs/README.md` still links to `RELEASE_HISTORY.md` in the current directory.
+
+**Impact**
+
+The documentation index contains a dead local link. This is a direct regression caused by the archive reorganization.
+
+**Required action**
+
+Point the link to `archive/RELEASE_HISTORY.md`, or remove it and state that the root `CHANGELOG.md` and GitHub Releases are the only maintained release-history references. Add a local Markdown-link integrity check so this class of defect is caught automatically.
+
+---
+
 ### DOC-012 — Test documentation is accurate at command level but lacks evidence granularity
 
 **Severity:** P3 — verification clarity  
