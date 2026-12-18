@@ -1,5 +1,7 @@
 # Release process
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 ## 1. Version sources
 
 The extension version is declared in:
@@ -10,6 +12,8 @@ The extension version is declared in:
 These values must agree for a release. The Git tag identifies the immutable source snapshot. The GitHub Release describes that tag; changes merged after the tag are not retroactively included.
 
 ## 2. Release preparation
+
+For the current v4.0.0 candidate, use [Release readiness](RELEASE_READINESS_4.0.0.md) as the authoritative gate list and [Release notes](RELEASE_NOTES_4.0.0.md) as the candidate change summary. The candidate must not be tagged or published while a P0/P1 gate is open or any CI job is failing.
 
 1. Confirm the intended scope and target version.
 2. Review merged changes since the previous release.

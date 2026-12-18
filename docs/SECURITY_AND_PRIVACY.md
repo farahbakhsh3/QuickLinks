@@ -1,5 +1,7 @@
 # Security and privacy
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 ## 1. Security model
 
 QuickLinks is a client-side Chrome extension. It has no application backend. Dashboard records are stored through Chrome Storage and IndexedDB. Some features make direct requests to external websites or data providers.

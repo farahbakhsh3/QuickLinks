@@ -62,20 +62,22 @@ test("runtime package dependencies remain empty", () => {
 
 test("quality documentation and test commands remain synchronized", () => {
   const requiredDocs = [
-    "docs/SECURITY_HARDENING_V3.md",
-    "docs/RELIABILITY_TESTING_3_1.md",
-    "docs/BROWSER_INTEGRATION_TESTING_3_2.md",
-    "docs/PERFORMANCE_OPTIMIZATION_3_3.md",
-    "docs/ACCESSIBILITY_AUDIT_3_4.md",
-    "docs/FINAL_RELEASE_AUDIT_3_5.md",
-    "docs/ARCHITECTURE_REVIEW_3_0.md",
-    "docs/RELEASE_HISTORY.md",
-    "docs/WIDGET_SETTINGS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/FEATURES.md",
+    "docs/DATA_STORAGE_AND_RECOVERY.md",
+    "docs/SECURITY_AND_PRIVACY.md",
+    "docs/TESTING.md",
+    "docs/RELEASING.md",
+    "docs/EXTENSION_ID.md",
+    "docs/WEATHER_CITY_SEARCH_LIFECYCLE.md",
+    "docs/RELEASE_NOTES_4.0.0.md",
+    "docs/RELEASE_READINESS_4.0.0.md",
   ];
+  const docsIndex = fs.readFileSync(path.join(root, "docs/README.md"), "utf8");
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
   for (const relativePath of requiredDocs) {
     assert.ok(fs.existsSync(path.join(root, relativePath)), `Missing documentation: ${relativePath}`);
-    assert.ok(readme.includes(relativePath), `README must link ${relativePath}`);
+    assert.ok(docsIndex.includes(relativePath.slice("docs/".length)), `Documentation index must link ${relativePath}`);
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -86,17 +88,26 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("3.9.0 release candidate metadata and release notes are aligned", () => {
+test("4.0.0 release-candidate metadata and release notes are aligned", () => {
+  const expectedVersion = "4.0.0";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
-  const notesPath = path.join(root, "docs/RELEASE_NOTES_3.9.0.md");
-  assert.equal(manifest.version, "3.9.0");
-  assert.equal(pkg.version, "3.9.0");
-  assert.equal(lock.version, "3.9.0");
-  assert.equal(lock.packages[""].version, "3.9.0");
-  assert.ok(fs.existsSync(notesPath), "Release notes must be present");
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  assert.equal(manifest.version, expectedVersion);
+  assert.equal(pkg.version, expectedVersion);
+  assert.equal(lock.version, expectedVersion);
+  assert.equal(lock.packages[""].version, expectedVersion);
+  assert.ok(fs.existsSync(notesPath), "Release candidate notes must be present");
   const notes = fs.readFileSync(notesPath, "utf8");
-  assert.match(notes, /QuickLinks 3\.9\.0/);
-  assert.match(notes, /Release candidate/);
+  assert.match(notes, /QuickLinks 4\.0\.0/);
+  assert.match(notes, /Release candidate — not published/);
+  assert.match(readme, /Current source version:.*v4\.0\.0/);
+  assert.match(readme, /Latest published release:.*v3\.9\.0/);
+  assert.match(changelog, /## \[4\.0\.0\] - Release candidate/);
+  assert.match(changelog, /## \[Unreleased\]/);
+  const previousRelease = fs.readFileSync(path.join(root, "docs/RELEASE_NOTES_3.9.0.md"), "utf8");
+  assert.match(previousRelease, /Status:\*\* Published/);
 });

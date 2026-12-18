@@ -1,5 +1,7 @@
 # Data, storage, and recovery
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 ## 1. Storage map
 
 QuickLinks uses two browser persistence systems. They have different synchronization and failure characteristics.

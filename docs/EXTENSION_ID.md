@@ -1,6 +1,8 @@
 # Stable Chrome Extension ID
 
-QuickLinks 1.6.0 uses the public key in the root `manifest.json` to derive a stable Chrome Extension ID.
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
+The public key in the root `manifest.json`, introduced in QuickLinks 1.6.0, continues to derive the stable extension ID for the 4.0.0 release candidate.
 
 - Expected ID: `hlemnomoachckgioealmjnlejpinebmb`
 - Public key: stored in `manifest.json` (safe to publish).

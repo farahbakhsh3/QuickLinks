@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuickLinks - New Tab Dashboard",
-  "version": "3.9.0",
+  "version": "4.0.0",
   "description": "A customizable dashboard for your favorite websites.",
   "permissions": [
     "storage"

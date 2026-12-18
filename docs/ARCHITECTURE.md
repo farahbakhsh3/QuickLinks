@@ -1,5 +1,7 @@
 # Architecture
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 ## 1. Scope and runtime model
 
 QuickLinks is a client-side Chrome Manifest V3 extension. Chrome replaces the New Tab page with `newtab.html`. The application is implemented with classic scripts, plain JavaScript, CSS, HTML, Chrome Storage, and IndexedDB. There is no bundler or runtime framework.
