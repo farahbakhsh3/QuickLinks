@@ -1,0 +1,70 @@
+# QuickLinks 4.0.0 release readiness
+
+**Status:** Release candidate preparation  
+**Publication:** Blocked — no tag or GitHub Release has been created  
+**Baseline:** `main` after PR #45 and PR #46  
+**Release objective:** Reliability, security assurance, and release integrity; no unrelated feature additions.
+
+## 1. Version identity
+
+| Source | Required value |
+| --- | --- |
+| `manifest.json` | `4.0.0` |
+| `package.json` | `4.0.0` |
+| `package-lock.json` | `4.0.0` |
+| `package-lock.json` root package | `4.0.0` |
+| Release notes | `docs/RELEASE_NOTES_4.0.0.md` |
+| Proposed tag | `v4.0.0` — not created |
+| Latest published version | `v3.9.0` |
+
+## 2. Automated gates
+
+- [ ] `npm ci` succeeds on the candidate commit.
+- [ ] `npm test` passes on the candidate commit.
+- [ ] `npm run test:browser` passes on the candidate commit.
+- [ ] `npm run test:release` passes on the candidate commit.
+- [ ] GitHub Actions is green for all required jobs on the exact commit to be tagged.
+- [ ] Release metadata, changelog, README, and release notes agree.
+
+**Known baseline defect:** the latest workflow before this candidate passed unit and browser jobs but failed two release-integrity assertions. One referenced deleted v3-era documents; the other expected v3.9.0 to be an unpublished candidate despite its published status. This candidate updates those assertions. A new green workflow is still required.
+
+## 3. Blocking engineering and manual gates
+
+The following items were carried forward from the dated [Production Hardening Audit](PRODUCTION_HARDENING_AUDIT.md). Their confidence labels must be preserved; risks are not confirmed defects until reproduced.
+
+| Finding | Severity | Required evidence before publication | Current status |
+| --- | --- | --- | --- |
+| PH-001 — Cross-profile Chrome Sync consistency | P0 | Two independent Chrome profiles, concurrent writes, delayed/out-of-order propagation, stale-generation and recovery tests | Open / not verified |
+| PH-002 — Network destination policy and broad host permissions | P1 | Redirect, loopback, private, link-local, IPv6 and user-consent policy tests; product decision preserving intranet support | Open / not verified |
+| PH-003 — Branch protection and merge gates | P1 | Authorized inspection proving PR-only changes and required unit/browser/release checks | Unverified |
+| PH-005 — Backup restore failure atomicity | P1 | Failure injection across Chrome Storage and IndexedDB; old dataset remains recoverable | Open / not verified |
+| PH-010 — Network fetcher security regression coverage | P1 | Redirect-chain, unusual IP, malformed response, streaming timeout and size-limit regression suite | Open / not verified |
+
+These gates are not cleared by changing documentation or passing the current unit tests. Do not mark them complete without the listed evidence.
+
+## 4. Additional quality checks
+
+- [ ] IndexedDB connection lifecycle and version-change handling validated (PH-006).
+- [ ] Module boundaries and classic-script dependency contracts reviewed (PH-007/PH-008).
+- [ ] Lint/format/coverage strategy baselined without mass reformatting (PH-009).
+- [ ] Weather/calendar external-service timeout, cache TTL, and stale-data behavior documented and tested (PH-011).
+- [ ] Keyboard-only and screen-reader workflows manually verified; axe results triaged (PH-012).
+- [ ] Performance measured on a documented representative device.
+
+## 5. Release procedure after gates pass
+
+1. Complete all blocking checks and record environment, exact steps, and results.
+2. Merge the reviewed release-preparation PR.
+3. Run the complete workflow on the resulting `main` commit.
+4. Finalize the changelog and release notes with the actual date and exact source SHA.
+5. Create tag `v4.0.0` on that exact validated commit.
+6. Verify the tag SHA and metadata.
+7. Publish the GitHub Release from that tag.
+8. Update README to identify v4.0.0 as the latest published release.
+9. Preserve post-tag changes under `[Unreleased]`.
+
+## 6. Release decision
+
+**Current decision: DO NOT PUBLISH.**
+
+The candidate metadata and documentation can be reviewed, but publication remains blocked until all P0/P1 gates above are closed with evidence and the exact release commit passes all CI jobs. This is intentional: a release checklist must expose unresolved risk rather than turn an unverified item into a green status.
