@@ -1,0 +1,32 @@
+# Documentation index
+
+This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
+
+## Current reference documents
+
+| Document | Authoritative subject |
+| --- | --- |
+| [Architecture](ARCHITECTURE.md) | Runtime design, module ownership, script order, code-to-component map |
+| [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
+| [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) | Persisted data, Chrome Sync, IndexedDB, backup format, restore behavior |
+| [Security and privacy](SECURITY_AND_PRIVACY.md) | Permissions, network requests, trust boundaries, data exposure |
+| [Testing and verification](TESTING.md) | Test suites, commands, CI, and manual verification boundaries |
+| [Release process](RELEASING.md) | Versioning, tags, release checklist, release artifacts |
+| [Extension identity](EXTENSION_ID.md) | Stable extension ID and migration procedure |
+| [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings requiring validation are not confirmed defects |
+| [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Source-to-documentation accuracy, design traceability, and prioritized corrections |
+
+## Historical records
+
+The files under [archive/](archive/README.md) preserve earlier version-specific architecture reviews, audits, and workstream reports. They are retained for traceability, not as current operational instructions.
+
+Release history is recorded in the root [CHANGELOG](../CHANGELOG.md) and [GitHub Releases](https://github.com/farahbakhsh3/QuickLinks/releases). The detailed [release history](archive/RELEASE_HISTORY.md) is a historical companion, not a second source of current implementation truth.
+
+## Documentation ownership rules
+
+1. Every current behavior has one canonical home in the table above.
+2. Other documents link to that home instead of repeating its full contents.
+3. Code paths and tests are named where they provide evidence.
+4. Claims are labeled as implemented, tested, manual-only, planned, or unverified.
+5. Version-specific audit findings retain their date and baseline.
+6. A code change that changes behavior must update the corresponding current guide in the same pull request.
