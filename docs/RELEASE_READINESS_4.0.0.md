@@ -1,6 +1,6 @@
 # QuickLinks 4.0.0 release readiness
 
-**Status:** Release candidate preparation  
+**Status:** Release candidate prepared; final post-documentation CI rerun required  
 **Publication:** Blocked — no tag or GitHub Release has been created  
 **Baseline:** `main` after PR #45 and PR #46  
 **Release objective:** Reliability, security assurance, and release integrity; no unrelated feature additions.
@@ -20,13 +20,13 @@
 ## 2. Automated gates
 
 - [ ] `npm ci` succeeds on the candidate commit.
-- [ ] `npm test` passes on the candidate commit.
-- [ ] `npm run test:browser` passes on the candidate commit.
-- [ ] `npm run test:release` passes on the candidate commit.
-- [ ] GitHub Actions is green for all required jobs on the exact commit to be tagged.
-- [ ] Release metadata, changelog, README, and release notes agree.
+- [ ] `npm test` passes on the final updated candidate commit.
+- [ ] `npm run test:browser` passes on the final updated candidate commit.
+- [ ] `npm run test:release` passes on the final updated candidate commit.
+- [ ] GitHub Actions is green for all required jobs on the exact commit to be merged/tagged.
+- [x] Manifest, package, lockfile, README, changelog, and v4.0.0 release notes are aligned.
 
-**Known baseline defect:** the latest workflow before this candidate passed unit and browser jobs but failed two release-integrity assertions. One referenced deleted v3-era documents; the other expected v3.9.0 to be an unpublished candidate despite its published status. This candidate updates those assertions. A new green workflow is still required.
+**Latest completed CI evidence (before this documentation-only synchronization):** workflow [#50292832581](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50292832581) passed `unit`, `browser`, and `release` on commit `fbce05c83a88717d3ac03835f5ba1c938eb72636`. The documentation update changes the PR head; rerun all required jobs and record the new SHA before merging. The earlier baseline release-integrity failures were corrected by this candidate.
 
 ## 3. Blocking engineering and manual gates
 
@@ -65,6 +65,6 @@ These gates are not cleared by changing documentation or passing the current uni
 
 ## 6. Release decision
 
-**Current decision: DO NOT PUBLISH.**
+**Current decision: DO NOT PUBLISH.** Merge of the preparation PR is separate from publication. The remaining P0/P1 engineering and manual gates below still block creation of `v4.0.0` tag and GitHub Release.
 
 The candidate metadata and documentation can be reviewed, but publication remains blocked until all P0/P1 gates above are closed with evidence and the exact release commit passes all CI jobs. This is intentional: a release checklist must expose unresolved risk rather than turn an unverified item into a green status.
