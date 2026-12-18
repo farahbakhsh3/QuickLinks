@@ -76,7 +76,7 @@ test("quality documentation and test commands remain synchronized", () => {
   const docsIndex = fs.readFileSync(path.join(root, "docs/README.md"), "utf8");
   for (const relativePath of requiredDocs) {
     assert.ok(fs.existsSync(path.join(root, relativePath)), `Missing documentation: ${relativePath}`);
-    assert.ok(docsIndex.includes(relativePath.replace(/^docs\\//, "")), `Documentation index must link ${relativePath}`);
+    assert.ok(docsIndex.includes(relativePath.slice("docs/".length)), `Documentation index must link ${relativePath}`);
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
