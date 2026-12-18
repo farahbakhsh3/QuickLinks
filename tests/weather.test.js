@@ -52,3 +52,29 @@ test("WeatherApi enforces its timeout when response streaming never completes",a
   });
   await assert.rejects(a.searchLocations("Kassel"),/درخواست هواشناسی بیش از زمان مجاز طول کشید/);
 });
+
+
+test("Weather city search remains active when settings preview reapplies widget settings",async()=>{
+ let resolveSearch,searchCalls=0;
+ const nodes=new Map();
+ const makeNode=()=>({children:[],value:"",disabled:false,textContent:"",className:"",hidden:false,classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},replaceChildren(...items){this.children=items;},append(...items){this.children.push(...items);},querySelectorAll(){return[];}});
+ const document={getElementById(id){if(!nodes.has(id))nodes.set(id,makeNode());return nodes.get(id);},createElement(){return makeNode();}};
+ const settings={enabled:true,location:null,temperatureUnit:"celsius",windSpeedUnit:"kmh"};
+ const widget=load("js/weather/weather-widget.js","WeatherWidget",{
+  document,
+  WeatherApi:{describeCode:()=>["نیمه‌ابری","⛅"],searchLocations(query){searchCalls++;assert.equal(query,"Kassel");return new Promise(resolve=>{resolveSearch=resolve;});}},
+  WeatherCache:{async load(){return null;},async save(){return true;}}
+ });
+ widget.init({getSettings:()=>settings});
+ widget.openSettings(settings);
+ nodes.get("weatherCitySearch").value="Kassel";
+ const pendingSearch=nodes.get("weatherSearchBtn").onclick();
+ await Promise.resolve();
+ assert.equal(searchCalls,1,"the city lookup must have started");
+ widget.applySettings({...settings});
+ resolveSearch([{id:1,name:"Kassel",admin1:"Hesse",country:"Germany",latitude:51.31,longitude:9.49,timezone:"Europe/Berlin"}]);
+ await pendingSearch;
+ assert.equal(nodes.get("weatherLocationResults").children.length,1,"the result must render after an unrelated settings preview");
+ assert.equal(nodes.get("weatherSearchBtn").disabled,false,"the search button must leave its loading state");
+ assert.equal(nodes.get("weatherSettingsStatus").textContent,"شهر موردنظر را انتخاب کنید.");
+});

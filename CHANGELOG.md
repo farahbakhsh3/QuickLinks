@@ -3,6 +3,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Prevent unrelated Global Settings previews from invalidating an in-flight Weather city search and leaving its results and search button stuck.
+
 ### Improved
 - Add 16px of vertical spacing between the page header and dashboard content.
 
