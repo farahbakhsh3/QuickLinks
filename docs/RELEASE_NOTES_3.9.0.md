@@ -1,31 +1,37 @@
 # QuickLinks 3.9.0
 
 **Release date:** 2026-12-17  
-**Status:** Release candidate — pending final validation and publication
+**Status:** Published  
+**Tag:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)  
+**Tagged source commit:** `3fbc7b5384edf83314990264677a9ee6279d1ed1`
 
-QuickLinks 3.9.0 streamlines the New Tab experience and improves the first interaction with Global Settings. This release also carries forward the recent deletion-recovery improvements.
+This document describes the immutable `v3.9.0` release only. Changes committed to `main` after the tag are not included in this release.
 
-## What's changed
+## Changes included in v3.9.0
 
 - **Cleaner dashboard:** Removed the introductory welcome section so dashboard content is the first focus when a new tab opens.
-- **Better Settings entry:** Global Settings now opens on **Appearance** by default. Widget-specific settings opened from dashboard controls continue to go directly to the selected widget.
+- **Better Settings entry:** Global Settings opens on **Appearance** by default. Widget-specific settings opened from dashboard controls continue to go directly to the selected widget.
 - **Correct Settings click handling:** The Settings button no longer treats the browser click event as a widget identifier.
 - **Safer routine deletion:** Shortcut and custom-group deletion use independent five-second Undo notifications. Full-dashboard replacement during backup restore still requires explicit confirmation.
-- **Consistent release metadata:** The Chrome extension manifest, npm package metadata, and lockfile are all set to `3.9.0`.
-
-## Validation
-
-The release branch adds architecture, settings, and Chromium browser regression coverage for the removed welcome section and the default Appearance view. The complete CI suite must pass on the final release commit before publication.
+- **Consistent release metadata:** The extension manifest, npm package metadata, and lockfile are set to `3.9.0`.
 
 ## Installation
 
-1. Download the QuickLinks 3.9.0 source archive or clone the repository.
+1. Download the source archive from the [v3.9.0 GitHub Release](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0), or clone the repository at tag `v3.9.0`.
 2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
 3. Select **Load unpacked** and choose the directory containing `manifest.json`.
 4. Reload QuickLinks and open a new tab.
 
-Keep a JSON backup before replacing an existing installation. Chrome Sync data is associated with the extension ID; follow the repository's [stable extension identity guide](EXTENSION_ID.md) when migrating an installation.
+Keep a JSON backup before replacing an existing installation. Chrome Sync data is associated with the extension ID; follow the [stable extension identity guide](EXTENSION_ID.md) when migrating an installation.
 
-## Release status and known limitations
+## Compatibility and limitations
 
-This release note is prepared for the 3.9.0 candidate. Do not publish the GitHub Release or tag until the remaining manual production checks are complete: cross-profile Sync conflict/recovery, network-interruption and Sync-quota recovery, manual accessibility verification, real-device performance profiling, and documented acceptance of the private-network metadata-fetch risk. The final CI run must also be green on the exact release commit.
+- The release uses Manifest V3 and does not require a build step.
+- Chrome Sync remains subject to Chrome quotas and asynchronous propagation.
+- Icon image blobs stored in IndexedDB are local to each profile.
+- Backup restore replaces the current dashboard dataset; it does not merge backups.
+- Manual cross-profile Sync, external-network, accessibility, and real-device performance checks must be reported separately from automated CI results.
+
+## Verification record
+
+The published GitHub Release is attached to tag `v3.9.0`. Consult the tag and its workflow history for evidence tied to the exact release snapshot. Do not use a later `main` workflow result as evidence that the tagged commit was tested.
