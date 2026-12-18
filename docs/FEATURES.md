@@ -1,0 +1,67 @@
+# Feature guide
+
+This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
+
+## Shortcuts
+
+- Add a shortcut from the add tile at the end of the grid.
+- Enter an HTTP or HTTPS website address. A bare domain is normalized by adding `https://` when the URL field loses focus.
+- Title and favicon retrieval run asynchronously after URL entry. Saving remains disabled while the metadata requests are pending.
+- Edit the retrieved title manually. If title retrieval fails, enter a title yourself.
+- Choose a group and use an automatic, default, or uploaded icon.
+- Open a shortcut in the current tab.
+- Search shortcuts and reorder them with drag and drop.
+- Delete a shortcut and use the five-second Undo notification to restore it.
+
+Relevant code: `newtab.html`, `newtab.js`, `js/link-manager.js`, `js/site-title.js`, `js/icon-manager.js`, `js/drag-manager.js`.
+
+## Groups
+
+- **All groups** is a filter, not a stored group.
+- **General** is the built-in group and cannot be renamed or deleted.
+- Up to seven custom groups can be created.
+- Group names must be non-empty and unique.
+- Renaming preserves the group ID and therefore existing shortcut assignments.
+- Deleting a custom group moves its shortcuts to General. Undo restores the group and affected assignments.
+
+Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
+
+## Appearance and settings
+
+Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets.
+
+The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
+
+Relevant code: `js/settings-manager.js`, `js/widget-settings-registry.js`, and the settings lifecycle in `newtab.js`.
+
+## Clock and Jalali calendar
+
+The clock displays local time and can show the Jalali date. Its settings control date visibility, seconds, and 12/24-hour format.
+
+The calendar uses a Saturday-first month grid, Persian numerals, month navigation, day selection, current-day highlighting, and available holiday/event details. The repository bundles the 1405 dataset for offline use. The calendar can refresh supported data from its upstream source and validates refreshed data before accepting it. It does not invent future-year events.
+
+Relevant code: `js/calendar/` and `data/calendar/`. Data attribution and licensing are in `data/calendar/ATTRIBUTION.md`.
+
+## Weather
+
+The optional weather widget displays current conditions and forecast information from Open-Meteo. Users select a city manually and can choose temperature and wind units. QuickLinks does not request browser geolocation.
+
+Weather settings are synchronized as preferences. Forecast cache is local to the profile. Cached information may be displayed during a refresh or network outage; it should not be interpreted as a live observation if the provider is unavailable.
+
+Relevant code: `js/weather/`. External request and privacy details are in [Security and privacy](SECURITY_AND_PRIVACY.md).
+
+## Backup and restore
+
+Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy version 1 and version 2. Version 2 includes icon image data.
+
+Restore is a **replacement**, not a merge. The import flow validates the file and presents a confirmation before replacing the current dashboard. Export a backup before importing if the existing state must be retained.
+
+Relevant code: `js/backup-manager.js`, `js/storage.js`, and icon persistence in `js/icon-manager.js`.
+
+## Known product boundaries
+
+- Chrome Sync has quotas and asynchronous cross-profile propagation; QuickLinks cannot promise instantaneous or conflict-free multi-device synchronization.
+- Icon image blobs are local and do not move between devices through Chrome Sync. Use JSON backup to transfer them.
+- Website title and favicon retrieval can fail due to site behavior, network restrictions, redirects, or provider availability.
+- Weather and refreshed calendar data depend on external providers.
+- Import replaces the active dashboard dataset.

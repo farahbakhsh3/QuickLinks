@@ -1,0 +1,86 @@
+# Testing and verification
+
+## 1. Test strategy
+
+QuickLinks has three automated validation layers:
+1. Node.js unit and architecture tests.
+2. Chromium browser integration, user-flow, accessibility, and performance tests.
+3. Release-integrity tests.
+
+The test commands and CI workflow are defined in `package.json` and `.github/workflows/tests.yml`. CI uses Node.js 22. Browser CI installs Playwright Chromium and runs under a virtual display.
+
+## 2. Commands
+
+```bash
+# Install development-only dependencies
+npm ci
+
+# Unit, component, and architecture tests
+npm test
+
+# Chromium extension/browser tests
+npm run test:browser
+
+# Release metadata and integrity checks
+npm run test:release
+
+# All three suites in sequence
+npm run test:all
+
+# Optional focused suites
+npm run test:accessibility
+npm run test:performance
+```
+
+The extension itself does not require npm dependencies to run. `npm ci` is for the test toolchain.
+
+## 3. Test inventory
+
+| Area | Test files | What the suite covers |
+| --- | --- | --- |
+| Architecture and wiring | `tests/architecture.test.js` | Source structure and key runtime contracts |
+| Core storage, links, backup, metadata | `tests/core.test.js` | Core validation and persistence behavior |
+| Reliability regressions | `tests/reliability.test.js` | Targeted race/failure regressions |
+| Settings | `tests/settings.test.js` | Normalization, draft, registry, Save/Cancel behavior |
+| Calendar | `tests/calendar.test.js` | Date/data validation and calendar behavior |
+| Weather | `tests/weather.test.js` | API normalization, city search, cache, rendering |
+| Browser accessibility | `tests/browser/accessibility.audit.test.js` | Automated axe checks in Chromium |
+| Browser integration | `tests/browser/extension.integration.test.js` | Extension loading and integration checks |
+| Browser user flows | `tests/browser/user-flows.test.js` | User-facing interactions and regression flows |
+| Browser performance | `tests/browser/performance.benchmark.test.js` | Repeatable browser performance measurements |
+| Release integrity | `tests/release-audit.test.js` | Release metadata and repository invariants |
+
+A test file name is not a guarantee of complete coverage. Read the assertions and fixtures to determine the exact scenarios tested.
+
+## 4. CI workflow
+
+`.github/workflows/tests.yml` defines three jobs:
+- `unit`: runs `npm test`;
+- `browser`: installs development dependencies and Chromium, then runs `npm run test:browser`;
+- `release`: runs `npm run test:release`.
+
+The workflow triggers on pushes and pull requests. A green run means these automated jobs passed for that workflow revision. It does not prove that every external website, Chrome Sync profile, operating system, or physical device behaves correctly.
+
+## 5. Manual verification boundaries
+
+The following checks require real Chrome profiles or human interaction and must not be inferred from Node CI alone:
+- Chrome Sync behavior across two independent profiles/devices, including concurrent edits and delayed propagation.
+- Permission prompt and website metadata retrieval on representative public, private, redirected, and unavailable sites.
+- Backup/restore interruption and recovery across Chrome Storage and IndexedDB.
+- Keyboard-only navigation, focus restoration, and screen-reader announcements.
+- Performance and memory behavior on representative lower-powered hardware.
+- Manual installation and migration between different extension IDs.
+
+Record the Chrome version, operating system, profile setup, exact steps, observed result, and date when reporting manual verification.
+
+## 6. Reporting test results
+
+A valid test report identifies:
+- commit SHA or PR head tested;
+- command or manual procedure;
+- pass/fail result;
+- environment (Node, Chrome, OS, device where relevant);
+- skipped or unavailable checks;
+- known limitations.
+
+Never report a test as passed if it was not run on the exact code under review. Never equate automated accessibility checks with a complete accessibility audit.
