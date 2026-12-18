@@ -14,6 +14,7 @@ _No changes recorded yet._
 
 ### Improved
 - Add 16px of vertical spacing between the page header and dashboard content.
+- Display the installed extension version in the dashboard footer, reading the value directly from the Chrome manifest and keeping the footer responsive on narrow screens.
 
 ### Release integrity
 - Align Manifest, npm package, and lockfile metadata at `4.0.0`.
