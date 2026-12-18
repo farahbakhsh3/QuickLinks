@@ -117,3 +117,10 @@ test("dashboard omits the welcome hero and Global Settings defaults to Appearanc
   assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
   assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
 });
+
+test("dashboard footer displays the version from the Chrome extension manifest", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  assert.match(html, /id=["']appVersion["']/);
+  assert.match(source, /\$\(["']appVersion["']\)\.textContent\s*=\s*`نسخه \$\{chrome\.runtime\.getManifest\(\)\.version\}`/);
+  assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
+});
