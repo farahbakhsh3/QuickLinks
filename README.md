@@ -2,11 +2,12 @@
 
 QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with a Persian (RTL) dashboard for website shortcuts, groups, appearance settings, a clock, a Jalali calendar, and an optional weather widget.
 
-**Current published release:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)  
+**Current source version:** `v4.0.0` — release candidate, not yet published  
+**Latest published release:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)  
 **License:** GPL-3.0-only  
 **Runtime:** plain HTML, CSS, and JavaScript; no build step or runtime npm dependencies.
 
-> Documentation describes the implementation on the repository's current default branch. A release tag is an immutable snapshot: changes merged after `v3.9.0` are not part of that release.
+> The default branch is being prepared for **QuickLinks 4.0.0**. This is a release candidate, not a published release. The latest published snapshot remains [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0); changes merged after that tag are not part of v3.9.0.
 
 ## What QuickLinks does
 
@@ -60,7 +61,7 @@ npm run test:browser
 npm run test:release
 ```
 
-Run `npm run test:all` to execute all three suites in sequence. Browser tests use Playwright and Chromium.
+Run `npm run test:all` to execute all three suites in sequence. Browser tests use Playwright and Chromium. The v4.0.0 release candidate must pass this complete command on the exact commit proposed for tagging.
 
 See:
 - [Architecture](docs/ARCHITECTURE.md) — runtime components, script loading, and code map.
