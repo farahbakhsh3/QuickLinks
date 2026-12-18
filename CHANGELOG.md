@@ -4,7 +4,9 @@
 ## [Unreleased]
 
 ### Fixed
-- Prevent unrelated Global Settings previews from invalidating an in-flight Weather city search and leaving its results and search button stuck.
+- Fix the Weather city-search lifecycle race: Global Settings preview reapplies normalized widget settings while a geocoding request is pending. Previously, `WeatherWidget.applySettings()` incremented the city-search generation even when effective Weather settings were unchanged. The pending search discarded its valid response as stale, while its guarded cleanup skipped re-enabling the Search button, leaving the UI indefinitely in the loading state. Remove this unrelated invalidation; query edits and opening/reopening the Weather settings view remain the ownership boundaries that invalidate prior searches.
+- Add a deterministic regression test that defers the geocoding response, reapplies unchanged Weather settings during the pending request, then verifies that the result renders, loading clears, and Search is re-enabled.
+- Record the root cause, event sequence, lifecycle invariants, debugging evidence, fix rationale, regression matrix, and prevention checklist in [Weather city search lifecycle and race-condition postmortem](docs/WEATHER_CITY_SEARCH_LIFECYCLE.md).
 
 ### Improved
 - Add 16px of vertical spacing between the page header and dashboard content.

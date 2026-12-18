@@ -11,6 +11,7 @@ This directory separates **current implementation guidance** from **historical e
 | [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) | Persisted data, Chrome Sync, IndexedDB, backup format, restore behavior |
 | [Security and privacy](SECURITY_AND_PRIVACY.md) | Permissions, network requests, trust boundaries, data exposure |
 | [Testing and verification](TESTING.md) | Test suites, commands, CI, and manual verification boundaries |
+| [Weather city-search lifecycle postmortem](WEATHER_CITY_SEARCH_LIFECYCLE.md) | Root cause, asynchronous lifecycle ownership, corrective change, regression evidence, and prevention checklist |
 | [Release process](RELEASING.md) | Versioning, tags, release checklist, release artifacts |
 | [Extension identity](EXTENSION_ID.md) | Stable extension ID and migration procedure |
 | [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings requiring validation are not confirmed defects |
