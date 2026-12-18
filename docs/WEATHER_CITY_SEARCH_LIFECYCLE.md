@@ -1,5 +1,7 @@
 # Weather city search lifecycle and race-condition postmortem
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 **Status:** Fixed; deterministic unit regression added; user confirmed the corrected extension works.  
 **Implementation:** `js/weather/weather-widget.js`  
 **Integration:** `js/widget-settings-registry.js`, `newtab.js`  
