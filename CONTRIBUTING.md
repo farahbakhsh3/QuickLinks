@@ -52,7 +52,7 @@ A pull request should state:
 - Manual verification not performed and remaining risks.
 - Rollback or recovery considerations for data-affecting changes.
 
-Keep unrelated formatting, refactoring, and feature work out of the change. Avoid large rewrites when a small, testable change is sufficient. The v4.0.0 release work prioritizes security, reliability, data integrity, and release correctness over new features. The v4.0.0 release work prioritizes security, reliability, data integrity, and release correctness over new features.
+Keep unrelated formatting, refactoring, and feature work out of the change. Avoid large rewrites when a small, testable change is sufficient. The v4.0.0 release work prioritizes security, reliability, data integrity, and release correctness over new features.
 
 ## Documentation updates
 
