@@ -42,3 +42,13 @@ test("Weather startup refresh survives reapplying unchanged settings",async()=>{
  assert.equal(fetchCalls,1,"unchanged settings must not invalidate the startup request");
  assert.ok(nodes.get("weatherContent").children.length>0,"the forecast must render without a manual refresh");
 });
+
+
+test("WeatherApi enforces its timeout when response streaming never completes",async()=>{
+  const a=load("js/weather/weather-api.js","WeatherApi",{
+    fetch:async()=>({ok:true,headers:{get:()=>null},body:{getReader:()=>({read:()=>new Promise(()=>{}),releaseLock(){}})}}),
+    setTimeout:(callback)=>global.setTimeout(callback,0),
+    clearTimeout:global.clearTimeout,
+  });
+  await assert.rejects(a.searchLocations("Kassel"),/درخواست هواشناسی بیش از زمان مجاز طول کشید/);
+});
