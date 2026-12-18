@@ -14,6 +14,7 @@ This directory separates **current implementation guidance** from **historical e
 | [Release process](RELEASING.md) | Versioning, tags, release checklist, release artifacts |
 | [Extension identity](EXTENSION_ID.md) | Stable extension ID and migration procedure |
 | [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings requiring validation are not confirmed defects |
+| [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Source-to-documentation accuracy, design traceability, and prioritized corrections |
 
 ## Historical records
 
