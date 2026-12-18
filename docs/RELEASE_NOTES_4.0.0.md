@@ -15,9 +15,10 @@ This document describes the proposed 4.0.0 release candidate. It is not a public
 - **Deterministic race regression:** Add a deferred-promise test proving that a pending city search survives unchanged settings reapplication and completes its UI cleanup.
 - **Dashboard spacing:** Add 16px of vertical separation between the page header and dashboard content.
 - **Release integrity:** Update the release metadata and replace obsolete documentation-path assertions with checks against the current documentation index.
+- **Version visibility:** Show the installed extension version in the dashboard footer. The value is read from `chrome.runtime.getManifest().version`; the footer wraps cleanly on narrow screens.
 - **Technical documentation:** Add the Weather city-search lifecycle postmortem and this version-specific release-readiness record.
 
-No new user-facing feature is introduced in this candidate. The scope is reliability, release correctness, and documentation.
+This candidate does not add a major functional capability. It includes a small user-visible version indicator alongside reliability, release-integrity, and documentation work.
 
 ## Version metadata
 
@@ -39,14 +40,14 @@ The stable extension public key is unchanged. The extension identity and migrati
 
 ## Automated validation
 
-The last recorded main-branch workflow for the pre-candidate baseline had:
+The pre-candidate baseline workflow had:
 - Unit tests: passed.
 - Chromium browser tests: passed.
 - Release-integrity tests: failed because the test still required removed v3-era document paths and incorrectly expected the already-published v3.9.0 release notes to say “Release candidate”.
 
-These baseline failures are known and are addressed in this candidate. They must be re-run against the exact candidate commit; this historical run is not evidence that v4.0.0 passes.
+On candidate commit `fbce05c83a88717d3ac03835f5ba1c938eb72636`, GitHub Actions workflow [#50292832581](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50292832581) completed successfully on 2026-12-18: the unit, Chromium browser-integration, and release-integrity jobs all passed. This run validates that exact commit only. The documentation synchronization in this update changes the candidate head, so CI must pass again on the final updated commit before merge.
 
-Required command: `npm run test:all` (which runs unit, browser, and release-integrity suites).
+Required local command: `npm run test:all` (runs unit, browser, and release-integrity suites).
 
 ## Known release gates
 
