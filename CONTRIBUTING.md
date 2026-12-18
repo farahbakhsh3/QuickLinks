@@ -1,5 +1,7 @@
 # Contributing to QuickLinks
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 This guide defines the repository's change and review expectations. It does not replace the topic-specific documentation linked from [docs/README.md](docs/README.md).
 
 ## Before changing code
@@ -23,6 +25,7 @@ npm ci
 npm test
 npm run test:browser
 npm run test:release
+npm run test:all
 ```
 
 The extension itself is loaded unpacked from the repository root. No bundler or compilation step is used.
@@ -49,7 +52,7 @@ A pull request should state:
 - Manual verification not performed and remaining risks.
 - Rollback or recovery considerations for data-affecting changes.
 
-Keep unrelated formatting, refactoring, and feature work out of the change. Avoid large rewrites when a small, testable change is sufficient.
+Keep unrelated formatting, refactoring, and feature work out of the change. Avoid large rewrites when a small, testable change is sufficient. The v4.0.0 release work prioritizes security, reliability, data integrity, and release correctness over new features.
 
 ## Documentation updates
 
