@@ -1,5 +1,7 @@
 # Documentation index
 
+> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 
 ## Current reference documents
@@ -18,6 +20,8 @@ This directory separates **current implementation guidance** from **historical e
 | [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Source-to-documentation accuracy, design traceability, and prioritized corrections |
 
 ## Historical records
+
+`RELEASE_NOTES_3.9.0.md`, dated audit reports, and files under `archive/` describe earlier snapshots. Keep those records intact; do not reinterpret them as v4.0.0 behavior.
 
 The files under [archive/](archive/README.md) preserve earlier version-specific architecture reviews, audits, and workstream reports. They are retained for traceability, not as current operational instructions.
 
