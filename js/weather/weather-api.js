@@ -2,7 +2,8 @@
 const FORECAST="https://api.open-meteo.com/v1/forecast",GEOCODING="https://geocoding-api.open-meteo.com/v1/search",TIMEOUT=12000,MAX_RESPONSE_BYTES=1024*1024;
 const CODES={0:["آسمان صاف","☀️"],1:["عمدتاً صاف","🌤️"],2:["نیمه‌ابری","⛅"],3:["ابری","☁️"],45:["مه‌آلود","🌫️"],48:["مه یخ‌زده","🌫️"],51:["نم‌نم باران","🌦️"],53:["باران ریز","🌦️"],55:["باران ریز شدید","🌧️"],56:["نم‌نم یخ‌زده","🌧️"],57:["باران یخ‌زده","🌧️"],61:["باران خفیف","🌧️"],63:["باران","🌧️"],65:["باران شدید","🌧️"],66:["باران یخ‌زده خفیف","🌧️"],67:["باران یخ‌زده شدید","🌧️"],71:["برف خفیف","🌨️"],73:["برف","🌨️"],75:["برف شدید","❄️"],77:["دانه‌های برف","❄️"],80:["رگبار خفیف","🌦️"],81:["رگبار","🌧️"],82:["رگبار شدید","🌧️"],85:["رگبار برف","🌨️"],86:["رگبار برف شدید","❄️"],95:["رعدوبرق","⛈️"],96:["رعدوبرق و تگرگ","⛈️"],99:["رعدوبرق و تگرگ شدید","⛈️"]};
 async function requestJson(url){
-const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TIMEOUT);let reader;
+const controller=new AbortController();let timer,reader;
+const operation=(async()=>{
 try{
 const r=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",signal:controller.signal});
 if(!r.ok)throw new Error("Weather service returned HTTP "+r.status);
@@ -13,8 +14,12 @@ reader=r.body.getReader();const decoder=new TextDecoder();let text="",bytesRead=
 while(true){const{done,value}=await reader.read();if(done)break;bytesRead+=value.byteLength;if(bytesRead>MAX_RESPONSE_BYTES){await reader.cancel();throw new Error("Weather response too large.");}text+=decoder.decode(value,{stream:true});}
 text+=decoder.decode();
 try{return JSON.parse(text);}catch{throw new Error("Weather response contains invalid JSON.");}
+}finally{if(reader){try{reader.releaseLock();}catch{}}}
+})();
+try{
+return await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("درخواست هواشناسی بیش از زمان مجاز طول کشید."));},TIMEOUT);})]);
 }catch(e){if(e?.name==="AbortError")throw new Error("درخواست هواشناسی بیش از زمان مجاز طول کشید.");throw e;}
-finally{clearTimeout(timer);if(reader){try{reader.releaseLock();}catch{}}}
+finally{clearTimeout(timer);}
 }
 const finite=v=>Number.isFinite(v)?v:null;
 function describeCode(code){return CODES[code]||["وضعیت نامشخص","🌡️"];}
