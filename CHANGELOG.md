@@ -1,15 +1,27 @@
 # Changelog
 
+All notable changes are recorded here. Historical release sections are immutable records; the v4.0.0 section remains a candidate until publication.
 
 ## [Unreleased]
 
+_No changes recorded yet._
+
+## [4.0.0] - Release candidate
+
 ### Fixed
-- Fix the Weather city-search lifecycle race: Global Settings preview reapplies normalized widget settings while a geocoding request is pending. Previously, `WeatherWidget.applySettings()` incremented the city-search generation even when effective Weather settings were unchanged. The pending search discarded its valid response as stale, while its guarded cleanup skipped re-enabling the Search button, leaving the UI indefinitely in the loading state. Remove this unrelated invalidation; query edits and opening/reopening the Weather settings view remain the ownership boundaries that invalidate prior searches.
-- Add a deterministic regression test that defers the geocoding response, reapplies unchanged Weather settings during the pending request, then verifies that the result renders, loading clears, and Search is re-enabled.
-- Record the root cause, event sequence, lifecycle invariants, debugging evidence, fix rationale, regression matrix, and prevention checklist in [Weather city search lifecycle and race-condition postmortem](docs/WEATHER_CITY_SEARCH_LIFECYCLE.md).
+- Fix the Weather city-search lifecycle race: Global Settings previews no longer invalidate an in-flight geocoding request. The pending response is rendered and its loading state is cleared correctly.
+- Add deterministic regression coverage for settings-preview reapplication during a pending city search.
 
 ### Improved
 - Add 16px of vertical spacing between the page header and dashboard content.
+
+### Release integrity
+- Align Manifest, npm package, and lockfile metadata at `4.0.0`.
+- Repair release-integrity checks that referenced removed v3-era documents and incorrectly treated the published v3.9.0 release as a release candidate.
+
+### Documentation
+- Add the Weather city-search lifecycle postmortem with root cause, event sequence, lifecycle invariants, regression matrix, and review checklist.
+- Prepare the v4.0.0 release notes and release-readiness checklist. This release candidate is not published.
 
 ## [3.9.0] - 2026-12-17
 
