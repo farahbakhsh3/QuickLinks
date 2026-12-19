@@ -60,7 +60,7 @@ Tests are evidence for the cases they execute; the presence of a test file does 
 
 ### Shortcut context-menu lifecycle
 
-The shortcut context menu is a single static menu element in `newtab.html`; it is not duplicated for every card. `newtab.js` delegates the `contextmenu` and keyboard events from `#linksArea`, resolves the shortcut by its stable ID, and positions the menu using viewport coordinates. The selected action reuses existing application workflows for editing and deletion. Navigation uses `location.assign` for the current tab and `chrome.tabs.create` for a new tab; no additional manifest permission is required to create a tab. Clipboard access prefers the Clipboard API and has a local document-command fallback.
+The shortcut context menu is a single static menu element in `newtab.html`; it is not duplicated for every card. `newtab.js` delegates the `contextmenu` and keyboard events from `#linksArea`, resolves the shortcut by its stable ID, and positions the menu using viewport coordinates. The selected action reuses existing application workflows for editing and deletion. Navigation uses `location.assign` for the current tab and a user-initiated `window.open` call for a new tab; the opened window's `opener` reference is immediately severed to prevent reverse-tabnabbing. No additional manifest permission is required. Clipboard access prefers the Clipboard API and has a local document-command fallback.
 
 Menu visibility and focus are managed centrally. The menu is closed on outside pointer interaction, Escape, and window blur. It does not intercept the add-link tile or unrelated controls. See [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) for behavior and test boundaries.
 
