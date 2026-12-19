@@ -1,6 +1,6 @@
 # Release process
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+This guide describes the repository's repeatable release workflow. The latest published release is [QuickLinks v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0), tagged as `v4.0.0` at commit `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`.
 
 ## 1. Version sources
 
@@ -13,16 +13,16 @@ These values must agree for a release. The Git tag identifies the immutable sour
 
 ## 2. Release preparation
 
-For the current v4.0.0 candidate, use [Release readiness](RELEASE_READINESS_4.0.0.md) as the authoritative gate list and [Release notes](RELEASE_NOTES_4.0.0.md) as the candidate change summary. The candidate must not be tagged or published while a P0/P1 gate is open or any CI job is failing.
-
+For a new release:
 1. Confirm the intended scope and target version.
 2. Review merged changes since the previous release.
-3. Update `CHANGELOG.md` with user-visible and maintenance changes.
-4. Update `README.md` and topic guides when behavior, requirements, permissions, or limitations changed.
+3. Update `CHANGELOG.md` with user-visible and maintenance changes under the appropriate version heading.
+4. Update `README.md` and topic guides when behavior, requirements, permissions, or limitations change.
 5. Align all version metadata files.
 6. Run `npm ci`, `npm test`, `npm run test:browser`, and `npm run test:release`.
 7. Review the exact release diff and confirm no private signing key, backup, or local artifact is included.
 8. Complete required manual checks and document any checks not performed.
+9. Keep unresolved risks explicit. A green CI workflow does not replace cross-profile, security, recovery, accessibility, or device testing.
 
 ## 3. Tag and publish
 
@@ -38,9 +38,11 @@ Do not publish from a moving branch name without recording the exact commit SHA.
 
 After publication:
 - open the release page and verify its tag and notes;
-- compare the release tag with the commit that was tested;
+- compare the release tag with the exact commit tested by CI;
 - verify the README identifies the actual latest published release;
-- confirm post-tag commits are described as unreleased changes, not as part of the published artifact.
+- verify that release notes and changelog state the actual publication date;
+- confirm post-tag commits are described as unreleased changes, not as part of the published artifact;
+- carry unresolved risks into an explicit post-release hardening record without rewriting historical release claims.
 
 ## 5. Installation and upgrade
 
@@ -52,8 +54,8 @@ For every release, preserve:
 - version and tag;
 - exact source commit SHA;
 - CI run for that commit;
+- publication date and release URL;
 - manual checks and environment;
-- known limitations;
-- release URL.
+- known limitations and unresolved risks.
 
 The release history and published notes are historical records. Do not rewrite past release claims to match current `main`.
