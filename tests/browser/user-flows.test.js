@@ -301,7 +301,7 @@ test("context menu opens a shortcut in a new browser tab without navigating the 
   const openedPagePromise = page.context().waitForEvent("page");
   await page.locator('#linkContextMenu [data-link-action="open-new-tab"]').click();
   const openedPage = await openedPagePromise;
-  await openedPage.waitForURL(targetUrl);
+  await openedPage.waitForURL(targetUrl, { waitUntil: "commit" });
   assert.equal(openedPage.url(), targetUrl);
   assert.equal(page.url(), originalUrl);
   await openedPage.close();
