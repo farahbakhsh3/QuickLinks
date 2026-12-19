@@ -304,7 +304,7 @@ function handleLinkContextMenuKeydown(event) {
     closeLinkContextMenu();
     return;
   } else if (event.key === "Tab") {
-    closeLinkContextMenu(false);
+    closeLinkContextMenu(true);
     return;
   } else return;
   event.preventDefault();
@@ -342,7 +342,7 @@ async function renderLinks() {
     card.className = "link-card";
     card.dataset.id = link.id;
     card.tabIndex = 0;
-    card.setAttribute("role", "button");
+    card.setAttribute("role", "group");
     card.setAttribute("aria-haspopup", "menu");
     card.setAttribute("aria-label", `${link.title}؛ باز کردن لینک`);
     card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
