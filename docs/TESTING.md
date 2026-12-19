@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
 ## 1. Test strategy
 
@@ -48,11 +48,17 @@ The extension itself does not require npm dependencies to run. `npm ci` is for t
 | Weather | `tests/weather.test.js` | API normalization, city search, cache, rendering |
 | Browser accessibility | `tests/browser/accessibility.audit.test.js` | Automated axe checks in Chromium |
 | Browser integration | `tests/browser/extension.integration.test.js` | Extension loading and integration checks |
-| Browser user flows | `tests/browser/user-flows.test.js` | User-facing interactions and regression flows |
+| Browser user flows | `tests/browser/user-flows.test.js` | User-facing interactions, shortcut context-menu actions, tab navigation, keyboard operation, and regression flows |
 | Browser performance | `tests/browser/performance.benchmark.test.js` | Repeatable browser performance measurements |
 | Release integrity | `tests/release-audit.test.js` | Release metadata and repository invariants |
 
 A test file name is not a guarantee of complete coverage. Read the assertions and fixtures to determine the exact scenarios tested.
+
+### Shortcut context-menu regression coverage
+
+`tests/browser/user-flows.test.js` exercises right-click activation, the complete menu item set, keyboard invocation and navigation, focus restoration, copy feedback, edit-dialog integration, delete/Undo recovery, and current-tab versus new-tab navigation. These tests run in Chromium as part of `npm run test:browser`.
+
+The browser suite does not replace manual checks with a physical mouse, keyboard, screen reader, or touch device. In particular, validate native context-menu behavior, focus visibility, and touch interactions on supported real-world devices before treating the accessibility review as complete.
 
 ## 4. CI workflow
 

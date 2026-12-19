@@ -2,7 +2,7 @@
 
 QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with a Persian (RTL) dashboard for website shortcuts, groups, appearance settings, a clock, a Jalali calendar, and an optional weather widget.
 
-**Current source version:** `v4.0.0`  
+**Current source version:** `v4.1.0` (unreleased development branch)  
 **Latest published release:** [v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0)  
 **License:** GPL-3.0-only  
 **Runtime:** plain HTML, CSS, and JavaScript; no build step or runtime npm dependencies.
@@ -12,6 +12,7 @@ QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with
 ## What QuickLinks does
 
 - Manage website shortcuts: create, edit, delete, search, and reorder them.
+- Right-click a shortcut to open it in the current or a new tab, edit it, copy its address, or delete it.
 - Organize shortcuts into groups. The built-in **General** group is protected; up to seven custom groups are supported.
 - Retrieve website titles and favicons when a URL is entered. Manual title entry and a bundled icon fallback remain available.
 - Use light, dark, or system theme modes and choose an accent color.
@@ -61,7 +62,7 @@ npm run test:browser
 npm run test:release
 ```
 
-Run `npm run test:all` to execute all three suites in sequence. Browser tests use Playwright and Chromium. The v4.0.0 release candidate must pass this complete command on the exact commit proposed for tagging.
+Run `npm run test:all` to execute all three suites in sequence. Browser tests use Playwright and Chromium. A proposed release must pass this complete command on the exact commit proposed for tagging.
 
 See:
 - [Architecture](docs/ARCHITECTURE.md) — runtime components, script loading, and code map.

@@ -37,7 +37,7 @@ async function openExtension(t) {
     await chrome.storage.local.clear();
   });
   await page.reload();
-  await page.locator("#linksArea").waitFor();
+  await page.locator("#linksArea .add-link-card").waitFor({ state: "visible" });
   await page.evaluate(() => {
     SiteTitleFetcher.fetchTitle = async () => "Fetched website title";
     IconManager.fetchForLink = async () => null;
@@ -244,4 +244,78 @@ test("Global Settings opens on Appearance and the welcome hero is absent", { tim
   assert.equal((await page.locator('[data-settings-panel="appearance"]').getAttribute("class")).includes("active"), true);
   assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), true);
   assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
+});
+
+
+test("shortcut context menu supports keyboard navigation, edit, copy, delete, and undo", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await createLink(page, {
+    title: "Context menu shortcut",
+    url: "https://example.test/context-menu",
+  });
+  const card = page.locator("#linksArea .link-card:not(.add-link-card)").first();
+
+  await card.click({ button: "right" });
+  const menu = page.locator("#linkContextMenu");
+  await menu.waitFor({ state: "visible" });
+  assert.deepEqual(
+    await menu.locator('[role="menuitem"]').allTextContents(),
+    ["باز کردن در همین تب", "باز کردن در تب جدید", "ویرایش لینک", "کپی آدرس لینک", "حذف لینک"],
+  );
+
+  await menu.locator('[data-link-action="copy"]').click();
+  await page.getByText("آدرس لینک کپی شد.").waitFor();
+
+  await card.focus();
+  await card.press("Shift+F10");
+  await menu.waitFor({ state: "visible" });
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.linkAction), "open-current-tab");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.linkAction), "open-new-tab");
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  assert.equal(await card.evaluate((element) => element === document.activeElement), true);
+
+  await card.click({ button: "right" });
+  await menu.locator('[data-link-action="edit"]').click();
+  await page.locator("#linkDialog").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#linkTitle").inputValue(), "Context menu shortcut");
+  await page.locator('.secondary-btn[data-close="linkDialog"]').click();
+  await page.locator("#linkDialog").waitFor({ state: "hidden" });
+
+  await card.click({ button: "right" });
+  await menu.locator('[data-link-action="delete"]').click();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").waitFor({ state: "detached" });
+  const undo = page.locator("#appFeedback [data-undo-toast] [data-toast-undo]");
+  await undo.click();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Context menu shortcut" }).waitFor();
+});
+
+test("context menu opens a shortcut in a new browser tab without navigating the current tab", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const targetUrl = "https://example.test/new-tab-target";
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>New tab target</title>" }));
+  await createLink(page, { title: "New tab target", url: targetUrl });
+  const originalUrl = page.url();
+  await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
+  const openedPagePromise = page.context().waitForEvent("page");
+  await page.locator('#linkContextMenu [data-link-action="open-new-tab"]').click();
+  const openedPage = await openedPagePromise;
+  await openedPage.waitForURL(targetUrl, { waitUntil: "commit" });
+  assert.equal(openedPage.url(), targetUrl);
+  assert.equal(page.url(), originalUrl);
+  await openedPage.close();
+});
+
+test("context menu opens a shortcut in the current tab when requested", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const targetUrl = "https://example.test/current-tab-target";
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>Current tab target</title>" }));
+  await createLink(page, { title: "Current tab target", url: targetUrl });
+  await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
+  await Promise.all([
+    page.waitForURL(targetUrl),
+    page.locator('#linkContextMenu [data-link-action="open-current-tab"]').click(),
+  ]);
+  assert.equal(page.url(), targetUrl);
 });

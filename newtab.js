@@ -14,6 +14,7 @@ let systemThemeMedia = null;
 let groupEditorMode = null;
 let groupEditorId = null;
 let pendingBackupImport = null;
+let activeContextLinkId = null;
 const $ = (id) => document.getElementById(id);
 const dialogs = ["linkDialog", "backupDialog"];
 
@@ -240,6 +241,79 @@ async function deleteGroup(groupId) {
     return true;
   });
 }
+function closeLinkContextMenu(restoreFocus = true) {
+  const menu = $("linkContextMenu");
+  if (!menu || menu.hidden) return;
+  const previousId = activeContextLinkId;
+  activeContextLinkId = null;
+  menu.hidden = true;
+  const trigger = previousId
+    ? document.querySelector(`.link-card[data-id="${CSS.escape(previousId)}"]`)
+    : null;
+  trigger?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) trigger?.focus();
+}
+function openLinkContextMenu(linkId, x, y) {
+  const link = appData.links.find((item) => item.id === linkId);
+  const menu = $("linkContextMenu");
+  if (!link || !menu) return;
+  closeLinkContextMenu(false);
+  activeContextLinkId = linkId;
+  const trigger = document.querySelector(`.link-card[data-id="${CSS.escape(linkId)}"]`);
+  trigger?.setAttribute("aria-expanded", "true");
+  menu.hidden = false;
+  const margin = 8;
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  menu.style.left = `${Math.max(margin, Math.min(x, window.innerWidth - width - margin))}px`;
+  menu.style.top = `${Math.max(margin, Math.min(y, window.innerHeight - height - margin))}px`;
+  menu.querySelector('[data-link-action="open-current-tab"]').focus();
+}
+async function copyLinkAddress(url) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      throw new Error("Clipboard API is unavailable");
+    }
+  } catch {
+    const temporaryInput = document.createElement("textarea");
+    temporaryInput.value = url;
+    temporaryInput.setAttribute("readonly", "");
+    temporaryInput.style.position = "fixed";
+    temporaryInput.style.opacity = "0";
+    document.body.append(temporaryInput);
+    temporaryInput.select();
+    const copied = document.execCommand("copy");
+    temporaryInput.remove();
+    if (!copied) {
+      toast("کپی آدرس لینک ناموفق بود.", "error");
+      return;
+    }
+  }
+  toast("آدرس لینک کپی شد.", "success");
+}
+function handleLinkContextMenuKeydown(event) {
+  const menu = $("linkContextMenu");
+  if (menu.hidden) return;
+  const items = [...menu.querySelectorAll('[role="menuitem"]:not(:disabled)')];
+  const currentIndex = items.indexOf(document.activeElement);
+  let nextIndex = currentIndex;
+  if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
+  else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
+  else if (event.key === "Home") nextIndex = 0;
+  else if (event.key === "End") nextIndex = items.length - 1;
+  else if (event.key === "Escape") {
+    event.preventDefault();
+    closeLinkContextMenu();
+    return;
+  } else if (event.key === "Tab") {
+    closeLinkContextMenu(true);
+    return;
+  } else return;
+  event.preventDefault();
+  items[nextIndex]?.focus();
+}
 async function renderLinks() {
   const renderId = ++renderSequence;
   const area = $("linksArea");
@@ -271,6 +345,12 @@ async function renderLinks() {
     const card = document.createElement("article");
     card.className = "link-card";
     card.dataset.id = link.id;
+    card.tabIndex = 0;
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-haspopup", "menu");
+    card.setAttribute("aria-controls", "linkContextMenu");
+    card.setAttribute("aria-expanded", "false");
+    card.setAttribute("aria-label", `${link.title}؛ باز کردن لینک`);
     card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     const iconImage = card.querySelector(".link-icon");
     IconManager.attachFallback(iconImage, icon);
@@ -632,6 +712,63 @@ async function init() {
   systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   applyTheme();
   document.addEventListener("click", closeGroupMenus);
+  const linkContextMenu = $("linkContextMenu");
+  $("linksArea").addEventListener("contextmenu", (event) => {
+    const card = event.target.closest(".link-card:not(.add-link-card)");
+    if (!card || !$("linksArea").contains(card)) return;
+    event.preventDefault();
+    openLinkContextMenu(card.dataset.id, event.clientX, event.clientY);
+  });
+  $("linksArea").addEventListener("keydown", (event) => {
+    const card = event.target.closest(".link-card:not(.add-link-card)");
+    if (!card || event.target !== card) return;
+    if ((event.shiftKey && event.key === "F10") || event.key === "ContextMenu") {
+      event.preventDefault();
+      const bounds = card.getBoundingClientRect();
+      openLinkContextMenu(card.dataset.id, bounds.left, bounds.bottom);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      const link = appData.links.find((item) => item.id === card.dataset.id);
+      if (link) location.assign(link.url);
+    }
+  });
+  linkContextMenu.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-link-action]");
+    if (!button || !activeContextLinkId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const link = appData.links.find((item) => item.id === activeContextLinkId);
+    const action = button.dataset.linkAction;
+    if (!link) {
+      closeLinkContextMenu(false);
+      return;
+    }
+    closeLinkContextMenu(action !== "edit");
+    if (action === "open-current-tab") {
+      location.assign(link.url);
+    } else if (action === "open-new-tab") {
+      const openedTab = window.open(link.url, "_blank");
+      if (openedTab) openedTab.opener = null;
+      else toast("مرورگر اجازه بازکردن تب جدید را نداد.", "error");
+    } else if (action === "edit") {
+      openEdit(link.id);
+    } else if (action === "copy") {
+      await copyLinkAddress(link.url);
+    } else if (action === "delete") {
+      await deleteLink(link.id);
+    }
+  });
+  linkContextMenu.addEventListener("keydown", handleLinkContextMenuKeydown);
+  document.addEventListener("pointerdown", (event) => {
+    if (!linkContextMenu.hidden && !linkContextMenu.contains(event.target)) closeLinkContextMenu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !linkContextMenu.hidden) {
+      event.preventDefault();
+      closeLinkContextMenu();
+    }
+  });
+  window.addEventListener("blur", () => closeLinkContextMenu(false));
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=> (settingsDraft||currentSettings()).widgets.calendar,getClockSettings:()=> (settingsDraft||currentSettings()).widgets.clock});
   if (typeof WeatherWidget !== "undefined") WeatherWidget.init({getSettings:()=>appData.settings.weather,onOpenSettings:()=>openGlobalSettings("weather")});
   systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});

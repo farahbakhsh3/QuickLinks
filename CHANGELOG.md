@@ -2,9 +2,20 @@
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
-## [Unreleased]
+## [Unreleased] — target v4.1.0
 
-_No changes recorded yet._
+### Added
+- Add a shortcut context menu that opens on right-click and provides explicit current-tab and new-tab navigation.
+- Add context-menu actions to edit a shortcut, copy its address, and delete it with the existing Undo recovery flow.
+- Support keyboard access to the shortcut context menu with Shift+F10 / the Context Menu key, arrow-key navigation, Home/End, and Escape.
+
+### Improved
+- Keep the browser's native context menu suppressed only when right-clicking an actual shortcut card; the add-link tile and surrounding dashboard controls retain their existing behavior.
+- Position the menu within the viewport and expose menu semantics and visible keyboard focus.
+
+### Testing
+- Add Chromium browser coverage for context-menu visibility, keyboard navigation, copy/edit/delete/undo actions, and both tab-opening modes.
+- Keep the v4.0.0 published tag and release notes immutable; 4.1.0 remains an unreleased development version.
 
 ## [4.0.0] - 2026-12-18
 

@@ -37,7 +37,7 @@ async function openExtension(t) {
     await chrome.storage.local.clear();
   });
   await page.reload();
-  await page.locator("#linksArea").waitFor();
+  await page.locator("#linksArea .add-link-card").waitFor({ state: "visible" });
   return { context, page };
 }
 

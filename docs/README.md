@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 
@@ -10,13 +10,14 @@ This directory separates **current implementation guidance** from **historical e
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Runtime design, module ownership, script order, code-to-component map |
 | [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
+| [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) | 4.1.0 context-menu behavior, event handling, accessibility, and verification |
 | [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) | Persisted data, Chrome Sync, IndexedDB, backup format, restore behavior |
 | [Security and privacy](SECURITY_AND_PRIVACY.md) | Permissions, network requests, trust boundaries, data exposure |
 | [Testing and verification](TESTING.md) | Test suites, commands, CI, and manual verification boundaries |
 | [Weather city-search lifecycle postmortem](WEATHER_CITY_SEARCH_LIFECYCLE.md) | Root cause, asynchronous lifecycle ownership, corrective change, regression evidence, and prevention checklist |
 | [Release process](RELEASING.md) | Versioning, tags, release checklist, release artifacts |
-| [v4.0.0 release notes](RELEASE_NOTES_4.0.0.md) | Candidate scope and known limitations; not yet published |
-| [v4.0.0 release readiness](RELEASE_READINESS_4.0.0.md) | Blocking engineering, CI, and manual release gates |
+| [v4.0.0 release notes](RELEASE_NOTES_4.0.0.md) | Published release scope and known limitations |
+| [v4.0.0 release readiness](RELEASE_READINESS_4.0.0.md) | Post-publication engineering risks and follow-up evidence |
 | [Extension identity](EXTENSION_ID.md) | Stable extension ID and migration procedure |
 | [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings requiring validation are not confirmed defects |
 | [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Source-to-documentation accuracy, design traceability, and prioritized corrections |

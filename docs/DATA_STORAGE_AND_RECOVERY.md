@@ -1,6 +1,6 @@
 # Data, storage, and recovery
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
 ## 1. Storage map
 

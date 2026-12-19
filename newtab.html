@@ -5,6 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>QuickLinks</title>
     <link rel="stylesheet" href="newtab.css" />
+    <style>
+      .link-context-menu {
+        position: fixed;
+        z-index: 1000;
+        display: grid;
+        gap: 3px;
+        min-width: 210px;
+        max-width: min(280px, calc(100vw - 16px));
+        max-height: calc(100vh - 16px);
+        overflow-y: auto;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .link-context-menu[hidden] { display: none; }
+      .link-context-menu button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        text-align: right;
+        font: inherit;
+        font-size: 12px;
+      }
+      .link-context-menu button:hover,
+      .link-context-menu button:focus-visible {
+        outline: none;
+        background: var(--accent-soft);
+        color: var(--accent2);
+      }
+      .link-context-menu button.danger { color: var(--danger); }
+      .link-context-menu button.danger:hover,
+      .link-context-menu button.danger:focus-visible { background: #ff71851a; }
+      .link-context-menu kbd {
+        color: var(--muted);
+        font: inherit;
+        font-size: 10px;
+      }
+      .link-context-menu [role="separator"] {
+        height: 1px;
+        margin: 3px 4px;
+        background: var(--line);
+      }
+      .link-card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+    </style>
   </head>
   <body>
     <main class="app-shell">
@@ -97,6 +153,14 @@
           <section id="linksArea" class="links-area"></section>
         </section>
       </section>
+      <div id="linkContextMenu" class="link-context-menu" role="menu" aria-label="عملیات لینک" hidden>
+        <button type="button" role="menuitem" tabindex="-1" data-link-action="open-current-tab">باز کردن در همین تب</button>
+        <button type="button" role="menuitem" tabindex="-1" data-link-action="open-new-tab">باز کردن در تب جدید</button>
+        <div role="separator" aria-hidden="true"></div>
+        <button type="button" role="menuitem" tabindex="-1" data-link-action="edit">ویرایش لینک</button>
+        <button type="button" role="menuitem" tabindex="-1" data-link-action="copy">کپی آدرس لینک</button>
+        <button type="button" role="menuitem" tabindex="-1" class="danger" data-link-action="delete">حذف لینک</button>
+      </div>
 
       <footer class="footer">
         <span id="itemsCount">۰ لینک</span>
