@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
 ## 1. Scope and runtime model
 
@@ -42,7 +42,7 @@ Do not reorder or convert these scripts without updating their dependency contra
 
 | Component / concern | Main implementation | Related tests |
 | --- | --- | --- |
-| Dashboard initialization, rendering, dialogs, feedback, event wiring | `newtab.js`, `newtab.html`, `newtab.css` | `tests/browser/user-flows.test.js`, `tests/browser/extension.integration.test.js`, `tests/architecture.test.js` |
+| Dashboard initialization, rendering, dialogs, feedback, event wiring, shortcut context menu | `newtab.js`, `newtab.html`, `newtab.css` | `tests/browser/user-flows.test.js`, `tests/browser/extension.integration.test.js`, `tests/architecture.test.js` |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
 | Settings normalization and widget lifecycle | `js/settings-manager.js`, `js/widget-settings-registry.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
@@ -57,6 +57,12 @@ Do not reorder or convert these scripts without updating their dependency contra
 | Widget settings integration | `js/widget-settings-registry.js`, widget modules, settings markup | `tests/settings.test.js`, browser tests |
 
 Tests are evidence for the cases they execute; the presence of a test file does not imply every edge case or every browser/device has been verified. See [Testing](TESTING.md).
+
+### Shortcut context-menu lifecycle
+
+The shortcut context menu is a single static menu element in `newtab.html`; it is not duplicated for every card. `newtab.js` delegates the `contextmenu` and keyboard events from `#linksArea`, resolves the shortcut by its stable ID, and positions the menu using viewport coordinates. The selected action reuses existing application workflows for editing and deletion. Navigation uses `location.assign` for the current tab and `chrome.tabs.create` for a new tab; no additional manifest permission is required to create a tab. Clipboard access prefers the Clipboard API and has a local document-command fallback.
+
+Menu visibility and focus are managed centrally. The menu is closed on outside pointer interaction, Escape, and window blur. It does not intercept the add-link tile or unrelated controls. See [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) for behavior and test boundaries.
 
 ## 4. Data flow and ownership
 
