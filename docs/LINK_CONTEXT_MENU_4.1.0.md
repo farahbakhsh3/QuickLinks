@@ -41,7 +41,7 @@ The existing primary left-click behavior remains unchanged: clicking a shortcut 
 - newtab.html contains the single menu element and its scoped presentation rules.
 - newtab.js delegates pointer and keyboard events from #linksArea, resolves the selected record by its stable ID, and owns menu visibility and focus.
 - Current-tab navigation uses location.assign.
-- New-tab navigation uses chrome.tabs.create. Creating a tab does not require adding the broad tabs permission to the manifest; no new manifest permission is introduced.
+- New-tab navigation uses a user-initiated window.open call with the _blank target. The returned window's opener reference is immediately set to null to prevent reverse-tabnabbing. No new manifest permission is introduced.
 - Editing calls the existing openEdit workflow.
 - Deletion calls the existing deleteLink workflow, retaining its storage transaction and Undo/icon-restoration behavior.
 - Copying prefers navigator.clipboard.writeText and falls back to a temporary local textarea with document.execCommand("copy") when Clipboard API access is unavailable.
