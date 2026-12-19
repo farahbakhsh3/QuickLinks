@@ -29,7 +29,7 @@ The existing primary left-click behavior remains unchanged: clicking a shortcut 
 
 ## Keyboard and accessibility
 
-- Shortcut cards are keyboard-focusable and expose button semantics and an accessible label.
+- Shortcut cards are keyboard-focusable named groups and expose an accessible label; their custom key handling supports Enter and Space activation without nesting the existing edit button inside another interactive role.
 - Enter or Space on a focused card opens the shortcut in the current tab.
 - Shift+F10 or the Context Menu key opens the context menu for the focused card.
 - Arrow Up/Down move through menu items; Home/End move to the first/last item; Enter activates the focused item; Escape closes the menu.
