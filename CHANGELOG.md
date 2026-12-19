@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes are recorded here. Historical release sections are immutable records; the v4.0.0 section remains a candidate until publication.
+All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
 ## [Unreleased]
 
 _No changes recorded yet._
 
-## [4.0.0] - Release candidate
+## [4.0.0] - 2026-12-18
 
 ### Fixed
 - Fix the Weather city-search lifecycle race: Global Settings previews no longer invalidate an in-flight geocoding request. The pending response is rendered and its loading state is cleared correctly.
@@ -22,7 +22,10 @@ _No changes recorded yet._
 
 ### Documentation
 - Add the Weather city-search lifecycle postmortem with root cause, event sequence, lifecycle invariants, regression matrix, and review checklist.
-- Prepare the v4.0.0 release notes and release-readiness checklist. This release candidate is not published.
+- Publish QuickLinks v4.0.0 as GitHub Release [v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0) on 2026-12-18.
+- Tag `v4.0.0` points to commit `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`; the tag workflow passed unit, browser, and release-integrity jobs ([run #50294900052](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50294900052)).
+- Publish the release with no attached binary assets; GitHub-generated source archives are available from the release page.
+- Carry unresolved post-release hardening findings into the follow-up plan; see `docs/RELEASE_READINESS_4.0.0.md`.
 
 ## [3.9.0] - 2026-12-17
 
