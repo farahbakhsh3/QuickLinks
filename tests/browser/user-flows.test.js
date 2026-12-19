@@ -294,6 +294,7 @@ test("shortcut context menu supports keyboard navigation, edit, copy, delete, an
 test("context menu opens a shortcut in a new browser tab without navigating the current tab", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const targetUrl = "https://example.test/new-tab-target";
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, body: "<title>New tab target</title>" }));
   await createLink(page, { title: "New tab target", url: targetUrl });
   const originalUrl = page.url();
   await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
@@ -308,6 +309,7 @@ test("context menu opens a shortcut in a new browser tab without navigating the 
 test("context menu opens a shortcut in the current tab when requested", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const targetUrl = "https://example.test/current-tab-target";
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, body: "<title>Current tab target</title>" }));
   await createLink(page, { title: "Current tab target", url: targetUrl });
   await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
   await Promise.all([
