@@ -2,12 +2,12 @@
 
 QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with a Persian (RTL) dashboard for website shortcuts, groups, appearance settings, a clock, a Jalali calendar, and an optional weather widget.
 
-**Current source version:** `v4.0.0` — release candidate, not yet published  
-**Latest published release:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)  
+**Current source version:** `v4.0.0`  
+**Latest published release:** [v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0)  
 **License:** GPL-3.0-only  
 **Runtime:** plain HTML, CSS, and JavaScript; no build step or runtime npm dependencies.
 
-> The default branch is being prepared for **QuickLinks 4.0.0**. This is a release candidate, not a published release. The latest published snapshot remains [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0); changes merged after that tag are not part of v3.9.0.
+> **QuickLinks 4.0.0** was published on 2026-12-18. The immutable `v4.0.0` tag points to commit `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`. See the [v4.0.0 release notes](docs/RELEASE_NOTES_4.0.0.md) and [published GitHub Release](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0). Known post-release hardening items remain documented in the [release-readiness record](docs/RELEASE_READINESS_4.0.0.md); publication does not mean those risks have been eliminated.
 
 ## What QuickLinks does
 

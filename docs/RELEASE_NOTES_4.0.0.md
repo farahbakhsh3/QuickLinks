@@ -1,13 +1,13 @@
 # QuickLinks 4.0.0
 
-**Status:** Release candidate — not published  
-**Target version:** `4.0.0`  
-**Previous published release:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)  
-**Release tag:** Not created  
-**Release commit:** Pending final validation and merge  
-**Release date:** Not assigned
+**Status:** Published  
+**Release date:** 2026-12-18  
+**GitHub Release:** [QuickLinks v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0)  
+**Release tag:** `v4.0.0`  
+**Release commit:** `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`  
+**Previous release:** [v3.9.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v3.9.0)
 
-This document describes the proposed 4.0.0 release candidate. It is not a publication announcement. The GitHub Release and immutable tag must be created only after all blocking gates in [Release readiness](RELEASE_READINESS_4.0.0.md) are closed and the exact release commit passes CI.
+This document records the release that was actually published. The tag resolves to the release commit shown above. The release was published on GitHub at 2026-12-18T12:25:49Z.
 
 ## Changes since v3.9.0
 
@@ -16,46 +16,33 @@ This document describes the proposed 4.0.0 release candidate. It is not a public
 - **Dashboard spacing:** Add 16px of vertical separation between the page header and dashboard content.
 - **Release integrity:** Update the release metadata and replace obsolete documentation-path assertions with checks against the current documentation index.
 - **Version visibility:** Show the installed extension version in the dashboard footer. The value is read from `chrome.runtime.getManifest().version`; the footer wraps cleanly on narrow screens.
-- **Technical documentation:** Add the Weather city-search lifecycle postmortem and this version-specific release-readiness record.
+- **Technical documentation:** Add the Weather city-search lifecycle postmortem and version-specific release-readiness record.
 
-This candidate does not add a major functional capability. It includes a small user-visible version indicator alongside reliability, release-integrity, and documentation work.
+This release does not add a major functional capability. It includes a small user-visible version indicator alongside reliability, release-integrity, and documentation work.
 
 ## Version metadata
 
-The following values must all equal `4.0.0` in the candidate commit:
+The release source declares `4.0.0` consistently in:
 - `manifest.json` → `version`
 - `package.json` → `version`
 - `package-lock.json` → `version`
 - `package-lock.json` → `packages[""].version`
 
-## Installation for candidate testing
+## Release verification
 
-1. Check out the exact candidate branch/commit.
-2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-3. Select **Load unpacked** and choose the repository directory containing `manifest.json`.
-4. Reload QuickLinks and open a new tab.
-5. Export a JSON backup before testing against an existing profile.
+- Tag `v4.0.0` resolves to `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`.
+- GitHub Actions [run #50294900052](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50294900052) completed successfully on that exact SHA.
+- The workflow's unit, Chromium browser-integration, and release-integrity jobs all succeeded.
+- The GitHub Release has no separately attached binary assets. GitHub provides source ZIP and TAR archives from the release page.
 
-The stable extension public key is unchanged. The extension identity and migration constraints remain documented in [Extension identity](EXTENSION_ID.md).
+## Known limitations and post-release hardening
 
-## Automated validation
+Publication and CI success do not establish that every operational and security risk has been eliminated. The following items remain open or unverified and must be tracked as post-release hardening work:
 
-The pre-candidate baseline workflow had:
-- Unit tests: passed.
-- Chromium browser tests: passed.
-- Release-integrity tests: failed because the test still required removed v3-era document paths and incorrectly expected the already-published v3.9.0 release notes to say “Release candidate”.
+- Cross-profile Chrome Sync conflict and recovery behavior has not been fully verified with independent live Chrome profiles.
+- Network-fetch redirect handling and the security policy for private/local destinations require further regression testing. Broad HTTP/HTTPS host permissions remain a deliberate compatibility trade-off for arbitrary-site metadata retrieval.
+- Backup restore spans Chrome Storage and IndexedDB and does not have a shared atomic transaction; failure-injection and recovery coverage remains necessary.
+- Effective branch-protection and required-check enforcement has not been conclusively verified.
+- Keyboard-only, screen-reader, and representative low-powered-device checks remain incomplete.
 
-On candidate commit `fbce05c83a88717d3ac03835f5ba1c938eb72636`, GitHub Actions workflow [#50292832581](https://github.com/farahbakhsh3/QuickLinks/actions/runs/50292832581) completed successfully on 2026-12-18: the unit, Chromium browser-integration, and release-integrity jobs all passed. This run validates that exact commit only. The documentation synchronization in this update changes the candidate head, so CI must pass again on the final updated commit before merge.
-
-Required local command: `npm run test:all` (runs unit, browser, and release-integrity suites).
-
-## Known release gates
-
-The following checks are not claimed complete:
-- Cross-profile Chrome Sync conflict/recovery testing.
-- Network redirect and private/local destination security tests.
-- Backup restore interruption/failure-atomicity tests.
-- Effective GitHub branch-protection and required-check verification.
-- Manual keyboard-only, screen-reader, and representative-device performance checks.
-
-See [Release readiness](RELEASE_READINESS_4.0.0.md). Do not publish the tag while a blocking gate remains open.
+The detailed findings, confidence labels, and follow-up evidence requirements are maintained in [Release readiness](RELEASE_READINESS_4.0.0.md). Do not interpret this published status as closure of those findings.
