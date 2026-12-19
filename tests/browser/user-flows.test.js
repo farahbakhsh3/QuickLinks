@@ -294,13 +294,14 @@ test("shortcut context menu supports keyboard navigation, edit, copy, delete, an
 test("context menu opens a shortcut in a new browser tab without navigating the current tab", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const targetUrl = "https://example.test/new-tab-target";
-  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, body: "<title>New tab target</title>" }));
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>New tab target</title>" }));
   await createLink(page, { title: "New tab target", url: targetUrl });
   const originalUrl = page.url();
   await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
   const openedPagePromise = page.context().waitForEvent("page");
   await page.locator('#linkContextMenu [data-link-action="open-new-tab"]').click();
   const openedPage = await openedPagePromise;
+  await openedPage.waitForURL(targetUrl);
   assert.equal(openedPage.url(), targetUrl);
   assert.equal(page.url(), originalUrl);
   await openedPage.close();
@@ -309,7 +310,7 @@ test("context menu opens a shortcut in a new browser tab without navigating the 
 test("context menu opens a shortcut in the current tab when requested", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const targetUrl = "https://example.test/current-tab-target";
-  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, body: "<title>Current tab target</title>" }));
+  await page.context().route("https://example.test/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>Current tab target</title>" }));
   await createLink(page, { title: "Current tab target", url: targetUrl });
   await page.locator("#linksArea .link-card:not(.add-link-card)").click({ button: "right" });
   await Promise.all([
