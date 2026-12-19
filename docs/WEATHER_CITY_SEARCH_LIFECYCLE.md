@@ -1,6 +1,6 @@
 # Weather city search lifecycle and race-condition postmortem
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Historical baseline:** This postmortem records the defect and fix completed during v4.0.0 preparation. v4.0.0 was published on 2026-12-18; current development is v4.1.0.
 
 **Status:** Fixed; deterministic unit regression added; user confirmed the corrected extension works.  
 **Implementation:** `js/weather/weather-widget.js`  
