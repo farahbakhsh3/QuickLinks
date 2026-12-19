@@ -280,7 +280,7 @@ test("shortcut context menu supports keyboard navigation, edit, copy, delete, an
   await menu.locator('[data-link-action="edit"]').click();
   await page.locator("#linkDialog").waitFor({ state: "visible" });
   assert.equal(await page.locator("#linkTitle").inputValue(), "Context menu shortcut");
-  await page.locator('[data-close="linkDialog"]').click();
+  await page.locator('.secondary-btn[data-close="linkDialog"]').click();
   await page.locator("#linkDialog").waitFor({ state: "hidden" });
 
   await card.click({ button: "right" });
