@@ -1,8 +1,8 @@
 # Stable Chrome Extension ID
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
-The public key in the root `manifest.json`, introduced in QuickLinks 1.6.0, continues to derive the stable extension ID for the 4.0.0 release candidate.
+The public key in the root `manifest.json`, introduced in QuickLinks 1.6.0, continues to derive the stable extension ID for the 4.1.0 development source.
 
 - Expected ID: `hlemnomoachckgioealmjnlejpinebmb`
 - Public key: stored in `manifest.json` (safe to publish).
