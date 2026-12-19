@@ -747,11 +747,9 @@ async function init() {
     if (action === "open-current-tab") {
       location.assign(link.url);
     } else if (action === "open-new-tab") {
-      try {
-        await chrome.tabs.create({ url: link.url });
-      } catch (error) {
-        toast("باز کردن تب جدید ناموفق بود: " + error.message, "error");
-      }
+      const openedTab = window.open(link.url, "_blank");
+      if (openedTab) openedTab.opener = null;
+      else toast("مرورگر اجازه بازکردن تب جدید را نداد.", "error");
     } else if (action === "edit") {
       openEdit(link.id);
     } else if (action === "copy") {
