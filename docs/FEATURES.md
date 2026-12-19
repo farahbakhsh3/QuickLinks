@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Documentation baseline:** QuickLinks 4.0.0 release candidate. This guide describes the current candidate source, not a published release.
+> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
 
 This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
@@ -16,6 +16,21 @@ This guide describes behavior exposed by the current dashboard markup and applic
 - Delete a shortcut and use the five-second Undo notification to restore it.
 
 Relevant code: `newtab.html`, `newtab.js`, `js/link-manager.js`, `js/site-title.js`, `js/icon-manager.js`, `js/drag-manager.js`.
+
+## Shortcut context menu
+
+Right-click an existing shortcut card to open the QuickLinks context menu. The menu provides:
+- **Open in current tab:** navigate the active New Tab page to the shortcut URL.
+- **Open in new tab:** create a browser tab for the shortcut without navigating the dashboard tab.
+- **Edit shortcut:** open the existing edit dialog for that shortcut.
+- **Copy address:** copy the stored HTTP(S) URL to the clipboard and show a status notification.
+- **Delete shortcut:** use the existing deletion and five-second Undo behavior, including icon recovery when available.
+
+The native browser context menu is suppressed only for an existing shortcut card. It is not suppressed on the add-link tile, groups, widgets, or other dashboard controls. The menu is positioned within the visible viewport and closes after an action, an outside pointer interaction, Escape, or window blur.
+
+Keyboard users can focus a shortcut card and press **Shift+F10** or the **Context Menu** key. Arrow Up/Down and Home/End move between menu items; Enter activates the focused item; Escape closes the menu and returns focus to the originating card. Enter or Space on a focused card opens that shortcut in the current tab.
+
+Implementation and verification details: [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md).
 
 ## Groups
 
