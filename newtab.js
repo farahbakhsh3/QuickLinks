@@ -247,9 +247,11 @@ function closeLinkContextMenu(restoreFocus = true) {
   const previousId = activeContextLinkId;
   activeContextLinkId = null;
   menu.hidden = true;
-  if (restoreFocus && previousId) {
-    document.querySelector(`.link-card[data-id="${CSS.escape(previousId)}"]`)?.focus();
-  }
+  const trigger = previousId
+    ? document.querySelector(`.link-card[data-id="${CSS.escape(previousId)}"]`)
+    : null;
+  trigger?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) trigger?.focus();
 }
 function openLinkContextMenu(linkId, x, y) {
   const link = appData.links.find((item) => item.id === linkId);
@@ -257,6 +259,8 @@ function openLinkContextMenu(linkId, x, y) {
   if (!link || !menu) return;
   closeLinkContextMenu(false);
   activeContextLinkId = linkId;
+  const trigger = document.querySelector(`.link-card[data-id="${CSS.escape(linkId)}"]`);
+  trigger?.setAttribute("aria-expanded", "true");
   menu.hidden = false;
   const margin = 8;
   const width = menu.offsetWidth;
@@ -344,6 +348,8 @@ async function renderLinks() {
     card.tabIndex = 0;
     card.setAttribute("role", "group");
     card.setAttribute("aria-haspopup", "menu");
+    card.setAttribute("aria-controls", "linkContextMenu");
+    card.setAttribute("aria-expanded", "false");
     card.setAttribute("aria-label", `${link.title}؛ باز کردن لینک`);
     card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
     const iconImage = card.querySelector(".link-icon");
