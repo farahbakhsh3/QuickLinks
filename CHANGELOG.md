@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] - 4.3.0
+
+### Added
+- Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
+- Store validated PNG, JPEG, and WebP background images locally in a dedicated IndexedDB database; limit image size to 5 MiB and include image bytes in version 3 JSON backups.
+- Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
+
+### Changed
+- Align Manifest, npm package, and lockfile source metadata at 4.3.0 for the feature branch; v4.2.2 remains the latest published release.
+
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
 ## [4.2.2] - 2026-12-24
