@@ -1,6 +1,6 @@
 # Release process
 
-This guide describes the repository's repeatable release workflow. The latest published release is [QuickLinks v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0), tagged as `v4.0.0` at commit `75da50bc7d06f8c07415ac9f94f1bbdc43c8273e`.
+This guide describes the repository's repeatable release workflow. The latest published release is [QuickLinks v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2), published on 2026-12-24. The preceding v4.0.0 release record remains available in [its immutable release notes](RELEASE_NOTES_4.0.0.md).
 
 ## 1. Version sources
 
@@ -48,7 +48,11 @@ After publication:
 
 QuickLinks is distributed as source for an unpacked Chrome extension. Users load the directory containing `manifest.json` through `chrome://extensions`. If extension identity changes, Chrome treats it as a different extension with a separate storage namespace; follow [Extension identity](EXTENSION_ID.md) and export data before migration.
 
-## 6. Release evidence
+## 6. Current release record
+
+QuickLinks v4.2.2 is published. PRs #50, #51, and #52 were merged into `main` with merge commits. The merged `main` commit is `09277ca44d1b0f2dd3351d34a8dbe8e5c02594a1`; post-merge workflow [#51603597182](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51603597182) passed unit, browser, and release-integrity jobs. See [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) for scope and evidence. Do not infer the tag target SHA from the merge commit; verify the tag reference directly when recording tag-level evidence.
+
+## 7. Release evidence
 
 For every release, preserve:
 - version and tag;
