@@ -1,0 +1,46 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const root = path.resolve(__dirname, "..");
+function load() {
+  const context = { Blob, Set, Date, URL, crypto: { randomUUID: () => "12345678-1234-1234-1234-123456789012" } };
+  context.globalThis = context;
+  vm.runInNewContext(fs.readFileSync(path.join(root, "js/background-manager.js"), "utf8"), context);
+  return context.BackgroundManager;
+}
+test("background preferences normalize safely and preserve valid modes", () => {
+  const manager = load();
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null } });
+  assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
+  assert.equal(manager.normalize({ background: { mode: "image", imageId: "bg-12345678" } }).background.mode, "image");
+  assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "default");
+  assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
+});
+test("background file validation rejects unsupported MIME types and files above 5 MiB", async () => {
+  const manager = load();
+  await assert.rejects(manager.validateFile({ type: "image/svg+xml", size: 20 }), /PNG، JPEG یا WebP/);
+  await assert.rejects(manager.validateFile({ type: "image/png", size: 5 * 1024 * 1024 + 1 }), /PNG، JPEG یا WebP/);
+});
+test("background validation checks decoded image dimensions", async () => {
+  const manager = load();
+  const previous = global.createImageBitmap;
+  global.createImageBitmap = async () => ({ width: 12001, height: 1, close() {} });
+  try {
+    await assert.rejects(manager.validateFile({ type: "image/png", size: 10 }), /ابعاد تصویر/);
+  } finally { global.createImageBitmap = previous; }
+});
+test("background module is packaged and wired into Appearance and Backup", () => {
+  const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
+  const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const backup = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
+  assert.match(html, /js\/background-manager\.js/);
+  assert.match(html, /id="settingsBackgroundMode"/);
+  assert.match(html, /id="settingsBackgroundFile"/);
+  assert.match(js, /BackgroundManager\.put/);
+  assert.match(js, /BackgroundManager\.apply/);
+  assert.match(backup, /version: 3/);
+  assert.match(backup, /backgroundImage/);
+});
