@@ -401,12 +401,13 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
       mode: settings.settings.background.mode,
       hasBlob: Boolean(record?.blob),
       type: record?.type,
-      fit: data.settings.background.fit,
+      fit: settings.settings.background.fit,
     };
   });
   assert.equal(restored.mode, "image");
   assert.equal(restored.hasBlob, true);
   assert.equal(restored.type, "image/png");
+  assert.equal(restored.fit, "cover", "Legacy image backups without a fit value default to Cover.");
 });
 
 
