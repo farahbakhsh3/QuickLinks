@@ -6,13 +6,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 function load() {
-  const context = { Blob, Set, Date, URL, crypto: { randomUUID: () => "12345678-1234-1234-1234-123456789012" } };
+  const context = { Blob, Set, Date, URL, createImageBitmap: async () => ({ width: 10, height: 10, close() {} }), crypto: { randomUUID: () => "12345678-1234-1234-1234-123456789012" } };
   context.globalThis = context;
   vm.runInNewContext(fs.readFileSync(path.join(root, "js/background-manager.js"), "utf8"), context);
-  return context.BackgroundManager;
+  return { manager: context.BackgroundManager, context };
 }
 test("background preferences normalize safely and preserve valid modes", () => {
-  const manager = load();
+  const { manager } = load();
   assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null } });
   assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bg-12345678" } }).background.mode, "image");
@@ -26,11 +26,9 @@ test("background file validation rejects unsupported MIME types and files above 
 });
 test("background validation checks decoded image dimensions", async () => {
   const manager = load();
-  const previous = global.createImageBitmap;
-  global.createImageBitmap = async () => ({ width: 12001, height: 1, close() {} });
-  try {
-    await assert.rejects(manager.validateFile({ type: "image/png", size: 10 }), /ابعاد تصویر/);
-  } finally { global.createImageBitmap = previous; }
+  const { manager, context } = load();
+  context.createImageBitmap = async () => ({ width: 12001, height: 1, close() {} });
+  await assert.rejects(manager.validateFile({ type: "image/png", size: 10 }), /ابعاد تصویر/);
 });
 test("background module is packaged and wired into Appearance and Backup", () => {
   const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
