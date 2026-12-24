@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Documentation baseline:** QuickLinks 4.3.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 Post-merge verification: GitHub Actions run [#51603597182](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51603597182) passed all three jobs (unit, Chromium browser, release integrity) on merge commit `09277ca44d1b0f2dd3351d34a8dbe8e5c02594a1`. This verifies the merged `main` snapshot; it is not a substitute for the manual checks listed below.
 
@@ -52,7 +52,7 @@ The extension itself does not require npm dependencies to run. `npm ci` is for t
 | Weather | `tests/weather.test.js` | API normalization, city search, cache, rendering |
 | Browser accessibility | `tests/browser/accessibility.audit.test.js` | Automated axe checks in Chromium |
 | Browser integration | `tests/browser/extension.integration.test.js` | Extension loading and integration checks |
-| Browser user flows | `tests/browser/user-flows.test.js` | User-facing interactions, shortcut context-menu actions, tab navigation, keyboard operation, dashboard image selection, all seven image-fit modes and their preview styles, fit persistence after reload, solid-color preset selection, theme switching without color overwrite, background persistence, and v3 backup/restore flows |
+| Browser user flows | `tests/browser/user-flows.test.js` | User-facing interactions, shortcut context-menu actions, tab navigation, keyboard operation, dashboard image selection, all seven image-fit modes and their preview styles, fit persistence after reload, solid-color preset selection, theme switching without color overwrite, Links-panel background visibility in all three modes and persistence after reload, background persistence, and v3 backup/restore flows |
 | Browser performance | `tests/browser/performance.benchmark.test.js` | Repeatable browser performance measurements |
 | Release integrity | `tests/release-audit.test.js` | Release metadata and repository invariants |
 
@@ -60,7 +60,7 @@ A test file name is not a guarantee of complete coverage. Read the assertions an
 
 ### Dashboard background regression coverage
 
-`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, and the light/dark preset selection flow. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.
+`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, the light/dark preset selection flow, and Links-panel transparency toggling in default, color, and image modes with persisted preference after reload. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.
 
 ### Shortcut context-menu regression coverage
 
