@@ -41,3 +41,40 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(backup, /version: 3/);
   assert.match(backup, /backgroundImage/);
 });
+
+test("version 3 backups preserve icon payloads from version 2", () => {
+  const context = {
+    URL,
+    StorageService: { normalize: (value) => value },
+  };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8") +
+      ";globalThis.__backup = BackupManager;",
+    context,
+  );
+  const result = context.__backup.validate({
+    format: "QuickLinksBackup",
+    version: 3,
+    data: {
+      links: [{
+        id: "link-1",
+        title: "Example",
+        url: "https://example.com/",
+        groupId: "general",
+        order: 0,
+        iconType: "custom",
+      }],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark" },
+    },
+    icons: {
+      "link-1": {
+        data: "data:image/png;base64,aGVsbG8=",
+        kind: "custom",
+      },
+    },
+    backgroundImage: null,
+  });
+  assert.equal(result.icons["link-1"].kind, "custom");
+  assert.equal(result.icons["link-1"].data, "data:image/png;base64,aGVsbG8=");
+});
