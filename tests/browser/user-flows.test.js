@@ -400,3 +400,57 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
   assert.equal(restored.hasBlob, true);
   assert.equal(restored.type, "image/png");
 });
+
+
+test("Appearance image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator("#settingsBackgroundMode").selectOption("image");
+  await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
+
+  await page.locator("#settingsSaveBtn").click();
+  await page.getByText("برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید.").waitFor();
+
+  await page.locator("#settingsBackgroundFile").setInputFiles({
+    name: "dashboard.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await page.locator("#backgroundPreview").waitFor({ state: "visible" });
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+
+  const stored = await page.evaluate(async () => {
+    const data = await StorageService.load();
+    const record = await BackgroundManager.get(data.settings.background.imageId);
+    return {
+      mode: data.settings.background.mode,
+      hasBlob: Boolean(record?.blob),
+      type: record?.type,
+    };
+  });
+  assert.equal(stored.mode, "image");
+  assert.equal(stored.hasBlob, true);
+  assert.equal(stored.type, "image/png");
+
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+});
