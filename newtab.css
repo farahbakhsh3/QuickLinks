@@ -926,6 +926,9 @@ select {
   padding: 12px;
   direction: rtl;
 }
+:root[data-background-on-links-panel="true"] .links-panel {
+  background: transparent;
+}
 .links-panel .toolbar {
   margin: 0 0 10px;
 }
