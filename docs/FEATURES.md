@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Documentation baseline:** QuickLinks 4.3.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
@@ -51,7 +51,7 @@ Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
 
 ## Appearance and settings
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds offer seven fit modes: Cover (crop to fill), Contain (show the full image), Stretch (fill both dimensions), Original size, Fit width, Fit height, and Tile (repeat). The selected mode is previewed in Appearance and persists with the background setting; older settings without a fit value default to Cover. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Existing panels retain their readable surfaces. When Solid color is selected, eight curated presets are offered for the effective light or dark theme. Changing the theme changes the available palette but does not overwrite the current background color; a color from the other theme remains active as a custom color until the user chooses another preset or color.
+Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds offer seven fit modes: Cover (crop to fill), Contain (show the full image), Stretch (fill both dimensions), Original size, Fit width, Fit height, and Tile (repeat). The selected mode is previewed in Appearance and persists with the background setting; older settings without a fit value default to Cover. A separate Appearance toggle is always available in all three background modes to reveal the selected dashboard background behind the Links panel; when disabled, the panel keeps its normal opaque surface. Older settings default this option to off. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Existing panels retain their readable surfaces. When Solid color is selected, eight curated presets are offered for the effective light or dark theme. Changing the theme changes the available palette but does not overwrite the current background color; a color from the other theme remains active as a custom color until the user chooses another preset or color.
 
 The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
 
