@@ -43,7 +43,8 @@ The extension itself does not require npm dependencies to run. `npm ci` is for t
 | Area | Test files | What the suite covers |
 | --- | --- | --- |
 | Architecture and wiring | `tests/architecture.test.js` | Source structure and key runtime contracts |
-| Core storage, links, backup, metadata | `tests/core.test.js` | Core validation and persistence behavior |\n| Dashboard backgrounds | `tests/background.test.js` | Image validation, size/dimension limits, settings wiring, and backup v3 icon/color compatibility |
+| Core storage, links, backup, metadata | `tests/core.test.js` | Core validation and persistence behavior |
+| Dashboard backgrounds | `tests/background.test.js` | Image validation, size/dimension limits, settings wiring, and backup v3 icon/color compatibility |
 | Reliability regressions | `tests/reliability.test.js` | Targeted race/failure regressions |
 | Settings | `tests/settings.test.js` | Normalization, draft, registry, Save/Cancel behavior |
 | Google Search | `tests/google-search.test.js` | Query encoding, empty input, same-tab navigation, event binding |
@@ -57,7 +58,11 @@ The extension itself does not require npm dependencies to run. `npm ci` is for t
 
 A test file name is not a guarantee of complete coverage. Read the assertions and fixtures to determine the exact scenarios tested.
 
-### Dashboard background regression coverage\n\n`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, and the light/dark preset selection flow. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.\n\n### Shortcut context-menu regression coverage
+### Dashboard background regression coverage
+
+`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, and the light/dark preset selection flow. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.
+
+### Shortcut context-menu regression coverage
 
 `tests/browser/user-flows.test.js` exercises right-click activation, the complete menu item set, keyboard invocation and navigation, focus restoration, copy feedback, edit-dialog integration, delete/Undo recovery, and current-tab versus new-tab navigation. These tests run in Chromium as part of `npm run test:browser`.
 
