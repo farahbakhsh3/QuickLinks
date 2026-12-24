@@ -100,7 +100,7 @@ test("Widget Settings Registry declares independent settings panels for all dash
 test("Global Settings uses one dialog and keeps widget settings inside its own view",()=>{
   const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   assert.match(html,/id="globalSettingsDialog"/);assert.doesNotMatch(html,/id="weatherSettingsDialog"/);assert.match(html,/id="widgetSettingsList"/);
-  for(const id of ["clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
+  for(const id of ["googleSearch","clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
   assert.match(js,/function showWidgetSettings\(widgetId\)/);assert.match(js,/function openGlobalSettings\(widgetId=null\)/);assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);
   assert.doesNotMatch(js,/settingsDraft&&!await saveGlobalSettings\(\)/);
 });
