@@ -25,7 +25,6 @@ test("background file validation rejects unsupported MIME types and files above 
   await assert.rejects(manager.validateFile({ type: "image/png", size: 5 * 1024 * 1024 + 1 }), /PNG، JPEG یا WebP/);
 });
 test("background validation checks decoded image dimensions", async () => {
-  const manager = load();
   const { manager, context } = load();
   context.createImageBitmap = async () => ({ width: 12001, height: 1, close() {} });
   await assert.rejects(manager.validateFile({ type: "image/png", size: 10 }), /ابعاد تصویر/);
