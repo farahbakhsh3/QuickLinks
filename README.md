@@ -18,7 +18,7 @@ QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with
 - Right-click a shortcut to open it in the current or a new tab, edit it, copy its address, or delete it.
 - Organize shortcuts into groups. The built-in **General** group is protected; up to seven custom groups are supported.
 - Retrieve website titles and favicons when a URL is entered. Manual title entry and a bundled icon fallback remain available.
-- Use light, dark, or system theme modes, choose an accent color, and set a solid-color or local image dashboard background, with ready-made solid colors matched to the active light or dark theme. Optionally reveal the selected dashboard background behind the Links panel.
+- Use light, dark, or system theme modes, choose an accent color, and set a solid-color or local image dashboard background, with ready-made solid colors matched to the active light or dark theme. Optionally paint the selected dashboard background on the Links panel.
 - Display a local clock, Jalali calendar, and optional weather forecast.
 - Export and restore dashboard data through JSON backups.
 - Synchronize supported dashboard metadata through Chrome Sync.
