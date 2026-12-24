@@ -912,8 +912,23 @@ async function init() {
     const iconMutations = appData.links.map((link) => ({ id: link.id, data: null }));
     for (const [id, entry] of Object.entries(imported.icons))
       iconMutations.push({ id, data: entry.data, kind: entry.kind });
+    const previousBackgroundId = appData.settings?.background?.imageId || null;
+    let importedBackgroundId = null;
+    if (imported.backgroundBlob) {
+      importedBackgroundId = BackgroundManager.createId();
+      await BackgroundManager.put(importedBackgroundId, imported.backgroundBlob);
+      imported.data.settings.background = { ...(imported.data.settings.background || {}), mode: "image", imageId: importedBackgroundId };
+    } else {
+      imported.data.settings.background = { mode: "default", color: imported.data.settings.background?.color || "#202938", imageId: null };
+    }
     const saved = await commitUpdate(() => imported.data, iconMutations);
-    if (!saved) return;
+    if (!saved) {
+      if (importedBackgroundId) await BackgroundManager.remove(importedBackgroundId).catch(() => {});
+      return;
+    }
+    if (previousBackgroundId && previousBackgroundId !== importedBackgroundId)
+      await BackgroundManager.remove(previousBackgroundId).catch(() => {});
+    applyTheme();
     pendingBackupImport = null;
     $("backupImportConfirm").hidden = true;
     $("importFile").value = "";
