@@ -51,7 +51,7 @@ Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
 
 ## Appearance and settings
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets.
+Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds use cover sizing, centered positioning, and no repeat. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Existing panels retain their readable surfaces.
 
 The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
 
@@ -75,7 +75,7 @@ Relevant code: `js/weather/`. External request and privacy details are in [Secur
 
 ## Backup and restore
 
-Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy version 1 and version 2. Version 2 includes icon image data.
+Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy versions 1 and 2 and version 3. Version 2 includes icon image data; version 3 also includes the optional dashboard background image. Restore validates image MIME type, decoded dimensions, and the 5 MiB per-background limit.
 
 Restore is a **replacement**, not a merge. The import flow validates the file and presents a confirmation before replacing the current dashboard. Export a backup before importing if the existing state must be retained.
 
