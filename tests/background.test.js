@@ -105,7 +105,7 @@ test("version 3 backups preserve icon payloads from version 2", () => {
         iconType: "custom",
       }],
       groups: [{ id: "general", name: "General" }],
-      settings: { theme: "dark", background: { mode: "color", color: "#123456" } },
+      settings: { theme: "dark", background: { mode: "color", color: "#123456", showOnLinksPanel: true } },
     },
     icons: {
       "link-1": {
@@ -119,4 +119,5 @@ test("version 3 backups preserve icon payloads from version 2", () => {
   assert.equal(result.icons["link-1"].data, "data:image/png;base64,aGVsbG8=");
   assert.equal(result.data.settings.background.mode, "color");
   assert.equal(result.data.settings.background.color, "#123456");
+  assert.equal(result.data.settings.background.showOnLinksPanel, true);
 });
