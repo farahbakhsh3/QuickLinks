@@ -332,7 +332,14 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(backup)),
     });
-    await page.locator("#backupImportConfirm").waitFor({ state: "visible" });
+    await page.waitForFunction(() => {
+      const confirmation = document.querySelector("#backupImportConfirm");
+      return (confirmation && !confirmation.hidden) ||
+        Boolean(document.querySelector("#appFeedback .app-feedback-item.error"));
+    });
+    if (await page.locator("#backupImportConfirm").isHidden()) {
+      throw new Error("Backup import validation failed: " + await page.locator("#appFeedback").innerText());
+    }
     await page.locator("#confirmImportBtn").click();
     await page.locator("#backupDialog").waitFor({ state: "hidden" });
   };
@@ -413,7 +420,13 @@ test("Appearance image mode exposes upload controls and persists the selected im
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
   await page.locator("#settingsSaveBtn").click();
-  await page.getByText("برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید.").waitFor();
+  const saveGuard = await page.evaluate(() => ({
+    mode: settingsDraft?.background?.mode,
+    imageId: settingsDraft?.background?.imageId,
+    status: document.getElementById("globalSettingsStatus")?.textContent,
+  }));
+  assert.match(saveGuard.status, /برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید\./,
+    "Saving image mode without selecting a file must be blocked: " + JSON.stringify(saveGuard));
 
   await page.locator("#settingsBackgroundFile").setInputFiles({
     name: "dashboard.png",
