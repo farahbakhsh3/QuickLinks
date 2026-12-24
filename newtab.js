@@ -909,34 +909,54 @@ async function init() {
   };
   $("confirmImportBtn").onclick = async () => {
     if (!pendingBackupImport) return;
-    const imported = pendingBackupImport;
-    const iconMutations = appData.links.map((link) => ({ id: link.id, data: null }));
-    for (const [id, entry] of Object.entries(imported.icons))
-      iconMutations.push({ id, data: entry.data, kind: entry.kind });
-    const previousBackgroundId = appData.settings?.background?.imageId || null;
+    const button = $("confirmImportBtn");
+    if (button.disabled) return;
+    button.disabled = true;
     let importedBackgroundId = null;
-    if (imported.backgroundBlob) {
-      importedBackgroundId = BackgroundManager.createId();
-      await BackgroundManager.put(importedBackgroundId, imported.backgroundBlob);
-      imported.data.settings.background = { ...(imported.data.settings.background || {}), mode: "image", imageId: importedBackgroundId };
-    } else {
-      imported.data.settings.background = { mode: "default", color: imported.data.settings.background?.color || "#202938", imageId: null };
-    }
-    const saved = await commitUpdate(() => imported.data, iconMutations);
-    if (!saved) {
+    try {
+      const imported = pendingBackupImport;
+      const iconMutations = appData.links.map((link) => ({ id: link.id, data: null }));
+      for (const [id, entry] of Object.entries(imported.icons))
+        iconMutations.push({ id, data: entry.data, kind: entry.kind });
+
+      const previousBackgroundId = appData.settings?.background?.imageId || null;
+      if (imported.backgroundBlob) {
+        importedBackgroundId = BackgroundManager.createId();
+        await BackgroundManager.put(importedBackgroundId, imported.backgroundBlob);
+        imported.data.settings.background = {
+          ...(imported.data.settings.background || {}),
+          mode: "image",
+          imageId: importedBackgroundId,
+        };
+      } else {
+        const background = BackgroundManager.normalize(imported.data.settings).background;
+        imported.data.settings.background = background.mode === "image"
+          ? { ...background, mode: "default", imageId: null }
+          : background;
+      }
+
+      const saved = await commitUpdate(() => imported.data, iconMutations);
+      if (!saved) {
+        if (importedBackgroundId) await BackgroundManager.remove(importedBackgroundId).catch(() => {});
+        return;
+      }
+
+      if (previousBackgroundId && previousBackgroundId !== importedBackgroundId)
+        await BackgroundManager.remove(previousBackgroundId).catch(() => {});
+      applyTheme();
+      pendingBackupImport = null;
+      $("backupImportConfirm").hidden = true;
+      $("importFile").value = "";
+      activeGroup = "all";
+      render();
+      $("backupDialog").close();
+      toast("بازیابی با موفقیت انجام شد.", "success");
+    } catch (error) {
       if (importedBackgroundId) await BackgroundManager.remove(importedBackgroundId).catch(() => {});
-      return;
+      toast("بازیابی ناموفق بود: " + error.message, "error");
+    } finally {
+      button.disabled = false;
     }
-    if (previousBackgroundId && previousBackgroundId !== importedBackgroundId)
-      await BackgroundManager.remove(previousBackgroundId).catch(() => {});
-    applyTheme();
-    pendingBackupImport = null;
-    $("backupImportConfirm").hidden = true;
-    $("importFile").value = "";
-    activeGroup = "all";
-    render();
-    $("backupDialog").close();
-    toast("بازیابی با موفقیت انجام شد.", "success");
   };
   document.querySelectorAll("[data-close]").forEach((b) => {
     b.onclick = () => {
