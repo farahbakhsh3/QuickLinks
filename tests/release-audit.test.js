@@ -72,6 +72,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/WEATHER_CITY_SEARCH_LIFECYCLE.md",
     "docs/LINK_CONTEXT_MENU_4.1.0.md",
     "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md",
+    "docs/DASHBOARD_LAYOUT_4.2.1.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
   ];
@@ -91,13 +92,14 @@ test("quality documentation and test commands remain synchronized", () => {
 });
 
 test("4.0.0 remains published while 4.2.0 development metadata is aligned", () => {
-  const expectedVersion = "4.2.0";
+  const expectedVersion = "4.2.1";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
   const notesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
   const googleSearchGuide = path.join(root, "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md");
+  const dashboardLayoutGuide = path.join(root, "docs/DASHBOARD_LAYOUT_4.2.1.md");
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   assert.equal(manifest.version, expectedVersion);
@@ -107,12 +109,13 @@ test("4.0.0 remains published while 4.2.0 development metadata is aligned", () =
   assert.ok(fs.existsSync(notesPath), "Published release notes must be present");
   assert.ok(fs.existsSync(contextMenuGuide), "The 4.1.0 context-menu guide must be present");
   assert.ok(fs.existsSync(googleSearchGuide), "The 4.2.0 Google Search guide must be present");
+  assert.ok(fs.existsSync(dashboardLayoutGuide), "The 4.2.1 dashboard layout guide must be present");
   const notes = fs.readFileSync(notesPath, "utf8");
   assert.match(notes, /QuickLinks 4\.0\.0/);
   assert.match(notes, /Status:\*\* Published/);
   assert.match(notes, /Release date:\*\* 2026-12-18/);
   assert.match(notes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
-  assert.match(readme, /Current source version:.*v4\.2\.0/);
+  assert.match(readme, /Current source version:.*v4.2.1/);
   assert.match(readme, /Latest published release:.*v4\.0\.0/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
   assert.match(changelog, /## \[Unreleased\]/);
