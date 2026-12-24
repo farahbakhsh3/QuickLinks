@@ -9,7 +9,9 @@ The dashboard uses a two-column layout beneath the top bar:
 The dashboard keeps a 16px top margin from the QuickLinks header. The main column uses a 16px vertical gap between Google Search and Links.
 
 ## Google Search field
-The multicolor Google mark is embedded inside the search field at its right edge (RTL layout). The search input and submit button remain in the same form. Enter and submit-button behavior, current-tab navigation, query encoding, and independent widget enablement are unchanged.
+The multicolor Google mark was initially placed inside the search field in the 4.2.1 implementation. In the final 4.2.2 layout it is placed beside the Persian «جستجوی گوگل» heading, on its right in RTL; it is no longer inside the input. The field contains query entry and the submit control. Enter and submit-button behavior, current-tab navigation, query encoding, and independent widget enablement are unchanged.
+
+For the final heading and branding behavior, see [Google Search heading — 4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md).
 
 ## Responsive behavior
 At widths of 760px and below, the utility rail and main column stack vertically. The utility widgets use a two-column grid where space permits and a single column on narrow phones. Google Search and Links remain full-width within their shared main column.
