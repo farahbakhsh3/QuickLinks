@@ -93,14 +93,58 @@ async function commitUpdate(update, iconMutation = null) {
   }
 }
 function currentSettings(){appData.settings=SettingsManager.normalize(appData.settings);return appData.settings;}
-function applyTheme(settings=currentSettings()){const mode=SettingsManager.apply(settings,document.documentElement,Boolean(systemThemeMedia?.matches));$("themeBtn").textContent=mode==="dark"?"☼":"◐";$("themeBtn").title=settings.theme==="system"?"پوسته مطابق سیستم‌عامل؛ برای تغییر سریع کلیک کنید":"تغییر پوسته";BackgroundManager?.apply(settings);}
+function applyTheme(settings=currentSettings()){const mode=SettingsManager.apply(settings,document.documentElement,Boolean(systemThemeMedia?.matches));$("themeBtn").textContent=mode==="dark"?"☼":"◐";$("themeBtn").title=settings.theme==="system"?"پوسته مطابق سیستم‌عامل؛ برای تغییر سریع کلیک کنید":"تغییر پوسته";BackgroundManager?.apply(settings);if(settingsDraft)renderBackgroundPalette();}
 function applyWidgetSettings(settings=currentSettings(),restore=false){for(const widget of WidgetSettingsRegistry.list())$(widget.elementId).hidden=!WidgetSettingsRegistry.isEnabled(settings,widget.id);(restore?WidgetSettingsRegistry.restoreSettings:WidgetSettingsRegistry.applySettings)(settings);}
 function renderAccentSelection(){if(!settingsDraft)return;document.querySelectorAll("[data-accent]").forEach(button=>{const selected=button.dataset.accent===settingsDraft.accent;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});}
 function widgetEnabled(settings,id){return WidgetSettingsRegistry.isEnabled(settings,id);}
 function setWidgetEnabled(settings,id,enabled){WidgetSettingsRegistry.setEnabled(settings,id,enabled);}
 function renderWidgetSettingsList(){const root=$("widgetSettingsList");root.replaceChildren();for(const widget of WidgetSettingsRegistry.list()){const row=document.createElement("div");row.className="settings-widget-row";const identity=document.createElement("div");identity.className="settings-widget-identity";const icon=document.createElement("span");icon.className="settings-widget-icon";icon.setAttribute("aria-hidden","true");icon.textContent=widget.icon;const copy=document.createElement("div"),title=document.createElement("strong"),description=document.createElement("small");title.textContent=widget.title;description.textContent=widget.description;copy.append(title,description);identity.append(icon,copy);const actions=document.createElement("div");actions.className="settings-widget-actions";const label=document.createElement("label");label.className="settings-switch";const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.dataset.widgetEnabled=widget.id;checkbox.checked=widgetEnabled(settingsDraft,widget.id);checkbox.setAttribute("aria-label","فعال‌سازی "+widget.title);const state=document.createElement("span");state.textContent=checkbox.checked?"فعال":"غیرفعال";label.append(checkbox,state);const configure=document.createElement("button");configure.type="button";configure.className="widget-settings-btn";configure.dataset.openWidgetSettings=widget.id;configure.title="تنظیمات "+widget.title;configure.setAttribute("aria-label","تنظیمات "+widget.title);configure.textContent="⚙";actions.append(label,configure);row.append(identity,actions);root.append(row);}}
 async function renderBackgroundPreview(){const id=settingsDraft?.background?.imageId;if(!id)return;try{const record=await BackgroundManager.get(id);if(!record?.blob)throw new Error("تصویر محلی پیدا نشد.");if(backgroundPreviewUrl)URL.revokeObjectURL(backgroundPreviewUrl);backgroundPreviewUrl=URL.createObjectURL(record.blob);$("backgroundPreview").style.backgroundImage='url("'+backgroundPreviewUrl+'")';$("backgroundPreview").hidden=false;$("backgroundImageInfo").textContent="تصویر ذخیره‌شده — "+(record.size/1024/1024).toFixed(2)+" MB";}catch(error){$("backgroundImageInfo").textContent="تصویر پس‌زمینه روی این دستگاه در دسترس نیست؛ از Backup بازیابی کنید یا تصویر دیگری انتخاب کنید.";}}
-function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").value=settingsDraft.theme;WidgetSettingsRegistry.renderSettings(settingsDraft);renderWidgetSettingsList();renderAccentSelection();const bg=BackgroundManager.normalize(settingsDraft).background;$("settingsBackgroundMode").value=bg.mode;$("settingsBackgroundColor").value=bg.color;$("settingsBackgroundHex").value=bg.color;$("backgroundColorControls").hidden=bg.mode!=="color";$("backgroundImageControls").hidden=bg.mode!=="image";$("removeBackgroundImageBtn").hidden=!bg.imageId;$("backgroundImageInfo").textContent=bg.imageId?"تصویر انتخاب‌شده؛ برای ثبت، ذخیره تنظیمات را بزنید.":"PNG، JPEG یا WebP؛ حداکثر ۵ مگابایت.";};
+function renderBackgroundPalette(){
+  const root=$("backgroundColorPalette");
+  if(!root||!settingsDraft)return;
+  const theme=settingsDraft.theme==="system"?(systemThemeMedia?.matches?"dark":"light"):settingsDraft.theme;
+  const presets=BackgroundManager.presetsForTheme(theme);
+  const selected=(settingsDraft.background?.color||"").toLowerCase();
+  root.replaceChildren();
+  for(const preset of presets){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="background-preset";
+    button.dataset.backgroundPreset=preset.color;
+    button.setAttribute("aria-label",preset.name+" "+preset.color);
+    button.title=preset.name+" · "+preset.color;
+    button.setAttribute("aria-pressed",String(settingsDraft.background?.mode==="color"&&selected===preset.color.toLowerCase()));
+    const swatch=document.createElement("span");
+    swatch.className="background-preset-swatch";
+    swatch.style.setProperty("--preset-color",preset.color);
+    swatch.setAttribute("aria-hidden","true");
+    const name=document.createElement("span");
+    name.className="background-preset-name";
+    name.textContent=preset.name;
+    button.append(swatch,name);
+    button.addEventListener("click",()=>{
+      if(!settingsDraft)return;
+      const stagedId=settingsDraft.background.imageId;
+      if(stagedId&&stagedId!==backgroundOriginalImageId)BackgroundManager.remove(stagedId).catch(()=>{});
+      settingsDraft.background.mode="color";
+      settingsDraft.background.color=preset.color;
+      settingsDraft.background.imageId=null;
+      backgroundDraftBlob=null;
+      if(backgroundPreviewUrl)URL.revokeObjectURL(backgroundPreviewUrl);
+      backgroundPreviewUrl=null;
+      $("settingsBackgroundFile").value="";
+      $("backgroundPreview").style.backgroundImage="";
+      $("backgroundPreview").hidden=true;
+      $("settingsBackgroundMode").value="color";
+      $("settingsBackgroundColor").value=preset.color;
+      $("settingsBackgroundHex").value=preset.color;
+      applySettingsPreview();
+    });
+    root.append(button);
+  }
+}
+function renderSettingsDialog(){if(!settingsDraft)return;$("settingsTheme").value=settingsDraft.theme;WidgetSettingsRegistry.renderSettings(settingsDraft);renderWidgetSettingsList();renderAccentSelection();const bg=BackgroundManager.normalize(settingsDraft).background;$("settingsBackgroundMode").value=bg.mode;$("settingsBackgroundColor").value=bg.color;$("settingsBackgroundHex").value=bg.color;$("backgroundColorControls").hidden=bg.mode!=="color";$("backgroundImageControls").hidden=bg.mode!=="image";$("removeBackgroundImageBtn").hidden=!bg.imageId;renderBackgroundPalette();$("backgroundImageInfo").textContent=bg.imageId?"تصویر انتخاب‌شده؛ برای ثبت، ذخیره تنظیمات را بزنید.":"PNG، JPEG یا WebP؛ حداکثر ۵ مگابایت.";};
 function applySettingsPreview(){if(!settingsDraft)return;settingsDraft=SettingsManager.normalize(settingsDraft);applyTheme(settingsDraft);applyWidgetSettings(settingsDraft);renderAccentSelection();$("settingsBackgroundMode").value=settingsDraft.background.mode;$("backgroundColorControls").hidden=settingsDraft.background.mode!=="color";$("backgroundImageControls").hidden=settingsDraft.background.mode!=="image";$("removeBackgroundImageBtn").hidden=!settingsDraft.background.imageId;setInlineStatus("globalSettingsStatus","تغییرات ذخیره‌نشده؛ برای ثبت آن‌ها ذخیره را انتخاب کنید.","info");$("settingsCancelBtn").textContent="انصراف";}
 function showSettingsOverview(panel="appearance"){document.querySelectorAll(".settings-nav-btn").forEach(button=>button.classList.toggle("active",button.dataset.settingsPanel===panel));$("appearanceSettingsPanel").hidden=panel!=="appearance";$("widgetSettingsPanel").hidden=panel!=="widgets";$("settingsOverviewView").hidden=false;document.querySelectorAll(".widget-settings-view").forEach(section=>section.hidden=true);$("settingsDialogTitle").textContent="تنظیمات کلی";$("settingsBackBtn").hidden=true;}
 function showWidgetSettings(widgetId){const widget=WidgetSettingsRegistry.get(widgetId);if(!widget||!settingsDraft)return;renderSettingsDialog();$("settingsOverviewView").hidden=true;document.querySelectorAll(".widget-settings-view").forEach(section=>section.hidden=section.id!==widget.settingsPanelId);$("settingsDialogTitle").textContent="تنظیمات "+widget.title;$("settingsBackBtn").hidden=false;WidgetSettingsRegistry.openSettings(settingsDraft,widgetId,next=>{if(!settingsDraft)return;WidgetSettingsRegistry.setWidgetSettings(settingsDraft,widgetId,next);applySettingsPreview();});}
