@@ -1084,3 +1084,17 @@ select {
   .google-search-widget { padding: 16px; }
   .google-mark { flex-basis: 30px; width: 30px; height: 30px; font-size: 20px; }
 }
+
+
+/* QuickLinks 4.2.2: keep Google branding beside the Persian widget title. */
+.google-search-heading {
+  direction: rtl;
+  justify-content: flex-start;
+  text-align: right;
+}
+.google-search-heading .google-mark {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  font-size: 22px;
+}

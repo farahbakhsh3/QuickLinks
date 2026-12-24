@@ -2,12 +2,12 @@
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
-## [Unreleased] — target v4.2.1
+## [Unreleased] — target v4.2.2
 
 ### Changed
 - Place the clock, Jalali calendar, and weather widgets in a left-side rail beside a right-side column containing Google Search above the Links panel.
 - Give the Google Search widget and Links panel the same full column width, with responsive stacking on narrow viewports.
-- Move the Google mark into the right side of the Google search field and retain the submit control within the field.
+- Place the Google mark beside the Persian «جستجوی گوگل» heading, aligned to its right in the RTL layout; keep the search field focused on query entry and submission.
 - Keep a 16px gap between the QuickLinks header and the dashboard panels.
 
 ### Added
@@ -18,8 +18,8 @@ All notable changes are recorded here. Published release sections are immutable 
 
 ### Testing
 - Add unit coverage for query URL construction, empty-query handling, same-tab navigation, and idempotent event binding.
-- Extend architecture and release-integrity checks for widget registration, script order, and v4.2.0 metadata.
-- Keep the v4.0.0 published tag and release notes immutable; 4.2.0 remains unreleased.
+- Extend architecture and release-integrity checks for widget registration, script order, dashboard layout, and v4.2.2 metadata.
+- Keep the v4.0.0 published tag and release notes immutable; 4.2.2 remains unreleased.
 
 ### Added
 - Add a shortcut context menu that opens on right-click and provides explicit current-tab and new-tab navigation.
