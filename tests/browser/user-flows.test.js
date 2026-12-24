@@ -319,3 +319,84 @@ test("context menu opens a shortcut in the current tab when requested", { timeou
   ]);
   assert.equal(page.url(), targetUrl);
 });
+
+
+test("version 3 backup restores solid-color and image dashboard backgrounds", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  const importBackup = async (backup, name) => {
+    await page.locator("#backupBtn").click();
+    await page.locator("#backupDialog").waitFor({ state: "visible" });
+    await page.locator("#importFile").setInputFiles({
+      name,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backup)),
+    });
+    await page.locator("#backupImportConfirm").waitFor({ state: "visible" });
+    await page.locator("#confirmImportBtn").click();
+    await page.locator("#backupDialog").waitFor({ state: "hidden" });
+  };
+  const baseData = {
+    links: [],
+    groups: [{ id: "general", name: "عمومی" }],
+    settings: { theme: "dark" },
+  };
+
+  await importBackup({
+    format: "QuickLinksBackup",
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...baseData,
+      settings: {
+        ...baseData.settings,
+        background: { mode: "color", color: "#123456", imageId: null },
+      },
+    },
+    icons: {},
+    backgroundImage: null,
+  }, "solid-background.json");
+
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "color" &&
+    document.documentElement.style.getPropertyValue("--dashboard-custom-color") === "#123456"
+  );
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "color" &&
+    document.documentElement.style.getPropertyValue("--dashboard-custom-color") === "#123456"
+  );
+
+  await importBackup({
+    format: "QuickLinksBackup",
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...baseData,
+      settings: {
+        ...baseData.settings,
+        background: { mode: "image", color: "#202938", imageId: "bg-from-backup" },
+      },
+    },
+    icons: {},
+    backgroundImage: "data:image/png;base64," + png,
+  }, "image-background.json");
+
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+  const restored = await page.evaluate(async () => {
+    const settings = await StorageService.load();
+    const record = await BackgroundManager.get(settings.settings.background.imageId);
+    return {
+      mode: settings.settings.background.mode,
+      hasBlob: Boolean(record?.blob),
+      type: record?.type,
+    };
+  });
+  assert.equal(restored.mode, "image");
+  assert.equal(restored.hasBlob, true);
+  assert.equal(restored.type, "image/png");
+});
