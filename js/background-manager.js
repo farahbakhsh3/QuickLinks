@@ -1,6 +1,15 @@
 (function (g) {
   "use strict";
   const MAX_BYTES = 5 * 1024 * 1024;
+  const FIT_STYLES = Object.freeze({
+    cover: Object.freeze({ size: "cover", repeat: "no-repeat" }),
+    contain: Object.freeze({ size: "contain", repeat: "no-repeat" }),
+    stretch: Object.freeze({ size: "100% 100%", repeat: "no-repeat" }),
+    original: Object.freeze({ size: "auto", repeat: "no-repeat" }),
+    width: Object.freeze({ size: "100% auto", repeat: "no-repeat" }),
+    height: Object.freeze({ size: "auto 100%", repeat: "no-repeat" }),
+    tile: Object.freeze({ size: "auto", repeat: "repeat" })
+  });
   const TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
   const PRESETS = Object.freeze({
     dark: Object.freeze([
@@ -61,7 +70,8 @@
     const mode = ["default", "color", "image"].includes(bg.mode) ? bg.mode : "default";
     const color = /^#[0-9a-f]{6}$/i.test(bg.color || "") ? bg.color : "#202938";
     const imageId = typeof bg.imageId === "string" && /^[a-z0-9-]{8,80}$/i.test(bg.imageId) ? bg.imageId : null;
-    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null } };
+    const fit = Object.hasOwn(FIT_STYLES, bg.fit) ? bg.fit : "cover";
+    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null, fit } };
   }
   async function validateFile(file) {
     if (!file || !TYPES.has(file.type) || file.size < 1 || file.size > MAX_BYTES)
@@ -103,6 +113,8 @@
     if (activeUrl) { URL.revokeObjectURL(activeUrl); activeUrl = null; }
     root.style.removeProperty("--dashboard-custom-background");
     root.style.removeProperty("--dashboard-custom-color");
+    root.style.removeProperty("--dashboard-background-size");
+    root.style.removeProperty("--dashboard-background-repeat");
     root.dataset.backgroundMode = bg.mode;
     if (bg.mode === "color") root.style.setProperty("--dashboard-custom-color", bg.color);
     if (bg.mode === "image") {
@@ -112,13 +124,16 @@
         if (!record?.blob) throw new Error("تصویر پس‌زمینه پیدا نشد.");
         activeUrl = URL.createObjectURL(record.blob);
         root.style.setProperty("--dashboard-custom-background", 'url("' + activeUrl + '")');
+        const fitStyle = FIT_STYLES[bg.fit];
+        root.style.setProperty("--dashboard-background-size", fitStyle.size);
+        root.style.setProperty("--dashboard-background-repeat", fitStyle.repeat);
       } catch (_) {
         root.dataset.backgroundMode = "default";
       }
     }
   }
   g.BackgroundManager = {
-    MAX_BYTES, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
+    MAX_BYTES, fitStyle(fit) { const style = FIT_STYLES[fit] || FIT_STYLES.cover; return { ...style }; }, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
     createId() { return "bg-" + crypto.randomUUID(); }
   };
 })(globalThis);
