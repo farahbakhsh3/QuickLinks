@@ -1,11 +1,11 @@
 {
   "name": "quicklinks-chrome-extension",
-  "version": "4.2.2",
+  "version": "4.3.0",
   "private": true,
   "description": "A customizable Chrome New Tab dashboard for website shortcuts.",
   "license": "GPL-3.0-only",
   "scripts": {
-    "test": "node --test tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/google-search.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js",
+    "test": "node --test tests/background.test.js tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/google-search.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js",
     "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.js",
     "test:all": "npm test && npm run test:browser && npm run test:release",
     "test:performance": "node --test tests/browser/performance*.test.js",
