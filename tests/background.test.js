@@ -50,7 +50,8 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const backup = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
   assert.match(html, /js\/background-manager\.js/);
-  assert.match(html, /id="settingsBackgroundMode"/);\n  assert.match(html, /id="backgroundColorPalette"/);
+  assert.match(html, /id="settingsBackgroundMode"/);
+  assert.match(html, /id="backgroundColorPalette"/);
   assert.match(html, /id="settingsBackgroundFile"/);
   assert.match(js, /BackgroundManager\.put/);
   assert.match(js, /BackgroundManager\?\.apply/);
