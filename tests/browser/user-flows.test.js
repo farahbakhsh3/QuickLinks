@@ -394,6 +394,9 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
     document.documentElement.dataset.backgroundMode === "image" &&
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+  const imagePanelTransparent = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage === "none");
+  assert.equal(imagePanelTransparent, true);
   const restored = await page.evaluate(async () => {
     const settings = await StorageService.load();
     const record = await BackgroundManager.get(settings.settings.background.imageId);
@@ -474,7 +477,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
     assert.deepEqual(previewFit, { size, repeat });
   }
   await page.locator("#settingsBackgroundFit").selectOption("contain");
-
+  await page.locator("#settingsBackgroundShowInLinksPanel").check();
 
   await page.locator("#settingsSaveBtn").click();
   await page.waitForFunction(() =>
@@ -492,12 +495,14 @@ test("Appearance image mode exposes upload controls and persists the selected im
       hasBlob: Boolean(record?.blob),
       type: record?.type,
       fit: data.settings.background.fit,
+      showOnLinksPanel: data.settings.background.showOnLinksPanel,
     };
   });
   assert.equal(stored.mode, "image");
   assert.equal(stored.hasBlob, true);
   assert.equal(stored.type, "image/png");
   assert.equal(stored.fit, "contain");
+  assert.equal(stored.showOnLinksPanel, true);
 
   await page.reload();
   await page.locator("#linksArea").waitFor();
