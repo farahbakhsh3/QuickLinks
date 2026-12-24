@@ -1710,10 +1710,10 @@ test("BackupManager rejects oversized files before reading their contents", asyn
   let readCalled = false;
   await assert.rejects(
     () => backup.read({
-      size: 25 * 1024 * 1024 + 1,
+      size: 35 * 1024 * 1024 + 1,
       async text() { readCalled = true; throw new Error("should not read"); },
     }),
-    /حجم فایل پشتیبان بیش از ۲۵ مگابایت است/,
+    /حجم فایل پشتیبان بیش از ۳۵ مگابایت است/,
   );
   assert.equal(readCalled, false);
 });
