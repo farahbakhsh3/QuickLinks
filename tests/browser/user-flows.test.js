@@ -489,19 +489,19 @@ test("Appearance offers theme-aware solid background presets without overwriting
   await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').click();
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
   await assert.equal(await page.locator("#settingsBackgroundHex").inputValue(), "#182B49");
-  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
 
   await page.locator("#settingsTheme").selectOption("light");
   const lightPresets = page.locator("#backgroundColorPalette [data-background-preset]");
   await assert.equal(await lightPresets.count(), 8);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
-  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 0,
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 0,
     "A dark-theme color remains selected as a custom color when the light palette is shown.");
 
   await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').click();
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
   await assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "color");
-  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
 
   const preview = await page.evaluate(() => ({
     mode: document.documentElement.dataset.backgroundMode,
