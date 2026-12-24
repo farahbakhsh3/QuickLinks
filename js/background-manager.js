@@ -2,6 +2,28 @@
   "use strict";
   const MAX_BYTES = 5 * 1024 * 1024;
   const TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+  const PRESETS = Object.freeze({
+    dark: Object.freeze([
+      { name: "ذغالی", color: "#202936" },
+      { name: "سرمه‌ای", color: "#182B49" },
+      { name: "آبی نفتی", color: "#173C48" },
+      { name: "سبز جنگلی", color: "#203B32" },
+      { name: "بنفش تیره", color: "#342747" },
+      { name: "قهوه‌ای", color: "#44352E" },
+      { name: "خاکستری", color: "#343A46" },
+      { name: "زرشکی", color: "#482B37" }
+    ]),
+    light: Object.freeze([
+      { name: "سفید گرم", color: "#F5F2EB" },
+      { name: "آبی مه‌آلود", color: "#E7EFF7" },
+      { name: "سبز ملایم", color: "#E7F0E9" },
+      { name: "کرم", color: "#F2EBDD" },
+      { name: "یاسی", color: "#F0EAF7" },
+      { name: "صورتی ملایم", color: "#F6E9EB" },
+      { name: "طوسی روشن", color: "#E9ECF0" },
+      { name: "فیروزه‌ای", color: "#E4F1EF" }
+    ])
+  });
   const DB_NAME = "quicklinks-backgrounds";
   const STORE = "backgrounds";
   let dbPromise = null;
@@ -96,7 +118,7 @@
     }
   }
   g.BackgroundManager = {
-    MAX_BYTES, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
+    MAX_BYTES, PRESETS, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
     createId() { return "bg-" + crypto.randomUUID(); }
   };
 })(globalThis);
