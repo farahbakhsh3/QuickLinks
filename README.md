@@ -2,7 +2,7 @@
 
 QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with a Persian (RTL) dashboard for website shortcuts, groups, appearance settings, a clock, a Jalali calendar, and an optional weather widget.
 
-**Current source version:** `v4.2.0` (unreleased development branch)  
+**Current source version:** `v4.2.1` (unreleased development branch)  
 **Latest published release:** [v4.0.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.0.0)  
 **License:** GPL-3.0-only  
 **Runtime:** plain HTML, CSS, and JavaScript; no build step or runtime npm dependencies.
@@ -11,7 +11,8 @@ QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with
 
 ## What QuickLinks does
 
-- Search Google from a dedicated, independently enabled widget; results open in the current tab.
+- Search Google from a dedicated, independently enabled widget; results open in the current tab. The Google mark sits inside the search field, and the widget shares the main column width with the Links panel.
+- Display the clock, Jalali calendar, and weather widgets in a separate side rail beside the Google Search and Links panels.
 - Manage website shortcuts: create, edit, delete, search, and reorder them.
 - Right-click a shortcut to open it in the current or a new tab, edit it, copy its address, or delete it.
 - Organize shortcuts into groups. The built-in **General** group is protected; up to seven custom groups are supported.
