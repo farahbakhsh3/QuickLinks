@@ -1,6 +1,6 @@
 # Security and privacy
 
-> **Documentation baseline:** QuickLinks 4.3.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Security model
 
@@ -39,7 +39,7 @@ Favicon discovery and retrieval are implemented in `js/icon-manager.js`. The res
 
 A favicon is untrusted remote content. Keep accepted image types and byte limits constrained, and avoid rendering remote SVG as active document content. Any change to accepted formats or URL resolution requires security regression tests.
 
-## 5. Custom dashboard background images\n\nThe user-selected background image is processed locally; QuickLinks does not upload it to a service. `js/background-manager.js` accepts PNG, JPEG, and WebP files up to 5 MiB, decodes the image before storage, and rejects zero/invalid dimensions, either dimension above 12,000 pixels, or more than 40 megapixels. Image bytes are stored in the profile-local `quicklinks-backgrounds` IndexedDB database. They are not synchronized through Chrome Sync.\n\nVersion 3 JSON backups embed the selected background image as a data URL so it can be transferred between profiles. Treat backup files as sensitive user files. Import validates the data URL, MIME type, byte limit, and decoded dimensions before storing the image. The backup file itself has a separate overall size limit.\n\n## 6. Weather and calendar providers
+## 5. Custom dashboard background images\n\nThe user-selected background image is processed locally; QuickLinks does not upload it to a service. `js/background-manager.js` accepts PNG, JPEG, and WebP files up to 5 MiB, decodes the image before storage, and rejects zero/invalid dimensions, either dimension above 12,000 pixels, or more than 40 megapixels. Image bytes are stored in the profile-local `quicklinks-backgrounds` IndexedDB database. They are not synchronized through Chrome Sync.\n\nThe Links-panel visibility preference is ordinary settings metadata synchronized through Chrome Storage; enabling it changes only the panel's CSS background and does not upload, copy, or otherwise transform the selected image. Version 3 JSON backups embed the selected background image as a data URL so it can be transferred between profiles. Treat backup files as sensitive user files. Import validates the data URL, MIME type, byte limit, and decoded dimensions before storing the image. The backup file itself has a separate overall size limit.\n\n## 6. Weather and calendar providers
 
 - Weather and geocoding use Open-Meteo endpoints through `js/weather/weather-api.js`.
 - Calendar refresh is handled by `js/calendar/calendar-data-manager.js` and its configured upstream source.
