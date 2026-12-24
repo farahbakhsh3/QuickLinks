@@ -699,6 +699,7 @@ async function deleteLink(id) {
 }
 
 async function init() {
+  GoogleSearchWidget.init();
   $("appVersion").textContent = `نسخه ${chrome.runtime.getManifest().version}`;
   appData = await StorageService.load();
   appData.settings = SettingsManager.normalize(appData.settings);

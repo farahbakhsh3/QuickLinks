@@ -43,6 +43,10 @@ Current widget settings include:
 
 Weather's canonical enabled setting is `settings.weather.enabled`; the registry maintains the compatibility mirror at `settings.widgets.weather.enabled`. Do not change this shape without a migration and backup-compatibility review.
 
+## Google Search widget settings
+
+Google Search enablement is stored at `settings.widgets.googleSearch.enabled` and normalized by the Widget Settings Registry. The default is enabled for existing profiles missing this setting. The query is transient and is not synchronized or included in backups. This setting is independent of the local Links-panel filter.
+
 ## 5. Backup format and restore semantics
 
 Backup implementation: `js/backup-manager.js`.

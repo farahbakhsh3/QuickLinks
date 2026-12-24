@@ -32,6 +32,12 @@ Keyboard users can focus a shortcut card and press **Shift+F10** or the **Contex
 
 Implementation and verification details: [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md).
 
+## Google Search
+
+A dedicated Google Search widget appears above dashboard content. Enter and button submission navigate the current tab to Google's results page. Queries are trimmed and URL-encoded; an empty query does nothing. Its independent enable/disable control appears in Global Settings → Widgets. Disabling it hides only Google Search. The existing Links-panel search remains a separate local filter and never submits to Google.
+
+Relevant code: `js/google-search-widget.js`, `js/widget-settings-registry.js`, and `newtab.html`.
+
 ## Groups
 
 - **All groups** is a filter, not a stored group.

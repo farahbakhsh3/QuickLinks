@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Documentation baseline:** QuickLinks 4.1.0 development source; v4.0.0 remains the latest published release.
+> **Documentation baseline:** QuickLinks 4.2.0 development source; v4.0.0 remains the latest published release.
 
 ## 1. Test strategy
 
@@ -44,6 +44,7 @@ The extension itself does not require npm dependencies to run. `npm ci` is for t
 | Core storage, links, backup, metadata | `tests/core.test.js` | Core validation and persistence behavior |
 | Reliability regressions | `tests/reliability.test.js` | Targeted race/failure regressions |
 | Settings | `tests/settings.test.js` | Normalization, draft, registry, Save/Cancel behavior |
+| Google Search | `tests/google-search.test.js` | Query encoding, empty input, same-tab navigation, event binding |
 | Calendar | `tests/calendar.test.js` | Date/data validation and calendar behavior |
 | Weather | `tests/weather.test.js` | API normalization, city search, cache, rendering |
 | Browser accessibility | `tests/browser/accessibility.audit.test.js` | Automated axe checks in Chromium |

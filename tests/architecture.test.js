@@ -39,6 +39,8 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   };
 
   before("js/widget-settings-registry.js", "js/settings-manager.js");
+  before("js/widget-settings-registry.js", "js/google-search-widget.js");
+  before("js/google-search-widget.js", "newtab.js");
   before("js/storage.js", "js/data-transaction.js");
   before("js/storage.js", "js/icon-manager.js");
   before("js/link-manager.js", "newtab.js");
@@ -99,7 +101,7 @@ test("Manifest resources and package test commands match the project layout", ()
   for (const iconPath of Object.values(manifest.icons))
     assert.ok(fs.existsSync(path.join(root, iconPath)), `Missing manifest icon: ${iconPath}`);
 
-  assert.equal(packageJson.scripts.test, "node --test tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js");
+  assert.equal(packageJson.scripts.test, "node --test tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/google-search.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js");
   assert.ok(packageJson.scripts["test:browser"].includes("tests/browser/*.test.js"));
   assert.ok(packageJson.scripts["test:release"].includes("tests/release-audit.test.js"));
   assert.equal(
@@ -116,6 +118,16 @@ test("dashboard omits the welcome hero and Global Settings defaults to Appearanc
   assert.doesNotMatch(styles, /\.welcome|\.subheading/);
   assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
   assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+});
+
+test("Google Search widget is independent from the Links-panel filter", () => {
+  assert.match(html, /id="googleSearchWidget"/);
+  assert.match(html, /id="googleSearchForm"/);
+  assert.match(html, /id="googleSearchInput"/);
+  assert.match(html, /id="searchInput"/);
+  const registry = fs.readFileSync(path.join(root, "js/widget-settings-registry.js"), "utf8");
+  assert.match(registry, /id:"googleSearch"/);
+  assert.ok(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8").includes("https://www.google.com/search?q="));
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {

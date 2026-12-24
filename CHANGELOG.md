@@ -2,7 +2,18 @@
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
-## [Unreleased] — target v4.1.0
+## [Unreleased] — target v4.2.0
+
+### Added
+- Add an independent Google Search widget above dashboard content with Google branding and an inline submit control.
+- Enter and button submission open Google results in the current tab; Persian and reserved characters are encoded safely, and empty queries do nothing.
+- Add independent Google Search enablement through the Widget Settings Registry; disabling it does not affect the local Links-panel search.
+- Preserve the existing Links-panel search as a separate local filter for saved shortcuts.
+
+### Testing
+- Add unit coverage for query URL construction, empty-query handling, same-tab navigation, and idempotent event binding.
+- Extend architecture and release-integrity checks for widget registration, script order, and v4.2.0 metadata.
+- Keep the v4.0.0 published tag and release notes immutable; 4.2.0 remains unreleased.
 
 ### Added
 - Add a shortcut context menu that opens on right-click and provides explicit current-tab and new-tab navigation.
