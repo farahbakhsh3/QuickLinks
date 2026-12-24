@@ -39,6 +39,8 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   };
 
   before("js/widget-settings-registry.js", "js/settings-manager.js");
+  before("js/widget-settings-registry.js", "js/google-search-widget.js");
+  before("js/google-search-widget.js", "newtab.js");
   before("js/storage.js", "js/data-transaction.js");
   before("js/storage.js", "js/icon-manager.js");
   before("js/link-manager.js", "newtab.js");
@@ -116,6 +118,16 @@ test("dashboard omits the welcome hero and Global Settings defaults to Appearanc
   assert.doesNotMatch(styles, /\.welcome|\.subheading/);
   assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
   assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+});
+
+test("Google Search widget is independent from the Links-panel filter", () => {
+  assert.match(html, /id="googleSearchWidget"/);
+  assert.match(html, /id="googleSearchForm"/);
+  assert.match(html, /id="googleSearchInput"/);
+  assert.match(html, /id="searchInput"/);
+  const registry = fs.readFileSync(path.join(root, "js/widget-settings-registry.js"), "utf8");
+  assert.match(registry, /id:"googleSearch"/);
+  assert.match(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8"), /www\\.google\\.com/);
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
