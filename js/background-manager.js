@@ -71,7 +71,8 @@
     const color = /^#[0-9a-f]{6}$/i.test(bg.color || "") ? bg.color : "#202938";
     const imageId = typeof bg.imageId === "string" && /^[a-z0-9-]{8,80}$/i.test(bg.imageId) ? bg.imageId : null;
     const fit = Object.hasOwn(FIT_STYLES, bg.fit) ? bg.fit : "cover";
-    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null, fit } };
+    const showOnLinksPanel = typeof bg.showOnLinksPanel === "boolean" ? bg.showOnLinksPanel : false;
+    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null, fit, showOnLinksPanel } };
   }
   async function validateFile(file) {
     if (!file || !TYPES.has(file.type) || file.size < 1 || file.size > MAX_BYTES)
@@ -116,6 +117,7 @@
     root.style.removeProperty("--dashboard-background-size");
     root.style.removeProperty("--dashboard-background-repeat");
     root.dataset.backgroundMode = bg.mode;
+    root.dataset.backgroundOnLinksPanel = bg.showOnLinksPanel ? "true" : "false";
     if (bg.mode === "color") root.style.setProperty("--dashboard-custom-color", bg.color);
     if (bg.mode === "image") {
       if (!bg.imageId) { root.dataset.backgroundMode = "default"; return; }
