@@ -146,7 +146,7 @@ const BackupManager = {
 
     const cleanIcons = {};
     let iconBytes = 0;
-    if (parsed.version === 2) {
+    if (parsed.version >= 2) {
       if (
         !parsed.icons ||
         typeof parsed.icons !== "object" ||
