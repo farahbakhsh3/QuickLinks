@@ -510,6 +510,15 @@ test("Appearance offers theme-aware solid background presets without overwriting
   assert.equal(preview.mode, "color");
   assert.equal(preview.color, "#E7EFF7");
 
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("#settingsTheme").selectOption("system");
+  await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').count(), 1);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').count(), 1);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+
   await page.locator("#settingsCancelBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
 });
