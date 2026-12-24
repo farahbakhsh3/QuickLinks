@@ -1,6 +1,6 @@
 # Data, storage, and recovery
 
-> **Documentation baseline:** QuickLinks 4.3.1 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Storage map
 
@@ -10,6 +10,7 @@ QuickLinks uses two browser persistence systems. They have different synchroniza
 | --- | --- | --- |
 | Shortcut records (title, URL, group, order, icon metadata) | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
 | Groups and supported global settings | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
+| Dashboard background mode, color, and image-fit preference | Settings in `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
 | Weather preferences | Settings data in Chrome Sync | Yes |
 | Automatic/custom icon image blobs | IndexedDB (`quicklinks-icons`) | No |
 | Custom dashboard background image blobs | IndexedDB (`quicklinks-backgrounds`) | No |
