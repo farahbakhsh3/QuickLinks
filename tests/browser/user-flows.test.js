@@ -554,3 +554,48 @@ test("Appearance offers theme-aware solid background presets without overwriting
   await page.locator("#settingsCancelBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
 });
+
+
+test("Appearance toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
+  await toggle.waitFor({ state: "visible" });
+
+  for (const mode of ["default", "color", "image"]) {
+    await page.locator("#settingsBackgroundMode").selectOption(mode);
+    await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
+    await toggle.check();
+    await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+    const transparent = await page.locator(".links-panel").evaluate(element => {
+      const style = getComputedStyle(element);
+      return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+    });
+    assert.equal(transparent, true, `The links panel must reveal the dashboard background in ${mode} mode.`);
+
+    await toggle.uncheck();
+    await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "false");
+    const opaque = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage !== "none");
+    assert.equal(opaque, true, `The normal links-panel surface must be restored in ${mode} mode.`);
+  }
+
+  await page.locator("#settingsBackgroundMode").selectOption("color");
+  await page.locator("#settingsBackgroundShowInLinksPanel").check();
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+  assert.equal(await page.locator("#settingsBtn").isVisible(), true);
+  const persistedTransparency = await page.locator(".links-panel").evaluate(element => {
+    const style = getComputedStyle(element);
+    return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+  });
+  assert.equal(persistedTransparency, true, "The links-panel background preference must persist after reload.");
+});
