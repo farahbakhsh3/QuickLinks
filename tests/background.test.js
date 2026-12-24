@@ -20,6 +20,21 @@ test("background preferences normalize safely and preserve valid modes", () => {
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.imageId, null);
   assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
 });
+test("background color presets provide separate immutable dark and light palettes", () => {
+  const { manager } = load();
+  const dark = manager.presetsForTheme("dark");
+  const light = manager.presetsForTheme("light");
+  assert.equal(dark.length, 8);
+  assert.equal(light.length, 8);
+  assert.equal(dark[0].color, "#202936");
+  assert.equal(light[0].color, "#F5F2EB");
+  assert.ok(dark.every(item => /^#[0-9a-f]{6}$/i.test(item.color) && item.name));
+  assert.ok(light.every(item => /^#[0-9a-f]{6}$/i.test(item.color) && item.name));
+  assert.notDeepEqual(dark.map(item => item.color), light.map(item => item.color));
+  dark[0].color = "#000000";
+  assert.equal(manager.presetsForTheme("dark")[0].color, "#202936");
+  assert.equal(manager.presetsForTheme("system")[0].color, "#202936");
+});
 test("background file validation rejects unsupported MIME types and files above 5 MiB", async () => {
   const { manager } = load();
   await assert.rejects(manager.validateFile({ type: "image/svg+xml", size: 20 }), /PNG، JPEG یا WebP/);
@@ -35,7 +50,7 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const backup = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
   assert.match(html, /js\/background-manager\.js/);
-  assert.match(html, /id="settingsBackgroundMode"/);
+  assert.match(html, /id="settingsBackgroundMode"/);\n  assert.match(html, /id="backgroundColorPalette"/);
   assert.match(html, /id="settingsBackgroundFile"/);
   assert.match(js, /BackgroundManager\.put/);
   assert.match(js, /BackgroundManager\?\.apply/);
