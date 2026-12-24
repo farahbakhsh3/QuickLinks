@@ -93,7 +93,7 @@ test("Widget Settings Registry declares independent settings panels for all dash
   const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={Object};
   vm.runInNewContext(source,context);
   const widgets=context.WidgetSettingsRegistry.list();
-  assert.deepEqual(Array.from(widgets,widget=>widget.id),["clock","calendar","weather"]);
+  assert.deepEqual(Array.from(widgets,widget=>widget.id),["googleSearch","clock","calendar","weather"]);
   assert.equal(new Set(widgets.map(widget=>widget.settingsPanelId)).size,widgets.length);
   for(const widget of widgets){assert.ok(widget.title);assert.ok(widget.enabledPath.length>=2);assert.ok(widget.settingsPanelId.endsWith("WidgetSettingsPanel"));}
 });
@@ -211,7 +211,7 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
 });
 test("Manifest and package metadata identify the same 4.1.0 development version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
-  assert.equal(manifest.version,"4.1.0");assert.equal(pkg.version,"4.1.0");
+  assert.equal(manifest.version,"4.2.0");assert.equal(pkg.version,"4.2.0");
 });
 
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
