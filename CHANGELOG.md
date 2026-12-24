@@ -2,7 +2,13 @@
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
-## [Unreleased] — target v4.2.0
+## [Unreleased] — target v4.2.1
+
+### Changed
+- Place the clock, Jalali calendar, and weather widgets in a left-side rail beside a right-side column containing Google Search above the Links panel.
+- Give the Google Search widget and Links panel the same full column width, with responsive stacking on narrow viewports.
+- Move the Google mark into the right side of the Google search field and retain the submit control within the field.
+- Keep a 16px gap between the QuickLinks header and the dashboard panels.
 
 ### Added
 - Add an independent Google Search widget above dashboard content with Google branding and an inline submit control.

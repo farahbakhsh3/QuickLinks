@@ -130,6 +130,31 @@ test("Google Search widget is independent from the Links-panel filter", () => {
   assert.ok(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8").includes("https://www.google.com/search?q="));
 });
 
+
+test("4.2.1 dashboard places utility widgets beside equal-width Google and Links panels", () => {
+  const dashboardStart = html.indexOf('<section class="dashboard-content">');
+  const menuStart = html.indexOf('<div id="linkContextMenu"', dashboardStart);
+  assert.ok(dashboardStart >= 0 && menuStart > dashboardStart, "Dashboard content must be present");
+  const content = html.slice(dashboardStart, menuStart);
+  const railIndex = content.indexOf('<aside class="widget-rail"');
+  const mainIndex = content.indexOf('<div class="dashboard-main">');
+  const googleIndex = content.indexOf('id="googleSearchWidget"');
+  const linksIndex = content.indexOf('class="links-panel widget-box"');
+  assert.ok(railIndex >= 0 && railIndex < mainIndex);
+  assert.ok(mainIndex < googleIndex && googleIndex < linksIndex);
+  const headingStart = content.indexOf('<div class="google-search-heading">');
+  const headingEnd = content.indexOf('</div>', headingStart);
+  assert.ok(headingStart >= 0 && headingEnd > headingStart);
+  assert.doesNotMatch(content.slice(headingStart, headingEnd), /google-mark/);
+  assert.ok(content.includes('<span class="google-mark" aria-hidden="true">G</span>'));
+  const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
+  assert.ok(styles.includes("grid-template-columns: 232px minmax(0, 1fr)"));
+  assert.ok(styles.includes("gap: 16px;"));
+  assert.ok(styles.includes("margin-top: 16px;"));
+  assert.ok(styles.includes(".dashboard-main > .google-search-widget, .dashboard-main > .links-panel"));
+  assert.ok(styles.includes("@media (max-width: 760px)"));
+});
+
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   assert.match(html, /id=["']appVersion["']/);

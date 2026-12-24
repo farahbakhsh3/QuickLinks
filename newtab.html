@@ -100,10 +100,6 @@
 
 
 
-      <section id="googleSearchWidget" class="widget-box google-search-widget" aria-label="جستجوی گوگل">
-<div class="google-search-heading"><span class="google-mark" aria-hidden="true">G</span><strong>Google Search</strong></div>
-<form id="googleSearchForm" class="google-search-form" role="search"><div class="google-search-field"><label class="visually-hidden" for="googleSearchInput">عبارت جستجو در گوگل</label><input id="googleSearchInput" type="search" maxlength="512" placeholder="عبارت موردنظر را جستجو کنید..." autocomplete="off"/><button type="submit" class="google-search-submit" aria-label="جستجو در گوگل" title="جستجو در گوگل">⌕</button></div></form>
-<p class="google-search-hint">با Enter یا دکمه جستجو، نتایج Google در همین تب باز می‌شوند.</p></section>
 <section class="dashboard-content">
         <aside class="widget-rail" aria-label="ابزارک‌ها">
           <section id="clockWidget" class="widget-box clock-widget" aria-label="ساعت"><div class="widget-card-header"><strong>ساعت</strong><button type="button" id="clockSettingsBtn" class="widget-settings-btn" title="تنظیمات ساعت" aria-label="تنظیمات ساعت">⚙</button></div><div class="calendar-clock"><div class="calendar-clock-time" id="calendarClockTime" aria-label="ساعت محلی">--:--:--</div><div class="calendar-clock-date" id="calendarClockJalali"></div></div></section>
@@ -134,6 +130,11 @@
             <a class="weather-attribution" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">منبع داده: Open-Meteo</a>
           </section>
         </aside>
+        <div class="dashboard-main">
+      <section id="googleSearchWidget" class="widget-box google-search-widget" aria-label="جستجوی گوگل">
+<div class="google-search-heading"><strong>Google Search</strong></div>
+<form id="googleSearchForm" class="google-search-form" role="search"><div class="google-search-field"><span class="google-mark" aria-hidden="true">G</span><label class="visually-hidden" for="googleSearchInput">عبارت جستجو در گوگل</label><input id="googleSearchInput" type="search" maxlength="512" placeholder="عبارت موردنظر را جستجو کنید..." autocomplete="off"/><button type="submit" class="google-search-submit" aria-label="جستجو در گوگل" title="جستجو در گوگل">⌕</button></div></form>
+<p class="google-search-hint">با Enter یا دکمه جستجو، نتایج Google در همین تب باز می‌شوند.</p></section>
         <section class="links-panel widget-box" aria-label="لینک‌ها">
           <section class="toolbar">
             <label class="search-wrap">
@@ -156,6 +157,7 @@
           </section>
           <section id="linksArea" class="links-area"></section>
         </section>
+        </div>
       </section>
       <div id="linkContextMenu" class="link-context-menu" role="menu" aria-label="عملیات لینک" hidden>
         <button type="button" role="menuitem" tabindex="-1" data-link-action="open-current-tab">باز کردن در همین تب</button>
