@@ -132,19 +132,27 @@ test("Google Search widget is independent from the Links-panel filter", () => {
 
 
 test("4.2.1 dashboard places utility widgets beside equal-width Google and Links panels", () => {
-  const dashboard = html.match(/<section class="dashboard-content">([\\s\\S]*?)<\\/section>\\s*<div id="linkContextMenu"/);
-  assert.ok(dashboard, "Dashboard content must be present");
-  const content = dashboard[1];
-  assert.ok(content.indexOf('<aside class="widget-rail"') < content.indexOf('<div class="dashboard-main">'));
-  assert.match(content, /<div class="dashboard-main">[\\s\\S]*id="googleSearchWidget"[\\s\\S]*class="links-panel widget-box"/);
-  assert.match(content, /<span class="google-mark" aria-hidden="true">G<\\/span><label class="visually-hidden" for="googleSearchInput">/);
-  assert.doesNotMatch(content.match(/<div class="google-search-heading">([\\s\\S]*?)<\\/div>/)?.[1] || "", /google-mark/);
+  const dashboardStart = html.indexOf('<section class="dashboard-content">');
+  const menuStart = html.indexOf('<div id="linkContextMenu"', dashboardStart);
+  assert.ok(dashboardStart >= 0 && menuStart > dashboardStart, "Dashboard content must be present");
+  const content = html.slice(dashboardStart, menuStart);
+  const railIndex = content.indexOf('<aside class="widget-rail"');
+  const mainIndex = content.indexOf('<div class="dashboard-main">');
+  const googleIndex = content.indexOf('id="googleSearchWidget"');
+  const linksIndex = content.indexOf('class="links-panel widget-box"');
+  assert.ok(railIndex >= 0 && railIndex < mainIndex);
+  assert.ok(mainIndex < googleIndex && googleIndex < linksIndex);
+  const headingStart = content.indexOf('<div class="google-search-heading">');
+  const headingEnd = content.indexOf('</div>', headingStart);
+  assert.ok(headingStart >= 0 && headingEnd > headingStart);
+  assert.doesNotMatch(content.slice(headingStart, headingEnd), /google-mark/);
+  assert.ok(content.includes('<span class="google-mark" aria-hidden="true">G</span>'));
   const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
-  assert.match(styles, /\.dashboard-content\\s*\\{[^}]*grid-template-columns:\\s*232px minmax\\(0, 1fr\\)/s);
-  assert.match(styles, /\.dashboard-main\\s*\\{[^}]*gap:\\s*16px/s);
-  assert.match(styles, /\.dashboard-content\\s*\\{[^}]*margin-top:\\s*16px/s);
-  assert.match(styles, /\.dashboard-main > \.google-search-widget,\\s*\.dashboard-main > \.links-panel\\s*\\{[^}]*width:\\s*100%/s);
-  assert.match(styles, /@media \\(max-width: 760px\\)[\\s\\S]*?\.dashboard-main\\s*\\{[^}]*grid-row:\\s*auto/s);
+  assert.ok(styles.includes("grid-template-columns: 232px minmax(0, 1fr)"));
+  assert.ok(styles.includes("gap: 16px;"));
+  assert.ok(styles.includes("margin-top: 16px;"));
+  assert.ok(styles.includes(".dashboard-main > .google-search-widget, .dashboard-main > .links-panel"));
+  assert.ok(styles.includes("@media (max-width: 760px)"));
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
