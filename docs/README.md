@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 4.2.1 development source; v4.0.0 remains the latest published release.
+> **Documentation baseline:** QuickLinks 4.2.2 development source; v4.0.0 remains the latest published release.
 
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 
@@ -12,6 +12,7 @@ This directory separates **current implementation guidance** from **historical e
 | [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
 | [Google Search widget — v4.2.0](GOOGLE_SEARCH_WIDGET_4.2.0.md) | Independent Google Search form, settings, navigation, and tests |
 | [Dashboard layout — v4.2.1](DASHBOARD_LAYOUT_4.2.1.md) | Two-column dashboard, equal-width main panels, Google field branding, and responsive behavior |
+| [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian widget title and Google mark placement beside the heading |
 | [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) | 4.1.0 context-menu behavior, event handling, accessibility, and verification |
 | [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) | Persisted data, Chrome Sync, IndexedDB, backup format, restore behavior |
 | [Security and privacy](SECURITY_AND_PRIVACY.md) | Permissions, network requests, trust boundaries, data exposure |
