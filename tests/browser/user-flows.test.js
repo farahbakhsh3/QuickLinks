@@ -383,7 +383,7 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
       ...baseData,
       settings: {
         ...baseData.settings,
-        background: { mode: "image", color: "#202938", imageId: "bg-from-backup" },
+        background: { mode: "image", color: "#202938", imageId: "bg-from-backup", fit: "contain" },
       },
     },
     icons: {},
@@ -407,7 +407,7 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
   assert.equal(restored.mode, "image");
   assert.equal(restored.hasBlob, true);
   assert.equal(restored.type, "image/png");
-  assert.equal(restored.fit, "cover", "Legacy image backups without a fit value default to Cover.");
+  assert.equal(restored.fit, "contain", "Version 3 backups preserve the selected image fit mode.");
 });
 
 
