@@ -25,15 +25,15 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 1. `js/widget-settings-registry.js`
 2. `js/google-search-widget.js`
 3. `js/settings-manager.js`
-3. `js/storage.js`
-4. `js/data-transaction.js`
-5. `js/icon-manager.js`
-6. `js/link-manager.js`
-7. `js/group-manager.js`
-8. `js/drag-manager.js`
-9. `js/backup-manager.js`
-10. `js/site-title.js`
-11. Calendar modules: `jalali-date.js`, `clock-manager.js`, `calendar-data-manager.js`, `calendar-widget.js`
+4. `js/storage.js`
+5. `js/data-transaction.js`
+6. `js/icon-manager.js`
+7. `js/link-manager.js`
+8. `js/group-manager.js`
+9. `js/drag-manager.js`
+10. `js/backup-manager.js`
+11. `js/site-title.js`
+12. Calendar modules: `jalali-date.js`, `clock-manager.js`, `calendar-data-manager.js`, `calendar-widget.js`
 12. Weather modules: `weather-api.js`, `weather-cache.js`, `weather-widget.js`
 13. `newtab.js`
 
@@ -43,8 +43,8 @@ Do not reorder or convert these scripts without updating their dependency contra
 
 | Component / concern | Main implementation | Related tests |
 | --- | --- | --- |
-| Dashboard initialization, rendering, dialogs, feedback, event wiring, shortcut context menu | `newtab.js`, `newtab.html`, `newtab.css` |
-| Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests | `tests/browser/user-flows.test.js`, `tests/browser/extension.integration.test.js`, `tests/architecture.test.js` |
+| Dashboard initialization, rendering, dialogs, feedback, event wiring, shortcut context menu | `newtab.js`, `newtab.html`, `newtab.css` | `tests/browser/user-flows.test.js`, `tests/browser/extension.integration.test.js`, `tests/architecture.test.js` |
+| Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
 | Settings normalization and widget lifecycle | `js/settings-manager.js`, `js/widget-settings-registry.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
