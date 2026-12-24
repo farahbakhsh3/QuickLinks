@@ -400,7 +400,8 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
     return {
       mode: settings.settings.background.mode,
       hasBlob: Boolean(record?.blob),
-      type: record?.type,\n      fit: data.settings.background.fit,
+      type: record?.type,
+      fit: data.settings.background.fit,
     };
   });
   assert.equal(restored.mode, "image");
@@ -493,7 +494,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
   });
   assert.equal(stored.mode, "image");
   assert.equal(stored.hasBlob, true);
-  assert.equal(stored.type, "image/png");\n  assert.equal(stored.fit, "contain");
+  assert.equal(stored.type, "image/png");
+  assert.equal(stored.fit, "contain");
 
   await page.reload();
   await page.locator("#linksArea").waitFor();
