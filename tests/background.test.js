@@ -13,12 +13,30 @@ function load() {
 }
 test("background preferences normalize safely and preserve valid modes", () => {
   const { manager } = load();
-  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null } });
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null, fit: "cover" } });
   assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bg-12345678" } }).background.mode, "image");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "image");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.imageId, null);
   assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
+});
+test("background image fit modes normalize to a safe allowlist and provide CSS styles", () => {
+  const { manager } = load();
+  const expected = {
+    cover: { size: "cover", repeat: "no-repeat" },
+    contain: { size: "contain", repeat: "no-repeat" },
+    stretch: { size: "100% 100%", repeat: "no-repeat" },
+    original: { size: "auto", repeat: "no-repeat" },
+    width: { size: "100% auto", repeat: "no-repeat" },
+    height: { size: "auto 100%", repeat: "no-repeat" },
+    tile: { size: "auto", repeat: "repeat" },
+  };
+  for (const [fit, style] of Object.entries(expected)) {
+    assert.equal(manager.normalize({ background: { mode: "image", fit } }).background.fit, fit);
+    assert.deepEqual(JSON.parse(JSON.stringify(manager.fitStyle(fit))), style);
+  }
+  assert.equal(manager.normalize({ background: { mode: "image", fit: "url(javascript:alert(1))" } }).background.fit, "cover");
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.fitStyle("invalid"))), expected.cover);
 });
 test("background color presets provide separate immutable dark and light palettes", () => {
   const { manager } = load();
@@ -52,7 +70,7 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(html, /js\/background-manager\.js/);
   assert.match(html, /id="settingsBackgroundMode"/);
   assert.match(html, /id="backgroundColorPalette"/);
-  assert.match(html, /id="settingsBackgroundFile"/);
+  assert.match(html, /id="settingsBackgroundFile"/);\n  assert.match(html, /id="settingsBackgroundFit"/);
   assert.match(js, /BackgroundManager\.put/);
   assert.match(js, /BackgroundManager\?\.apply/);
   assert.match(backup, /version: 3/);
