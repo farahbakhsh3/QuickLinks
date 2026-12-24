@@ -39,7 +39,7 @@
     const mode = ["default", "color", "image"].includes(bg.mode) ? bg.mode : "default";
     const color = /^#[0-9a-f]{6}$/i.test(bg.color || "") ? bg.color : "#202938";
     const imageId = typeof bg.imageId === "string" && /^[a-z0-9-]{8,80}$/i.test(bg.imageId) ? bg.imageId : null;
-    return { ...source, background: { mode: mode === "image" && !imageId ? "default" : mode, color, imageId: mode === "image" ? imageId : null } };
+    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null } };
   }
   async function validateFile(file) {
     if (!file || !TYPES.has(file.type) || file.size < 1 || file.size > MAX_BYTES)
@@ -84,6 +84,7 @@
     root.dataset.backgroundMode = bg.mode;
     if (bg.mode === "color") root.style.setProperty("--dashboard-custom-color", bg.color);
     if (bg.mode === "image") {
+      if (!bg.imageId) { root.dataset.backgroundMode = "default"; return; }
       try {
         const record = await get(bg.imageId);
         if (!record?.blob) throw new Error("تصویر پس‌زمینه پیدا نشد.");
