@@ -1,6 +1,6 @@
 # Security and privacy
 
-> **Documentation baseline:** QuickLinks 4.3.1 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Security model
 
