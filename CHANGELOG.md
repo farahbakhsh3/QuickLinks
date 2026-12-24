@@ -2,37 +2,28 @@
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
 
-## [Unreleased] — target v4.2.2
+## [4.2.2] - 2026-12-24
+
+### Added
+- Add an independent Google Search widget with its own enable/disable setting; submit by Enter or button to open Google results in the current tab.
+- Add a shortcut-card context menu with current-tab/new-tab navigation, edit, copy URL, delete, keyboard invocation, arrow navigation, and focus restoration.
 
 ### Changed
-- Place the clock, Jalali calendar, and weather widgets in a left-side rail beside a right-side column containing Google Search above the Links panel.
-- Give the Google Search widget and Links panel the same full column width, with responsive stacking on narrow viewports.
-- Place the Google mark beside the Persian «جستجوی گوگل» heading, aligned to its right in the RTL layout; keep the search field focused on query entry and submission.
-- Keep a 16px gap between the QuickLinks header and the dashboard panels.
+- Redesign the dashboard into a utility rail and a main content column: clock, Jalali calendar, and weather sit to the left; Google Search and Links sit to the right.
+- Make the Google Search and Links panels equal width, preserve a 16px separation below the header and between the main panels, and stack the layout responsively on narrow viewports.
+- Localize the Google Search heading and explanatory hint in Persian; place the multicolor Google mark beside the heading rather than inside the input.
+- Keep the Links-panel search independent as a local shortcut filter.
 
-### Added
-- Add an independent Google Search widget above dashboard content with Google branding and an inline submit control.
-- Enter and button submission open Google results in the current tab; Persian and reserved characters are encoded safely, and empty queries do nothing.
-- Add independent Google Search enablement through the Widget Settings Registry; disabling it does not affect the local Links-panel search.
-- Preserve the existing Links-panel search as a separate local filter for saved shortcuts.
+### Security and compatibility
+- Keep Google navigation fixed to `https://www.google.com/search`; query text is trimmed and URL-encoded, empty queries are ignored, and no new manifest permissions are introduced.
+- Keep the shortcut context menu scoped to actual shortcut cards; preserve the existing deletion Undo workflow and sever the opener reference for new-tab navigation.
 
-### Testing
-- Add unit coverage for query URL construction, empty-query handling, same-tab navigation, and idempotent event binding.
-- Extend architecture and release-integrity checks for widget registration, script order, dashboard layout, and v4.2.2 metadata.
-- Keep the v4.0.0 published tag and release notes immutable; 4.2.2 remains unreleased.
-
-### Added
-- Add a shortcut context menu that opens on right-click and provides explicit current-tab and new-tab navigation.
-- Add context-menu actions to edit a shortcut, copy its address, and delete it with the existing Undo recovery flow.
-- Support keyboard access to the shortcut context menu with Shift+F10 / the Context Menu key, arrow-key navigation, Home/End, and Escape.
-
-### Improved
-- Keep the browser's native context menu suppressed only when right-clicking an actual shortcut card; the add-link tile and surrounding dashboard controls retain their existing behavior.
-- Position the menu within the viewport and expose menu semantics and visible keyboard focus.
-
-### Testing
-- Add Chromium browser coverage for context-menu visibility, keyboard navigation, copy/edit/delete/undo actions, and both tab-opening modes.
-- Keep the v4.0.0 published tag and release notes immutable; 4.1.0 remains an unreleased development version.
+### Tests and documentation
+- Add unit, architecture, release-integrity, and Chromium browser coverage for Google Search, widget enablement, layout, and shortcut context-menu flows.
+- Update the current documentation baseline and add version-specific guides and release notes for the Google Search widget, dashboard layout, and Persian heading.
+- Merge PRs #50, #51, and #52 into `main` using merge commits.
+- Post-merge workflow [#51603597182](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51603597182) passed Unit, Browser/Chromium, and Release Integrity jobs on the merged `main` commit `09277ca44d1b0f2dd3351d34a8dbe8e5c02594a1`.
+- Publish QuickLinks v4.2.2 on 2026-12-24. See [GitHub Release v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## [4.0.0] - 2026-12-18
 
