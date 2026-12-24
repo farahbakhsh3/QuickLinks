@@ -90,7 +90,7 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("4.0.0 remains published while 4.1.0 development metadata is aligned", () => {
+test("4.0.0 remains published while 4.2.0 development metadata is aligned", () => {
   const expectedVersion = "4.2.0";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
