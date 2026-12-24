@@ -20,7 +20,7 @@ test("background preferences normalize safely and preserve valid modes", () => {
   assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
 });
 test("background file validation rejects unsupported MIME types and files above 5 MiB", async () => {
-  const manager = load();
+  const { manager } = load();
   await assert.rejects(manager.validateFile({ type: "image/svg+xml", size: 20 }), /PNG، JPEG یا WebP/);
   await assert.rejects(manager.validateFile({ type: "image/png", size: 5 * 1024 * 1024 + 1 }), /PNG، JPEG یا WebP/);
 });
