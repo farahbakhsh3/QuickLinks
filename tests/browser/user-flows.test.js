@@ -573,17 +573,28 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   for (const mode of ["default", "color"]) {
     await page.locator("#settingsBackgroundMode").selectOption(mode);
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
-    await toggle.evaluate(element => {
-      element.addEventListener("input", () => console.log("LINK_PANEL_INPUT_EVENT", JSON.stringify({ checked: element.checked, draft: window.settingsDraft?.background?.showOnLinksPanel })));
-      element.addEventListener("change", () => console.log("LINK_PANEL_CHANGE_EVENT", JSON.stringify({ checked: element.checked, draft: window.settingsDraft?.background?.showOnLinksPanel })));
+    await page.evaluate(() => {
+      window.__linkPanelEvents = [];
+      const control = document.getElementById("settingsBackgroundShowInLinksPanel");
+      for (const type of ["pointerdown", "click", "input", "change"]) {
+        control.addEventListener(type, event => {
+          window.__linkPanelEvents.push({
+            type,
+            checked: control.checked,
+            draft: typeof settingsDraft === "undefined" ? "unavailable" : settingsDraft?.background?.showOnLinksPanel,
+            dataset: document.documentElement.dataset.backgroundOnLinksPanel
+          });
+        }, true);
+      }
     });
     await toggle.click();
     const checkboxDiagnostic = await page.evaluate(() => ({
       checked: document.getElementById("settingsBackgroundShowInLinksPanel").checked,
-      draft: window.settingsDraft?.background?.showOnLinksPanel,
-      normalized: window.SettingsManager.normalize(window.settingsDraft).background.showOnLinksPanel,
+      draft: typeof settingsDraft === "undefined" ? "unavailable" : settingsDraft?.background?.showOnLinksPanel,
+      normalized: typeof settingsDraft === "undefined" ? "unavailable" : SettingsManager.normalize(settingsDraft).background.showOnLinksPanel,
       dataset: document.documentElement.dataset.backgroundOnLinksPanel,
-      mode: document.documentElement.dataset.backgroundMode
+      mode: document.documentElement.dataset.backgroundMode,
+      events: window.__linkPanelEvents
     }));
     console.log("LINK_PANEL_CHECKBOX_DIAGNOSTIC", JSON.stringify(checkboxDiagnostic));
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
