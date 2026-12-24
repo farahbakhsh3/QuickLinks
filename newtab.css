@@ -1098,3 +1098,19 @@ select {
   height: 34px;
   font-size: 22px;
 }
+
+/* Custom dashboard background. Panels retain their own opaque surfaces for legibility. */
+html[data-background-mode="color"] body { background: var(--dashboard-custom-color, var(--bg)); }
+html[data-background-mode="image"] body {
+  background-image: linear-gradient(0deg, color-mix(in srgb, var(--bg) 10%, transparent), color-mix(in srgb, var(--bg) 10%, transparent)), var(--dashboard-custom-background);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+.background-controls { display:grid; gap:9px; margin:12px 0 18px; color:var(--muted); font-size:12px; }
+.background-controls[hidden] { display:none; }
+.background-color-row { display:flex; align-items:center; gap:10px; }
+.background-color-row input[type="color"] { width:52px; height:38px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+.background-color-row input[type="text"] { width:120px; padding:9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); direction:ltr; }
+.background-preview { width:100%; max-width:320px; aspect-ratio:16/7; border:1px solid var(--line); border-radius:10px; background-position:center; background-size:cover; }
