@@ -60,7 +60,7 @@ A test file name is not a guarantee of complete coverage. Read the assertions an
 
 ### Dashboard background regression coverage
 
-`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, the light/dark preset selection flow, and Links-panel transparency toggling in default, color, and image modes with persisted preference after reload. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.
+`tests/background.test.js` covers default/color/image preference normalization, PNG/JPEG/WebP and 5 MiB limits, decoded dimensions, settings/backup wiring, preservation of v2 icon data in v3 backups, and immutable theme-specific preset catalogs. Chromium user-flow tests exercise the image picker, local persistence after reload, v3 restore of both solid-color and image backgrounds, the light/dark preset selection flow, and Links-panel background painting toggle in default, color, and image modes with persisted preference after reload. They verify that changing the theme swaps the available palette without changing the currently selected background color. The CI run for this branch must pass these tests before merge.
 
 ### Shortcut context-menu regression coverage
 
