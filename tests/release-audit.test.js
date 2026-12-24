@@ -74,6 +74,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md",
     "docs/DASHBOARD_LAYOUT_4.2.1.md",
     "docs/GOOGLE_SEARCH_HEADING_4.2.2.md",
+    "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
   ];
