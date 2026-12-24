@@ -73,7 +73,7 @@ test("shortcut create, edit, and delete flows persist the expected records", { t
   await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
 
   const linkId = await page.evaluate(async () => (await StorageService.load()).links[0].id);
-  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
   await page.evaluate(async ({ id, dataUrl }) => StorageService.setIcon(id, dataUrl, "custom"), {
     id: linkId,
     dataUrl: iconDataUrl,
@@ -323,7 +323,7 @@ test("context menu opens a shortcut in the current tab when requested", { timeou
 
 test("version 3 backup restores solid-color and image dashboard backgrounds", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
-  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
   const importBackup = async (backup, name) => {
     await page.locator("#backupBtn").click();
     await page.locator("#backupDialog").waitFor({ state: "visible" });
@@ -411,7 +411,7 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
 
 test("Appearance image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
-  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
@@ -419,11 +419,20 @@ test("Appearance image mode exposes upload controls and persists the selected im
   await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
+  await page.evaluate(() => {
+    window.__settingsSaveClicked = false;
+    document.getElementById("settingsSaveBtn").addEventListener("click", () => {
+      window.__settingsSaveClicked = true;
+    }, { once: true });
+  });
   await page.locator("#settingsSaveBtn").click();
   const saveGuard = await page.evaluate(() => ({
     mode: settingsDraft?.background?.mode,
     imageId: settingsDraft?.background?.imageId,
     status: document.getElementById("globalSettingsStatus")?.textContent,
+    clicked: window.__settingsSaveClicked,
+    handler: document.getElementById("settingsSaveBtn").onclick?.toString().slice(0, 250),
+    disabled: document.getElementById("settingsSaveBtn").disabled,
   }));
   assert.match(saveGuard.status, /برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید\./,
     "Saving image mode without selecting a file must be blocked: " + JSON.stringify(saveGuard));
