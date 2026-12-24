@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 4.2.2 development source; v4.0.0 remains the latest published release.
+> **Documentation baseline:** QuickLinks 4.2.2 published source; latest release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
