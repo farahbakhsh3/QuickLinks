@@ -490,6 +490,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
       mode: data.settings.background.mode,
       hasBlob: Boolean(record?.blob),
       type: record?.type,
+      fit: data.settings.background.fit,
     };
   });
   assert.equal(stored.mode, "image");
