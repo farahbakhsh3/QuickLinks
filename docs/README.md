@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 4.2.0 development source; v4.0.0 remains the latest published release.
+> **Documentation baseline:** QuickLinks 4.2.1 development source; v4.0.0 remains the latest published release.
 
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 
