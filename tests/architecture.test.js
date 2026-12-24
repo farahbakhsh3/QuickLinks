@@ -127,7 +127,7 @@ test("Google Search widget is independent from the Links-panel filter", () => {
   assert.match(html, /id="searchInput"/);
   const registry = fs.readFileSync(path.join(root, "js/widget-settings-registry.js"), "utf8");
   assert.match(registry, /id:"googleSearch"/);
-  assert.match(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8"), /www\\.google\\.com/);
+  assert.ok(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8").includes("https://www.google.com/search?q="));
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
