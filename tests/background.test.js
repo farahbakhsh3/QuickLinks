@@ -70,7 +70,8 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(html, /js\/background-manager\.js/);
   assert.match(html, /id="settingsBackgroundMode"/);
   assert.match(html, /id="backgroundColorPalette"/);
-  assert.match(html, /id="settingsBackgroundFile"/);\n  assert.match(html, /id="settingsBackgroundFit"/);
+  assert.match(html, /id="settingsBackgroundFile"/);
+  assert.match(html, /id="settingsBackgroundFit"/);
   assert.match(js, /BackgroundManager\.put/);
   assert.match(js, /BackgroundManager\?\.apply/);
   assert.match(backup, /version: 3/);
