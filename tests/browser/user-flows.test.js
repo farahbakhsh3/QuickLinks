@@ -476,3 +476,40 @@ test("Appearance image mode exposes upload controls and persists the selected im
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
 });
+
+test("Appearance offers theme-aware solid background presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+
+  await page.locator("#settingsTheme").selectOption("dark");
+  await page.locator("#settingsBackgroundMode").selectOption("color");
+  const darkPresets = page.locator("#backgroundColorPalette [data-background-preset]");
+  await assert.equal(await darkPresets.count(), 8);
+  await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').click();
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
+  await assert.equal(await page.locator("#settingsBackgroundHex").inputValue(), "#182B49");
+  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+
+  await page.locator("#settingsTheme").selectOption("light");
+  const lightPresets = page.locator("#backgroundColorPalette [data-background-preset]");
+  await assert.equal(await lightPresets.count(), 8);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
+  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 0,
+    "A dark-theme color remains selected as a custom color when the light palette is shown.");
+
+  await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').click();
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+  await assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "color");
+  await assert.equal(await page.locator("#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+
+  const preview = await page.evaluate(() => ({
+    mode: document.documentElement.dataset.backgroundMode,
+    color: document.documentElement.style.getPropertyValue("--dashboard-custom-color"),
+  }));
+  assert.equal(preview.mode, "color");
+  assert.equal(preview.color, "#E7EFF7");
+
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+});
