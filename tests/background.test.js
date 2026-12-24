@@ -16,7 +16,8 @@ test("background preferences normalize safely and preserve valid modes", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null } });
   assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bg-12345678" } }).background.mode, "image");
-  assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "default");
+  assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "image");
+  assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.imageId, null);
   assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
 });
 test("background file validation rejects unsupported MIME types and files above 5 MiB", async () => {
