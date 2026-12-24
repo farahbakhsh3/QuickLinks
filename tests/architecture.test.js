@@ -130,6 +130,23 @@ test("Google Search widget is independent from the Links-panel filter", () => {
   assert.ok(fs.readFileSync(path.join(root, "js/google-search-widget.js"), "utf8").includes("https://www.google.com/search?q="));
 });
 
+
+test("4.2.1 dashboard places utility widgets beside equal-width Google and Links panels", () => {
+  const dashboard = html.match(/<section class="dashboard-content">([\\s\\S]*?)<\\/section>\\s*<div id="linkContextMenu"/);
+  assert.ok(dashboard, "Dashboard content must be present");
+  const content = dashboard[1];
+  assert.ok(content.indexOf('<aside class="widget-rail"') < content.indexOf('<div class="dashboard-main">'));
+  assert.match(content, /<div class="dashboard-main">[\\s\\S]*id="googleSearchWidget"[\\s\\S]*class="links-panel widget-box"/);
+  assert.match(content, /<span class="google-mark" aria-hidden="true">G<\\/span><label class="visually-hidden" for="googleSearchInput">/);
+  assert.doesNotMatch(content.match(/<div class="google-search-heading">([\\s\\S]*?)<\\/div>/)?.[1] || "", /google-mark/);
+  const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
+  assert.match(styles, /\.dashboard-content\\s*\\{[^}]*grid-template-columns:\\s*232px minmax\\(0, 1fr\\)/s);
+  assert.match(styles, /\.dashboard-main\\s*\\{[^}]*gap:\\s*16px/s);
+  assert.match(styles, /\.dashboard-content\\s*\\{[^}]*margin-top:\\s*16px/s);
+  assert.match(styles, /\.dashboard-main > \.google-search-widget,\\s*\.dashboard-main > \.links-panel\\s*\\{[^}]*width:\\s*100%/s);
+  assert.match(styles, /@media \\(max-width: 760px\\)[\\s\\S]*?\.dashboard-main\\s*\\{[^}]*grid-row:\\s*auto/s);
+});
+
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   assert.match(html, /id=["']appVersion["']/);
