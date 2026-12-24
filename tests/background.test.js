@@ -13,7 +13,9 @@ function load() {
 }
 test("background preferences normalize safely and preserve valid modes", () => {
   const { manager } = load();
-  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null, fit: "cover" } });
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null, fit: "cover", showOnLinksPanel: false } });
+  assert.equal(manager.normalize({ background: { showOnLinksPanel: true } }).background.showOnLinksPanel, true);
+  assert.equal(manager.normalize({ background: { showOnLinksPanel: "true" } }).background.showOnLinksPanel, false);
   assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bg-12345678" } }).background.mode, "image");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "image");
@@ -72,6 +74,8 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(html, /id="backgroundColorPalette"/);
   assert.match(html, /id="settingsBackgroundFile"/);
   assert.match(html, /id="settingsBackgroundFit"/);
+  assert.match(html, /id="settingsBackgroundShowInLinksPanel"/);
+  assert.match(js, /settingsBackgroundShowInLinksPanel/);
   assert.match(js, /BackgroundManager\.put/);
   assert.match(js, /BackgroundManager\?\.apply/);
   assert.match(backup, /version: 3/);
