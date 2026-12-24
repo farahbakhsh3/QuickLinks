@@ -39,6 +39,7 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   };
 
   before("js/widget-settings-registry.js", "js/settings-manager.js");
+  before("js/background-manager.js", "js/settings-manager.js");
   before("js/widget-settings-registry.js", "js/google-search-widget.js");
   before("js/google-search-widget.js", "newtab.js");
   before("js/storage.js", "js/data-transaction.js");
