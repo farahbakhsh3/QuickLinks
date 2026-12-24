@@ -573,7 +573,19 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   for (const mode of ["default", "color"]) {
     await page.locator("#settingsBackgroundMode").selectOption(mode);
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
-    await toggle.check();
+    await toggle.evaluate(element => {
+      element.addEventListener("input", () => console.log("LINK_PANEL_INPUT_EVENT", JSON.stringify({ checked: element.checked, draft: window.settingsDraft?.background?.showOnLinksPanel })));
+      element.addEventListener("change", () => console.log("LINK_PANEL_CHANGE_EVENT", JSON.stringify({ checked: element.checked, draft: window.settingsDraft?.background?.showOnLinksPanel })));
+    });
+    await toggle.click();
+    const checkboxDiagnostic = await page.evaluate(() => ({
+      checked: document.getElementById("settingsBackgroundShowInLinksPanel").checked,
+      draft: window.settingsDraft?.background?.showOnLinksPanel,
+      normalized: window.SettingsManager.normalize(window.settingsDraft).background.showOnLinksPanel,
+      dataset: document.documentElement.dataset.backgroundOnLinksPanel,
+      mode: document.documentElement.dataset.backgroundMode
+    }));
+    console.log("LINK_PANEL_CHECKBOX_DIAGNOSTIC", JSON.stringify(checkboxDiagnostic));
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
     const panelBackground = await page.locator(".links-panel").evaluate(element => {
       const style = getComputedStyle(element);
