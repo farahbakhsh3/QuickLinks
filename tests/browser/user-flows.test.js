@@ -575,12 +575,31 @@ test("Appearance toggles dashboard background visibility behind the links panel 
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
     await page.evaluate(() => {
       window.__linkPanelEvents = [];
+      window.__linkPanelPrevented = [];
+      window.__linkPanelAssignments = [];
       const control = document.getElementById("settingsBackgroundShowInLinksPanel");
+      const checkedDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked");
+      Object.defineProperty(control, "checked", {
+        configurable: true,
+        get() { return checkedDescriptor.get.call(this); },
+        set(value) {
+          window.__linkPanelAssignments.push({ value: Boolean(value), stack: new Error().stack });
+          checkedDescriptor.set.call(this, value);
+        }
+      });
+      const originalPreventDefault = Event.prototype.preventDefault;
+      Event.prototype.preventDefault = function() {
+        if (this.type === "click" && (this.target === control || control.contains(this.target))) {
+          window.__linkPanelPrevented.push({ target: this.target?.id || this.target?.tagName, stack: new Error().stack });
+        }
+        return originalPreventDefault.call(this);
+      };
       for (const type of ["pointerdown", "click", "input", "change"]) {
         control.addEventListener(type, event => {
           window.__linkPanelEvents.push({
             type,
             checked: control.checked,
+            defaultPrevented: event.defaultPrevented,
             draft: typeof settingsDraft === "undefined" ? "unavailable" : settingsDraft?.background?.showOnLinksPanel,
             dataset: document.documentElement.dataset.backgroundOnLinksPanel
           });
@@ -594,7 +613,9 @@ test("Appearance toggles dashboard background visibility behind the links panel 
       normalized: typeof settingsDraft === "undefined" ? "unavailable" : SettingsManager.normalize(settingsDraft).background.showOnLinksPanel,
       dataset: document.documentElement.dataset.backgroundOnLinksPanel,
       mode: document.documentElement.dataset.backgroundMode,
-      events: window.__linkPanelEvents
+      events: window.__linkPanelEvents,
+      prevented: window.__linkPanelPrevented,
+      assignments: window.__linkPanelAssignments
     }));
     console.log("LINK_PANEL_CHECKBOX_DIAGNOSTIC", JSON.stringify(checkboxDiagnostic));
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
