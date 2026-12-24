@@ -2,13 +2,13 @@
 
 ## Purpose
 
-QuickLinks can optionally show the dashboard's selected solid color or image behind the Links panel instead of drawing the panel's normal opaque surface.
+QuickLinks can optionally paint the dashboard's selected solid color or image directly on the Links panel instead of its normal theme surface.
 
 ## User setting
 
 Global Settings → Appearance contains **«نمایش پس‌زمینه انتخاب‌شده در باکس لینک‌ها»**. The checkbox remains available regardless of whether the dashboard background mode is Default, Solid color, or Image.
 
-- Enabled: the Links panel background becomes transparent, revealing whatever dashboard background is currently active.
+- Enabled: the Links panel paints the selected solid color or image directly as its own background.
 - Disabled: the Links panel retains its normal theme-aware surface.
 - The setting affects the outer Links panel only; shortcut cards and their individual surfaces are unchanged.
 
@@ -22,7 +22,7 @@ Settings created before v4.3.3, or values that are missing or not Boolean, norma
 
 - `js/background-manager.js`: normalizes the Boolean preference and applies it to `document.documentElement.dataset.backgroundOnLinksPanel`.
 - `newtab.js`: renders the checkbox from the settings draft, previews changes immediately, and persists the value through the existing Save/Cancel lifecycle.
-- `newtab.css`: makes only `.links-panel` transparent when the root data attribute is enabled.
+- `newtab.css`: applies the selected solid color or image to `.links-panel` when the root data attribute is enabled.
 
 ## Regression coverage
 
