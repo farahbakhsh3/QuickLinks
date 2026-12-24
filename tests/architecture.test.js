@@ -145,8 +145,12 @@ test("4.2.1 dashboard places utility widgets beside equal-width Google and Links
   const headingStart = content.indexOf('<div class="google-search-heading">');
   const headingEnd = content.indexOf('</div>', headingStart);
   assert.ok(headingStart >= 0 && headingEnd > headingStart);
-  assert.doesNotMatch(content.slice(headingStart, headingEnd), /google-mark/);
-  assert.ok(content.includes('<span class="google-mark" aria-hidden="true">G</span>'));
+  assert.match(content.slice(headingStart, headingEnd), /<span class="google-mark" aria-hidden="true">G<\/span><strong>جستجوی گوگل<\/strong>/);
+  const searchFieldStart = content.indexOf('<div class="google-search-field">');
+  const searchFieldEnd = content.indexOf("</div>", searchFieldStart);
+  assert.ok(searchFieldStart >= 0 && searchFieldEnd > searchFieldStart);
+  assert.doesNotMatch(content.slice(searchFieldStart, searchFieldEnd), /google-mark/);
+  assert.match(content, /نتایج گوگل در همین زبانه باز می‌شوند/);
   const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
   assert.ok(styles.includes("grid-template-columns: 232px minmax(0, 1fr)"));
   assert.ok(styles.includes("gap: 16px;"));
