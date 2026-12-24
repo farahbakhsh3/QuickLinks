@@ -510,7 +510,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
   );
   await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
   const imagePanelBackground = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage);
-  assert.match(imagePanelBackground, /url\\(/, "The selected image must also be painted on the Links panel.");
+  assert.match(imagePanelBackground, /url\(/, "The selected image must also be painted on the Links panel.");
   await assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dashboard-background-size")), "contain");
 
 });
