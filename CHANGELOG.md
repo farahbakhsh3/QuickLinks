@@ -1,8 +1,9 @@
 # Changelog
 
-## [Unreleased] - 4.3.2
+## [Unreleased] - 4.3.3
 
 ### Added
+- Add an Appearance setting that independently shows or hides the selected dashboard background behind the Links panel in default, solid-color, and image modes; the choice is persisted with the background preferences.
 - Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
 - Add eight curated solid background colors for each light and dark theme. The palette follows the effective theme while preserving the user-selected background color when the theme changes.
 - Add seven image-background fit modes: Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile. The selected mode is previewed immediately and persisted with the background settings.
@@ -10,7 +11,7 @@
 - Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
 
 ### Changed
-- Align Manifest, npm package, and lockfile source metadata at 4.3.2 for the feature branch; v4.2.2 remains the latest published release.
+- Align Manifest, npm package, and lockfile source metadata at 4.3.3 for the feature branch; v4.2.2 remains the latest published release.
 - Keep preset selection as a normal solid-color background choice so existing color controls, persistence, and version 3 backup handling remain unchanged.
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
