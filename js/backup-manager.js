@@ -2,6 +2,13 @@ const BackupManager = {
   MAX_GROUPS: 100,
   async download(data) {
     const icons = {};
+    let backgroundImage = null;
+    const background = data.settings?.background;
+    if (background?.mode === "image" && background.imageId) {
+      const record = await BackgroundManager.get(background.imageId);
+      if (!record?.blob) throw new Error("تصویر پس‌زمینه برای تهیه نسخه پشتیبان پیدا نشد.");
+      backgroundImage = await BackgroundManager.toDataUrl(record.blob);
+    }
     let iconBytes = 0;
     for (const link of data.links) {
       const record = await StorageService.getIconRecord(link.id);
@@ -16,10 +23,11 @@ const BackupManager = {
     }
     const payload = {
       format: "QuickLinksBackup",
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       data,
       icons,
+      backgroundImage,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -39,7 +47,7 @@ const BackupManager = {
     if (
       !parsed ||
       parsed.format !== "QuickLinksBackup" ||
-      ![1, 2].includes(parsed.version) ||
+      ![1, 2, 3].includes(parsed.version) ||
       !parsed.data ||
       !Array.isArray(parsed.data.links) ||
       !Array.isArray(parsed.data.groups)
@@ -175,14 +183,16 @@ const BackupManager = {
       })),
       settings: { ...(parsed.data.settings || {}), theme },
     });
-    return { data: cleanData, icons: cleanIcons };
+    if (parsed.version === 3 && parsed.backgroundImage != null && typeof parsed.backgroundImage !== "string") fail("تصویر پس‌زمینه فایل پشتیبان معتبر نیست.");
+    if (parsed.version < 3 && cleanData.settings.background?.mode === "image") cleanData.settings.background = { mode: "default", color: "#202938", imageId: null };
+    return { data: cleanData, icons: cleanIcons, backgroundImage: parsed.version === 3 ? parsed.backgroundImage || null : null };
   },
   async read(file) {
-    const maxBytes = 25 * 1024 * 1024;
+    const maxBytes = 35 * 1024 * 1024;
     if (!file || typeof file.size !== "number" || !Number.isFinite(file.size) || file.size < 0)
       throw new Error("فایل پشتیبان معتبر نیست.");
     if (file.size > maxBytes)
-      throw new Error("حجم فایل پشتیبان بیش از ۲۵ مگابایت است.");
+      throw new Error("حجم فایل پشتیبان بیش از ۳۵ مگابایت است.");
 
     const text = await file.text();
     if (text.length > maxBytes)
@@ -193,6 +203,11 @@ const BackupManager = {
     } catch {
       throw new Error("محتوای فایل JSON معتبر نیست.");
     }
-    return this.validate(parsed);
+    const result = this.validate(parsed);
+    if (result.backgroundImage) {
+      result.backgroundBlob = await BackgroundManager.fromDataUrl(result.backgroundImage);
+      delete result.backgroundImage;
+    }
+    return result;
   },
 };
