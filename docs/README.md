@@ -9,7 +9,8 @@ This directory separates **current implementation guidance** from **historical e
 | Document | Authoritative subject |
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Runtime design, module ownership, script order, code-to-component map |
-| [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |\n| [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Light/dark solid-color palettes, selection behavior, and verification |
+| [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
+| [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Light/dark solid-color palettes, selection behavior, and verification |
 | [Google Search widget — v4.2.0](GOOGLE_SEARCH_WIDGET_4.2.0.md) | Independent Google Search form, settings, navigation, and tests |
 | [Dashboard layout — v4.2.1](DASHBOARD_LAYOUT_4.2.1.md) | Two-column dashboard, equal-width main panels, Google field branding, and responsive behavior |
 | [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian widget title and Google mark placement beside the heading |
