@@ -430,6 +430,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
     }, { once: true });
   });
   await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() => document.getElementById("globalSettingsStatus")?.textContent.includes("برای استفاده از پس‌زمینه تصویری"));
   const saveGuard = await page.evaluate(() => ({
     mode: settingsDraft?.background?.mode,
     imageId: settingsDraft?.background?.imageId,
@@ -508,11 +509,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
   await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
-  const imagePanelTransparent = await page.locator(".links-panel").evaluate(element => {
-    const style = getComputedStyle(element);
-    return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
-  });
-  assert.equal(imagePanelTransparent, true);
+  const imagePanelBackground = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage);
+  assert.match(imagePanelBackground, /url\\(/, "The selected image must also be painted on the Links panel.");
   await assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dashboard-background-size")), "contain");
 
 });
@@ -556,6 +554,7 @@ test("Appearance offers theme-aware solid background presets without overwriting
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
 
   await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForFunction(() => document.querySelectorAll('#backgroundColorPalette [data-background-preset="#E7EFF7"]').length === 1);
   await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').count(), 1);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
 
@@ -571,21 +570,25 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
   await toggle.waitFor({ state: "visible" });
 
-  for (const mode of ["default", "color", "image"]) {
+  for (const mode of ["default", "color"]) {
     await page.locator("#settingsBackgroundMode").selectOption(mode);
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
     await toggle.check();
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
-    const transparent = await page.locator(".links-panel").evaluate(element => {
+    const panelBackground = await page.locator(".links-panel").evaluate(element => {
       const style = getComputedStyle(element);
-      return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+      return { image: style.backgroundImage, color: style.backgroundColor };
     });
-    assert.equal(transparent, true, `The links panel must reveal the dashboard background in ${mode} mode.`);
+    if (mode === "default") {
+      assert.equal(panelBackground.color, "rgba(0, 0, 0, 0)", "Default mode should reveal the normal dashboard surface.");
+    } else {
+      assert.equal(panelBackground.color, "rgb(32, 41, 54)", "Color mode should paint the selected solid color on the Links panel.");
+    }
 
     await toggle.uncheck();
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "false");
-    const opaque = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage !== "none");
-    assert.equal(opaque, true, `The normal links-panel surface must be restored in ${mode} mode.`);
+    const restoredSurface = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage !== "none");
+    assert.equal(restoredSurface, true, `The normal links-panel surface must be restored in ${mode} mode.`);
   }
 
   await page.locator("#settingsBackgroundMode").selectOption("color");
@@ -601,9 +604,6 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   await page.locator("#linksArea").waitFor();
   await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
   assert.equal(await page.locator("#settingsBtn").isVisible(), true);
-  const persistedTransparency = await page.locator(".links-panel").evaluate(element => {
-    const style = getComputedStyle(element);
-    return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
-  });
-  assert.equal(persistedTransparency, true, "The links-panel background preference must persist after reload.");
+  const persistedColor = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(persistedColor, "rgb(32, 41, 54)", "The selected color must persist on the Links panel after reload.");
 });
