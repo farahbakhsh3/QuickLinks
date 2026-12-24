@@ -102,7 +102,7 @@ test("Manifest resources and package test commands match the project layout", ()
   for (const iconPath of Object.values(manifest.icons))
     assert.ok(fs.existsSync(path.join(root, iconPath)), `Missing manifest icon: ${iconPath}`);
 
-  assert.equal(packageJson.scripts.test, "node --test tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/google-search.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js");
+  assert.equal(packageJson.scripts.test, "node --test tests/background.test.js tests/architecture.test.js tests/calendar.test.js tests/core.test.js tests/google-search.test.js tests/reliability.test.js tests/settings.test.js tests/weather.test.js");
   assert.ok(packageJson.scripts["test:browser"].includes("tests/browser/*.test.js"));
   assert.ok(packageJson.scripts["test:release"].includes("tests/release-audit.test.js"));
   assert.equal(
