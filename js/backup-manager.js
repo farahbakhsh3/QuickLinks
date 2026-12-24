@@ -184,7 +184,7 @@ const BackupManager = {
       settings: { ...(parsed.data.settings || {}), theme },
     });
     if (parsed.version === 3 && parsed.backgroundImage != null && typeof parsed.backgroundImage !== "string") fail("تصویر پس‌زمینه فایل پشتیبان معتبر نیست.");
-    if (parsed.version < 3 && cleanData.settings.background?.mode === "image") cleanData.settings.background = { mode: "default", color: "#202938", imageId: null };
+    if (parsed.version < 3 && cleanData.settings.background?.mode === "image") cleanData.settings.background = { mode: "default", color: "#202938", imageId: null, fit: "cover" };
     return { data: cleanData, icons: cleanIcons, backgroundImage: parsed.version === 3 ? parsed.backgroundImage || null : null };
   },
   async read(file) {
