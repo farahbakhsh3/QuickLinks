@@ -51,7 +51,7 @@ Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
 
 ## Appearance and settings
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds use cover sizing, centered positioning, and no repeat. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Existing panels retain their readable surfaces.
+Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds use cover sizing, centered positioning, and no repeat. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Existing panels retain their readable surfaces. When Solid color is selected, eight curated presets are offered for the effective light or dark theme. Changing the theme changes the available palette but does not overwrite the current background color; a color from the other theme remains active as a custom color until the user chooses another preset or color.
 
 The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
 
