@@ -27,4 +27,4 @@ Settings created before v4.3.3, or values that are missing or not Boolean, norma
 ## Regression coverage
 
 - `tests/background.test.js`: default, explicit true, and invalid-value normalization; settings UI wiring.
-- `tests/browser/user-flows.test.js`: setting availability and transparent/opaque rendering in Default, Solid color, and Image modes, plus persistence after reload.
+- `tests/browser/user-flows.test.js`: setting availability and default transparency and direct Solid color/Image rendering in the Links panel, plus persistence after reload.
