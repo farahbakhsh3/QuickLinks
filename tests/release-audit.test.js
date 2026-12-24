@@ -118,7 +118,7 @@ test("4.0.0 remains published while 4.2.2 development metadata is aligned", () =
   assert.match(notes, /Status:\*\* Published/);
   assert.match(notes, /Release date:\*\* 2026-12-18/);
   assert.match(notes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
-  assert.match(readme, /Current source version:.*v4.2.1/);
+  assert.match(readme, /Current source version:.*v4.2.2/);
   assert.match(readme, /Latest published release:.*v4\.0\.0/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
   assert.match(changelog, /## \[Unreleased\]/);
