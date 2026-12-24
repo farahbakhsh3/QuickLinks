@@ -394,9 +394,6 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
     document.documentElement.dataset.backgroundMode === "image" &&
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
-  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
-  const imagePanelTransparent = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage === "none");
-  assert.equal(imagePanelTransparent, true);
   const restored = await page.evaluate(async () => {
     const settings = await StorageService.load();
     const record = await BackgroundManager.get(settings.settings.background.imageId);
@@ -510,6 +507,12 @@ test("Appearance image mode exposes upload controls and persists the selected im
     document.documentElement.dataset.backgroundMode === "image" &&
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+  const imagePanelTransparent = await page.locator(".links-panel").evaluate(element => {
+    const style = getComputedStyle(element);
+    return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+  });
+  assert.equal(imagePanelTransparent, true);
   await assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dashboard-background-size")), "contain");
 
 });
