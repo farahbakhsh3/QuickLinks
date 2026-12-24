@@ -34,8 +34,8 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 10. `js/backup-manager.js`
 11. `js/site-title.js`
 12. Calendar modules: `jalali-date.js`, `clock-manager.js`, `calendar-data-manager.js`, `calendar-widget.js`
-12. Weather modules: `weather-api.js`, `weather-cache.js`, `weather-widget.js`
-13. `newtab.js`
+13. Weather modules: `weather-api.js`, `weather-cache.js`, `weather-widget.js`
+14. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
