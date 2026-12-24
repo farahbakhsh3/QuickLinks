@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 4.3.0 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.1 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -73,7 +73,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires user actions.
 - `StorageService` in `js/storage.js` owns persistence mechanics. Feature modules should not invent independent storage formats.
 - `DataTransaction` provides the shared update coordination used by application mutations.
-- `BackgroundManager` validates and stores local background image blobs in its own IndexedDB database; `SettingsManager` performs common settings normalization. `WidgetSettingsRegistry` delegates widget-specific defaults, normalization, rendering, binding, apply, and restore behavior.
+- `BackgroundManager` owns the immutable light/dark solid-color preset catalogs and validates and stores local background image blobs in its own IndexedDB database; `SettingsManager` performs common settings normalization. `WidgetSettingsRegistry` delegates widget-specific defaults, normalization, rendering, binding, apply, and restore behavior.
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 
