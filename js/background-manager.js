@@ -118,7 +118,7 @@
     }
   }
   g.BackgroundManager = {
-    MAX_BYTES, PRESETS, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
+    MAX_BYTES, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
     createId() { return "bg-" + crypto.randomUUID(); }
   };
 })(globalThis);
