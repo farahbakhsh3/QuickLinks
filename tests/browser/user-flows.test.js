@@ -400,7 +400,7 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
     return {
       mode: settings.settings.background.mode,
       hasBlob: Boolean(record?.blob),
-      type: record?.type,
+      type: record?.type,\n      fit: data.settings.background.fit,
     };
   });
   assert.equal(restored.mode, "image");
@@ -417,6 +417,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
   await page.locator("#settingsBackgroundMode").selectOption("image");
   await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
+  await assert.equal(await page.locator("#settingsBackgroundFit option").count(), 7);
+  await page.locator("#settingsBackgroundFit").selectOption("contain");
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
   await page.evaluate(() => {
@@ -447,6 +449,30 @@ test("Appearance image mode exposes upload controls and persists the selected im
     document.documentElement.dataset.backgroundMode === "image" &&
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
+  const fitCases = [
+    ["cover", "cover", "no-repeat"],
+    ["contain", "contain", "no-repeat"],
+    ["stretch", "100% 100%", "no-repeat"],
+    ["original", "auto", "no-repeat"],
+    ["width", "100% auto", "no-repeat"],
+    ["height", "auto 100%", "no-repeat"],
+    ["tile", "auto", "repeat"],
+  ];
+  for (const [fit, size, repeat] of fitCases) {
+    await page.locator("#settingsBackgroundFit").selectOption(fit);
+    await page.waitForFunction(({ size, repeat }) =>
+      document.documentElement.style.getPropertyValue("--dashboard-background-size") === size &&
+      document.documentElement.style.getPropertyValue("--dashboard-background-repeat") === repeat,
+      { size, repeat }
+    );
+    const previewFit = await page.locator("#backgroundPreview").evaluate(el => ({
+      size: el.style.backgroundSize,
+      repeat: el.style.backgroundRepeat,
+    }));
+    assert.deepEqual(previewFit, { size, repeat });
+  }
+  await page.locator("#settingsBackgroundFit").selectOption("contain");
+
 
   await page.locator("#settingsSaveBtn").click();
   await page.waitForFunction(() =>
@@ -467,7 +493,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
   });
   assert.equal(stored.mode, "image");
   assert.equal(stored.hasBlob, true);
-  assert.equal(stored.type, "image/png");
+  assert.equal(stored.type, "image/png");\n  assert.equal(stored.fit, "contain");
 
   await page.reload();
   await page.locator("#linksArea").waitFor();
@@ -475,6 +501,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
     document.documentElement.dataset.backgroundMode === "image" &&
     Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
   );
+  await assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dashboard-background-size")), "contain");
+
 });
 
 test("Appearance offers theme-aware solid background presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
