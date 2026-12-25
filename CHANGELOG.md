@@ -11,7 +11,7 @@
 - Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
 
 ### Changed
-- Process the Links-panel background visibility checkbox on its `input` event so the draft is updated before bubbling preview handlers normalize and re-render settings; cover toggling in browser regression tests.
+- Scope accent-selection click handlers to `.accent-options [data-accent]`; the previous document-wide selector also matched the root `<html>` element, causing unrelated clicks (including the background visibility checkbox) to reapply stale settings and reset the control. Keep the checkbox draft update on `input` and cover enable/disable, persistence, and reload in Chromium tests.
 - Align Manifest, npm package, and lockfile source metadata at 4.3.3 for the feature branch; v4.2.2 remains the latest published release.
 - Keep preset selection as a normal solid-color background choice so existing color controls, persistence, and version 3 backup handling remain unchanged.
 
