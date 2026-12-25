@@ -570,10 +570,92 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
   await toggle.waitFor({ state: "visible" });
 
+  // Temporary diagnostics: capture the real browser event path and settings state.
+  await page.evaluate(() => {
+    const input = document.getElementById("settingsBackgroundShowInLinksPanel");
+    const log = window.__backgroundToggleTrace = [];
+    const snapshot = (stage, event) => {
+      let draft;
+      try { draft = typeof settingsDraft === "undefined" ? "<unavailable>" : settingsDraft?.background?.showOnLinksPanel; }
+      catch (error) { draft = "snapshot-error: " + error.message; }
+      log.push({
+        stage, event: event?.type || null, phase: event?.eventPhase || null,
+        target: event?.target?.id || event?.target?.tagName || null,
+        checked: input.checked, draft,
+        dataset: document.documentElement.dataset.backgroundOnLinksPanel,
+        defaultPrevented: event?.defaultPrevented ?? null,
+      });
+    };
+    for (const type of ["pointerdown", "mousedown", "click", "input", "change"]) {
+      document.addEventListener(type, event => {
+        if (event.target === input || event.target?.closest?.("label")?.contains(input)) snapshot("capture", event);
+      }, true);
+      document.addEventListener(type, event => {
+        if (event.target === input || event.target?.closest?.("label")?.contains(input)) snapshot("bubble", event);
+      });
+    }
+    window.addEventListener("error", event => log.push({ stage: "window-error", message: event.message }));
+    window.addEventListener("unhandledrejection", event => log.push({ stage: "unhandled-rejection", message: String(event.reason) }));
+    if (typeof window.applySettingsPreview === "function") {
+      const original = window.applySettingsPreview;
+      window.applySettingsPreview = function (...args) {
+        snapshot("applySettingsPreview:begin");
+        try { return original.apply(this, args); }
+        finally { snapshot("applySettingsPreview:end"); }
+      };
+    } else {
+      log.push({ stage: "applySettingsPreview-not-global" });
+    }
+    if (window.SettingsManager?.normalize) {
+      const original = window.SettingsManager.normalize;
+      window.SettingsManager.normalize = function (...args) {
+        snapshot("SettingsManager.normalize:begin");
+        const result = original.apply(this, args);
+        log.push({ stage: "SettingsManager.normalize:end", normalized: result?.background?.showOnLinksPanel });
+        return result;
+      };
+    }
+    if (window.BackgroundManager?.normalize) {
+      const original = window.BackgroundManager.normalize;
+      window.BackgroundManager.normalize = function (...args) {
+        const result = original.apply(this, args);
+        log.push({ stage: "BackgroundManager.normalize", normalized: result?.background?.showOnLinksPanel });
+        return result;
+      };
+    }
+    snapshot("instrumentation-ready");
+  });
+
   for (const mode of ["default", "color"]) {
     await page.locator("#settingsBackgroundMode").selectOption(mode);
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
-    await toggle.check();
+    try {
+      await toggle.check();
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        trace: window.__backgroundToggleTrace,
+        state: (() => {
+          const input = document.getElementById("settingsBackgroundShowInLinksPanel");
+          const rect = input.getBoundingClientRect();
+          const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          let draft;
+          try { draft = typeof settingsDraft === "undefined" ? "<unavailable>" : settingsDraft?.background?.showOnLinksPanel; }
+          catch (cause) { draft = "snapshot-error: " + cause.message; }
+          return {
+            checked: input.checked, disabled: input.disabled, draft,
+            dataset: document.documentElement.dataset.backgroundOnLinksPanel,
+            rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+            pointerEvents: getComputedStyle(input).pointerEvents,
+            visibility: getComputedStyle(input).visibility,
+            display: getComputedStyle(input).display,
+            hitTarget: hit?.id || hit?.tagName || null,
+            hitHtml: hit?.outerHTML?.slice(0, 300) || null,
+          };
+        })(),
+      }));
+      throw new Error(error.message + "\\nBACKGROUND TOGGLE DIAGNOSTICS: " + JSON.stringify(diagnostic, null, 2));
+    }
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
     assert.equal(await toggle.isChecked(), true, `The visibility checkbox must remain checked in ${mode} mode.`);
 
