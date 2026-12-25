@@ -582,33 +582,7 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   for (const mode of ["default", "color"]) {
     await page.locator("#settingsBackgroundMode").selectOption(mode);
     await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
-    try {
-      await toggle.check();
-    } catch (error) {
-      const diagnostic = await page.evaluate(() => ({
-        trace: window.__backgroundToggleTrace,
-        state: (() => {
-          const input = document.getElementById("settingsBackgroundShowInLinksPanel");
-          const rect = input.getBoundingClientRect();
-          const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          let draft;
-          try { draft = typeof settingsDraft === "undefined" ? "<unavailable>" : settingsDraft?.background?.showOnLinksPanel; }
-          catch (cause) { draft = "snapshot-error: " + cause.message; }
-          return {
-            checked: input.checked, disabled: input.disabled, draft,
-            dataset: document.documentElement.dataset.backgroundOnLinksPanel,
-            rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
-            pointerEvents: getComputedStyle(input).pointerEvents,
-            visibility: getComputedStyle(input).visibility,
-            display: getComputedStyle(input).display,
-            hitTarget: hit?.id || hit?.tagName || null,
-            hitHtml: hit?.outerHTML?.slice(0, 300) || null,
-          };
-        })(),
-      }));
-      throw new Error(error.message + "\\nBACKGROUND TOGGLE DIAGNOSTICS: " + JSON.stringify(diagnostic, null, 2));
-    }
+    await toggle.check();
     await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
     assert.equal(await toggle.isChecked(), true, `The visibility checkbox must remain checked in ${mode} mode.`);
 
