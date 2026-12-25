@@ -73,7 +73,7 @@ test("shortcut create, edit, and delete flows persist the expected records", { t
   await page.locator("#linksArea .link-card:not(.add-link-card)").filter({ hasText: "Updated shortcut" }).waitFor();
 
   const linkId = await page.evaluate(async () => (await StorageService.load()).links[0].id);
-  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=";
+  const iconDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
   await page.evaluate(async ({ id, dataUrl }) => StorageService.setIcon(id, dataUrl, "custom"), {
     id: linkId,
     dataUrl: iconDataUrl,
@@ -318,4 +318,303 @@ test("context menu opens a shortcut in the current tab when requested", { timeou
     page.locator('#linkContextMenu [data-link-action="open-current-tab"]').click(),
   ]);
   assert.equal(page.url(), targetUrl);
+});
+
+
+test("version 3 backup restores solid-color and image dashboard backgrounds", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
+  const importBackup = async (backup, name) => {
+    await page.locator("#backupBtn").click();
+    await page.locator("#backupDialog").waitFor({ state: "visible" });
+    await page.locator("#importFile").setInputFiles({
+      name,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backup)),
+    });
+    await page.waitForFunction(() => {
+      const confirmation = document.querySelector("#backupImportConfirm");
+      return (confirmation && !confirmation.hidden) ||
+        Boolean(document.querySelector("#appFeedback .app-feedback-item.error"));
+    });
+    if (await page.locator("#backupImportConfirm").isHidden()) {
+      throw new Error("Backup import validation failed: " + await page.locator("#appFeedback").innerText());
+    }
+    await page.locator("#confirmImportBtn").click();
+    await page.locator("#backupDialog").waitFor({ state: "hidden" });
+  };
+  const baseData = {
+    links: [],
+    groups: [{ id: "general", name: "عمومی" }],
+    settings: { theme: "dark" },
+  };
+
+  await importBackup({
+    format: "QuickLinksBackup",
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...baseData,
+      settings: {
+        ...baseData.settings,
+        background: { mode: "color", color: "#123456", imageId: null },
+      },
+    },
+    icons: {},
+    backgroundImage: null,
+  }, "solid-background.json");
+
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "color" &&
+    document.documentElement.style.getPropertyValue("--dashboard-custom-color") === "#123456"
+  );
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "color" &&
+    document.documentElement.style.getPropertyValue("--dashboard-custom-color") === "#123456"
+  );
+
+  await importBackup({
+    format: "QuickLinksBackup",
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...baseData,
+      settings: {
+        ...baseData.settings,
+        background: { mode: "image", color: "#202938", imageId: "bg-from-backup", fit: "contain" },
+      },
+    },
+    icons: {},
+    backgroundImage: "data:image/png;base64," + png,
+  }, "image-background.json");
+
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+  const restored = await page.evaluate(async () => {
+    const settings = await StorageService.load();
+    const record = await BackgroundManager.get(settings.settings.background.imageId);
+    return {
+      mode: settings.settings.background.mode,
+      hasBlob: Boolean(record?.blob),
+      type: record?.type,
+      fit: settings.settings.background.fit,
+    };
+  });
+  assert.equal(restored.mode, "image");
+  assert.equal(restored.hasBlob, true);
+  assert.equal(restored.type, "image/png");
+  assert.equal(restored.fit, "contain", "Version 3 backups preserve the selected image fit mode.");
+});
+
+
+test("Appearance image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
+
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator("#settingsBackgroundMode").selectOption("image");
+  await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
+  await assert.equal(await page.locator("#settingsBackgroundFit option").count(), 7);
+  await page.locator("#settingsBackgroundFit").selectOption("contain");
+  assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
+
+  await page.evaluate(() => {
+    window.__settingsSaveClicked = false;
+    document.getElementById("settingsSaveBtn").addEventListener("click", () => {
+      window.__settingsSaveClicked = true;
+    }, { once: true });
+  });
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() => document.getElementById("globalSettingsStatus")?.textContent.includes("برای استفاده از پس‌زمینه تصویری"));
+  const saveGuard = await page.evaluate(() => ({
+    mode: settingsDraft?.background?.mode,
+    imageId: settingsDraft?.background?.imageId,
+    status: document.getElementById("globalSettingsStatus")?.textContent,
+    clicked: window.__settingsSaveClicked,
+    handler: document.getElementById("settingsSaveBtn").onclick?.toString().slice(0, 250),
+    disabled: document.getElementById("settingsSaveBtn").disabled,
+  }));
+  assert.match(saveGuard.status, /برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید\./,
+    "Saving image mode without selecting a file must be blocked: " + JSON.stringify(saveGuard));
+
+  await page.locator("#settingsBackgroundFile").setInputFiles({
+    name: "dashboard.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await page.locator("#backgroundPreview").waitFor({ state: "visible" });
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+  const fitCases = [
+    ["cover", "cover", "no-repeat"],
+    ["contain", "contain", "no-repeat"],
+    ["stretch", "100% 100%", "no-repeat"],
+    ["original", "auto", "no-repeat"],
+    ["width", "100%", "no-repeat"],
+    ["height", "auto 100%", "no-repeat"],
+    ["tile", "auto", "repeat"],
+  ];
+  for (const [fit, size, repeat] of fitCases) {
+    await page.locator("#settingsBackgroundFit").selectOption(fit);
+    await page.waitForFunction(({ size, repeat }) =>
+      document.documentElement.style.getPropertyValue("--dashboard-background-size") === size &&
+      document.documentElement.style.getPropertyValue("--dashboard-background-repeat") === repeat,
+      { size, repeat }
+    );
+    const previewFit = await page.locator("#backgroundPreview").evaluate(el => ({
+      size: el.style.backgroundSize,
+      repeat: el.style.backgroundRepeat,
+    }));
+    assert.deepEqual(previewFit, { size, repeat });
+  }
+  await page.locator("#settingsBackgroundFit").selectOption("contain");
+  await page.locator("#settingsBackgroundShowInLinksPanel").check();
+
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+
+  const stored = await page.evaluate(async () => {
+    const data = await StorageService.load();
+    const record = await BackgroundManager.get(data.settings.background.imageId);
+    return {
+      mode: data.settings.background.mode,
+      hasBlob: Boolean(record?.blob),
+      type: record?.type,
+      fit: data.settings.background.fit,
+      showOnLinksPanel: data.settings.background.showOnLinksPanel,
+    };
+  });
+  assert.equal(stored.mode, "image");
+  assert.equal(stored.hasBlob, true);
+  assert.equal(stored.type, "image/png");
+  assert.equal(stored.fit, "contain");
+  assert.equal(stored.showOnLinksPanel, true);
+
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "image" &&
+    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
+  );
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+  const imagePanelBackground = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage);
+  assert.match(imagePanelBackground, /url\(/, "The selected image must also be painted on the Links panel.");
+  await assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dashboard-background-size")), "contain");
+
+});
+
+test("Appearance offers theme-aware solid background presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+
+  await page.locator("#settingsTheme").selectOption("dark");
+  await page.locator("#settingsBackgroundMode").selectOption("color");
+  const darkPresets = page.locator("#backgroundColorPalette [data-background-preset]");
+  await assert.equal(await darkPresets.count(), 8);
+  await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').click();
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
+  await assert.equal(await page.locator("#settingsBackgroundHex").inputValue(), "#182B49");
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+
+  await page.locator("#settingsTheme").selectOption("light");
+  const lightPresets = page.locator("#backgroundColorPalette [data-background-preset]");
+  await assert.equal(await lightPresets.count(), 8);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 0,
+    "A dark-theme color remains selected as a custom color when the light palette is shown.");
+
+  await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').click();
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+  await assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "color");
+  await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
+
+  const preview = await page.evaluate(() => ({
+    mode: document.documentElement.dataset.backgroundMode,
+    color: document.documentElement.style.getPropertyValue("--dashboard-custom-color"),
+  }));
+  assert.equal(preview.mode, "color");
+  assert.equal(preview.color, "#E7EFF7");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("#settingsTheme").selectOption("system");
+  await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').count(), 1);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForFunction(() => document.querySelectorAll('#backgroundColorPalette [data-background-preset="#E7EFF7"]').length === 1);
+  await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#E7EFF7"]').count(), 1);
+  await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
+
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+});
+
+
+test("Appearance toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
+  await toggle.waitFor({ state: "visible" });
+  const expectedSelectedColor = () => page.evaluate(async () => {
+    const data = await StorageService.load();
+    const probe = document.createElement("span");
+    probe.style.color = data.settings.background.color;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+
+  for (const mode of ["default", "color"]) {
+    await page.locator("#settingsBackgroundMode").selectOption(mode);
+    await assert.equal(await toggle.isVisible(), true, `The background visibility option must remain available in ${mode} mode.`);
+    await toggle.check();
+    await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+    assert.equal(await toggle.isChecked(), true, `The visibility checkbox must remain checked in ${mode} mode.`);
+
+    const panelBackground = await page.locator(".links-panel").evaluate(element => {
+      const style = getComputedStyle(element);
+      return { image: style.backgroundImage, color: style.backgroundColor };
+    });
+    if (mode === "default") {
+      assert.equal(panelBackground.color, "rgba(0, 0, 0, 0)", "Default mode should reveal the normal dashboard surface.");
+    } else {
+      assert.equal(panelBackground.color, await expectedSelectedColor(), "Color mode should paint the selected solid color on the Links panel.");
+    }
+
+    await toggle.uncheck();
+    await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "false");
+    const restoredSurface = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundImage !== "none");
+    assert.equal(restoredSurface, true, `The normal links-panel surface must be restored in ${mode} mode.`);
+  }
+
+  await page.locator("#settingsBackgroundMode").selectOption("color");
+  await page.locator("#settingsBackgroundShowInLinksPanel").check();
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
+  await page.reload();
+  await page.locator("#linksArea").waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundOnLinksPanel === "true");
+  assert.equal(await page.locator("#settingsBtn").isVisible(), true);
+  const persistedColor = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(persistedColor, await expectedSelectedColor(), "The selected color must persist on the Links panel after reload.");
 });

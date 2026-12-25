@@ -926,6 +926,21 @@ select {
   padding: 12px;
   direction: rtl;
 }
+:root[data-background-on-links-panel="true"][data-background-mode="default"] .links-panel {
+  background: transparent;
+}
+:root[data-background-on-links-panel="true"][data-background-mode="color"] .links-panel {
+  background: var(--dashboard-custom-color, var(--bg));
+}
+:root[data-background-on-links-panel="true"][data-background-mode="image"] .links-panel {
+  background-image:
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 10%, transparent), color-mix(in srgb, var(--bg) 10%, transparent)),
+    var(--dashboard-custom-background);
+  background-position: center center, center center;
+  background-repeat: no-repeat, var(--dashboard-background-repeat, no-repeat);
+  background-size: auto, var(--dashboard-background-size, cover);
+  background-attachment: fixed;
+}
 .links-panel .toolbar {
   margin: 0 0 10px;
 }
@@ -1098,3 +1113,30 @@ select {
   height: 34px;
   font-size: 22px;
 }
+
+/* Custom dashboard background. Panels retain their own opaque surfaces for legibility. */
+html[data-background-mode="color"] body { background: var(--dashboard-custom-color, var(--bg)); }
+html[data-background-mode="image"] body {
+  background-image: linear-gradient(0deg, color-mix(in srgb, var(--bg) 10%, transparent), color-mix(in srgb, var(--bg) 10%, transparent)), var(--dashboard-custom-background);
+  background-position: center center, center center;
+  background-repeat: no-repeat, var(--dashboard-background-repeat, no-repeat);
+  background-size: auto, var(--dashboard-background-size, cover);
+  background-attachment: fixed;
+}
+.background-controls { display:grid; gap:9px; margin:12px 0 18px; color:var(--muted); font-size:12px; }
+.background-controls[hidden] { display:none; }
+.background-color-row { display:flex; align-items:center; gap:10px; }
+.background-color-row input[type="color"] { width:52px; height:38px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+.background-color-row input[type="text"] { width:120px; padding:9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); direction:ltr; }
+.background-preview { width:100%; max-width:320px; aspect-ratio:16/7; border:1px solid var(--line); border-radius:10px; background-position:center; background-size:cover; background-repeat:no-repeat; }
+
+.background-palette-heading { color:var(--text); font-weight:600; margin-top:3px; }
+.background-palette { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.background-preset { display:flex; align-items:center; gap:7px; min-width:0; padding:7px 6px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); font:inherit; font-size:11px; text-align:right; }
+.background-preset:hover { border-color:var(--accent); background:var(--surface2); }
+.background-preset:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.background-preset[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.background-preset-swatch { flex:0 0 22px; width:22px; height:22px; border:1px solid #80808055; border-radius:50%; background:var(--preset-color); }
+.background-preset-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:480px) { .background-palette { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+

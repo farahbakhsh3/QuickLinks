@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 4.2.2 published source; latest release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2) (2026-12-24).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2) (2026-12-24).
 
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 
@@ -10,6 +10,9 @@ This directory separates **current implementation guidance** from **historical e
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Runtime design, module ownership, script order, code-to-component map |
 | [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
+| [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Light/dark solid-color palettes, selection behavior, and verification |
+| [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes, live preview, persistence, and verification |
+| [Links-panel background visibility — v4.3.3](BACKGROUND_LINK_PANEL_4.3.3.md) | Optional transparent Links-panel surface, all background modes, settings persistence, and tests |
 | [Google Search widget — v4.2.0](GOOGLE_SEARCH_WIDGET_4.2.0.md) | Independent Google Search form, settings, navigation, and tests |
 | [Dashboard layout — v4.2.1](DASHBOARD_LAYOUT_4.2.1.md) | Two-column dashboard, equal-width main panels, Google field branding, and responsive behavior |
 | [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian widget title and Google mark placement beside the heading |

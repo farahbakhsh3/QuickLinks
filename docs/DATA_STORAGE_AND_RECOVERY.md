@@ -1,6 +1,6 @@
 # Data, storage, and recovery
 
-> **Documentation baseline:** QuickLinks 4.2.2 published source; latest release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Storage map
 
@@ -10,13 +10,15 @@ QuickLinks uses two browser persistence systems. They have different synchroniza
 | --- | --- | --- |
 | Shortcut records (title, URL, group, order, icon metadata) | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
 | Groups and supported global settings | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
+| Dashboard background mode, color, image-fit, and Links-panel visibility preferences | Settings in `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
 | Weather preferences | Settings data in Chrome Sync | Yes |
-| Automatic/custom icon image blobs | IndexedDB | No |
+| Automatic/custom icon image blobs | IndexedDB (`quicklinks-icons`) | No |
+| Custom dashboard background image blobs | IndexedDB (`quicklinks-backgrounds`) | No |
 | Failed automatic-icon retry state | `chrome.storage.local` | No |
 | Refreshed calendar cache | `chrome.storage.local` | No |
 | Bundled calendar dataset | Repository asset `data/calendar/1405.json` | Shipped with the extension |
 
-Implementation: `js/storage.js`, `js/settings-manager.js`, `js/icon-manager.js`, `js/calendar/calendar-data-manager.js`, and `js/weather/weather-cache.js`.
+Implementation: `js/storage.js`, `js/background-manager.js`, `js/settings-manager.js`, `js/icon-manager.js`, `js/calendar/calendar-data-manager.js`, and `js/weather/weather-cache.js`.
 
 ## 2. Chrome Sync model
 
@@ -34,7 +36,7 @@ The distinction between metadata and image bytes is intentional and affects migr
 
 ## 4. Settings data
 
-Common theme/accent settings and widget preferences are normalized by `SettingsManager` and `WidgetSettingsRegistry`. The settings UI uses a shared draft; Save is the persistence boundary and Cancel restores the committed snapshot.
+Theme/accent settings, dashboard background preferences, and widget preferences are normalized by `SettingsManager` and `WidgetSettingsRegistry`. The settings UI uses a shared draft; Save is the persistence boundary and Cancel restores the committed snapshot.
 
 Current widget settings include:
 - Clock: date visibility, seconds visibility, and 12/24-hour format.
@@ -52,9 +54,9 @@ Google Search enablement is stored at `settings.widgets.googleSearch.enabled` an
 Backup implementation: `js/backup-manager.js`.
 
 - Export format: JSON.
-- Supported formats: version 1 (legacy) and version 2.
-- Version 2 contains cached automatic and custom icon images.
-- Import validation covers format version, size, groups, unique IDs, link fields, group references, URL schemes, order values, and theme.
+- Supported formats: version 1 (legacy), version 2, and version 3.
+- Version 2 contains cached automatic and custom icon images. Version 3 additionally contains the optional custom dashboard background image (PNG, JPEG, or WebP; maximum 5 MiB).
+- Import validation covers format version, size, groups, unique IDs, link fields, group references, URL schemes, order values, and theme and background-image payload.
 - The browser File size is checked before reading the complete text; a post-read guard is also applied.
 - Restore replaces the current dashboard dataset. It does not merge records from two backups.
 

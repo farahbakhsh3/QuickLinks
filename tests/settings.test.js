@@ -15,7 +15,7 @@ test("Global settings UI exposes theme, accent and independent widget controls",
 test("Clock and calendar widget settings are wired to their renderers",()=>{const clock=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");assert.match(clock,/showSeconds/);assert.match(clock,/hourCycle/);assert.match(calendar,/showDetails/);assert.match(calendar,/clockStop\?\.refresh\?\.\(\)/);const registry=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8");assert.match(registry,/CalendarWidget\?\.refreshSettings/);assert.match(registry,/WeatherWidget\?\.applySettings/);});
 
 test("Modified application scripts are syntactically valid JavaScript",()=>{
-  for(const file of ["newtab.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
+  for(const file of ["newtab.js","js/background-manager.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
     const source=fs.readFileSync(path.join(root,file),"utf8");
     assert.doesNotThrow(()=>new vm.Script(source),file+" syntax");
   }
@@ -209,9 +209,9 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
   assert.equal(enabled.weather.enabled,false);
   assert.equal(enabled.widgets.weather.enabled,false);
 });
-test("Manifest and package metadata identify the same 4.2.2 development version",()=>{
+test("Manifest and package metadata identify the same 4.3.3 development version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
-  assert.equal(manifest.version,"4.2.2");assert.equal(pkg.version,"4.2.2");
+  assert.equal(manifest.version,"4.3.3");assert.equal(pkg.version,"4.3.3");
 });
 
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{

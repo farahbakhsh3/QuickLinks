@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 4.2.2 published source; latest release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -24,18 +24,19 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 
 1. `js/widget-settings-registry.js`
 2. `js/google-search-widget.js`
-3. `js/settings-manager.js`
-4. `js/storage.js`
-5. `js/data-transaction.js`
-6. `js/icon-manager.js`
-7. `js/link-manager.js`
-8. `js/group-manager.js`
-9. `js/drag-manager.js`
-10. `js/backup-manager.js`
-11. `js/site-title.js`
-12. Calendar modules: `jalali-date.js`, `clock-manager.js`, `calendar-data-manager.js`, `calendar-widget.js`
-13. Weather modules: `weather-api.js`, `weather-cache.js`, `weather-widget.js`
-14. `newtab.js`
+3. `js/background-manager.js`
+4. `js/settings-manager.js`
+5. `js/storage.js`
+6. `js/data-transaction.js`
+7. `js/icon-manager.js`
+8. `js/link-manager.js`
+9. `js/group-manager.js`
+10. `js/drag-manager.js`
+11. `js/backup-manager.js`
+12. `js/site-title.js`
+13. Calendar modules: `jalali-date.js`, `clock-manager.js`, `calendar-data-manager.js`, `calendar-widget.js`
+14. Weather modules: `weather-api.js`, `weather-cache.js`, `weather-widget.js`
+15. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
@@ -47,10 +48,11 @@ Do not reorder or convert these scripts without updating their dependency contra
 | Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
-| Settings normalization and widget lifecycle | `js/settings-manager.js`, `js/widget-settings-registry.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
+| Settings normalization and widget lifecycle | `js/settings-manager.js`, `js/widget-settings-registry.js` |
+| Custom dashboard background and local image persistence | `js/background-manager.js`, `newtab.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
 | Chrome Sync and IndexedDB | `js/storage.js` | `tests/core.test.js`, `tests/reliability.test.js` |
 | Shared update coordination | `js/data-transaction.js` | `tests/core.test.js`, `tests/reliability.test.js` |
-| JSON backup export, validation, restore | `js/backup-manager.js`, with storage/icon services | `tests/core.test.js`, `tests/release-audit.test.js` |
+| JSON backup export, validation, restore | `js/backup-manager.js`, with storage/icon/background services | `tests/core.test.js`, `tests/release-audit.test.js` |
 | Title metadata retrieval | `js/site-title.js` | `tests/core.test.js`, `tests/reliability.test.js` |
 | Favicon resolution and local icon records | `js/icon-manager.js`, `js/storage.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Jalali date conversion and clock | `js/calendar/jalali-date.js`, `js/calendar/clock-manager.js` | `tests/calendar.test.js` |
@@ -71,7 +73,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires user actions.
 - `StorageService` in `js/storage.js` owns persistence mechanics. Feature modules should not invent independent storage formats.
 - `DataTransaction` provides the shared update coordination used by application mutations.
-- `SettingsManager` performs common settings normalization. `WidgetSettingsRegistry` delegates widget-specific defaults, normalization, rendering, binding, apply, and restore behavior.
+- `BackgroundManager` owns the immutable light/dark solid-color preset catalogs, the allowlisted image-fit modes, and validation/storage of local background image blobs in its own IndexedDB database; it applies the selected fit through CSS custom properties and exposes the `showOnLinksPanel` preference as a root data attribute; the Links panel uses that attribute to paint the selected color or image directly on its own surface. `SettingsManager` performs common settings normalization. `WidgetSettingsRegistry` delegates widget-specific defaults, normalization, rendering, binding, apply, and restore behavior.
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 

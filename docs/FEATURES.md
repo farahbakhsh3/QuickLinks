@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Documentation baseline:** QuickLinks 4.2.2 published source; latest release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
@@ -51,7 +51,7 @@ Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
 
 ## Appearance and settings
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets.
+Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds offer seven fit modes: Cover (crop to fill), Contain (show the full image), Stretch (fill both dimensions), Original size, Fit width, Fit height, and Tile (repeat). The selected mode is previewed in Appearance and persists with the background setting; older settings without a fit value default to Cover. A separate Appearance toggle is always available in all three background modes to paint the selected dashboard background on the Links panel; when disabled, the panel keeps its normal opaque surface. Older settings default this option to off. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Other dashboard panels and individual shortcut cards retain their normal readable surfaces. When Solid color is selected, eight curated presets are offered for the effective light or dark theme. Changing the theme changes the available palette but does not overwrite the current background color; a color from the other theme remains active as a custom color until the user chooses another preset or color.
 
 The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
 
@@ -75,7 +75,7 @@ Relevant code: `js/weather/`. External request and privacy details are in [Secur
 
 ## Backup and restore
 
-Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy version 1 and version 2. Version 2 includes icon image data.
+Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy versions 1 and 2 and version 3. Version 2 includes icon image data; version 3 also includes the optional dashboard background image. Restore validates image MIME type, decoded dimensions, and the 5 MiB per-background limit.
 
 Restore is a **replacement**, not a merge. The import flow validates the file and presents a confirmation before replacing the current dashboard. Export a backup before importing if the existing state must be retained.
 

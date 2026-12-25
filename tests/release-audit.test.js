@@ -74,6 +74,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md",
     "docs/DASHBOARD_LAYOUT_4.2.1.md",
     "docs/GOOGLE_SEARCH_HEADING_4.2.2.md",
+    "docs/BACKGROUND_LINK_PANEL_4.3.3.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -93,8 +94,8 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("4.2.2 is the published release and source metadata is aligned", () => {
-  const expectedVersion = "4.2.2";
+test("4.2.2 remains the published release while 4.3.3 source metadata is aligned", () => {
+  const expectedVersion = "4.3.3";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
@@ -124,7 +125,7 @@ test("4.2.2 is the published release and source metadata is aligned", () => {
   const previousNotes = fs.readFileSync(previousNotesPath, "utf8");
   assert.match(previousNotes, /QuickLinks 4\.0\.0/);
   assert.match(previousNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
-  assert.match(readme, /Current source version:.*v4.2.2/);
+  assert.match(readme, /Current source version:.*v4.3.3/);
   assert.match(readme, /Latest published release:.*v4\.2\.2/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
   assert.match(changelog, /## \[4\.2\.2\] - 2026-12-24/);
