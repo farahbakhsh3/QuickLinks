@@ -600,6 +600,7 @@ test("Appearance toggles dashboard background visibility behind the links panel 
       const original = window.applySettingsPreview;
       window.applySettingsPreview = function (...args) {
         snapshot("applySettingsPreview:begin");
+        log.push({ stage: "applySettingsPreview:callsite", stack: new Error("applySettingsPreview callsite").stack });
         try { return original.apply(this, args); }
         finally { snapshot("applySettingsPreview:end"); }
       };
