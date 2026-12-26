@@ -273,13 +273,16 @@ test("Backup and widget startup workflows are delegated to dedicated controllers
   assert.match(source, /new QuickLinksBackupController/);
   assert.match(source, /backupController\.initialize\(\)/);
   assert.match(source, /new QuickLinksWidgetLifecycleController/);
-  assert.match(source, /widgetLifecycleController\.initialize\(\)/);
+  assert.match(source, /widgetLifecycleController\.initializeSearchWidget\(\)/);
+  assert.match(source, /widgetLifecycleController\.initializeDashboardWidgets\(\)/);
   assert.match(backup, /class BackupController/);
   assert.match(backup, /this\.backupManager\.download/);
   assert.match(backup, /this\.backupManager\.read/);
   assert.match(backup, /this\.commitUpdate\(\(\) => imported\.data, iconMutations\)/);
   assert.match(widgets, /class WidgetLifecycleController/);
   assert.match(widgets, /this\.googleSearchWidget\.init\(\)/);
+  assert.match(widgets, /initializeSearchWidget\(\)/);
+  assert.match(widgets, /initializeDashboardWidgets\(\)/);
   assert.match(widgets, /this\.calendarWidget\?\.init/);
   assert.match(widgets, /this\.weatherWidget\?\.init/);
   assert.doesNotMatch(source, /^let pendingBackupImport/m);
