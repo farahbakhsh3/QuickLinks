@@ -1,12 +1,6 @@
 const appState = new QuickLinksApplicationState();
-let iconDraft = null;
-let iconDraftKind = null;
-let iconDraftSourceUrl = null;
-let iconDraftDirty = false;
 let renderSequence = 0;
 
-let titleFetchSequence = 0;
-let metadataLoading = false;
 let settingsDraft = null;
 let backgroundDraftBlob = null;
 let backgroundOriginalImageId = null;
@@ -20,6 +14,22 @@ const $ = QuickLinksDOM.byId;
 const escapeHtml = QuickLinksDOM.escapeHtml;
 const feedback = new QuickLinksFeedbackController({ getElementById: $ });
 const linksView = new QuickLinksLinksView({ documentRef: document, iconManager: IconManager, dragManager: DragManager });
+const linkFormController = new QuickLinksLinkFormController({
+  getElementById: $,
+  appState,
+  linkManager: LinkManager,
+  iconManager: IconManager,
+  siteTitleFetcher: SiteTitleFetcher,
+  storageService: StorageService,
+  commitUpdate,
+  render,
+  toast,
+  setInlineStatus,
+});
+const openAdd = () => linkFormController.openAdd();
+const openEdit = (id) => linkFormController.openEdit(id);
+const deleteLink = (id) => linkFormController.deleteLink(id);
+const getNewLinkGroupSelection = () => linkFormController.getNewLinkGroupSelection();
 const toast = (message, type = "info", undo = null) => feedback.toast(message, type, undo);
 const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 async function commitUpdate(update, iconMutation = null) {
@@ -353,300 +363,6 @@ function render() {
   renderFilters();
   renderLinks();
 }
-function resetTitleFetchState() {
-  titleFetchSequence++;
-  setMetadataLoading(false);
-  $("titleFetchStatus").textContent = "";
-  $("titleFetchStatus").className = "title-fetch-status";
-  $("linkTitle").dataset.userEdited = "false";
-  $("linkTitle").dataset.autoTitle = "false";
-  $("linkUrl").dataset.originalUrl = "";
-  $("linkUrl").dataset.fetchingUrl = "";
-}
-function setTitleFetchStatus(message, type = "") {
-  $("titleFetchStatus").textContent = message;
-  $("titleFetchStatus").className =
-    "title-fetch-status" + (type ? " " + type : "");
-}
-function setMetadataLoading(isLoading) {
-  metadataLoading = isLoading;
-  $("saveLinkBtn").disabled = isLoading;
-  $("saveLinkBtnWrap").classList.toggle("is-loading", isLoading);
-}
-async function fetchSiteMetadata() {
-  const rawUrl = $("linkUrl").value.trim();
-  if (!LinkManager.validateUrl(rawUrl)) return;
-
-  const requestId = ++titleFetchSequence;
-  $("linkUrl").dataset.fetchingUrl = rawUrl;
-  setMetadataLoading(true);
-  setTitleFetchStatus(
-    "در حال دریافت عنوان و آیکون سایت هستیم؛ لطفاً منتظر بمانید...",
-    "loading",
-  );
-
-  try {
-    const title = $("linkTitle");
-    const shouldFetchTitle =
-      title.dataset.userEdited !== "true" && !title.value.trim();
-    const titleRequest = shouldFetchTitle
-      ? SiteTitleFetcher.fetchTitle(rawUrl)
-      : Promise.resolve(null);
-    const iconRequest =
-      iconDraftKind === "custom"
-        ? Promise.resolve({ custom: true })
-        : IconManager.fetchForLink({ url: rawUrl });
-
-    const [titleResult, iconResult] = await Promise.allSettled([
-      titleRequest,
-      iconRequest,
-    ]);
-
-    if (
-      requestId !== titleFetchSequence ||
-      $("linkUrl").value.trim() !== rawUrl
-    )
-      return;
-
-    const errors = [];
-    let fetchedTitle = null;
-    let fetchedIcon = null;
-    const customIconSelected = iconDraftKind === "custom";
-
-    if (shouldFetchTitle) {
-      if (
-        titleResult.status === "fulfilled" &&
-        typeof titleResult.value === "string" &&
-        titleResult.value.trim()
-      ) {
-        fetchedTitle = titleResult.value.trim();
-      } else {
-        errors.push(
-          titleResult.status === "rejected"
-            ? titleResult.reason?.message
-            : "عنوان سایت دریافت نشد.",
-        );
-      }
-    }
-
-    if (!customIconSelected) {
-      if (iconResult.status === "fulfilled" && iconResult.value) {
-        try {
-          fetchedIcon = await IconManager.blobToDataUrl(iconResult.value.blob);
-        } catch (error) {
-          errors.push(error.message || "دریافت آیکون سایت ناموفق بود.");
-        }
-      } else {
-        errors.push(
-          iconResult.status === "rejected"
-            ? iconResult.reason?.message
-            : "آیکون سایت دریافت نشد.",
-        );
-      }
-    }
-
-    if (
-      requestId !== titleFetchSequence ||
-      $("linkUrl").value.trim() !== rawUrl
-    )
-      return;
-
-    if (errors.length) {
-      if (shouldFetchTitle && title.dataset.userEdited !== "true") {
-        title.value = "";
-        title.dataset.autoTitle = "false";
-      }
-      if (!customIconSelected) {
-        iconDraft = null;
-        iconDraftKind = "default";
-        iconDraftSourceUrl = null;
-        iconDraftDirty = true;
-        IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
-      }
-      setTitleFetchStatus(
-        errors.find(Boolean) ||
-          "دریافت اطلاعات سایت ناموفق بود؛ عنوان را دستی وارد کنید.",
-        "error",
-      );
-      return;
-    }
-
-    if (shouldFetchTitle && title.dataset.userEdited !== "true") {
-      title.value = fetchedTitle;
-      title.dataset.autoTitle = "true";
-      title.dataset.userEdited = "false";
-    }
-
-    if (!customIconSelected) {
-      iconDraft = fetchedIcon;
-      iconDraftKind = iconResult.value.kind || "auto";
-      iconDraftSourceUrl = iconResult.value.sourceUrl || null;
-      iconDraftDirty = true;
-      IconManager.attachFallback($("iconPreview"), iconDraft);
-    }
-
-    setTitleFetchStatus(
-      "اطلاعات سایت دریافت شد؛ در صورت نیاز عنوان را ویرایش کنید.",
-      "success",
-    );
-  } finally {
-    if (requestId === titleFetchSequence) {
-      setMetadataLoading(false);
-    }
-  }
-}
-function getNewLinkGroupSelection() {
-  return appState.activeGroup === "all" ? "" : appState.activeGroup;
-}
-function openAdd() {
-  $("linkForm").reset();
-  setInlineStatus("linkFormStatus", "", "info");
-  $("linkId").value = "";
-  $("linkDialogTitle").textContent = "افزودن لینک";
-  resetTitleFetchState();
-  iconDraft = null;
-  iconDraftKind = null;
-  iconDraftSourceUrl = null;
-  iconDraftDirty = false;
-  IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
-  $("deleteLinkBtn").hidden = true;
-  fillGroupSelect(getNewLinkGroupSelection());
-  $("linkDialog").showModal();
-}
-async function openEdit(id) {
-  const link = appState.data.links.find((l) => l.id === id);
-  if (!link) return;
-  $("linkForm").reset();
-  setInlineStatus("linkFormStatus", "", "info");
-  $("linkId").value = id;
-  $("linkDialogTitle").textContent = "ویرایش لینک";
-  resetTitleFetchState();
-  $("linkTitle").value = link.title;
-  $("linkTitle").dataset.userEdited = "true";
-  $("linkUrl").value = link.url;
-  $("linkUrl").dataset.originalUrl = link.url;
-  fillGroupSelect(link.groupId);
-  const iconRecord = await StorageService.getIconRecord(id);
-  iconDraft = iconRecord?.dataUrl || null;
-  iconDraftKind = iconRecord?.kind || link.iconType || null;
-  iconDraftSourceUrl = link.iconSourceUrl || null;
-  iconDraftDirty = false;
-  IconManager.attachFallback(
-    $("iconPreview"),
-    iconDraft || IconManager.defaultIcon(),
-  );
-  $("deleteLinkBtn").hidden = false;
-  $("linkDialog").showModal();
-}
-function fillGroupSelect(selected) {
-  $("linkGroup").innerHTML =
-    '<option value="">انتخاب گروه...</option>' +
-    appState.data.groups
-      .map(
-        (g) =>
-          `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`,
-      )
-      .join("");
-  $("linkGroup").value = selected || "";
-}
-async function saveLink(e) {
-  e.preventDefault();
-  setInlineStatus("linkFormStatus", "", "info");
-  if (metadataLoading) {
-    setInlineStatus("linkFormStatus", "تا پایان دریافت عنوان و آیکون سایت صبر کنید.","warning");
-    return;
-  }
-  const title = $("linkTitle").value.trim(),
-    url = LinkManager.normalizeUrl($("linkUrl").value),
-    groupId = $("linkGroup").value,
-    id = $("linkId").value;
-  $("linkUrl").value = url;
-  if (!title) {
-    setInlineStatus("linkFormStatus", "عنوان لینک الزامی است.","error");
-    return;
-  }
-  if (!LinkManager.validateUrl(url)) {
-    setInlineStatus("linkFormStatus", "آدرس باید با http:// یا https:// شروع شود.","error");
-    return;
-  }
-  if (!groupId || !appState.data.groups.some((group) => group.id === groupId)) {
-    setInlineStatus("linkFormStatus", "لطفاً گروه لینک را انتخاب کنید.","error");
-    return;
-  }
-  const existing = id ? appState.data.links.find((item) => item.id === id) : null;
-  if (id && !existing) {
-    setInlineStatus("linkFormStatus", "لینک موردنظر دیگر وجود ندارد.","error");
-    return;
-  }
-  const link = id ? null : LinkManager.create(title, url, groupId);
-  const targetId = id || link.id;
-  let iconMutation = null;
-  let iconType = existing?.iconType || "auto";
-  let iconSourceUrl = existing?.iconSourceUrl || null;
-  if (iconDraftKind === "default" && iconDraftDirty) {
-    iconMutation = { id: targetId, data: null };
-    iconType = "default";
-    iconSourceUrl = null;
-  } else if (iconDraft && iconDraftKind === "custom") {
-    iconMutation = { id: targetId, data: iconDraft, kind: "custom" };
-    iconType = "custom";
-    iconSourceUrl = null;
-  } else if (iconDraft && iconDraftDirty) {
-    iconMutation = { id: targetId, data: iconDraft, kind: iconDraftKind || "auto" };
-    iconType = iconDraftKind || "auto";
-    iconSourceUrl = iconType === "auto" ? iconDraftSourceUrl : null;
-  } else if ((!id && iconType !== "default") || (url !== existing.url && iconType !== "custom" && iconType !== "default") ||
-    (!iconDraft && iconType !== "custom" && iconType !== "default")) {
-    const fetched = await IconManager.fetchForLink({ id: targetId, url });
-    iconMutation = fetched ? { id: targetId, data: fetched.blob, kind: fetched.kind } : { id: targetId, data: null };
-    iconType = fetched?.kind || "auto";
-    iconSourceUrl = fetched?.sourceUrl || null;
-  }
-  const saved = await commitUpdate((data) => {
-    if (id) {
-      const index = data.links.findIndex((item) => item.id === id);
-      if (index < 0) throw new Error("لینک موردنظر دیگر وجود ندارد.");
-      data.links[index] = { ...data.links[index], title, url, groupId, iconType, iconSourceUrl };
-    } else data.links.push({ ...link, iconType, iconSourceUrl });
-    return data;
-  }, iconMutation);
-  if (!saved) return;
-  $("linkDialog").close();
-  render();
-}
-async function deleteLink(id) {
-  if (!id) return;
-  let iconRecord = null;
-  try {
-    iconRecord = await StorageService.getIconRecord(id);
-  } catch (error) {
-    toast("دریافت اطلاعات آیکون برای حذف ناموفق بود: " + error.message, "error");
-    return;
-  }
-  let deletedLink = null;
-  const saved = await commitUpdate((data) => {
-    const index = data.links.findIndex((item) => item.id === id);
-    if (index < 0) throw new Error("لینک موردنظر دیگر وجود ندارد.");
-    deletedLink = { ...data.links[index] };
-    return { ...data, links: data.links.filter((item) => item.id !== id) };
-  }, { id, data: null });
-  if (!saved || !deletedLink) return;
-  $("linkDialog").close();
-  render();
-  toast(`لینک «${deletedLink.title}» حذف شد.`, "success", async () => {
-    const restored = await commitUpdate((data) => {
-      if (data.links.some((item) => item.id === deletedLink.id))
-        throw new Error("این لینک از قبل وجود دارد.");
-      const groupExists = data.groups.some((group) => group.id === deletedLink.groupId);
-      data.links.push({ ...deletedLink, groupId: groupExists ? deletedLink.groupId : "general" });
-      return data;
-    }, iconRecord ? { id, data: iconRecord.dataUrl, kind: iconRecord.kind } : null);
-    if (!restored) return false;
-    render();
-    return true;
-  });
-}
-
 async function init() {
   GoogleSearchWidget.init();
   $("appVersion").textContent = `نسخه ${chrome.runtime.getManifest().version}`;
@@ -748,85 +464,7 @@ async function init() {
     appState.searchTerm = e.target.value.trim().toLowerCase();
     renderLinks();
   };
-  $("linkForm").onsubmit = saveLink;
-  $("linkTitle").oninput = () => {
-    setInlineStatus("linkFormStatus", "", "info");
-    $("linkTitle").dataset.userEdited = "true";
-    $("linkTitle").dataset.autoTitle = "false";
-  };
-  $("linkUrl").oninput = () => {
-    setInlineStatus("linkFormStatus", "", "info");
-    titleFetchSequence++;
-    setMetadataLoading(false);
-    $("linkUrl").dataset.fetchingUrl = "";
-    const title = $("linkTitle");
-    if ($("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl) {
-      title.value = "";
-      title.dataset.userEdited = "false";
-      title.dataset.autoTitle = "false";
-      setTitleFetchStatus("");
-    }
-    if (
-      iconDraftKind !== "custom" &&
-      $("linkUrl").value.trim() !== $("linkUrl").dataset.originalUrl
-    ) {
-      iconDraft = null;
-      iconDraftKind = null;
-      iconDraftDirty = false;
-      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
-    }
-  };
-  $("linkUrl").onblur = () => {
-    const normalizedUrl = LinkManager.normalizeUrl($("linkUrl").value);
-    $("linkUrl").value = normalizedUrl;
-    if (
-      !LinkManager.validateUrl(normalizedUrl) ||
-      $("linkUrl").dataset.fetchingUrl === normalizedUrl
-    )
-      return;
-    fetchSiteMetadata();
-  };
-  $("deleteLinkBtn").onclick = async () => {
-    const button = $("deleteLinkBtn");
-    button.disabled = true;
-    try {
-      await deleteLink($("linkId").value);
-    } finally {
-      button.disabled = false;
-    }
-  };
-  $("iconFile").onchange = async (e) => {
-    try {
-      iconDraft = await IconManager.readFile(e.target.files[0]);
-      iconDraftKind = "custom";
-      iconDraftSourceUrl = null;
-      iconDraftDirty = true;
-      IconManager.attachFallback($("iconPreview"), iconDraft);
-    } catch (err) {
-      toast(err.message);
-    }
-  };
-  $("autoIconBtn").onclick = async () => {
-    iconDraft = null;
-    iconDraftKind = null;
-    iconDraftDirty = false;
-    const url = $("linkUrl").value.trim();
-    if (!LinkManager.validateUrl(url)) {
-      IconManager.attachFallback($("iconPreview"), IconManager.defaultIcon());
-      return;
-    }
-    const fetched = await IconManager.fetchForLink({ url });
-    if (fetched) {
-      iconDraft = await IconManager.blobToDataUrl(fetched.blob);
-      iconDraftKind = fetched.kind;
-      iconDraftSourceUrl = fetched.sourceUrl || null;
-      iconDraftDirty = true;
-    }
-    IconManager.attachFallback(
-      $("iconPreview"),
-      iconDraft || IconManager.defaultIcon(),
-    );
-  };
+  linkFormController.initialize();
   $("backupBtn").onclick = () => $("backupDialog").showModal();
   $("exportBtn").onclick = async () => {
     try {
