@@ -1450,7 +1450,17 @@ test("New-link form selects the active group, and leaves group blank for All gro
       QuickLinksApplicationState: loadModule("js/app/application-state.js", "QuickLinksApplicationState"),
       QuickLinksDOM: { byId: () => null, escapeHtml: (value) => String(value) },
       QuickLinksFeedbackController: class { toast() {} setInlineStatus() {} },
+      QuickLinksLinksView: class {},
+      QuickLinksLinkFormController: class {
+        constructor(options) { this.appState = options.appState; }
+        getNewLinkGroupSelection() { return this.appState.activeGroup === "all" ? "" : this.appState.activeGroup; }
+      },
       QuickLinksApplication: class { start() {} },
+      LinkManager: {},
+      IconManager: {},
+      DragManager: {},
+      SiteTitleFetcher: {},
+      StorageService: {},
     },
   );
   api.setActiveGroup("work");
@@ -1476,14 +1486,14 @@ test("Add-link tile is appended after visible links and is clearly identifiable"
 });
 
 test("Opening an uncached shortcut for editing uses the local default without fetching", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  const editStart = source.indexOf("async function openEdit(id)");
-  const editEnd = source.indexOf("function fillGroupSelect", editStart);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
+  const editStart = source.indexOf("async openEdit(id)");
+  const editEnd = source.indexOf("fillGroupSelect(selected)", editStart);
   const editSource = source.slice(editStart, editEnd);
   assert.ok(editStart >= 0 && editEnd > editStart);
-  assert.match(editSource, /StorageService\.getIconRecord\(id\)/);
-  assert.doesNotMatch(editSource, /IconManager\.fetchForLink/);
-  assert.match(editSource, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
+  assert.match(editSource, /this\.storageService\.getIconRecord\(id\)/);
+  assert.doesNotMatch(editSource, /this\.iconManager\.fetchForLink/);
+  assert.match(editSource, /this\.#iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
 });
 
 test("IconManager bounds concurrent automatic favicon acquisitions", async () => {
@@ -1635,15 +1645,15 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
 test("Save Link is disabled during metadata retrieval and explains the wait on hover", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
 
   assert.match(html, /id="saveLinkBtnWrap"[^>]*data-tooltip="[^"]+"/);
   assert.match(html, /id="saveLinkBtn" type="submit"[^>]*>ذخیره لینک/);
   assert.match(css, /\.save-link-btn-wrap\.is-loading:hover::after/);
-  assert.match(source, /function setMetadataLoading\(isLoading\)/);
-  assert.match(source, /\$\("saveLinkBtn"\)\.disabled = isLoading/);
-  assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
-  assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
+  assert.match(source, /setMetadataLoading\(isLoading\)/);
+  assert.match(source, /this\.\$\("saveLinkBtn"\)\.disabled = isLoading/);
+  assert.match(source, /this\.\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
+  assert.match(source, /if \(this\.#metadataLoading\)[\s\S]*?return;/);
   assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
 });
 
