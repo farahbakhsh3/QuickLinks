@@ -1,11 +1,13 @@
 # Changelog
 
-## [Unreleased] - 5.0.2
+## [Unreleased] - 5.0.3
 
 ### Added
 - Establish the 5.0.1 baseline for the staged New Tab architecture refactoring; stabilize the Chromium regression suite without changing runtime behavior.
 - Introduce an encapsulated ApplicationState for dashboard data, active group, search term, and transaction coordination.
 - Extract DOM lookup/HTML escaping, feedback/toast lifecycle, and DOM-ready startup orchestration into dedicated application-core modules while preserving classic-script compatibility.
+- Extract shortcut card rendering, empty/add-link states, icon hydration, and stale-render protection into LinksView.
+- Extract link creation/editing/deletion, metadata acquisition, icon draft state, and form event wiring into LinkFormController; reduce newtab.js from 1,028 lines at the v5.0.0 baseline to 561 lines.
 - Add an Appearance setting that independently shows or hides the selected dashboard background behind the Links panel in default, solid-color, and image modes; the choice is persisted with the background preferences.
 - Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
 - Add eight curated solid background colors for each light and dark theme. The palette follows the effective theme while preserving the user-selected background color when the theme changes.
