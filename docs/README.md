@@ -17,6 +17,7 @@ This is the documentation entry point. Current operating guidance is separated f
 | Test commands, CI, and evidence boundaries | [Testing and verification](TESTING.md) |
 | Versioning, tagging, and publication | [Release process](RELEASING.md) |
 | Staged v5 architecture migration | [V5 refactoring execution log](V5_REFACTORING_EXECUTION.md) |
+| v5.0.8 candidate scope and release evidence | [v5.0.8 release-candidate record](RELEASE_CANDIDATE_5.0.8.md) |
 | Stable extension identity | [Extension identity](EXTENSION_ID.md) |
 
 ## Feature and implementation references
