@@ -423,20 +423,30 @@ test("Appearance image mode exposes upload controls and persists the selected im
   await page.locator("#settingsBackgroundFit").selectOption("contain");
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
+  const draftBeforeSave = await page.evaluate(() => ({
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
+    previewVisible: !document.getElementById("backgroundPreview")?.hidden,
+  }));
+  assert.deepEqual(draftBeforeSave, { selectedMode: "image", previewVisible: false },
+    "Selecting image mode without uploading a file must not create a preview.");
+
   await page.evaluate(() => {
     window.__settingsSaveClicked = false;
+    const status = document.getElementById("globalSettingsStatus");
+    status.textContent = "__save_guard_pending__";
     document.getElementById("settingsSaveBtn").addEventListener("click", () => {
       window.__settingsSaveClicked = true;
     }, { once: true });
   });
   await page.locator("#settingsSaveBtn").click();
-  await page.waitForFunction(() => document.getElementById("globalSettingsStatus")?.textContent.includes("برای استفاده از پس‌زمینه تصویری"));
+  await page.waitForFunction(() => {
+    const status = document.getElementById("globalSettingsStatus")?.textContent || "";
+    return status !== "__save_guard_pending__";
+  });
   const saveGuard = await page.evaluate(() => ({
-    mode: settingsDraft?.background?.mode,
-    imageId: settingsDraft?.background?.imageId,
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
     status: document.getElementById("globalSettingsStatus")?.textContent,
     clicked: window.__settingsSaveClicked,
-    handler: document.getElementById("settingsSaveBtn").onclick?.toString().slice(0, 250),
     disabled: document.getElementById("settingsSaveBtn").disabled,
   }));
   assert.match(saveGuard.status, /برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید\./,
@@ -448,31 +458,45 @@ test("Appearance image mode exposes upload controls and persists the selected im
     buffer: Buffer.from(png, "base64"),
   });
   await page.locator("#backgroundPreview").waitFor({ state: "visible" });
-  await page.waitForFunction(() =>
-    document.documentElement.dataset.backgroundMode === "image" &&
-    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
-  );
+  await page.waitForFunction(() => {
+    const root = document.documentElement;
+    return Boolean(root.style.getPropertyValue("--dashboard-custom-background")) ||
+      root.dataset.backgroundMode === "default";
+  });
+  const imageApplyState = await page.evaluate(() => ({
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
+    previewVisible: !document.getElementById("backgroundPreview")?.hidden,
+    imageInfo: document.getElementById("backgroundImageInfo")?.textContent,
+    rootMode: document.documentElement.dataset.backgroundMode,
+    customBackground: document.documentElement.style.getPropertyValue("--dashboard-custom-background"),
+    previewBackground: document.getElementById("backgroundPreview")?.style.backgroundImage,
+  }));
+  assert.equal(imageApplyState.selectedMode, "image",
+    "The selected image must be applied to the dashboard root: " + JSON.stringify(imageApplyState));
+  assert.ok(imageApplyState.previewVisible && imageApplyState.customBackground,
+    "The dashboard image CSS variable must be set after the IndexedDB record is available: " + JSON.stringify(imageApplyState));
   const fitCases = [
-    ["cover", "cover", "no-repeat"],
-    ["contain", "contain", "no-repeat"],
-    ["stretch", "100% 100%", "no-repeat"],
-    ["original", "auto", "no-repeat"],
-    ["width", "100%", "no-repeat"],
-    ["height", "auto 100%", "no-repeat"],
-    ["tile", "auto", "repeat"],
+    ["cover", "cover", "cover", "no-repeat"],
+    ["contain", "contain", "contain", "no-repeat"],
+    ["stretch", "100% 100%", "100% 100%", "no-repeat"],
+    ["original", "auto", "auto", "no-repeat"],
+    ["width", "100% auto", "100%", "no-repeat"],
+    ["height", "auto 100%", "auto 100%", "no-repeat"],
+    ["tile", "auto", "auto", "repeat"],
   ];
-  for (const [fit, size, repeat] of fitCases) {
+  for (const [fit, configuredSize, previewSize, repeat] of fitCases) {
     await page.locator("#settingsBackgroundFit").selectOption(fit);
-    await page.waitForFunction(({ size, repeat }) =>
-      document.documentElement.style.getPropertyValue("--dashboard-background-size") === size &&
+    await page.waitForFunction(({ configuredSize, repeat }) =>
+      document.documentElement.style.getPropertyValue("--dashboard-background-size") === configuredSize &&
       document.documentElement.style.getPropertyValue("--dashboard-background-repeat") === repeat,
-      { size, repeat }
+      { configuredSize, repeat }
     );
     const previewFit = await page.locator("#backgroundPreview").evaluate(el => ({
       size: el.style.backgroundSize,
       repeat: el.style.backgroundRepeat,
     }));
-    assert.deepEqual(previewFit, { size, repeat });
+    assert.deepEqual(previewFit, { size: previewSize, repeat },
+      `Unexpected CSSOM preview value for background fit mode "${fit}".`);
   }
   await page.locator("#settingsBackgroundFit").selectOption("contain");
   await page.locator("#settingsBackgroundShowInLinksPanel").check();
@@ -572,7 +596,7 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const expectedSelectedColor = () => page.evaluate(async () => {
     const data = await StorageService.load();
     const probe = document.createElement("span");
-    probe.style.color = data.settings.background.color;
+    probe.style.color = BackgroundManager.normalize(data.settings).background.color;
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();

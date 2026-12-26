@@ -68,6 +68,7 @@ test("background validation checks decoded image dimensions", async () => {
 test("background module is packaged and wired into Appearance and Backup", () => {
   const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
   const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
   const backup = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
   assert.match(html, /js\/background-manager\.js/);
   assert.match(html, /id="settingsBackgroundMode"/);
@@ -75,9 +76,9 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(html, /id="settingsBackgroundFile"/);
   assert.match(html, /id="settingsBackgroundFit"/);
   assert.match(html, /id="settingsBackgroundShowInLinksPanel"/);
-  assert.match(js, /settingsBackgroundShowInLinksPanel/);
-  assert.match(js, /BackgroundManager\.put/);
-  assert.match(js, /BackgroundManager\?\.apply/);
+  assert.match(settings, /settingsBackgroundShowInLinksPanel/);
+  assert.match(settings, /this\.backgroundManager\.put/);
+  assert.match(settings, /this\.backgroundManager\.apply/);
   assert.match(backup, /version: 3/);
   assert.match(backup, /backgroundImage/);
 });

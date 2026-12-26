@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 

@@ -1,6 +1,6 @@
 {
   "name": "quicklinks-chrome-extension",
-  "version": "4.3.3",
+  "version": "5.0.8",
   "private": true,
   "description": "A customizable Chrome New Tab dashboard for website shortcuts.",
   "license": "GPL-3.0-only",

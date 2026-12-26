@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 Post-merge verification: GitHub Actions run [#51603597182](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51603597182) passed all three jobs (unit, Chromium browser, release integrity) on merge commit `09277ca44d1b0f2dd3351d34a8dbe8e5c02594a1`. This verifies the merged `main` snapshot; it is not a substitute for the manual checks listed below.
 

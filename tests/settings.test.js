@@ -11,11 +11,15 @@ test("SettingsManager preserves legacy settings and supplies safe defaults",()=>
 test("SettingsManager normalizes invalid values and supports all theme modes",()=>{const m=loadSettingsManager(),s=m.normalize({theme:"unknown",accent:"not-a-color",widgets:{clock:{enabled:false,hourCycle:"h12"},calendar:{showDetails:false},weather:{enabled:true}}});assert.equal(s.theme,"dark");assert.equal(s.accent,"blue");assert.equal(s.widgets.clock.enabled,false);assert.equal(s.widgets.clock.hourCycle,"h12");assert.equal(s.widgets.calendar.showDetails,false);assert.equal(s.weather.enabled,true);assert.equal(m.resolveTheme("system",true),"dark");assert.equal(m.resolveTheme("system",false),"light");assert.equal(m.resolveTheme("light",true),"light");});
 test("SettingsManager applies semantic theme and accessible accent tokens",()=>{const m=loadSettingsManager(),values={},root={dataset:{},style:{setProperty(k,v){values[k]=v;}}};m.apply({theme:"system",accent:"green"},root,true);assert.equal(root.dataset.theme,"dark");assert.equal(root.dataset.themeMode,"system");assert.equal(values["--accent"],"#34D399");assert.equal(values["--on-accent"],"#10131b");assert.equal(values["--accent-soft"],"#34D39922");});
 test("All accent presets meet WCAG AA contrast for their button foregrounds",()=>{const m=loadSettingsManager();for(const a of Object.values(m.ACCENTS)){assert.ok(contrast(a.light,"#ffffff")>=4.5,a.label+" light contrast");assert.ok(contrast(a.dark,"#10131b")>=4.5,a.label+" dark contrast");}});
-test("Global settings UI exposes theme, accent and independent widget controls",()=>{const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8"),css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");assert.match(html,/id="settingsBtn"/);assert.match(html,/id="globalSettingsDialog"/);assert.match(html,/id="settingsTheme"/);assert.match(html,/value="system"/);assert.match(html,/data-accent="blue"/);assert.match(html,/id="widgetSettingsList"/);assert.match(html,/id="clockWidgetSettingsPanel"/);assert.match(html,/id="calendarWidgetSettingsPanel"/);assert.match(html,/id="weatherWidgetSettingsPanel"/);assert.match(js,/WidgetSettingsRegistry\.list\(\)/);assert.match(js,/SettingsManager\.apply/);assert.match(js,/async function saveGlobalSettings/);assert.match(css,/\.settings-dialog/);});
+test("Global settings UI exposes theme, accent and independent widget controls",()=>{
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8"),css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");
+  assert.match(html,/id="settingsBtn"/);assert.match(html,/id="globalSettingsDialog"/);assert.match(html,/id="settingsTheme"/);assert.match(html,/value="system"/);assert.match(html,/data-accent="blue"/);assert.match(html,/id="widgetSettingsList"/);assert.match(html,/id="clockWidgetSettingsPanel"/);assert.match(html,/id="calendarWidgetSettingsPanel"/);assert.match(html,/id="weatherWidgetSettingsPanel"/);
+  assert.match(controller,/this\.widgetSettingsRegistry\.list\(\)/);assert.match(controller,/this\.settingsManager\.apply/);assert.match(controller,/async save\(\)/);assert.match(css,/\.settings-dialog/);
+});
 test("Clock and calendar widget settings are wired to their renderers",()=>{const clock=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");assert.match(clock,/showSeconds/);assert.match(clock,/hourCycle/);assert.match(calendar,/showDetails/);assert.match(calendar,/clockStop\?\.refresh\?\.\(\)/);const registry=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8");assert.match(registry,/CalendarWidget\?\.refreshSettings/);assert.match(registry,/WeatherWidget\?\.applySettings/);});
 
 test("Modified application scripts are syntactically valid JavaScript",()=>{
-  for(const file of ["newtab.js","js/background-manager.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
+  for(const file of ["newtab.js","js/app/controllers/settings-controller.js","js/background-manager.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
     const source=fs.readFileSync(path.join(root,file),"utf8");
     assert.doesNotThrow(()=>new vm.Script(source),file+" syntax");
   }
@@ -34,21 +38,25 @@ test("Backup restore accepts System theme and preserves version 2 settings",()=>
 });
 
 test("Application feedback avoids blocking browser alert, confirm, and prompt calls",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const js=fs.readFileSync(path.join(root,"js/app/controllers/dashboard-controller.js"),"utf8");
+  const groups=fs.readFileSync(path.join(root,"js/app/controllers/groups-controller.js"),"utf8");
+  const backup=fs.readFileSync(path.join(root,"js/app/controllers/backup-controller.js"),"utf8");
+  const feedback=fs.readFileSync(path.join(root,"js/app/feedback-controller.js"),"utf8");
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
   assert.doesNotMatch(js,/\b(?:alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(feedback,/\b(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(weather,/\b(?:alert|confirm|prompt)\s*\(/);
-  assert.match(js,/function toast\(message, type = "info", undo = null\)/);
-  assert.match(js,/appFeedback/);
-  assert.match(js,/groupEditor/);
-  assert.match(js,/backupImportConfirm/);
+  assert.match(js,/this\.toast = \(message, type = "info", undo = null\) => this\.feedback\.toast/);
+  assert.match(feedback,/getElementById\("appFeedback"\)/);
+  assert.match(groups,/groupEditor/);
+  assert.match(backup,/backupImportConfirm/);
   assert.doesNotMatch(js,/linkDeleteConfirm|groupConfirmPanel|confirmDeleteLinkBtn|confirmDeleteGroupBtn/);
 });
 test("Settings success feedback remains visible inside each settings surface",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
-  assert.match(js,/تنظیمات با موفقیت ذخیره شد/);
-  assert.match(js,/تنظیمات با موفقیت ذخیره شد/);
+  assert.match(controller,/تنظیمات با موفقیت ذخیره شد/);
+  assert.match(controller,/تنظیمات با موفقیت ذخیره شد/);
   assert.match(weather,/weatherSettingsStatus/);
   assert.doesNotMatch(weather,/showModal\(/);
 });
@@ -79,16 +87,11 @@ test("SettingsManager binds checkbox input and select change events without repl
   assert.equal(checkbox.checked,true);
 });
 test("Settings preview does not re-render checkbox controls after each input event",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
-  const preview=js.match(/function applySettingsPreview\(\)\{([^}]+)\}/)?.[1]||"";
-  assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
-  assert.match(js,/SettingsManager\.bindControl\(\$\(id\)/);
-  assert.match(js,/data-widget-enabled/);
-  assert.match(js,/data-open-widget-settings/);
-  assert.doesNotMatch(preview,/renderSettingsDialog\(/);
-  assert.match(preview,/renderAccentSelection\(/);
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  const preview=controller.match(/applyPreview\(\)\s*\{([\s\S]*?)\n    \}/)?.[1]||"";
+  assert.match(controller,/this\.widgetSettingsRegistry\.bindControls\(/);assert.match(controller,/this\.settingsManager\.bindControl\(/);assert.match(controller,/data-widget-enabled/);assert.match(controller,/data-open-widget-settings/);
+  assert.doesNotMatch(preview,/renderDialog\(/);assert.match(preview,/renderAccentSelection\(\)/);
 });
-
 test("Widget Settings Registry declares independent settings panels for all dashboard widgets",()=>{
   const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={Object};
   vm.runInNewContext(source,context);
@@ -98,16 +101,16 @@ test("Widget Settings Registry declares independent settings panels for all dash
   for(const widget of widgets){assert.ok(widget.title);assert.ok(widget.enabledPath.length>=2);assert.ok(widget.settingsPanelId.endsWith("WidgetSettingsPanel"));}
 });
 test("Global Settings uses one dialog and keeps widget settings inside its own view",()=>{
-  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"js/app/controllers/dashboard-controller.js"),"utf8"),controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
   assert.match(html,/id="globalSettingsDialog"/);assert.doesNotMatch(html,/id="weatherSettingsDialog"/);assert.match(html,/id="widgetSettingsList"/);
   for(const id of ["googleSearch","clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
-  assert.match(js,/function showWidgetSettings\(widgetId\)/);assert.match(js,/function openGlobalSettings\(widgetId=null\)/);assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);
-  assert.doesNotMatch(js,/settingsDraft&&!await saveGlobalSettings\(\)/);
+  assert.match(controller,/showWidgetSettings\(widgetId\)/);assert.match(controller,/open\(widgetId = null\)/);assert.match(controller,/this\.widgetSettingsRegistry\.openSettings\(this\.#draft, widgetId/);
+  assert.match(js,/new global\.QuickLinksSettingsController/);assert.doesNotMatch(controller,/this\.#draft&&!await this\.save\(\)/);
 });
 test("All dashboard widgets expose an accessible shared settings gear",()=>{
-  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
   for(const id of ["clockSettingsBtn","calendarSettingsBtn","weatherSettingsBtn"]){assert.match(html,new RegExp('id="'+id+'"[^>]*class="[^"]*widget-settings-btn'));assert.match(html,new RegExp('id="'+id+'"[^>]*aria-label="تنظیمات'));}
-  assert.match(js,/clockSettingsBtn[\s\S]*?openGlobalSettings\("clock"\)/);assert.match(js,/calendarSettingsBtn[\s\S]*?openGlobalSettings\("calendar"\)/);
+  assert.match(controller,/this\.\$\("clockSettingsBtn"\)[\s\S]*?this\.open\("clock"\)/);assert.match(controller,/this\.\$\("calendarSettingsBtn"\)[\s\S]*?this\.open\("calendar"\)/);
 });
 test("Weather settings editor collects a draft without opening or persisting a second dialog",()=>{
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),html=fs.readFileSync(path.join(root,"newtab.html"),"utf8");
@@ -161,17 +164,14 @@ test("Weather settings collection reads the draft, not uninitialized or stale fo
   assert.equal(context.WeatherWidget.collectSettings().location.name,"Tehran");
 });
 test("Global Settings saves the shared weather draft and restores complete weather settings on cancel",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
-  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
-  const cancel=js.match(/function cancelGlobalSettings\(\)\{([^}]+)\}/)?.[1]||"";
-  const apply=js.match(/function applyWidgetSettings\(settings=currentSettings\(\),restore=false\)\{([^}]+)\}/)?.[1]||"";
-  assert.doesNotMatch(save,/WeatherWidget\.collectSettings\(/);
-  assert.match(save,/SettingsManager\.normalize\(settingsDraft\)/);
-  assert.match(cancel,/currentSettings\(\)/);
-  assert.match(cancel,/applyWidgetSettings\(saved,true\)/);
-  assert.match(apply,/restore\?WidgetSettingsRegistry\.restoreSettings:WidgetSettingsRegistry\.applySettings/);
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  const save=controller.match(/async save\(\)\s*\{([\s\S]*?)\n    async selectBackgroundFile/)?.[1]||"";
+  const cancel=controller.match(/cancel\(\)\s*\{([\s\S]*?)\n    async save/)?.[1]||"";
+  const apply=controller.match(/applyWidgetSettings\(settings = this\.currentSettings\(\), restore = false\)\s*\{([\s\S]*?)\n    \}/)?.[1]||"";
+  assert.doesNotMatch(save,/WeatherWidget\.collectSettings\(/);assert.match(save,/this\.settingsManager\.normalize\(this\.#draft\)/);
+  assert.match(cancel,/this\.currentSettings\(\)/);assert.match(cancel,/this\.applyWidgetSettings\(saved, true\)/);
+  assert.match(apply,/restore\s*\?\s*this\.widgetSettingsRegistry\.restoreSettings\s*:\s*this\.widgetSettingsRegistry\.applySettings/);
 });
-
 test("Widget Settings Registry exposes the shared lifecycle contract for every widget",()=>{
   const source=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),context={};
   vm.runInNewContext(source,context);
@@ -193,12 +193,11 @@ test("SettingsManager delegates widget-specific normalization to the registry co
   assert.equal(normalized.weather.temperatureUnit,"celsius");assert.equal(normalized.weather.windSpeedUnit,"mph");
 });
 test("Settings coordinator delegates widget rendering, binding, application and restoration to the registry",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
-  assert.match(js,/WidgetSettingsRegistry\.renderSettings\(settingsDraft\)/);assert.match(js,/WidgetSettingsRegistry\.bindControls\(/);
-  assert.match(js,/WidgetSettingsRegistry\.openSettings\(settingsDraft,widgetId/);assert.match(js,/restore\?WidgetSettingsRegistry\.restoreSettings:WidgetSettingsRegistry\.applySettings/);assert.match(js,/applyWidgetSettings\(saved,true\)/);
-  assert.doesNotMatch(js,/if\(widgetId==="weather"\)/);
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  assert.match(controller,/this\.widgetSettingsRegistry\.renderSettings\(this\.#draft\)/);assert.match(controller,/this\.widgetSettingsRegistry\.bindControls\(/);
+  assert.match(controller,/this\.widgetSettingsRegistry\.openSettings\(this\.#draft, widgetId/);assert.match(controller,/this\.widgetSettingsRegistry\.restoreSettings/);assert.match(controller,/this\.applyWidgetSettings\(saved, true\)/);
+  assert.doesNotMatch(controller,/if\(widgetId==="weather"\)/);
 });
-
 test("Weather canonical enabled state takes precedence over its legacy mirror",()=>{
   const registrySource=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8"),managerSource=fs.readFileSync(path.join(root,"js/settings-manager.js"),"utf8"),context={};
   vm.runInNewContext(registrySource,context);vm.runInNewContext(managerSource,context);
@@ -209,19 +208,18 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
   assert.equal(enabled.weather.enabled,false);
   assert.equal(enabled.widgets.weather.enabled,false);
 });
-test("Manifest and package metadata identify the same 4.3.3 development version",()=>{
+test("Manifest and package metadata identify the same 5.0.8 development version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
-  assert.equal(manifest.version,"4.3.3");assert.equal(pkg.version,"4.3.3");
+  assert.equal(manifest.version,"5.0.8");assert.equal(pkg.version,"5.0.8");
 });
 
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
-  const lock=js.match(/function lockSettingsDialog\(\)\{([^}]+)\}/)?.[1]||"";
-  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
-  assert.match(lock,/dialog\.inert=true/);assert.match(lock,/aria-busy/);
-  assert.match(save,/unlock=lockSettingsDialog\(\)/);assert.match(save,/finally\{/);assert.match(save,/unlock\(\)/);
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  const lock=controller.match(/lockDialog\(\)\s*\{([\s\S]*?)\n    \}/)?.[1]||"";
+  const save=controller.match(/async save\(\)\s*\{([\s\S]*?)\n    async selectBackgroundFile/)?.[1]||"";
+  assert.match(lock,/dialog\.inert = true/);assert.match(lock,/aria-busy/);
+  assert.match(save,/this\.lockDialog\(\)/);assert.match(save,/finally\s*\{/);assert.match(save,/unlock\(\)/);
 });
-
 test("Weather city search ignores stale results after the query changes",async()=>{
   const source=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8"),elements=new Map(),pending={};
   class Node{
@@ -256,9 +254,9 @@ test("Widget Settings Registry rejects malformed Weather locations during normal
 });
 
 test("Widget enablement status text reflects the current checkbox state",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
-  assert.match(js,/state\.textContent=checkbox\.checked\?"فعال":"غیرفعال"/);
-  assert.match(js,/state\.textContent=control\.checked\?"فعال":"غیرفعال"/);
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  assert.match(controller,/state\.textContent = checkbox\.checked \? "فعال" : "غیرفعال"/);
+  assert.match(controller,/state\.textContent = control\.checked \? "فعال" : "غیرفعال"/);
 });
 test("Weather gear uses the same dimensions as other widget settings buttons",()=>{
   const css=fs.readFileSync(path.join(root,"newtab.css"),"utf8");
@@ -266,8 +264,8 @@ test("Weather gear uses the same dimensions as other widget settings buttons",()
   assert.match(css,/\.weather-actions \.widget-settings-btn\{width:30px;height:30px;flex-basis:30px/);
 });
 
-test("Global Settings opens on Appearance and ignores the settings button click event", () => {
-  const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
-  assert.match(js, /function showSettingsOverview\(panel="appearance"\)/);
-  assert.match(js, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+test("Global Settings opens on Appearance and ignores the settings button click event",()=>{
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  assert.match(controller,/showOverview\(panel = "appearance"\)/);
+  assert.match(controller,/this\.\$\("settingsBtn"\)\.onclick = \(\) => this\.open\(\)/);
 });

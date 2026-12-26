@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 4.3.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2) (2026-12-24).
+> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2) (2026-12-24).
 
 This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
 

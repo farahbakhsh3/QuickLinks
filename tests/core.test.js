@@ -60,12 +60,12 @@ test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefi
 });
 
 test("Add-link form uses a local default icon and guards asynchronous preview results", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.match(source, /IconManager\.attachFallback\(\$\("iconPreview"\),\s*IconManager\.defaultIcon\(\)\)/);
-  assert.match(source, /async function fetchSiteMetadata\(\)/);
-  assert.match(source, /requestId !== titleFetchSequence/);
-  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
-  assert.match(source, /fetchSiteMetadata\(\)/);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
+  assert.match(source, /this\.iconManager\.attachFallback\(this\.\$\("iconPreview"\),\s*this\.iconManager\.defaultIcon\(\)\)/);
+  assert.match(source, /async fetchSiteMetadata\(\)/);
+  assert.match(source, /requestId !== this\.#titleFetchSequence/);
+  assert.match(source, /this\.\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
+  assert.match(source, /this\.fetchSiteMetadata\(\)/);
 });
 
 test("LinkManager creates a normalized shortcut record", () => {
@@ -142,13 +142,15 @@ test("GroupManager renames a custom group without changing its id", () => {
 });
 
 test("Group filter controls provide inline actions and an add-group control", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
-  assert.match(source, /data-group-menu-toggle/);
-  assert.match(source, /data-rename-group/);
-  assert.match(source, /data-delete-group/);
-  assert.match(source, /id="addGroupBtn"/);
-  assert.match(source, /GroupManager\.MAX_GROUPS/);
+  assert.match(groups, /data-group-menu-toggle/);
+  assert.match(groups, /data-rename-group/);
+  assert.match(groups, /data-delete-group/);
+  assert.match(groups, /id="addGroupBtn"/);
+  assert.match(groups, /this\.groupManager\.MAX_GROUPS/);
+  assert.match(source, /new global\.QuickLinksGroupsController/);
   assert.doesNotMatch(html, /manageGroupsBtn|groupDialog|groupForm/);
 });
 
@@ -613,12 +615,13 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
 });
 
 test("link rendering resolves cached icons concurrently and ignores stale render results", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.ok(source.includes("const renderId = ++renderSequence;"));
-  assert.ok(source.includes("const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));"));
-  assert.ok(source.includes("if (renderId !== renderSequence) return;"));
-  assert.ok(source.indexOf("const icons = await Promise.all") < source.indexOf("if (renderId !== renderSequence) return;"));
-  assert.match(source, /const icon = icons\[index\];/);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
+  assert.ok(source.includes("const renderId = ++this.renderSequence;"));
+  assert.ok(view.includes("const icons = await Promise.all(links.map((link) => this.iconManager.getForLink(link)));"));
+  assert.ok(view.includes("if (!isCurrentRender()) return;"));
+  assert.ok(view.indexOf("const icons = await Promise.all") < view.indexOf("if (!isCurrentRender()) return;"));
+  assert.match(view, /icons\[index\]/);
 });
 
 test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
@@ -869,13 +872,13 @@ test("StorageService refuses to replace a newer Chrome Sync generation", async (
   assert.ok(!Object.keys(store).some((key) => key.startsWith("quicklinks_v2_conflict-test_links_")));
 });
 
-test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.ok(source.includes("transactions.commit(update, iconMutation)"));
+test("UI data mutations use the transaction coordinator instead of mutating appState.data before save", () => {
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  assert.ok(source.includes("this.appState.transactions.commit(update, iconMutations)"));
   assert.match(source, /DataTransaction\.create\(\s*StorageService/);
   assert.ok(!source.includes("await persist()"));
-  assert.ok(!source.includes("appData.links=appData.links.filter"));
-  assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
+  assert.ok(!source.includes("appState.data.links=appState.data.links.filter"));
+  assert.ok(!/appState.data\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
 
 test("SiteTitleFetcher prefers Open Graph title and decodes HTML entities", () => {
@@ -938,7 +941,7 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const urlIndex = html.indexOf('id="linkUrl"');
   const titleIndex = html.indexOf('id="linkTitle"');
   assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
@@ -949,24 +952,24 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(
     manifest.content_security_policy.extension_pages.includes("connect-src"),
   );
-  assert.match(source, /\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
-  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(source, /this\.\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
+  assert.match(source, /this\.fetchSiteMetadata\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
 test("New-link metadata loading waits for title and icon and falls back on partial failure", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  assert.match(source, /async function fetchSiteMetadata\(\)/);
-  assert.match(source, /Promise\.allSettled\(\[\s*titleRequest,\s*iconRequest/);
+  assert.match(source, /async fetchSiteMetadata\(\)/);
+  assert.match(source, /Promise\.allSettled\(\[titleRequest, iconRequest\]/);
   assert.match(source, /"loading"/);
   assert.match(source, /"error"/);
   assert.match(source, /title\.value = ""/);
-  assert.match(source, /IconManager\.defaultIcon\(\)/);
-  assert.match(source, /iconDraftKind = "default"/);
-  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(source, /this\.iconManager\.defaultIcon\(\)/);
+  assert.match(source, /this\.#iconDraftKind = "default"/);
+  assert.match(source, /this\.fetchSiteMetadata\(\);/);
   assert.match(css, /\.title-fetch-status\.loading::before/);
   assert.match(css, /@keyframes title-fetch-spin/);
   assert.match(html, /id="titleFetchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -974,20 +977,22 @@ test("New-link metadata loading waits for title and icon and falls back on parti
 
 test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   assert.equal(html.includes('id="groupFilter"'), false);
   assert.ok(topActionsStart >= 0);
   assert.equal(html.includes('id="manageGroupsBtn"'), false);
   assert.equal(html.includes('id="groupDialog"'), false);
-  assert.match(source, /data-group-menu-toggle/);
-  assert.match(source, /data-rename-group/);
-  assert.match(source, /data-delete-group/);
-  assert.match(source, /id="addGroupBtn"/);
+  assert.match(groups, /data-group-menu-toggle/);
+  assert.match(groups, /data-rename-group/);
+  assert.match(groups, /data-delete-group/);
+  assert.match(groups, /id="addGroupBtn"/);
   assert.equal(html.includes('id="addBtn"'), false);
-  assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
-  assert.ok(source.includes("activeGroup = button.dataset.group"));
+  assert.ok(groups.includes('data-group="all">همه گروه‌ها</button>'));
+  assert.match(groups, /const groupButtons = this\.appState\.data\.groups\.map/);
+  assert.ok(groups.includes("this.appState.activeGroup = button.dataset.group"));
+  assert.match(source, /this\.groupsController\.renderFilters\(\)/);
   assert.equal(source.includes("groupFilter"), false);
 });
 
@@ -1100,19 +1105,20 @@ test("IconManager uses the default icon when the website URL is invalid", () => 
 });
 
 test("Favicon fallback integration is applied to shortcut cards and icon previews", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.ok(source.includes("IconManager.attachFallback(iconImage, icon);"));
-  assert.ok(source.includes("IconManager.ensureForLink(link).then"));
-  assert.match(source, /IconManager\.fetchForLink\(\{\s*id:\s*targetId,\s*url\s*\}\)/);
+  assert.ok(source.includes("this.iconManager.attachFallback(iconImage, icon);"));
+  assert.ok(source.includes("this.iconManager.ensureForLink(link)"));
+  assert.match(form, /this\.iconManager\.fetchForLink\(\{ id: targetId, url \}\)/);
   assert.ok(
     !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
   );
   assert.match(
-    source,
-    /IconManager\.attachFallback\(\s*\$\("iconPreview"\),\s*iconDraft\s*\|\|\s*IconManager\.defaultIcon\(\)\s*,?\s*\)/,
+    form,
+    /this\.iconManager\.attachFallback\(this\.\$\("iconPreview"\), this\.#iconDraft \|\| this\.iconManager\.defaultIcon\(\)\)/,
   );
   assert.match(
     manifest.content_security_policy.extension_pages,
@@ -1442,41 +1448,52 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
 });
 
 test("New-link form selects the active group, and leaves group blank for All groups", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  const api = vm.runInNewContext(
-    `${source}\n({ setActiveGroup(value) { activeGroup = value; }, selectedGroup() { return getNewLinkGroupSelection(); } })`,
-    { document: { addEventListener() {} } },
+  const LinkFormController = loadModule(
+    "js/app/controllers/link-form-controller.js",
+    "QuickLinksLinkFormController",
   );
-  api.setActiveGroup("work");
-  assert.equal(api.selectedGroup(), "work");
-  api.setActiveGroup("all");
-  assert.equal(api.selectedGroup(), "");
+  const controller = new LinkFormController({
+    getElementById: () => null,
+    appState: { activeGroup: "work" },
+    linkManager: {},
+    iconManager: {},
+    siteTitleFetcher: {},
+    storageService: {},
+    commitUpdate: async () => null,
+    render() {},
+    toast() {},
+    setInlineStatus() {},
+  });
+  assert.equal(controller.getNewLinkGroupSelection(), "work");
+  controller.appState.activeGroup = "all";
+  assert.equal(controller.getNewLinkGroupSelection(), "");
 });
-
 test("Add-link tile is appended after visible links and is clearly identifiable", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  assert.match(source, /function createAddLinkCard\(\)/);
-  assert.match(source, /button\.className\s*=\s*"link-card add-link-card"/);
-  assert.match(source, /button\.onclick\s*=\s*openAdd/);
-  assert.match(source, /area\.appendChild\(createAddLinkCard\(\)\)/);
-  assert.match(source, /fillGroupSelect\(getNewLinkGroupSelection\(\)\)/);
+  assert.match(view, /createAddLinkCard\(onAddLink\)/);
+  assert.match(view, /button\.className = "link-card add-link-card"/);
+  assert.match(view, /button\.addEventListener\("click", onAddLink\)/);
+  assert.match(source, /onAddLink: \(\) => this\.linkFormController\.openAdd\(\)/);
+  assert.match(form, /this\.fillGroupSelect\(this\.getNewLinkGroupSelection\(\)\)/);
   assert.match(html, /<select id="linkGroup" required>/);
   assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
   assert.doesNotMatch(html, /id="addBtn"/);
-  assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appData\.groups\.some/);
+  assert.match(form, /if\s*\(!groupId\s*\|\|\s*!this\.appState\.data\.groups\.some/);
 });
 
 test("Opening an uncached shortcut for editing uses the local default without fetching", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  const editStart = source.indexOf("async function openEdit(id)");
-  const editEnd = source.indexOf("function fillGroupSelect", editStart);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
+  const editStart = source.indexOf("async openEdit(id)");
+  const editEnd = source.indexOf("fillGroupSelect(selected)", editStart);
   const editSource = source.slice(editStart, editEnd);
   assert.ok(editStart >= 0 && editEnd > editStart);
-  assert.match(editSource, /StorageService\.getIconRecord\(id\)/);
-  assert.doesNotMatch(editSource, /IconManager\.fetchForLink/);
-  assert.match(editSource, /iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
+  assert.match(editSource, /this\.storageService\.getIconRecord\(id\)/);
+  assert.doesNotMatch(editSource, /this\.iconManager\.fetchForLink/);
+  assert.match(editSource, /this\.#iconDraft\s*=\s*iconRecord\?\.dataUrl\s*\|\|\s*null/);
 });
 
 test("IconManager bounds concurrent automatic favicon acquisitions", async () => {
@@ -1612,7 +1629,7 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.equal(manifest.version, "4.3.3");
+  assert.equal(manifest.version, "5.0.8");
   assert.equal(manifest.key, "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4kRiSSZn4l8ZJ+NoY2gEIDcWwDNIKSTMQWBLM6oWVS7nRv5Ma6ThOaJksgvqz8hOqZIWOElO9kRwVmLy+bVCfONYSZffFCpBsb5UhCkcPGaIbNLv8vQouyvJcg3c662lT3pK9xyWDOGcsa3AEsnSZoHyIJQ7IJkShbkYLTXXYRLpBAJ7yeUIy/q6ymfCKjVcd6AVDoL631x+FCShHHNA4aafnnIauhnKrQa/ovWAys830BFy1A3hjUmukGJwl//4V1ucCPJ6eR4hGT6SPopI0LotzXernOZvn9eHWBo+08mgVmdzxuR1jphEUsY9DI9UAtaSUTg0lYHpc/YEnuNoqwIDAQAB");
   const digest = require("node:crypto")
     .createHash("sha256")
@@ -1628,15 +1645,15 @@ test("Manifest pins the stable Chrome extension identity for all unpacked instal
 test("Save Link is disabled during metadata retrieval and explains the wait on hover", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
 
   assert.match(html, /id="saveLinkBtnWrap"[^>]*data-tooltip="[^"]+"/);
   assert.match(html, /id="saveLinkBtn" type="submit"[^>]*>ذخیره لینک/);
   assert.match(css, /\.save-link-btn-wrap\.is-loading:hover::after/);
-  assert.match(source, /function setMetadataLoading\(isLoading\)/);
-  assert.match(source, /\$\("saveLinkBtn"\)\.disabled = isLoading/);
-  assert.match(source, /\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
-  assert.match(source, /if \(metadataLoading\)[\s\S]*?return;/);
+  assert.match(source, /setMetadataLoading\(isLoading\)/);
+  assert.match(source, /this\.\$\("saveLinkBtn"\)\.disabled = isLoading/);
+  assert.match(source, /this\.\$\("saveLinkBtnWrap"\)\.classList\.toggle\("is-loading", isLoading\)/);
+  assert.match(source, /if \(this\.#metadataLoading\)[\s\S]*?return;/);
   assert.match(source, /finally \{[\s\S]*?setMetadataLoading\(false\)/);
 });
 
@@ -1716,4 +1733,176 @@ test("BackupManager rejects oversized files before reading their contents", asyn
     /حجم فایل پشتیبان بیش از ۳۵ مگابایت است/,
   );
   assert.equal(readCalled, false);
+});
+
+
+test("ApplicationState encapsulates shared dashboard data and normalizes search input", () => {
+  const ApplicationState = loadModule("js/app/application-state.js", "QuickLinksApplicationState");
+  const state = new ApplicationState();
+  assert.equal(state.activeGroup, "all");
+  assert.equal(state.searchTerm, "");
+  state.data = { links: [], groups: [] };
+  state.activeGroup = "work";
+  state.searchTerm = "  Quick Links  ";
+  const transaction = { commit() {} };
+  state.transactions = transaction;
+  assert.deepEqual(state.data, { links: [], groups: [] });
+  assert.equal(state.activeGroup, "work");
+  assert.equal(state.searchTerm, "quick links");
+  assert.equal(state.transactions, transaction);
+  assert.throws(() => { state.activeGroup = ""; }, /non-empty string/);
+  assert.throws(() => { state.data = []; }, /object or null/);
+  assert.throws(() => { state.transactions = {}; }, /commit method/);
+});
+
+test("QuickLinksDOM centralizes ID lookup and HTML escaping", () => {
+  const target = { id: "target" };
+  const dom = loadModule("js/app/dom.js", "QuickLinksDOM", {
+    document: { getElementById: (id) => id === "target" ? target : null },
+  });
+  assert.equal(dom.byId("target"), target);
+  assert.equal(dom.byId("missing"), null);
+  assert.equal(dom.escapeHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
+  assert.throws(() => dom.byId(""), /non-empty element ID/);
+});
+
+test("FeedbackController owns inline status updates without coupling callers to DOM mutation", () => {
+  const status = { dataset: { baseClass: "status" }, textContent: "", className: "" };
+  const FeedbackController = loadModule("js/app/feedback-controller.js", "QuickLinksFeedbackController", {
+    document: {},
+    setTimeout,
+    clearTimeout,
+  });
+  const feedback = new FeedbackController({ documentRef: {}, getElementById: (id) => id === "status" ? status : null });
+  feedback.setInlineStatus("status", "Saved", "success");
+  assert.equal(status.textContent, "Saved");
+  assert.equal(status.className, "status success");
+  feedback.setInlineStatus("status", "", "info");
+  assert.equal(status.textContent, "");
+  assert.equal(status.className, "status");
+});
+
+test("Application starts once after DOM readiness and routes startup errors", async () => {
+  const listeners = new Map();
+  const documentRef = {
+    readyState: "loading",
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
+  };
+  const Application = loadModule("js/app/application.js", "QuickLinksApplication", { document: documentRef });
+  let initialized = 0;
+  const errors = [];
+  const application = new Application({
+    documentRef,
+    initialize: async () => { initialized++; },
+    onError: (error) => errors.push(error.message),
+  });
+  application.start();
+  assert.equal(initialized, 0);
+  await listeners.get("DOMContentLoaded")();
+  await application.ready;
+  await application.handleReady();
+  assert.equal(initialized, 1);
+  assert.deepEqual(errors, []);
+  application.stop();
+  assert.equal(listeners.has("DOMContentLoaded"), false);
+});
+
+
+test("WidgetLifecycleController initializes search and dashboard widgets once with live settings getters", () => {
+  const WidgetLifecycleController = loadModule("js/app/controllers/widget-lifecycle-controller.js", "QuickLinksWidgetLifecycleController");
+  let searchInitializations = 0;
+  let calendarOptions = null;
+  let weatherOptions = null;
+  const settingsController = {
+    getDraftOrCurrentSettings: () => ({
+      widgets: { calendar: { firstDay: 6 }, clock: { format: 24 } },
+      weather: { enabled: true, location: { id: 1 } },
+    }),
+  };
+  const controller = new WidgetLifecycleController({
+    googleSearchWidget: { init: () => { searchInitializations++; } },
+    calendarWidget: { init: (options) => { calendarOptions = options; } },
+    weatherWidget: { init: (options) => { weatherOptions = options; } },
+    settingsController,
+    openSettings: (id) => id,
+  });
+  controller.initializeSearchWidget();
+  controller.initializeDashboardWidgets();
+  controller.initialize();
+  assert.equal(searchInitializations, 1);
+  assert.deepEqual(calendarOptions.getSettings(), { firstDay: 6 });
+  assert.deepEqual(calendarOptions.getClockSettings(), { format: 24 });
+  assert.deepEqual(weatherOptions.getSettings(), { enabled: true, location: { id: 1 } });
+});
+
+test("BackupController confirms, restores, and applies imported dashboard state", async () => {
+  const BackupController = loadModule("js/app/controllers/backup-controller.js", "QuickLinksBackupController");
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, {
+      id, value: "", textContent: "", hidden: true, disabled: false,
+      focus() { this.focused = true; },
+      close() { this.closed = true; },
+      showModal() { this.open = true; },
+    });
+    return elements.get(id);
+  };
+  const appState = {
+    data: { links: [{ id: "old-link" }], settings: { background: { imageId: "old-background" } } },
+    activeGroup: "work",
+  };
+  const imported = {
+    data: { links: [{ id: "new-link" }], groups: [{ id: "general", name: "عمومی" }], settings: { background: { mode: "default", imageId: null } } },
+    icons: { "new-link": { data: "icon-data", kind: "custom" } },
+    backgroundBlob: null,
+  };
+  const removed = [];
+  let appliedTheme = 0;
+  let appliedWidgets = 0;
+  let rendered = 0;
+  let commitArguments = null;
+  const backupManager = {
+    read: async () => imported,
+    download: async () => {},
+  };
+  const backgroundManager = {
+    normalize: () => ({ background: { mode: "default", imageId: null } }),
+    remove: async (id) => { removed.push(id); },
+    createId: () => "new-background",
+    put: async () => {},
+  };
+  const controller = new BackupController({
+    getElementById: element,
+    appState,
+    backupManager,
+    backgroundManager,
+    commitUpdate: async (update, icons) => {
+      commitArguments = { update, icons };
+      appState.data = update(imported.data);
+      return true;
+    },
+    applyTheme: () => { appliedTheme++; },
+    applyWidgetSettings: () => { appliedWidgets++; },
+    render: () => { rendered++; },
+    toast: () => {},
+  });
+  const inputEvent = { target: { files: [{ name: "backup.json" }], value: "backup.json" } };
+  await controller.readImportFile(inputEvent);
+  assert.equal(element("backupImportConfirm").hidden, false);
+  assert.equal(element("confirmImportBtn").focused, true);
+  await controller.confirmImport();
+  assert.equal(appState.data.links[0].id, "new-link");
+  assert.equal(appState.activeGroup, "all");
+  assert.equal(appliedTheme, 1);
+  assert.equal(appliedWidgets, 1);
+  assert.equal(rendered, 1);
+  assert.deepEqual(removed, ["old-background"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(commitArguments.icons)), [
+    { id: "old-link", data: null },
+    { id: "new-link", data: "icon-data", kind: "custom" },
+  ]);
+  assert.equal(element("backupImportConfirm").hidden, true);
+  assert.equal(element("importFile").value, "");
+  assert.equal(element("backupDialog").closed, true);
 });

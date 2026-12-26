@@ -53,6 +53,37 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/calendar/calendar-data-manager.js", "js/calendar/calendar-widget.js");
   before("js/weather/weather-api.js", "js/weather/weather-widget.js");
   before("js/weather/weather-cache.js", "js/weather/weather-widget.js");
+  before("js/app/application-state.js", "newtab.js");
+  before("js/app/dom.js", "newtab.js");
+  before("js/app/feedback-controller.js", "newtab.js");
+  before("js/app/application.js", "newtab.js");
+  before("js/app/views/links-view.js", "newtab.js");
+  before("js/app/controllers/link-form-controller.js", "newtab.js");
+  before("js/app/controllers/groups-controller.js", "newtab.js");
+  before("js/app/controllers/context-menu-controller.js", "newtab.js");
+  before("js/app/controllers/settings-controller.js", "newtab.js");
+  before("js/backup-manager.js", "js/app/controllers/backup-controller.js");
+  before("js/app/controllers/settings-controller.js", "js/app/controllers/backup-controller.js");
+  before("js/google-search-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/calendar/calendar-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/weather/weather-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/app/controllers/backup-controller.js", "newtab.js");
+  before("js/app/controllers/widget-lifecycle-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/google-search-widget.js", "js/app/controllers/dashboard-controller.js");
+  before("js/link-manager.js", "js/app/controllers/dashboard-controller.js");
+  before("js/group-manager.js", "js/app/controllers/dashboard-controller.js");
+  before("js/site-title.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/application-state.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/dom.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/feedback-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/views/links-view.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/link-form-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/groups-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/context-menu-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/settings-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/backup-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/widget-lifecycle-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/dashboard-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -86,14 +117,20 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
 
 test("shortcut and group deletion use undo toasts; full backup replacement remains confirmed", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const feedbackSource = fs.readFileSync(path.join(root, "js/app/feedback-controller.js"), "utf8");
+  const linkFormSource = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
+  const groupsSource = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
+  const backupSource = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
   assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
   assert.match(html, /id=["']backupImportConfirm["']/);
   assert.match(html, /id=["']confirmImportBtn["']/);
-  assert.match(source, /async function deleteLink\(/);
-  assert.match(source, /async function deleteGroup\(/);
-  assert.match(source, /item\.dataset\.undoToast = "true"/);
-  assert.match(source, /setTimeout\(\(\) => dismissToast\(item\), 5000\)/);
-  assert.match(source, /button\.dataset\.toastUndo = "true"/);
+  assert.match(linkFormSource, /async deleteLink\(id\)/);
+  assert.match(groupsSource, /async deleteGroup\(groupId\)/);
+  assert.match(feedbackSource, /item\.dataset\.undoToast = "true"/);
+  assert.match(feedbackSource, /setTimeout\(\(\) => this\.dismissToast\(item\), 5000\)/);
+  assert.match(feedbackSource, /button\.dataset\.toastUndo = "true"/);
+  assert.match(backupSource, /async confirmImport\(\)/);
+  assert.match(backupSource, /this\.\$\("confirmImportBtn"\)\.onclick = \(\) => this\.confirmImport\(\)/);
 });
 
 test("Manifest resources and package test commands match the project layout", () => {
@@ -113,12 +150,13 @@ test("Manifest resources and package test commands match the project layout", ()
 
 test("dashboard omits the welcome hero and Global Settings defaults to Appearance", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
   const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
   assert.doesNotMatch(html, /فضای کاری شخصی شما|امروز از کجا شروع می‌کنید|لینک‌های پراستفاده‌تان/);
   assert.doesNotMatch(html, /class=["']welcome["']/);
   assert.doesNotMatch(styles, /\.welcome|\.subheading/);
-  assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
-  assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+  assert.match(settings, /showOverview\(panel = "appearance"\)/);
+  assert.match(settings, /this\.\$\("settingsBtn"\)\.onclick = \(\) => this\.open\(\)/);
 });
 
 test("Google Search widget is independent from the Links-panel filter", () => {
@@ -161,8 +199,124 @@ test("4.2.1 dashboard places utility widgets beside equal-width Google and Links
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   assert.match(html, /id=["']appVersion["']/);
-  assert.match(source, /\$\(["']appVersion["']\)\.textContent\s*=\s*`نسخه \$\{chrome\.runtime\.getManifest\(\)\.version\}`/);
+  assert.match(source, /this\.\$\(["']appVersion["']\)\.textContent = "نسخه " \+ this\.chrome\.runtime\.getManifest\(\)\.version/);
   assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
+});
+
+
+test("New Tab is a minimal composition root and delegates runtime ownership to DashboardController", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const dashboard = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksDashboardController\(\)/);
+  assert.match(source, /new QuickLinksApplication\(/);
+  assert.match(source, /dashboardController\.initialize\(\)/);
+  assert.match(source, /dashboardController\.destroy\(\)/);
+  assert.match(source, /dashboardController\.reportError\(error\)/);
+  assert.ok(source.trim().split("\n").length <= 12, "newtab.js should remain a small bootstrap entry point");
+  assert.match(dashboard, /DataTransaction\.create\(/);
+  assert.match(dashboard, /root: this\.\$\("linksArea"\)/);
+  assert.match(dashboard, /destroy\(\)\s*\{/);
+  assert.doesNotMatch(source, /QuickLinksApplicationState|QuickLinksFeedbackController|QuickLinksLinksView|QuickLinksLinkFormController/);
+});
+
+
+test("Links and link-form responsibilities are delegated to dedicated view and controller modules", () => {
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const view = fs.readFileSync(path.join(root, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
+  assert.match(source, /new global\.QuickLinksLinksView/);
+  assert.match(source, /new global\.QuickLinksLinkFormController/);
+  assert.match(source, /await this\.linksView\.render\(/);
+  assert.match(form, /class LinkFormController/);
+  assert.match(form, /#iconDraft/);
+  assert.match(form, /#titleFetchSequence/);
+  assert.match(form, /initialize\(\)/);
+  assert.match(view, /class LinksView/);
+  assert.match(view, /createLinkCard\(/);
+  assert.match(view, /createAddLinkCard\(/);
+  assert.doesNotMatch(source, /^async function saveLink\(/m);
+  assert.doesNotMatch(source, /^async function openEdit\(/m);
+  assert.doesNotMatch(source, /^async function renderLinks\(\)[\s\S]*?createElement\("article"\)/m);
+});
+
+
+test("Group and shortcut context-menu workflows are owned by dedicated controllers", () => {
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const groups = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
+  const context = fs.readFileSync(path.join(root, "js/app/controllers/context-menu-controller.js"), "utf8");
+  assert.match(source, /new global\.QuickLinksGroupsController/);
+  assert.match(source, /new global\.QuickLinksContextMenuController/);
+  assert.match(source, /this\.groupsController\.renderFilters\(\)/);
+  assert.match(source, /this\.contextMenuController\.initialize\(\)/);
+  assert.match(groups, /class GroupsController/);
+  assert.match(groups, /renderFilters\(\)/);
+  assert.match(groups, /async deleteGroup\(groupId\)/);
+  assert.match(groups, /this\.groupManager\.remove\(data, groupId\)/);
+  assert.match(context, /class ContextMenuController/);
+  assert.match(context, /handleContextMenu\(event\)/);
+  assert.match(context, /handleMenuKeydown\(event\)/);
+  assert.match(context, /openedTab\.opener = null/);
+  assert.match(context, /this\.linkFormController\.deleteLink\(link\.id\)/);
+  assert.doesNotMatch(source, /^function renderFilters\(/m);
+  assert.doesNotMatch(source, /^async function deleteGroup\(/m);
+  assert.doesNotMatch(source, /^function openLinkContextMenu\(/m);
+});
+
+
+test("Settings state, preview, persistence, and event wiring are owned by SettingsController", () => {
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
+  const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
+  assert.match(source, /new global\.QuickLinksSettingsController/);
+  assert.match(source, /this\.settingsController\.initialize\(\)/);
+  assert.match(widgets, /settingsController\.getDraftOrCurrentSettings\(\)/);
+  assert.match(settings, /class SettingsController/);
+  assert.match(settings, /#draft/);
+  assert.match(settings, /#backgroundDraftBlob/);
+  assert.match(settings, /async save\(\)/);
+  assert.match(settings, /cancel\(\)/);
+  assert.match(settings, /\.accent-options \[data-accent\]/);
+  assert.doesNotMatch(source, /^function saveGlobalSettings\(/m);
+  assert.doesNotMatch(source, /^function applySettingsPreview\(/m);
+  assert.doesNotMatch(source, /^let settingsDraft\s*=/m);
+});
+
+
+test("Backup and widget startup workflows are delegated to dedicated controllers", () => {
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  const backup = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
+  const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
+  assert.match(source, /new global\.QuickLinksBackupController/);
+  assert.match(source, /this\.backupController\.initialize\(\)/);
+  assert.match(source, /new global\.QuickLinksWidgetLifecycleController/);
+  assert.match(source, /this\.widgetLifecycleController\.initializeSearchWidget\(\)/);
+  assert.match(source, /this\.widgetLifecycleController\.initializeDashboardWidgets\(\)/);
+  assert.match(backup, /class BackupController/);
+  assert.match(backup, /this\.backupManager\.download/);
+  assert.match(backup, /this\.backupManager\.read/);
+  assert.match(backup, /this\.commitUpdate\(\(\) => imported\.data, iconMutations\)/);
+  assert.match(widgets, /class WidgetLifecycleController/);
+  assert.match(widgets, /this\.googleSearchWidget\.init\(\)/);
+  assert.match(widgets, /initializeSearchWidget\(\)/);
+  assert.match(widgets, /initializeDashboardWidgets\(\)/);
+  assert.match(widgets, /this\.calendarWidget\?\.init/);
+  assert.match(widgets, /this\.weatherWidget\?\.init/);
+  assert.doesNotMatch(source, /^let pendingBackupImport/m);
+  assert.doesNotMatch(source, /BackupManager\.download/);
+  assert.doesNotMatch(source, /CalendarWidget\.init/);
+  assert.doesNotMatch(source, /WeatherWidget\.init/);
+});
+
+
+test("Final composition boundary keeps the New Tab bootstrap free of feature state and persistence", () => {
+  const entry = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const dashboard = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  assert.ok(entry.trim().split(/\r?\n/).length <= 12, "newtab.js must remain a minimal bootstrap");
+  assert.doesNotMatch(entry, /\b(?:StorageService|DataTransaction|LinkManager|GroupManager|IconManager|BackupManager|appState|appData|activeGroup|searchTerm)\b/);
+  assert.equal((dashboard.match(/new global\.QuickLinksApplicationState\(/g) || []).length, 1);
+  assert.equal((dashboard.match(/DataTransaction\.create\(/g) || []).length, 1);
+  assert.match(dashboard, /this\.linksView\.render\(/);
+  assert.match(dashboard, /destroy\(\)\s*\{/);
 });
