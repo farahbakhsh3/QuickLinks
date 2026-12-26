@@ -2,12 +2,13 @@
   "use strict";
 
   class Application {
-    constructor({ documentRef = global.document, initialize, onError } = {}) {
-      if (!documentRef || typeof initialize !== "function" || typeof onError !== "function")
+    constructor({ documentRef = global.document, initialize, onError, destroy = () => {} } = {}) {
+      if (!documentRef || typeof initialize !== "function" || typeof onError !== "function" || typeof destroy !== "function")
         throw new TypeError("Application requires a document, initialize function, and error handler.");
       this.document = documentRef;
       this.initialize = initialize;
       this.onError = onError;
+      this.destroy = destroy;
       this.started = false;
       this.ready = null;
       this.handleReady = this.handleReady.bind(this);
@@ -33,6 +34,9 @@
 
     stop() {
       this.document.removeEventListener("DOMContentLoaded", this.handleReady);
+      if (this.started) {
+        try { this.destroy(); } catch (error) { this.onError(error); }
+      }
       this.started = false;
       this.ready = null;
     }
