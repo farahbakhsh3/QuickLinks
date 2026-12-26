@@ -514,7 +514,7 @@ The implementation run [51933010923](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198); all three jobs completed successfully.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274); all three jobs completed successfully.
 
 #### Stage 5 exit decision
 
@@ -522,7 +522,7 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - Settings draft/preview/save/cancel, widget settings and background flows: **passed** in implementation CI.
 - Accent selector scope: **corrected** and covered by architecture assertions.
 - Source version metadata aligned to 5.0.5: **yes**.
-- Final CI on the complete 5.0.5 branch head: **passed** in run 51933522198.
+- Final CI on the complete 5.0.5 branch head: **passed** in run 51934665274.
 - Stage 5 exit decision: **complete**.
 
 
@@ -575,7 +575,7 @@ The implementation run [51934576355](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.6. The final workflow for the complete 5.0.6 branch head must pass before Stage 6 is marked complete.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.6. The final workflow for the complete 5.0.6 branch head was [51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402); all three jobs completed successfully: Unit 157/157, Chromium browser 26/26, and Release integrity 8/8.
 
 #### Stage 6 exit decision
 
@@ -583,4 +583,5 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - WidgetLifecycleController extraction: **implemented**.
 - Backup export/import/restore and dashboard widget initialization: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.6: **yes**.
-- Final CI on the complete 5.0.6 branch head: **pending**.
+- Final CI on the complete 5.0.6 branch head: **passed** (run 51934938402; 191 tests, 0 failures).
+- Stage 6 exit decision: **complete**.
