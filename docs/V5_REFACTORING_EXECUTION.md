@@ -201,8 +201,8 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
 | 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed in [final run 51931003485](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931003485) | Complete |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed in [final run 51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937) | Complete |
-| 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed on implementation commit; final 5.0.5 metadata CI running | In progress |
-| 5.0.6 | `feature/5.0.6-backup-widgets` | Pending | Pending | Not started |
+| 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198) | Complete |
+| 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed on implementation commit; final 5.0.6 metadata CI pending | In progress |
 | 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | Pending | Pending | Not started |
 | 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
 
@@ -514,7 +514,7 @@ The implementation run [51933010923](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933426237](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933426237) and is still running at the time of this log update.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198); all three jobs completed successfully.
 
 #### Stage 5 exit decision
 
@@ -522,4 +522,65 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - Settings draft/preview/save/cancel, widget settings and background flows: **passed** in implementation CI.
 - Accent selector scope: **corrected** and covered by architecture assertions.
 - Source version metadata aligned to 5.0.5: **yes**.
-- Final CI on the complete 5.0.5 branch head: **pending**.
+- Final CI on the complete 5.0.5 branch head: **passed** in run 51933522198.
+- Stage 5 exit decision: **complete**.
+
+
+### Stage 6 — 5.0.6 Backup and Widgets: execution record
+
+**Branch:** `feature/5.0.6-backup-widgets`  
+**Parent:** `feature/5.0.5-settings-architecture`  
+**Implementation scope:** move backup export/import/restore coordination and widget startup into dedicated controllers.
+
+#### Files added
+
+- `js/app/controllers/backup-controller.js`
+  - Adds `BackupController` with private pending-import state.
+  - Owns export button handling, backup-file reading, restore confirmation, cancellation, restore transaction coordination, icon/background restoration, and post-restore UI refresh.
+  - Reuses BackupManager for backup parsing/format validation and the shared transaction coordinator for data replacement.
+  - Applies both theme and widget settings after a successful restore so imported widget enablement is reflected immediately.
+  - Provides initialize/destroy methods for event ownership.
+- `js/app/controllers/widget-lifecycle-controller.js`
+  - Adds `WidgetLifecycleController` to coordinate Google Search, Calendar, and Weather startup.
+  - Separates `initializeSearchWidget()` from `initializeDashboardWidgets()` to preserve the existing timing: Google Search is initialized before storage loading; Calendar and Weather are initialized after settings are loaded.
+  - Supplies live settings getters to Calendar and Weather through SettingsController.
+  - Provides a teardown hook for widgets that expose destroy methods.
+
+#### Files changed
+
+- `newtab.html`: adds BackupController and WidgetLifecycleController after their dependencies and before `newtab.js`.
+- `newtab.js`:
+  - Removes the mutable `pendingBackupImport` variable and all inline backup export/import/restore handlers.
+  - Removes direct Google Search, Calendar, and Weather initialization.
+  - Instantiates BackupController and WidgetLifecycleController and delegates their lifecycle.
+  - Preserves Google Search startup before storage loading, then initializes dashboard widgets after SettingsController.
+  - Current size: 170 lines, compared with 1,028 lines at the v5.0.0 baseline.
+- `tests/core.test.js`: adds direct coverage for WidgetLifecycleController idempotent initialization and BackupController restore behavior, including icon mutation reset, background cleanup, active-group reset, and settings reapplication.
+- `tests/architecture.test.js`: verifies script load order, controller ownership, and absence of backup/widget startup logic from `newtab.js`.
+- `tests/settings.test.js`, `tests/calendar.test.js`, and `tests/weather.test.js`: update source-boundary assertions to the extracted controllers.
+
+#### Test investigation history
+
+| Workflow run | Commit | Result | Finding / action |
+|---|---|---:|---|
+| [51933889556](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933889556) | `0e27d930` | Unit 151/155; Browser cancelled; Release 8/8 | Four source-boundary assertions still expected backup/widget behavior inside `newtab.js`; tests were moved to the extracted modules. |
+| [51934065733](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934065733) | `0d2b7cbf` | Unit 152/155; Browser cancelled; Release 8/8 | Remaining assertions still expected inline calendar getter, backup confirmation and Weather initialization; the tests were redirected to WidgetLifecycleController and BackupController. |
+| [51934392377](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934392377) | `4b4ada85` | Unit 155 tests; 2 failed | Calendar getter regex did not allow spacing and a cross-realm array comparison failed despite matching values. Assertions were corrected and the cross-realm value normalized before comparison. |
+| [51934576355](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934576355) | `fb897d11` | All jobs passed | Unit 157/157, Browser 26/26, Release 8/8. Verified BackupController and WidgetLifecycleController before version/documentation alignment. |
+
+#### Stage 6 implementation verification
+
+The implementation run [51934576355](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934576355) completed successfully:
+- Unit: 157/157 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.6. The final workflow for the complete 5.0.6 branch head must pass before Stage 6 is marked complete.
+
+#### Stage 6 exit decision
+
+- BackupController extraction: **implemented**.
+- WidgetLifecycleController extraction: **implemented**.
+- Backup export/import/restore and dashboard widget initialization: **passed** in implementation CI.
+- Source version metadata aligned to 5.0.6: **yes**.
+- Final CI on the complete 5.0.6 branch head: **pending**.
