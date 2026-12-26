@@ -209,3 +209,52 @@ This table must be completed at the end of the workstream. Do not mark a row com
 ---
 
 **Merge policy reminder:** all eight branches remain unmerged. The user performs any desired merge after reviewing the completed work.
+
+
+### Stage 1 — 5.0.1 baseline stabilization: execution record
+
+**Branch:** `feature/5.0.1-baseline`  
+**Parent:** `feature/5.0.0-newtab-architecture`  
+**Final implementation/test commit before version metadata update:** `3c602899057d9a23a9d398f1beb1c7bf8a06fb0c`
+
+#### Changes made
+
+Only the browser regression tests and their diagnostics were changed during baseline stabilization; no application runtime behavior was changed.
+
+1. `tests/browser/user-flows.test.js`
+   - Changed the expected solid background color lookup to use `BackgroundManager.normalize(data.settings).background.color`. The raw persisted settings object is allowed to omit normalized defaults, so reading `data.settings.background.color` directly was an invalid test assumption.
+   - Strengthened the image-mode save-guard test. It now verifies the draft state (`mode: image`, `imageId: null`) before saving, uses a sentinel status value to prove the Save handler ran, and checks the resulting user-facing validation message with diagnostic state.
+   - Added focused diagnostics around image application: selected mode, generated image ID, IndexedDB record availability/type, root dataset and CSS variable.
+   - Corrected the image-fit matrix to distinguish the configured custom-property value from the CSSOM-normalized inline preview value. The width mode is configured as `100% auto`, while Chromium exposes the preview's `backgroundSize` as `100%`. Comparing both layers to one literal had caused a false timeout.
+
+#### Failure investigation history
+
+| Workflow run | Commit | Browser result | Finding / action |
+|---|---|---:|---|
+| [51927094570](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51927094570) | `bd713867` | 24/26 | Reproduced both pre-existing failures: image-mode test timed out waiting for the no-image validation state; color helper read an unnormalized settings shape. |
+| [51927536250](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51927536250) | `c6751e43` | 25/26 | Color helper fixed. The image test progressed past the no-image guard and exposed the next stale expectation in the image preview/apply sequence. |
+| [51927799360](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51927799360) | `75c03613` | 25/26 | Diagnostics confirmed the image record and dashboard background application were successful. Failure was in the width-fit assertion: configured CSS custom property and CSSOM preview serialization were incorrectly treated as identical. |
+| [51928022845](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928022845) | `3c602899` | 26/26 | All browser tests passed after separating configured and CSSOM-normalized expected values. Unit and release jobs also passed. |
+
+#### Final automated test evidence
+
+Workflow: [51928022845](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928022845)
+
+| Job | Tests | Passed | Failed | Result |
+|---|---:|---:|---:|---|
+| Unit | 146 | 146 | 0 | PASS |
+| Chromium browser | 26 | 26 | 0 | PASS |
+| Release integrity | 8 | 8 | 0 | PASS |
+| **Total** | **180** | **180** | **0** | **PASS** |
+
+No cancelled run is counted as a pass. The final run completed all three jobs successfully.
+
+#### Stage 1 exit decision
+
+- Baseline regression suite: **passed**.
+- Browser image-mode guard: verified.
+- Background image IndexedDB/application path: verified by browser diagnostics and passing persistence/reload flow.
+- Background fit behavior: configured values and CSSOM preview values now tested separately.
+- Runtime code changes: none; this stage establishes a reliable test baseline.
+- Remaining work: align the branch's source version metadata to 5.0.1, update the release-integrity expectation for the current source version, then rerun the full CI suite.
+
