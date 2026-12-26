@@ -23,13 +23,13 @@ const toast = (message, type = "info", undo = null) => feedback.toast(message, t
 const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 async function commitUpdate(update, iconMutation = null) {
   try {
-    return await transactions.commit(update, iconMutation);
+    return await appState.transactions.commit(update, iconMutation);
   } catch (error) {
     toast(error.message);
     return null;
   }
 }
-function currentSettings(){appData.settings=SettingsManager.normalize(appData.settings);return appData.settings;}
+function currentSettings(){appState.data.settings=SettingsManager.normalize(appState.data.settings);return appState.data.settings;}
 function applyTheme(settings=currentSettings()){const mode=SettingsManager.apply(settings,document.documentElement,Boolean(systemThemeMedia?.matches));$("themeBtn").textContent=mode==="dark"?"☼":"◐";$("themeBtn").title=settings.theme==="system"?"پوسته مطابق سیستم‌عامل؛ برای تغییر سریع کلیک کنید":"تغییر پوسته";BackgroundManager?.apply(settings);if(settingsDraft)renderBackgroundPalette();}
 function applyWidgetSettings(settings=currentSettings(),restore=false){for(const widget of WidgetSettingsRegistry.list())$(widget.elementId).hidden=!WidgetSettingsRegistry.isEnabled(settings,widget.id);(restore?WidgetSettingsRegistry.restoreSettings:WidgetSettingsRegistry.applySettings)(settings);}
 function renderAccentSelection(){if(!settingsDraft)return;document.querySelectorAll("[data-accent]").forEach(button=>{const selected=button.dataset.accent===settingsDraft.accent;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});}
@@ -98,13 +98,13 @@ function lockSettingsDialog(){const dialog=$("globalSettingsDialog"),wasInert=di
 function cancelGlobalSettings(){const saved=JSON.parse(JSON.stringify(currentSettings()));applyTheme(saved);applyWidgetSettings(saved,true);const staged=settingsDraft?.background?.imageId;if(staged&&staged!==backgroundOriginalImageId)BackgroundManager.remove(staged).catch(()=>{});if(backgroundPreviewUrl)URL.revokeObjectURL(backgroundPreviewUrl);backgroundPreviewUrl=null;backgroundDraftBlob=null;settingsDraft=null;$("globalSettingsDialog").close();}
 async function saveGlobalSettings(){if(!settingsDraft)return;if(settingsDraft.background?.mode==="image"&&!settingsDraft.background.imageId){setInlineStatus("globalSettingsStatus","برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید.","error");return false;}const next=SettingsManager.normalize(settingsDraft),unlock=lockSettingsDialog();$("settingsSaveBtn").disabled=true;setInlineStatus("globalSettingsStatus","در حال ذخیره تنظیمات…","info");try{if(backgroundDraftBlob&&next.background.imageId)await BackgroundManager.put(next.background.imageId,backgroundDraftBlob);const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));if(!saved){if(next.background.imageId&&next.background.imageId!==backgroundOriginalImageId)await BackgroundManager.remove(next.background.imageId).catch(()=>{});setInlineStatus("globalSettingsStatus","ذخیره انجام نشد؛ پیش‌نمایش فعلی حفظ شده است. دوباره تلاش کنید.","error");return false;}if(backgroundOriginalImageId&&backgroundOriginalImageId!==next.background.imageId)await BackgroundManager.remove(backgroundOriginalImageId).catch(()=>{});backgroundOriginalImageId=next.background.imageId;backgroundDraftBlob=null;settingsDraft=JSON.parse(JSON.stringify(next));applyTheme(next);applyWidgetSettings(next);setInlineStatus("globalSettingsStatus","تنظیمات با موفقیت ذخیره شد.","success");$("settingsCancelBtn").textContent="بستن";return true;}catch(error){setInlineStatus("globalSettingsStatus","ذخیره پس‌زمینه ناموفق بود: "+error.message,"error");return false;}finally{$("settingsSaveBtn").disabled=false;unlock();}}
 function groupName(id) {
-  return appData.groups.find((g) => g.id === id)?.name || "عمومی";
+  return appState.data.groups.find((g) => g.id === id)?.name || "عمومی";
 }
 function renderFilters() {
-  const allGroupsButton = `<button type="button" class="group-chip ${activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
-  const groupButtons = appData.groups
+  const allGroupsButton = `<button type="button" class="group-chip ${appState.activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
+  const groupButtons = appState.data.groups
     .map((group) => {
-      const filterButton = `<button type="button" class="group-chip ${activeGroup === group.id ? "active" : ""}" data-group="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button>`;
+      const filterButton = `<button type="button" class="group-chip ${appState.activeGroup === group.id ? "active" : ""}" data-group="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button>`;
       if (group.id === "general") return filterButton;
       return `<div class="group-chip-wrap">
         ${filterButton}
@@ -116,13 +116,13 @@ function renderFilters() {
       </div>`;
     })
     .join("");
-  const canCreateGroup = appData.groups.filter((group) => group.id !== "general").length < GroupManager.MAX_GROUPS;
+  const canCreateGroup = appState.data.groups.filter((group) => group.id !== "general").length < GroupManager.MAX_GROUPS;
   const addButton = `<button type="button" class="add-group-btn" id="addGroupBtn" title="${canCreateGroup ? "ایجاد گروه جدید" : "حداکثر ۷ گروه قابل ایجاد است"}" aria-label="ایجاد گروه جدید" ${canCreateGroup ? "" : "disabled"}>+</button>`;
   $("groupsArea").innerHTML = allGroupsButton + groupButtons + addButton;
 
   $("groupsArea").querySelectorAll("[data-group]").forEach((button) => {
     button.onclick = () => {
-      activeGroup = button.dataset.group;
+      appState.activeGroup = button.dataset.group;
       render();
     };
   });
@@ -155,7 +155,7 @@ function closeGroupMenus() {
 }
 function createGroup() { openGroupEditor(); }
 function renameGroup(groupId) {
-  const group = appData.groups.find((item) => item.id === groupId);
+  const group = appState.data.groups.find((item) => item.id === groupId);
   if (!group || groupId === "general") return;
   openGroupEditor(group);
 }
@@ -180,7 +180,7 @@ async function saveGroupEditor() {
   try {
     let saved;
     if (mode === "create") {
-      const group = GroupManager.create(name, appData.groups);
+      const group = GroupManager.create(name, appState.data.groups);
       saved = await commitUpdate((data) => ({ ...data, groups: [...data.groups, group] }));
     } else if (mode === "rename" && groupEditorId) {
       saved = await commitUpdate((data) => ({
@@ -202,7 +202,7 @@ async function saveGroupEditor() {
 async function deleteGroup(groupId) {
   if (!groupId || groupId === "general") return;
   let snapshot = null;
-  const wasActive = activeGroup === groupId;
+  const wasActive = appState.activeGroup === groupId;
   const saved = await commitUpdate((data) => {
     const index = data.groups.findIndex((item) => item.id === groupId);
     if (index < 0) throw new Error("گروه موردنظر دیگر وجود ندارد.");
@@ -215,7 +215,7 @@ async function deleteGroup(groupId) {
     return GroupManager.remove(data, groupId);
   });
   if (!saved || !snapshot) return;
-  if (wasActive) activeGroup = "all";
+  if (wasActive) appState.activeGroup = "all";
   render();
   toast(`گروه «${snapshot.group.name}» حذف شد؛ لینک‌های آن به گروه عمومی منتقل شدند.`, "success", async () => {
     const restored = await commitUpdate((data) => {
@@ -229,7 +229,7 @@ async function deleteGroup(groupId) {
       return data;
     });
     if (!restored) return false;
-    if (wasActive && activeGroup === "all") activeGroup = groupId;
+    if (wasActive && appState.activeGroup === "all") appState.activeGroup = groupId;
     render();
     return true;
   });
@@ -247,7 +247,7 @@ function closeLinkContextMenu(restoreFocus = true) {
   if (restoreFocus) trigger?.focus();
 }
 function openLinkContextMenu(linkId, x, y) {
-  const link = appData.links.find((item) => item.id === linkId);
+  const link = appState.data.links.find((item) => item.id === linkId);
   const menu = $("linkContextMenu");
   if (!link || !menu) return;
   closeLinkContextMenu(false);
@@ -310,16 +310,16 @@ function handleLinkContextMenuKeydown(event) {
 async function renderLinks() {
   const renderId = ++renderSequence;
   const area = $("linksArea");
-  let links = [...appData.links].sort(
+  let links = [...appState.data.links].sort(
     (a, b) => (a.order || 0) - (b.order || 0),
   );
-  if (activeGroup !== "all")
-    links = links.filter((l) => l.groupId === activeGroup);
-  if (searchTerm)
+  if (appState.activeGroup !== "all")
+    links = links.filter((l) => l.groupId === appState.activeGroup);
+  if (appState.searchTerm)
     links = links.filter((l) =>
       (l.title + " " + l.url + " " + groupName(l.groupId))
         .toLowerCase()
-        .includes(searchTerm),
+        .includes(appState.searchTerm),
     );
   $("itemsCount").textContent = `${links.length.toLocaleString("fa-IR")} لینک`;
   area.innerHTML = "";
@@ -365,7 +365,7 @@ async function renderLinks() {
     if (!icon || icon === IconManager.defaultIcon()) {
       IconManager.ensureForLink(link).then(async (fetched) => {
         if (!fetched || renderId !== renderSequence || !iconImage.isConnected) return;
-        const current = appData.links.find((item) => item.id === link.id);
+        const current = appState.data.links.find((item) => item.id === link.id);
         if (!current || current.url !== link.url || current.iconType === "custom") return;
         IconManager.attachFallback(iconImage, await IconManager.blobToDataUrl(fetched.blob));
         if (fetched.kind === "auto" && fetched.sourceUrl &&
@@ -540,7 +540,7 @@ async function fetchSiteMetadata() {
   }
 }
 function getNewLinkGroupSelection() {
-  return activeGroup === "all" ? "" : activeGroup;
+  return appState.activeGroup === "all" ? "" : appState.activeGroup;
 }
 function openAdd() {
   $("linkForm").reset();
@@ -558,7 +558,7 @@ function openAdd() {
   $("linkDialog").showModal();
 }
 async function openEdit(id) {
-  const link = appData.links.find((l) => l.id === id);
+  const link = appState.data.links.find((l) => l.id === id);
   if (!link) return;
   $("linkForm").reset();
   setInlineStatus("linkFormStatus", "", "info");
@@ -585,7 +585,7 @@ async function openEdit(id) {
 function fillGroupSelect(selected) {
   $("linkGroup").innerHTML =
     '<option value="">انتخاب گروه...</option>' +
-    appData.groups
+    appState.data.groups
       .map(
         (g) =>
           `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`,
@@ -613,11 +613,11 @@ async function saveLink(e) {
     setInlineStatus("linkFormStatus", "آدرس باید با http:// یا https:// شروع شود.","error");
     return;
   }
-  if (!groupId || !appData.groups.some((group) => group.id === groupId)) {
+  if (!groupId || !appState.data.groups.some((group) => group.id === groupId)) {
     setInlineStatus("linkFormStatus", "لطفاً گروه لینک را انتخاب کنید.","error");
     return;
   }
-  const existing = id ? appData.links.find((item) => item.id === id) : null;
+  const existing = id ? appState.data.links.find((item) => item.id === id) : null;
   if (id && !existing) {
     setInlineStatus("linkFormStatus", "لینک موردنظر دیگر وجود ندارد.","error");
     return;
@@ -694,13 +694,13 @@ async function deleteLink(id) {
 async function init() {
   GoogleSearchWidget.init();
   $("appVersion").textContent = `نسخه ${chrome.runtime.getManifest().version}`;
-  appData = await StorageService.load();
-  appData.settings = SettingsManager.normalize(appData.settings);
-  transactions = DataTransaction.create(
+  appState.data = await StorageService.load();
+  appState.data.settings = SettingsManager.normalize(appState.data.settings);
+  appState.transactions = DataTransaction.create(
     StorageService,
-    () => appData,
+    () => appState.data,
     (data) => {
-      appData = data;
+      appState.data = data;
     },
   );
   systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
@@ -722,7 +722,7 @@ async function init() {
       openLinkContextMenu(card.dataset.id, bounds.left, bounds.bottom);
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      const link = appData.links.find((item) => item.id === card.dataset.id);
+      const link = appState.data.links.find((item) => item.id === card.dataset.id);
       if (link) location.assign(link.url);
     }
   });
@@ -731,7 +731,7 @@ async function init() {
     if (!button || !activeContextLinkId) return;
     event.preventDefault();
     event.stopPropagation();
-    const link = appData.links.find((item) => item.id === activeContextLinkId);
+    const link = appState.data.links.find((item) => item.id === activeContextLinkId);
     const action = button.dataset.linkAction;
     if (!link) {
       closeLinkContextMenu(false);
@@ -764,7 +764,7 @@ async function init() {
   });
   window.addEventListener("blur", () => closeLinkContextMenu(false));
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=> (settingsDraft||currentSettings()).widgets.calendar,getClockSettings:()=> (settingsDraft||currentSettings()).widgets.clock});
-  if (typeof WeatherWidget !== "undefined") WeatherWidget.init({getSettings:()=>appData.settings.weather,onOpenSettings:()=>openGlobalSettings("weather")});
+  if (typeof WeatherWidget !== "undefined") WeatherWidget.init({getSettings:()=>appState.data.settings.weather,onOpenSettings:()=>openGlobalSettings("weather")});
   systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
   $("settingsBtn").onclick=()=>openGlobalSettings();
   SettingsManager.bindControl($("settingsTheme"),value=>{if(!settingsDraft)return;settingsDraft.theme=value;applySettingsPreview();});
@@ -789,7 +789,7 @@ async function init() {
   $("globalSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();cancelGlobalSettings();});
   $("themeBtn").onclick=async()=>{const s=currentSettings(),mode=SettingsManager.resolveTheme(s.theme,Boolean(systemThemeMedia?.matches)),theme=mode==="dark"?"light":"dark";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme}}));if(saved)applyTheme();};
   $("searchInput").oninput = (e) => {
-    searchTerm = e.target.value.trim().toLowerCase();
+    appState.searchTerm = e.target.value.trim().toLowerCase();
     renderLinks();
   };
   $("linkForm").onsubmit = saveLink;
@@ -874,7 +874,7 @@ async function init() {
   $("backupBtn").onclick = () => $("backupDialog").showModal();
   $("exportBtn").onclick = async () => {
     try {
-      await BackupManager.download(appData);
+      await BackupManager.download(appState.data);
     } catch (error) {
       toast("ساخت فایل پشتیبان ناموفق بود: " + error.message);
     }
@@ -906,11 +906,11 @@ async function init() {
     let importedBackgroundId = null;
     try {
       const imported = pendingBackupImport;
-      const iconMutations = appData.links.map((link) => ({ id: link.id, data: null }));
+      const iconMutations = appState.data.links.map((link) => ({ id: link.id, data: null }));
       for (const [id, entry] of Object.entries(imported.icons))
         iconMutations.push({ id, data: entry.data, kind: entry.kind });
 
-      const previousBackgroundId = appData.settings?.background?.imageId || null;
+      const previousBackgroundId = appState.data.settings?.background?.imageId || null;
       if (imported.backgroundBlob) {
         importedBackgroundId = BackgroundManager.createId();
         await BackgroundManager.put(importedBackgroundId, imported.backgroundBlob);
@@ -938,7 +938,7 @@ async function init() {
       pendingBackupImport = null;
       $("backupImportConfirm").hidden = true;
       $("importFile").value = "";
-      activeGroup = "all";
+      appState.activeGroup = "all";
       render();
       $("backupDialog").close();
       toast("بازیابی با موفقیت انجام شد.", "success");
