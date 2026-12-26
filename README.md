@@ -7,7 +7,7 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 [![CI](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Source version:** `5.1.0`  
+> **Current source version:** `v5.1.0`  
 > **Release status:** Release candidate. The `v5.1.0` tag and GitHub Release have not yet been published.  
 > **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)
 
