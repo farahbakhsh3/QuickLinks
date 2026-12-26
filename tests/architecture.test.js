@@ -68,7 +68,8 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/calendar/calendar-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
   before("js/weather/weather-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
   before("js/app/controllers/backup-controller.js", "newtab.js");
-  before("js/app/controllers/widget-lifecycle-controller.js", "newtab.js");
+  before("js/app/controllers/widget-lifecycle-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/dashboard-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -184,34 +185,36 @@ test("4.2.1 dashboard places utility widgets beside equal-width Google and Links
 });
 
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   assert.match(html, /id=["']appVersion["']/);
   assert.match(source, /\$\(["']appVersion["']\)\.textContent\s*=\s*`نسخه \$\{chrome\.runtime\.getManifest\(\)\.version\}`/);
   assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
 });
 
 
-test("New Tab entry point delegates shared state, DOM, feedback, and startup lifecycle", () => {
+test("New Tab is a minimal composition root and delegates runtime ownership to DashboardController", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
-  assert.match(source, /const appState = new QuickLinksApplicationState\(\)/);
-  assert.match(source, /const \$ = QuickLinksDOM\.byId/);
-  assert.match(source, /new QuickLinksFeedbackController/);
+  const dashboard = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksDashboardController\(\)/);
   assert.match(source, /new QuickLinksApplication\(/);
-  assert.doesNotMatch(source, /^let appData\s*;/m);
-  assert.doesNotMatch(source, /^let activeGroup\s*=/m);
-  assert.doesNotMatch(source, /^let searchTerm\s*=/m);
-  assert.doesNotMatch(source, /^function toast\(/m);
-  assert.doesNotMatch(source, /^function setInlineStatus\(/m);
+  assert.match(source, /dashboardController\.initialize\(\)/);
+  assert.match(source, /dashboardController\.destroy\(\)/);
+  assert.match(source, /dashboardController\.reportError\(error\)/);
+  assert.ok(source.trim().split("\n").length <= 12, "newtab.js should remain a small bootstrap entry point");
+  assert.match(dashboard, /global\.DataTransaction\.create\(/);
+  assert.match(dashboard, /root: this\.\$\("linksArea"\)/);
+  assert.match(dashboard, /async destroy\(\)/);
+  assert.doesNotMatch(source, /QuickLinksApplicationState|QuickLinksFeedbackController|QuickLinksLinksView|QuickLinksLinkFormController/);
 });
 
 
 test("Links and link-form responsibilities are delegated to dedicated view and controller modules", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   const view = fs.readFileSync(path.join(root, "js/app/views/links-view.js"), "utf8");
   const form = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
-  assert.match(source, /new QuickLinksLinksView/);
-  assert.match(source, /new QuickLinksLinkFormController/);
-  assert.match(source, /await linksView\.render\(/);
+  assert.match(source, /new global\.QuickLinksLinksView/);
+  assert.match(source, /new global\.QuickLinksLinkFormController/);
+  assert.match(source, /await this\.linksView\.render\(/);
   assert.match(form, /class LinkFormController/);
   assert.match(form, /#iconDraft/);
   assert.match(form, /#titleFetchSequence/);
@@ -226,13 +229,13 @@ test("Links and link-form responsibilities are delegated to dedicated view and c
 
 
 test("Group and shortcut context-menu workflows are owned by dedicated controllers", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   const groups = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
   const context = fs.readFileSync(path.join(root, "js/app/controllers/context-menu-controller.js"), "utf8");
-  assert.match(source, /new QuickLinksGroupsController/);
-  assert.match(source, /new QuickLinksContextMenuController/);
-  assert.match(source, /groupsController\.renderFilters\(\)/);
-  assert.match(source, /contextMenuController\.initialize\(\)/);
+  assert.match(source, /new global\.QuickLinksGroupsController/);
+  assert.match(source, /new global\.QuickLinksContextMenuController/);
+  assert.match(source, /this\.groupsController\.renderFilters\(\)/);
+  assert.match(source, /this\.contextMenuController\.initialize\(\)/);
   assert.match(groups, /class GroupsController/);
   assert.match(groups, /renderFilters\(\)/);
   assert.match(groups, /async deleteGroup\(groupId\)/);
@@ -249,11 +252,11 @@ test("Group and shortcut context-menu workflows are owned by dedicated controlle
 
 
 test("Settings state, preview, persistence, and event wiring are owned by SettingsController", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
   const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
-  assert.match(source, /new QuickLinksSettingsController/);
-  assert.match(source, /settingsController\.initialize\(\)/);
+  assert.match(source, /new global\.QuickLinksSettingsController/);
+  assert.match(source, /this\.settingsController\.initialize\(\)/);
   assert.match(widgets, /settingsController\.getDraftOrCurrentSettings\(\)/);
   assert.match(settings, /class SettingsController/);
   assert.match(settings, /#draft/);
@@ -268,14 +271,14 @@ test("Settings state, preview, persistence, and event wiring are owned by Settin
 
 
 test("Backup and widget startup workflows are delegated to dedicated controllers", () => {
-  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   const backup = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
   const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
-  assert.match(source, /new QuickLinksBackupController/);
-  assert.match(source, /backupController\.initialize\(\)/);
-  assert.match(source, /new QuickLinksWidgetLifecycleController/);
-  assert.match(source, /widgetLifecycleController\.initializeSearchWidget\(\)/);
-  assert.match(source, /widgetLifecycleController\.initializeDashboardWidgets\(\)/);
+  assert.match(source, /new global\.QuickLinksBackupController/);
+  assert.match(source, /this\.backupController\.initialize\(\)/);
+  assert.match(source, /new global\.QuickLinksWidgetLifecycleController/);
+  assert.match(source, /this\.widgetLifecycleController\.initializeSearchWidget\(\)/);
+  assert.match(source, /this\.widgetLifecycleController\.initializeDashboardWidgets\(\)/);
   assert.match(backup, /class BackupController/);
   assert.match(backup, /this\.backupManager\.download/);
   assert.match(backup, /this\.backupManager\.read/);
