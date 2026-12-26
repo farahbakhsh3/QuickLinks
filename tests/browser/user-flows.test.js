@@ -461,10 +461,28 @@ test("Appearance image mode exposes upload controls and persists the selected im
     buffer: Buffer.from(png, "base64"),
   });
   await page.locator("#backgroundPreview").waitFor({ state: "visible" });
-  await page.waitForFunction(() =>
-    document.documentElement.dataset.backgroundMode === "image" &&
-    Boolean(document.documentElement.style.getPropertyValue("--dashboard-custom-background"))
-  );
+  await page.waitForFunction(() => {
+    const root = document.documentElement;
+    return Boolean(root.style.getPropertyValue("--dashboard-custom-background")) ||
+      root.dataset.backgroundMode === "default";
+  });
+  const imageApplyState = await page.evaluate(async () => {
+    const id = settingsDraft?.background?.imageId;
+    const record = await BackgroundManager.get(id);
+    return {
+      mode: settingsDraft?.background?.mode,
+      imageId: id,
+      recordFound: Boolean(record),
+      blobType: record?.blob?.type,
+      rootMode: document.documentElement.dataset.backgroundMode,
+      customBackground: document.documentElement.style.getPropertyValue("--dashboard-custom-background"),
+      previewBackground: document.getElementById("backgroundPreview")?.style.backgroundImage,
+    };
+  });
+  assert.equal(imageApplyState.rootMode, "image",
+    "The selected image must be applied to the dashboard root: " + JSON.stringify(imageApplyState));
+  assert.ok(imageApplyState.customBackground,
+    "The dashboard image CSS variable must be set after the IndexedDB record is available: " + JSON.stringify(imageApplyState));
   const fitCases = [
     ["cover", "cover", "no-repeat"],
     ["contain", "contain", "no-repeat"],
