@@ -4,11 +4,11 @@ This document defines versioning, validation, tagging, and publication. A source
 
 ## 1. Current repository status
 
-- **Current source metadata:** 5.0.8
+- **Current source metadata:** 5.1.0
 - **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2), dated 2026-12-24
-- **v5.0.8:** unreleased development candidate.
+- **v5.1.0:** release candidate; tag and GitHub Release publication are pending.
 
-Do not change the published-release pointer until the v5.0.8 tag and GitHub Release are verified.
+Do not change the published-release pointer until the v5.1.0 tag and GitHub Release are verified.
 
 ## 2. Version sources
 
@@ -17,13 +17,13 @@ These values must agree:
 - `package.json` → `version`
 - `package-lock.json` → top-level `version` and `packages[""].version`
 
-The current source snapshot is aligned at 5.0.8. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
+The current source snapshot is aligned at 5.1.0. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
 
 ## 3. Pre-release workflow
 
 1. Confirm target version and scope.
 2. Review all commits and changed files since the previous published tag.
-3. Update `CHANGELOG.md` under the target unreleased section.
+3. Update `CHANGELOG.md` under the target release-candidate section.
 4. Update README, documentation index, and affected canonical guides.
 5. Verify all version fields and run release-integrity tests.
 6. Run `npm ci` and `npm run test:all` on the exact candidate commit.
