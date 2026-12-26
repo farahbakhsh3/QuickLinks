@@ -55,4 +55,4 @@ This is the documentation entry point. Current operating guidance is separated f
 6. Keep dated audits as historical evidence; append dated follow-ups rather than silently rewriting their original findings.
 7. Update this index when documents are added, renamed, archived, or removed.
 
-Version fields in `manifest.json`, `package.json`, `package-lock.json`, and `package-lock.json` root package metadata must agree. A source version is not a published release until the matching commit is tagged and the GitHub Release is verified.
+Version fields in `manifest.json`, `package.json`, `package-lock.json` top-level and root package metadata must agree. A source version is not a published release until the matching commit is tagged and the GitHub Release is verified.
