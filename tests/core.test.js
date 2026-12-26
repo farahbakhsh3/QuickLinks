@@ -1457,12 +1457,19 @@ test("New-link form selects the active group, and leaves group blank for All gro
         constructor(options) { this.appState = options.appState; }
         getNewLinkGroupSelection() { return this.appState.activeGroup === "all" ? "" : this.appState.activeGroup; }
       },
+      QuickLinksGroupsController: class { groupName() { return "عمومی"; } renderFilters() {} initialize() {} },
+      QuickLinksContextMenuController: class { initialize() {} },
       QuickLinksApplication: class { start() {} },
       LinkManager: {},
       IconManager: {},
       DragManager: {},
+      GroupManager: {},
       SiteTitleFetcher: {},
       StorageService: {},
+      CSS: { escape: (value) => value },
+      window: {},
+      navigator: {},
+      location: {},
     },
   );
   api.setActiveGroup("work");
