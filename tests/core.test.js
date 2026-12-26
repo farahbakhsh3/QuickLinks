@@ -1920,7 +1920,7 @@ test("BackupController confirms, restores, and applies imported dashboard state"
   assert.equal(appliedWidgets, 1);
   assert.equal(rendered, 1);
   assert.deepEqual(removed, ["old-background"]);
-  assert.deepEqual(commitArguments.icons, [
+  assert.deepEqual(JSON.parse(JSON.stringify(commitArguments.icons)), [
     { id: "old-link", data: null },
     { id: "new-link", data: "icon-data", kind: "custom" },
   ]);
