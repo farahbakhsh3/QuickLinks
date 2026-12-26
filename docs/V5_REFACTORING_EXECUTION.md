@@ -167,7 +167,7 @@ Exit criteria: no unexplained legacy orchestration remains in `newtab.js`; archi
 - Release integrity: 8/8 passed.
 - Total: 191 tests, 0 failures.
 
-The implementation CI passed on the code/test commit. Version metadata and documentation alignment to 5.0.7 are being applied in the current commit; final CI for that aligned branch head remains pending.
+After metadata alignment, final branch-head CI passed in [run 51941592853](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941592853): Unit 157/157, Chromium browser 26/26, and Release integrity 8/8 (191 tests, 0 failures). The first metadata run exposed two stale hard-coded 5.0.6 expectations in `tests/core.test.js` and `tests/settings.test.js`; both were updated to 5.0.7 and the complete final run passed.
 
 ### Stage 8 — 5.0.8 Final validation
 Branch: `feature/5.0.8-final-validation`
@@ -223,7 +223,7 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed in [final run 51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937) | Complete |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274) | Complete |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed in [final run 51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402) | Complete |
-| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown | Implementation CI: 157 unit + 26 browser + 8 release passed in [run 51940945939](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51940945939); final metadata CI pending | In progress |
+| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown; version/docs aligned | 157 unit + 26 browser + 8 release passed in [final run 51941592853](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941592853) | Complete |
 | 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
 
 ---
