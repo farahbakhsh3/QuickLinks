@@ -1829,3 +1829,102 @@ test("Application starts once after DOM readiness and routes startup errors", as
   application.stop();
   assert.equal(listeners.has("DOMContentLoaded"), false);
 });
+
+
+test("WidgetLifecycleController initializes search and dashboard widgets once with live settings getters", () => {
+  const WidgetLifecycleController = loadModule("js/app/controllers/widget-lifecycle-controller.js", "QuickLinksWidgetLifecycleController");
+  let searchInitializations = 0;
+  let calendarOptions = null;
+  let weatherOptions = null;
+  const settingsController = {
+    getDraftOrCurrentSettings: () => ({
+      widgets: { calendar: { firstDay: 6 }, clock: { format: 24 } },
+      weather: { enabled: true, location: { id: 1 } },
+    }),
+  };
+  const controller = new WidgetLifecycleController({
+    googleSearchWidget: { init: () => { searchInitializations++; } },
+    calendarWidget: { init: (options) => { calendarOptions = options; } },
+    weatherWidget: { init: (options) => { weatherOptions = options; } },
+    settingsController,
+    openSettings: (id) => id,
+  });
+  controller.initializeSearchWidget();
+  controller.initializeDashboardWidgets();
+  controller.initialize();
+  assert.equal(searchInitializations, 1);
+  assert.deepEqual(calendarOptions.getSettings(), { firstDay: 6 });
+  assert.deepEqual(calendarOptions.getClockSettings(), { format: 24 });
+  assert.deepEqual(weatherOptions.getSettings(), { enabled: true, location: { id: 1 } });
+});
+
+test("BackupController confirms, restores, and applies imported dashboard state", async () => {
+  const BackupController = loadModule("js/app/controllers/backup-controller.js", "QuickLinksBackupController");
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, {
+      id, value: "", textContent: "", hidden: true, disabled: false,
+      focus() { this.focused = true; },
+      close() { this.closed = true; },
+      showModal() { this.open = true; },
+    });
+    return elements.get(id);
+  };
+  const appState = {
+    data: { links: [{ id: "old-link" }], settings: { background: { imageId: "old-background" } } },
+    activeGroup: "work",
+  };
+  const imported = {
+    data: { links: [{ id: "new-link" }], groups: [{ id: "general", name: "عمومی" }], settings: { background: { mode: "default", imageId: null } } },
+    icons: { "new-link": { data: "icon-data", kind: "custom" } },
+    backgroundBlob: null,
+  };
+  const removed = [];
+  let appliedTheme = 0;
+  let appliedWidgets = 0;
+  let rendered = 0;
+  let commitArguments = null;
+  const backupManager = {
+    read: async () => imported,
+    download: async () => {},
+  };
+  const backgroundManager = {
+    normalize: () => ({ background: { mode: "default", imageId: null } }),
+    remove: async (id) => { removed.push(id); },
+    createId: () => "new-background",
+    put: async () => {},
+  };
+  const controller = new BackupController({
+    getElementById: element,
+    appState,
+    backupManager,
+    backgroundManager,
+    commitUpdate: async (update, icons) => {
+      commitArguments = { update, icons };
+      appState.data = update(imported.data);
+      return true;
+    },
+    applyTheme: () => { appliedTheme++; },
+    applyWidgetSettings: () => { appliedWidgets++; },
+    render: () => { rendered++; },
+    toast: () => {},
+  });
+  const inputEvent = { target: { files: [{ name: "backup.json" }], value: "backup.json" } };
+  await controller.readImportFile(inputEvent);
+  assert.equal(element("backupImportConfirm").hidden, false);
+  assert.equal(element("confirmImportBtn").focused, true);
+  await controller.confirmImport();
+  assert.equal(appState.data.links[0].id, "new-link");
+  assert.equal(appState.activeGroup, "all");
+  assert.equal(appliedTheme, 1);
+  assert.equal(appliedWidgets, 1);
+  assert.equal(rendered, 1);
+  assert.deepEqual(removed, ["old-background"]);
+  assert.deepEqual(commitArguments.icons, [
+    { id: "old-link", data: null },
+    { id: "new-link", data: "icon-data", kind: "custom" },
+  ]);
+  assert.equal(element("backupImportConfirm").hidden, true);
+  assert.equal(element("importFile").value, "");
+  assert.equal(element("backupDialog").closed, true);
+});
