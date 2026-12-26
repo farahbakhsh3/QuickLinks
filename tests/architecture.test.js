@@ -69,6 +69,20 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/weather/weather-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
   before("js/app/controllers/backup-controller.js", "newtab.js");
   before("js/app/controllers/widget-lifecycle-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/google-search-widget.js", "js/app/controllers/dashboard-controller.js");
+  before("js/link-manager.js", "js/app/controllers/dashboard-controller.js");
+  before("js/group-manager.js", "js/app/controllers/dashboard-controller.js");
+  before("js/site-title.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/application-state.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/dom.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/feedback-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/views/links-view.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/link-form-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/groups-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/context-menu-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/settings-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/backup-controller.js", "js/app/controllers/dashboard-controller.js");
+  before("js/app/controllers/widget-lifecycle-controller.js", "js/app/controllers/dashboard-controller.js");
   before("js/app/controllers/dashboard-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
@@ -187,7 +201,7 @@ test("4.2.1 dashboard places utility widgets beside equal-width Google and Links
 test("dashboard footer displays the version from the Chrome extension manifest", () => {
   const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
   assert.match(html, /id=["']appVersion["']/);
-  assert.match(source, /\$\(["']appVersion["']\)\.textContent\s*=\s*`نسخه \$\{chrome\.runtime\.getManifest\(\)\.version\}`/);
+  assert.match(source, /this\.\$\(["']appVersion["']\)\.textContent = "نسخه " \+ this\.chrome\.runtime\.getManifest\(\)\.version/);
   assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
 });
 
