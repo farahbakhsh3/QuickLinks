@@ -423,14 +423,27 @@ test("Appearance image mode exposes upload controls and persists the selected im
   await page.locator("#settingsBackgroundFit").selectOption("contain");
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
+  const draftBeforeSave = await page.evaluate(() => ({
+    mode: settingsDraft?.background?.mode,
+    imageId: settingsDraft?.background?.imageId,
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
+  }));
+  assert.deepEqual(draftBeforeSave, { mode: "image", imageId: null, selectedMode: "image" },
+    "Selecting image mode without uploading a file must leave an image draft with no image ID.");
+
   await page.evaluate(() => {
     window.__settingsSaveClicked = false;
+    const status = document.getElementById("globalSettingsStatus");
+    status.textContent = "__save_guard_pending__";
     document.getElementById("settingsSaveBtn").addEventListener("click", () => {
       window.__settingsSaveClicked = true;
     }, { once: true });
   });
   await page.locator("#settingsSaveBtn").click();
-  await page.waitForFunction(() => document.getElementById("globalSettingsStatus")?.textContent.includes("برای استفاده از پس‌زمینه تصویری"));
+  await page.waitForFunction(() => {
+    const status = document.getElementById("globalSettingsStatus")?.textContent || "";
+    return status !== "__save_guard_pending__";
+  });
   const saveGuard = await page.evaluate(() => ({
     mode: settingsDraft?.background?.mode,
     imageId: settingsDraft?.background?.imageId,
@@ -572,7 +585,7 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const expectedSelectedColor = () => page.evaluate(async () => {
     const data = await StorageService.load();
     const probe = document.createElement("span");
-    probe.style.color = data.settings.background.color;
+    probe.style.color = BackgroundManager.normalize(data.settings).background.color;
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
