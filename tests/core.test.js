@@ -869,13 +869,13 @@ test("StorageService refuses to replace a newer Chrome Sync generation", async (
   assert.ok(!Object.keys(store).some((key) => key.startsWith("quicklinks_v2_conflict-test_links_")));
 });
 
-test("UI data mutations use the transaction coordinator instead of mutating appData before save", () => {
+test("UI data mutations use the transaction coordinator instead of mutating appState.data before save", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.ok(source.includes("transactions.commit(update, iconMutation)"));
+  assert.ok(source.includes("appState.transactions.commit(update, iconMutation)"));
   assert.match(source, /DataTransaction\.create\(\s*StorageService/);
   assert.ok(!source.includes("await persist()"));
-  assert.ok(!source.includes("appData.links=appData.links.filter"));
-  assert.ok(!/appData\\.settings\\.theme\\s*=(?!=)/.test(source));
+  assert.ok(!source.includes("appState.data.links=appState.data.links.filter"));
+  assert.ok(!/appState.data\\.settings\\.theme\\s*=(?!=)/.test(source));
 });
 
 test("SiteTitleFetcher prefers Open Graph title and decodes HTML entities", () => {
@@ -986,8 +986,8 @@ test("Group filter UI uses an All Groups button and removes the top-bar group ma
   assert.match(source, /id="addGroupBtn"/);
   assert.equal(html.includes('id="addBtn"'), false);
   assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.match(source, /const\s+groupButtons\s*=\s*appData\.groups\s*\.map/);
-  assert.ok(source.includes("activeGroup = button.dataset.group"));
+  assert.match(source, /const\s+groupButtons\s*=\s*appState.data\.groups\s*\.map/);
+  assert.ok(source.includes("appState.activeGroup = button.dataset.group"));
   assert.equal(source.includes("groupFilter"), false);
 });
 
@@ -1444,8 +1444,14 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
 test("New-link form selects the active group, and leaves group blank for All groups", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const api = vm.runInNewContext(
-    `${source}\n({ setActiveGroup(value) { activeGroup = value; }, selectedGroup() { return getNewLinkGroupSelection(); } })`,
-    { document: { addEventListener() {} } },
+    `${source}\n({ setActiveGroup(value) { appState.activeGroup = value; }, selectedGroup() { return getNewLinkGroupSelection(); } })`,
+    {
+      document: { addEventListener() {} },
+      QuickLinksApplicationState: loadModule("js/app/application-state.js", "QuickLinksApplicationState"),
+      QuickLinksDOM: { byId: () => null, escapeHtml: (value) => String(value) },
+      QuickLinksFeedbackController: class { toast() {} setInlineStatus() {} },
+      QuickLinksApplication: class { start() {} },
+    },
   );
   api.setActiveGroup("work");
   assert.equal(api.selectedGroup(), "work");
@@ -1465,7 +1471,7 @@ test("Add-link tile is appended after visible links and is clearly identifiable"
   assert.match(html, /<select id="linkGroup" required>/);
   assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
   assert.doesNotMatch(html, /id="addBtn"/);
-  assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appData\.groups\.some/);
+  assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appState.data\.groups\.some/);
 });
 
 test("Opening an uncached shortcut for editing uses the local default without fetching", () => {
@@ -1716,4 +1722,77 @@ test("BackupManager rejects oversized files before reading their contents", asyn
     /حجم فایل پشتیبان بیش از ۳۵ مگابایت است/,
   );
   assert.equal(readCalled, false);
+});
+
+
+test("ApplicationState encapsulates shared dashboard data and normalizes search input", () => {
+  const ApplicationState = loadModule("js/app/application-state.js", "QuickLinksApplicationState");
+  const state = new ApplicationState();
+  assert.equal(state.activeGroup, "all");
+  assert.equal(state.searchTerm, "");
+  state.data = { links: [], groups: [] };
+  state.activeGroup = "work";
+  state.searchTerm = "  Quick Links  ";
+  const transaction = { commit() {} };
+  state.transactions = transaction;
+  assert.deepEqual(state.data, { links: [], groups: [] });
+  assert.equal(state.activeGroup, "work");
+  assert.equal(state.searchTerm, "quick links");
+  assert.equal(state.transactions, transaction);
+  assert.throws(() => { state.activeGroup = ""; }, /non-empty string/);
+  assert.throws(() => { state.data = []; }, /object or null/);
+  assert.throws(() => { state.transactions = {}; }, /commit method/);
+});
+
+test("QuickLinksDOM centralizes ID lookup and HTML escaping", () => {
+  const target = { id: "target" };
+  const dom = loadModule("js/app/dom.js", "QuickLinksDOM", {
+    document: { getElementById: (id) => id === "target" ? target : null },
+  });
+  assert.equal(dom.byId("target"), target);
+  assert.equal(dom.byId("missing"), null);
+  assert.equal(dom.escapeHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
+  assert.throws(() => dom.byId(""), /non-empty element ID/);
+});
+
+test("FeedbackController owns inline status updates without coupling callers to DOM mutation", () => {
+  const status = { dataset: { baseClass: "status" }, textContent: "", className: "" };
+  const FeedbackController = loadModule("js/app/feedback-controller.js", "QuickLinksFeedbackController", {
+    document: {},
+    setTimeout,
+    clearTimeout,
+  });
+  const feedback = new FeedbackController({ documentRef: {}, getElementById: (id) => id === "status" ? status : null });
+  feedback.setInlineStatus("status", "Saved", "success");
+  assert.equal(status.textContent, "Saved");
+  assert.equal(status.className, "status success");
+  feedback.setInlineStatus("status", "", "info");
+  assert.equal(status.textContent, "");
+  assert.equal(status.className, "status");
+});
+
+test("Application starts once after DOM readiness and routes startup errors", async () => {
+  const listeners = new Map();
+  const documentRef = {
+    readyState: "loading",
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
+  };
+  const Application = loadModule("js/app/application.js", "QuickLinksApplication", { document: documentRef });
+  let initialized = 0;
+  const errors = [];
+  const application = new Application({
+    documentRef,
+    initialize: async () => { initialized++; },
+    onError: (error) => errors.push(error.message),
+  });
+  application.start();
+  assert.equal(initialized, 0);
+  await listeners.get("DOMContentLoaded")();
+  await application.ready;
+  await application.handleReady();
+  assert.equal(initialized, 1);
+  assert.deepEqual(errors, []);
+  application.stop();
+  assert.equal(listeners.has("DOMContentLoaded"), false);
 });
