@@ -62,6 +62,13 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/app/controllers/groups-controller.js", "newtab.js");
   before("js/app/controllers/context-menu-controller.js", "newtab.js");
   before("js/app/controllers/settings-controller.js", "newtab.js");
+  before("js/backup-manager.js", "js/app/controllers/backup-controller.js");
+  before("js/app/controllers/settings-controller.js", "js/app/controllers/backup-controller.js");
+  before("js/google-search-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/calendar/calendar-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/weather/weather-widget.js", "js/app/controllers/widget-lifecycle-controller.js");
+  before("js/app/controllers/backup-controller.js", "newtab.js");
+  before("js/app/controllers/widget-lifecycle-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -98,6 +105,7 @@ test("shortcut and group deletion use undo toasts; full backup replacement remai
   const feedbackSource = fs.readFileSync(path.join(root, "js/app/feedback-controller.js"), "utf8");
   const linkFormSource = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
   const groupsSource = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
+  const backupSource = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
   assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
   assert.match(html, /id=["']backupImportConfirm["']/);
   assert.match(html, /id=["']confirmImportBtn["']/);
@@ -106,6 +114,8 @@ test("shortcut and group deletion use undo toasts; full backup replacement remai
   assert.match(feedbackSource, /item\.dataset\.undoToast = "true"/);
   assert.match(feedbackSource, /setTimeout\(\(\) => this\.dismissToast\(item\), 5000\)/);
   assert.match(feedbackSource, /button\.dataset\.toastUndo = "true"/);
+  assert.match(backupSource, /async confirmImport\(\)/);
+  assert.match(backupSource, /this\.\$\("confirmImportBtn"\)\.onclick = \(\) => this\.confirmImport\(\)/);
 });
 
 test("Manifest resources and package test commands match the project layout", () => {
@@ -253,4 +263,27 @@ test("Settings state, preview, persistence, and event wiring are owned by Settin
   assert.doesNotMatch(source, /^function saveGlobalSettings\(/m);
   assert.doesNotMatch(source, /^function applySettingsPreview\(/m);
   assert.doesNotMatch(source, /^let settingsDraft\s*=/m);
+});
+
+
+test("Backup and widget startup workflows are delegated to dedicated controllers", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const backup = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
+  const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksBackupController/);
+  assert.match(source, /backupController\.initialize\(\)/);
+  assert.match(source, /new QuickLinksWidgetLifecycleController/);
+  assert.match(source, /widgetLifecycleController\.initialize\(\)/);
+  assert.match(backup, /class BackupController/);
+  assert.match(backup, /this\.backupManager\.download/);
+  assert.match(backup, /this\.backupManager\.read/);
+  assert.match(backup, /this\.commitUpdate\(\(\) => imported\.data, iconMutations\)/);
+  assert.match(widgets, /class WidgetLifecycleController/);
+  assert.match(widgets, /this\.googleSearchWidget\.init\(\)/);
+  assert.match(widgets, /this\.calendarWidget\?\.init/);
+  assert.match(widgets, /this\.weatherWidget\?\.init/);
+  assert.doesNotMatch(source, /^let pendingBackupImport/m);
+  assert.doesNotMatch(source, /BackupManager\.download/);
+  assert.doesNotMatch(source, /CalendarWidget\.init/);
+  assert.doesNotMatch(source, /WeatherWidget\.init/);
 });
