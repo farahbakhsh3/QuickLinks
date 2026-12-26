@@ -143,12 +143,14 @@ test("GroupManager renames a custom group without changing its id", () => {
 
 test("Group filter controls provide inline actions and an add-group control", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
-  assert.match(source, /data-group-menu-toggle/);
-  assert.match(source, /data-rename-group/);
-  assert.match(source, /data-delete-group/);
-  assert.match(source, /id="addGroupBtn"/);
-  assert.match(source, /GroupManager\.MAX_GROUPS/);
+  assert.match(groups, /data-group-menu-toggle/);
+  assert.match(groups, /data-rename-group/);
+  assert.match(groups, /data-delete-group/);
+  assert.match(groups, /id="addGroupBtn"/);
+  assert.match(groups, /this\.groupManager\.MAX_GROUPS/);
+  assert.match(source, /new QuickLinksGroupsController/);
   assert.doesNotMatch(html, /manageGroupsBtn|groupDialog|groupForm/);
 });
 
@@ -976,19 +978,21 @@ test("New-link metadata loading waits for title and icon and falls back on parti
 test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   assert.equal(html.includes('id="groupFilter"'), false);
   assert.ok(topActionsStart >= 0);
   assert.equal(html.includes('id="manageGroupsBtn"'), false);
   assert.equal(html.includes('id="groupDialog"'), false);
-  assert.match(source, /data-group-menu-toggle/);
-  assert.match(source, /data-rename-group/);
-  assert.match(source, /data-delete-group/);
-  assert.match(source, /id="addGroupBtn"/);
+  assert.match(groups, /data-group-menu-toggle/);
+  assert.match(groups, /data-rename-group/);
+  assert.match(groups, /data-delete-group/);
+  assert.match(groups, /id="addGroupBtn"/);
   assert.equal(html.includes('id="addBtn"'), false);
-  assert.ok(source.includes('data-group="all">همه گروه‌ها</button>'));
-  assert.match(source, /const\s+groupButtons\s*=\s*appState.data\.groups\s*\.map/);
-  assert.ok(source.includes("appState.activeGroup = button.dataset.group"));
+  assert.ok(groups.includes('data-group="all">همه گروه‌ها</button>'));
+  assert.match(groups, /const groupButtons = this\.appState\.data\.groups\.map/);
+  assert.ok(groups.includes("this.appState.activeGroup = button.dataset.group"));
+  assert.match(source, /groupsController\.renderFilters\(\)/);
   assert.equal(source.includes("groupFilter"), false);
 });
 
