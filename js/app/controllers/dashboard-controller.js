@@ -38,16 +38,16 @@
 
       this.linksView = new global.QuickLinksLinksView({
         documentRef: this.document,
-        iconManager: global.IconManager,
-        dragManager: global.DragManager,
+        iconManager: IconManager,
+        dragManager: DragManager,
       });
       this.linkFormController = new global.QuickLinksLinkFormController({
         getElementById: this.$,
         appState: this.appState,
-        linkManager: global.LinkManager,
-        iconManager: global.IconManager,
-        siteTitleFetcher: global.SiteTitleFetcher,
-        storageService: global.StorageService,
+        linkManager: LinkManager,
+        iconManager: IconManager,
+        siteTitleFetcher: SiteTitleFetcher,
+        storageService: StorageService,
         commitUpdate: this.commitUpdate,
         render: this.render,
         toast: this.toast,
@@ -57,7 +57,7 @@
         getElementById: this.$,
         documentRef: this.document,
         appState: this.appState,
-        groupManager: global.GroupManager,
+        groupManager: GroupManager,
         commitUpdate: this.commitUpdate,
         render: this.render,
         toast: this.toast,
@@ -79,7 +79,7 @@
         documentRef: this.document,
         windowRef: this.window,
         appState: this.appState,
-        settingsManager: global.SettingsManager,
+        settingsManager: SettingsManager,
         backgroundManager: global.BackgroundManager,
         widgetSettingsRegistry: global.WidgetSettingsRegistry,
         commitUpdate: this.commitUpdate,
@@ -94,7 +94,7 @@
       this.backupController = new global.QuickLinksBackupController({
         getElementById: this.$,
         appState: this.appState,
-        backupManager: global.BackupManager,
+        backupManager: BackupManager,
         backgroundManager: global.BackgroundManager,
         commitUpdate: this.commitUpdate,
         applyTheme: this.applyTheme,
@@ -157,7 +157,7 @@
         onReorder: async (fromId, toId) => {
           const saved = await this.commitUpdate((data) => ({
             ...data,
-            links: global.LinkManager.reorder(data.links, fromId, toId),
+            links: LinkManager.reorder(data.links, fromId, toId),
           }));
           if (saved) this.render();
         },
@@ -186,10 +186,10 @@
       if (this.#initialized) return;
       this.widgetLifecycleController.initializeSearchWidget();
       this.$("appVersion").textContent = "نسخه " + this.chrome.runtime.getManifest().version;
-      this.appState.data = await global.StorageService.load();
-      this.appState.data.settings = global.SettingsManager.normalize(this.appState.data.settings);
-      this.appState.transactions = global.DataTransaction.create(
-        global.StorageService,
+      this.appState.data = await StorageService.load();
+      this.appState.data.settings = SettingsManager.normalize(this.appState.data.settings);
+      this.appState.transactions = DataTransaction.create(
+        StorageService,
         () => this.appState.data,
         (data) => { this.appState.data = data; },
       );
