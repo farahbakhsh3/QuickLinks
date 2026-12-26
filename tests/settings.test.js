@@ -38,7 +38,7 @@ test("Backup restore accepts System theme and preserves version 2 settings",()=>
 });
 
 test("Application feedback avoids blocking browser alert, confirm, and prompt calls",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const js=fs.readFileSync(path.join(root,"js/app/controllers/dashboard-controller.js"),"utf8");
   const groups=fs.readFileSync(path.join(root,"js/app/controllers/groups-controller.js"),"utf8");
   const backup=fs.readFileSync(path.join(root,"js/app/controllers/backup-controller.js"),"utf8");
   const feedback=fs.readFileSync(path.join(root,"js/app/feedback-controller.js"),"utf8");
@@ -46,7 +46,7 @@ test("Application feedback avoids blocking browser alert, confirm, and prompt ca
   assert.doesNotMatch(js,/\b(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(feedback,/\b(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(weather,/\b(?:alert|confirm|prompt)\s*\(/);
-  assert.match(js,/const toast = .*feedback\.toast/);
+  assert.match(js,/this\.toast = \(message, type = "info", undo = null\) => this\.feedback\.toast/);
   assert.match(feedback,/getElementById\("appFeedback"\)/);
   assert.match(groups,/groupEditor/);
   assert.match(backup,/backupImportConfirm/);
@@ -105,7 +105,7 @@ test("Global Settings uses one dialog and keeps widget settings inside its own v
   assert.match(html,/id="globalSettingsDialog"/);assert.doesNotMatch(html,/id="weatherSettingsDialog"/);assert.match(html,/id="widgetSettingsList"/);
   for(const id of ["googleSearch","clock","calendar","weather"])assert.match(html,new RegExp('id="'+id+'WidgetSettingsPanel"'));
   assert.match(controller,/showWidgetSettings\(widgetId\)/);assert.match(controller,/open\(widgetId = null\)/);assert.match(controller,/this\.widgetSettingsRegistry\.openSettings\(this\.#draft, widgetId/);
-  assert.match(js,/new QuickLinksSettingsController/);assert.doesNotMatch(controller,/this\.#draft&&!await this\.save\(\)/);
+  assert.match(js,/new global\.QuickLinksSettingsController/);assert.doesNotMatch(controller,/this\.#draft&&!await this\.save\(\)/);
 });
 test("All dashboard widgets expose an accessible shared settings gear",()=>{
   const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8"),controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
