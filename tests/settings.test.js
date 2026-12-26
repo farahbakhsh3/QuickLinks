@@ -19,7 +19,7 @@ test("Global settings UI exposes theme, accent and independent widget controls",
 test("Clock and calendar widget settings are wired to their renderers",()=>{const clock=fs.readFileSync(path.join(root,"js/calendar/clock-manager.js"),"utf8"),calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");assert.match(clock,/showSeconds/);assert.match(clock,/hourCycle/);assert.match(calendar,/showDetails/);assert.match(calendar,/clockStop\?\.refresh\?\.\(\)/);const registry=fs.readFileSync(path.join(root,"js/widget-settings-registry.js"),"utf8");assert.match(registry,/CalendarWidget\?\.refreshSettings/);assert.match(registry,/WeatherWidget\?\.applySettings/);});
 
 test("Modified application scripts are syntactically valid JavaScript",()=>{
-  for(const file of ["newtab.js","js/background-manager.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
+  for(const file of ["newtab.js","js/app/controllers/settings-controller.js","js/background-manager.js","js/settings-manager.js","js/calendar/clock-manager.js","js/calendar/calendar-widget.js","js/weather/weather-widget.js","js/backup-manager.js"]){
     const source=fs.readFileSync(path.join(root,file),"utf8");
     assert.doesNotThrow(()=>new vm.Script(source),file+" syntax");
   }
@@ -52,10 +52,10 @@ test("Application feedback avoids blocking browser alert, confirm, and prompt ca
   assert.doesNotMatch(js,/linkDeleteConfirm|groupConfirmPanel|confirmDeleteLinkBtn|confirmDeleteGroupBtn/);
 });
 test("Settings success feedback remains visible inside each settings surface",()=>{
-  const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
-  assert.match(js,/تنظیمات با موفقیت ذخیره شد/);
-  assert.match(js,/تنظیمات با موفقیت ذخیره شد/);
+  assert.match(controller,/تنظیمات با موفقیت ذخیره شد/);
+  assert.match(controller,/تنظیمات با موفقیت ذخیره شد/);
   assert.match(weather,/weatherSettingsStatus/);
   assert.doesNotMatch(weather,/showModal\(/);
 });
