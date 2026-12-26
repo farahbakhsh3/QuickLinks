@@ -102,6 +102,7 @@ test("5.1.0 is the latest published release and historical release records remai
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
   const notesPath = path.join(root, "docs/RELEASE_NOTES_5.1.0.md");
   const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
+  const olderNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
   const googleSearchGuide = path.join(root, "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md");
   const dashboardLayoutGuide = path.join(root, "docs/DASHBOARD_LAYOUT_4.2.1.md");
@@ -129,7 +130,9 @@ test("5.1.0 is the latest published release and historical release records remai
   assert.match(previousNotes, /Status:\*\* Published/);
   assert.match(previousNotes, /Release date:\*\* 2026-12-24/);
   assert.match(previousNotes, /releases\/tag\/v4\.2\.2/);
-  assert.match(previousNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
+  const olderNotes = fs.readFileSync(olderNotesPath, "utf8");
+  assert.match(olderNotes, /QuickLinks 4\.0\.0/);
+  assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
   assert.match(readme, /Latest stable release:.*v5\.1\.0/);
   assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
   assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.1\.0/);
