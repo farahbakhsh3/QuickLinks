@@ -2,7 +2,7 @@
 
 > **Current source baseline:** QuickLinks 5.1.0  
 > **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
-> **Publication status:** v5.1.0 is an unreleased development snapshot.
+> **Publication status:** v5.1.0 release candidate; tag and GitHub Release publication are pending.
 
 This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, and dated audits.
 
