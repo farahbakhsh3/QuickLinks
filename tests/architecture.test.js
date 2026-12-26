@@ -59,6 +59,8 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/app/application.js", "newtab.js");
   before("js/app/views/links-view.js", "newtab.js");
   before("js/app/controllers/link-form-controller.js", "newtab.js");
+  before("js/app/controllers/groups-controller.js", "newtab.js");
+  before("js/app/controllers/context-menu-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -94,11 +96,12 @@ test("shortcut and group deletion use undo toasts; full backup replacement remai
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const feedbackSource = fs.readFileSync(path.join(root, "js/app/feedback-controller.js"), "utf8");
   const linkFormSource = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
+  const groupsSource = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
   assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
   assert.match(html, /id=["']backupImportConfirm["']/);
   assert.match(html, /id=["']confirmImportBtn["']/);
   assert.match(linkFormSource, /async deleteLink\(id\)/);
-  assert.match(source, /async function deleteGroup\(/);
+  assert.match(groupsSource, /async deleteGroup\(groupId\)/);
   assert.match(feedbackSource, /item\.dataset\.undoToast = "true"/);
   assert.match(feedbackSource, /setTimeout\(\(\) => this\.dismissToast\(item\), 5000\)/);
   assert.match(feedbackSource, /button\.dataset\.toastUndo = "true"/);
@@ -207,4 +210,27 @@ test("Links and link-form responsibilities are delegated to dedicated view and c
   assert.doesNotMatch(source, /^async function saveLink\(/m);
   assert.doesNotMatch(source, /^async function openEdit\(/m);
   assert.doesNotMatch(source, /^async function renderLinks\(\)[\s\S]*?createElement\("article"\)/m);
+});
+
+
+test("Group and shortcut context-menu workflows are owned by dedicated controllers", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const groups = fs.readFileSync(path.join(root, "js/app/controllers/groups-controller.js"), "utf8");
+  const context = fs.readFileSync(path.join(root, "js/app/controllers/context-menu-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksGroupsController/);
+  assert.match(source, /new QuickLinksContextMenuController/);
+  assert.match(source, /groupsController\.renderFilters\(\)/);
+  assert.match(source, /contextMenuController\.initialize\(\)/);
+  assert.match(groups, /class GroupsController/);
+  assert.match(groups, /renderFilters\(\)/);
+  assert.match(groups, /async deleteGroup\(groupId\)/);
+  assert.match(groups, /this\.groupManager\.remove\(data, groupId\)/);
+  assert.match(context, /class ContextMenuController/);
+  assert.match(context, /handleContextMenu\(event\)/);
+  assert.match(context, /handleMenuKeydown\(event\)/);
+  assert.match(context, /openedTab\.opener = null/);
+  assert.match(context, /this\.linkFormController\.deleteLink\(link\.id\)/);
+  assert.doesNotMatch(source, /^function renderFilters\(/m);
+  assert.doesNotMatch(source, /^async function deleteGroup\(/m);
+  assert.doesNotMatch(source, /^function openLinkContextMenu\(/m);
 });
