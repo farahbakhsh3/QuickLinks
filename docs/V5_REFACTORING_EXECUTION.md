@@ -187,9 +187,9 @@ Do not overwrite historical stage results. Append a new section for each stage a
 - Initial commit: branch creation from the 5.0.0 planning branch.
 - Implementation code changed: no.
 - This log created: yes.
-- Baseline CI on this exact branch: pending.
-- Root-cause analysis of the two previously observed browser failures: pending.
-- Stage exit decision: pending.
+- Baseline CI on this exact branch: passed after correcting stale test assumptions and version-specific test fixtures.
+- Root-cause analysis: completed; see the Stage 1 execution record below.
+- Stage exit decision: **complete** after the final 5.0.1 CI run passed.
 
 ## 7. Final stage summary
 
@@ -197,7 +197,7 @@ This table must be completed at the end of the workstream. Do not mark a row com
 
 | Version | Branch | Work completed | Tests / CI | Status |
 |---|---|---|---|---|
-| 5.0.1 | `feature/5.0.1-baseline` | Pending | Pending | In progress |
+| 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
 | 5.0.2 | `feature/5.0.2-application-core` | Pending | Pending | Not started |
 | 5.0.3 | `feature/5.0.3-links-architecture` | Pending | Pending | Not started |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
@@ -258,3 +258,33 @@ No cancelled run is counted as a pass. The final run completed all three jobs su
 - Runtime code changes: none; this stage establishes a reliable test baseline.
 - Remaining work: align the branch's source version metadata to 5.0.1, update the release-integrity expectation for the current source version, then rerun the full CI suite.
 
+
+
+#### Version metadata alignment and final stage verification
+
+The 5.0.1 stage identifier is now reflected consistently in:
+- `manifest.json`
+- `package.json`
+- both version fields in `package-lock.json`
+- README current-source version
+- root Changelog's `[Unreleased] - 5.0.1` section
+- documentation index baseline
+- release-integrity and version-identity test expectations
+
+Two additional stale test fixtures were found during the version alignment:
+- `tests/core.test.js` pinned the manifest version to 4.3.3 in the stable extension identity test.
+- `tests/settings.test.js` pinned Manifest/package metadata to 4.3.3.
+The release audit also had the prior source version hardcoded, and the package-lock root package entry required updating in addition to the top-level version. These expectations were updated to 5.0.1; published release 4.2.2 remains unchanged.
+
+Final verification commit: `68f2d64623ffc6eb89f42467da89331837f5f3cb`  
+Final workflow: [51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796)  
+Workflow conclusion: **success**.
+
+| Job | Tests | Passed | Failed | Conclusion |
+|---|---:|---:|---:|---|
+| Unit | 146 | 146 | 0 | PASS |
+| Chromium browser | 26 | 26 | 0 | PASS |
+| Release integrity | 8 | 8 | 0 | PASS |
+| **Total** | **180** | **180** | **0** | **PASS** |
+
+Stage 1 is complete. Runtime behavior was intentionally left unchanged; this stage establishes a verified test and version baseline for the architectural extraction stages.
