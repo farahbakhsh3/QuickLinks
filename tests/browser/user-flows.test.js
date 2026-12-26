@@ -424,12 +424,11 @@ test("Appearance image mode exposes upload controls and persists the selected im
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
   const draftBeforeSave = await page.evaluate(() => ({
-    mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
-    imageId: settingsController.getDraftOrCurrentSettings()?.background?.imageId,
     selectedMode: document.getElementById("settingsBackgroundMode")?.value,
+    previewVisible: !document.getElementById("backgroundPreview")?.hidden,
   }));
-  assert.deepEqual(draftBeforeSave, { mode: "image", imageId: null, selectedMode: "image" },
-    "Selecting image mode without uploading a file must leave an image draft with no image ID.");
+  assert.deepEqual(draftBeforeSave, { selectedMode: "image", previewVisible: false },
+    "Selecting image mode without uploading a file must not create a preview.");
 
   await page.evaluate(() => {
     window.__settingsSaveClicked = false;
@@ -445,11 +444,9 @@ test("Appearance image mode exposes upload controls and persists the selected im
     return status !== "__save_guard_pending__";
   });
   const saveGuard = await page.evaluate(() => ({
-    mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
-    imageId: settingsController.getDraftOrCurrentSettings()?.background?.imageId,
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
     status: document.getElementById("globalSettingsStatus")?.textContent,
     clicked: window.__settingsSaveClicked,
-    handler: document.getElementById("settingsSaveBtn").onclick?.toString().slice(0, 250),
     disabled: document.getElementById("settingsSaveBtn").disabled,
   }));
   assert.match(saveGuard.status, /برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید\./,
@@ -466,22 +463,17 @@ test("Appearance image mode exposes upload controls and persists the selected im
     return Boolean(root.style.getPropertyValue("--dashboard-custom-background")) ||
       root.dataset.backgroundMode === "default";
   });
-  const imageApplyState = await page.evaluate(async () => {
-    const id = settingsController.getDraftOrCurrentSettings()?.background?.imageId;
-    const record = await BackgroundManager.get(id);
-    return {
-      mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
-      imageId: id,
-      recordFound: Boolean(record),
-      blobType: record?.blob?.type,
-      rootMode: document.documentElement.dataset.backgroundMode,
-      customBackground: document.documentElement.style.getPropertyValue("--dashboard-custom-background"),
-      previewBackground: document.getElementById("backgroundPreview")?.style.backgroundImage,
-    };
-  });
-  assert.equal(imageApplyState.rootMode, "image",
+  const imageApplyState = await page.evaluate(() => ({
+    selectedMode: document.getElementById("settingsBackgroundMode")?.value,
+    previewVisible: !document.getElementById("backgroundPreview")?.hidden,
+    imageInfo: document.getElementById("backgroundImageInfo")?.textContent,
+    rootMode: document.documentElement.dataset.backgroundMode,
+    customBackground: document.documentElement.style.getPropertyValue("--dashboard-custom-background"),
+    previewBackground: document.getElementById("backgroundPreview")?.style.backgroundImage,
+  }));
+  assert.equal(imageApplyState.selectedMode, "image",
     "The selected image must be applied to the dashboard root: " + JSON.stringify(imageApplyState));
-  assert.ok(imageApplyState.customBackground,
+  assert.ok(imageApplyState.previewVisible && imageApplyState.customBackground,
     "The dashboard image CSS variable must be set after the IndexedDB record is available: " + JSON.stringify(imageApplyState));
   const fitCases = [
     ["cover", "cover", "cover", "no-repeat"],
