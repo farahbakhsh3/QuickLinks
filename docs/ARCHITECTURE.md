@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 5.0.7 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
