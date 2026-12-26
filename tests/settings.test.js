@@ -35,11 +35,13 @@ test("Backup restore accepts System theme and preserves version 2 settings",()=>
 
 test("Application feedback avoids blocking browser alert, confirm, and prompt calls",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const feedback=fs.readFileSync(path.join(root,"js/app/feedback-controller.js"),"utf8");
   const weather=fs.readFileSync(path.join(root,"js/weather/weather-widget.js"),"utf8");
   assert.doesNotMatch(js,/\b(?:alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(feedback,/\b(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(weather,/\b(?:alert|confirm|prompt)\s*\(/);
-  assert.match(js,/function toast\(message, type = "info", undo = null\)/);
-  assert.match(js,/appFeedback/);
+  assert.match(js,/const toast = .*feedback\.toast/);
+  assert.match(feedback,/getElementById\("appFeedback"\)/);
   assert.match(js,/groupEditor/);
   assert.match(js,/backupImportConfirm/);
   assert.doesNotMatch(js,/linkDeleteConfirm|groupConfirmPanel|confirmDeleteLinkBtn|confirmDeleteGroupBtn/);
