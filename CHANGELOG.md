@@ -1,8 +1,9 @@
 # Changelog
 
-## [Unreleased] - 4.3.3
+## [Unreleased] - 5.0.1
 
 ### Added
+- Establish the 5.0.1 baseline for the staged New Tab architecture refactoring; stabilize the Chromium regression suite without changing runtime behavior.
 - Add an Appearance setting that independently shows or hides the selected dashboard background behind the Links panel in default, solid-color, and image modes; the choice is persisted with the background preferences.
 - Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
 - Add eight curated solid background colors for each light and dark theme. The palette follows the effective theme while preserving the user-selected background color when the theme changes.
