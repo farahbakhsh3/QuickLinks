@@ -4,7 +4,7 @@ QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with
 
 > **Current source version:** `v5.1.0`  
 > **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
-> **Status:** v5.1.0 is an unreleased development snapshot.
+> **Release status:** v5.1.0 release candidate; final publication is pending the tagged `main` commit and release verification.
 
 - **License:** GPL-3.0-only
 - **Runtime:** HTML, CSS, classic JavaScript; no build step or runtime npm dependencies
