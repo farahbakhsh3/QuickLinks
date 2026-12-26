@@ -58,6 +58,7 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/app/feedback-controller.js", "newtab.js");
   before("js/app/application.js", "newtab.js");
   before("js/app/views/links-view.js", "newtab.js");
+  before("js/app/controllers/link-form-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -92,10 +93,11 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
 test("shortcut and group deletion use undo toasts; full backup replacement remains confirmed", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const feedbackSource = fs.readFileSync(path.join(root, "js/app/feedback-controller.js"), "utf8");
+  const linkFormSource = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
   assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
   assert.match(html, /id=["']backupImportConfirm["']/);
   assert.match(html, /id=["']confirmImportBtn["']/);
-  assert.match(source, /async function deleteLink\(/);
+  assert.match(linkFormSource, /async deleteLink\(id\)/);
   assert.match(source, /async function deleteGroup\(/);
   assert.match(feedbackSource, /item\.dataset\.undoToast = "true"/);
   assert.match(feedbackSource, /setTimeout\(\(\) => this\.dismissToast\(item\), 5000\)/);
@@ -185,4 +187,24 @@ test("New Tab entry point delegates shared state, DOM, feedback, and startup lif
   assert.doesNotMatch(source, /^let searchTerm\s*=/m);
   assert.doesNotMatch(source, /^function toast\(/m);
   assert.doesNotMatch(source, /^function setInlineStatus\(/m);
+});
+
+
+test("Links and link-form responsibilities are delegated to dedicated view and controller modules", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const view = fs.readFileSync(path.join(root, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(root, "js/app/controllers/link-form-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksLinksView/);
+  assert.match(source, /new QuickLinksLinkFormController/);
+  assert.match(source, /await linksView\.render\(/);
+  assert.match(form, /class LinkFormController/);
+  assert.match(form, /#iconDraft/);
+  assert.match(form, /#titleFetchSequence/);
+  assert.match(form, /initialize\(\)/);
+  assert.match(view, /class LinksView/);
+  assert.match(view, /createLinkCard\(/);
+  assert.match(view, /createAddLinkCard\(/);
+  assert.doesNotMatch(source, /^async function saveLink\(/m);
+  assert.doesNotMatch(source, /^async function openEdit\(/m);
+  assert.doesNotMatch(source, /^async function renderLinks\(\)[\s\S]*?createElement\("article"\)/m);
 });
