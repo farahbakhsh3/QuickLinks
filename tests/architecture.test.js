@@ -217,7 +217,7 @@ test("New Tab is a minimal composition root and delegates runtime ownership to D
   assert.ok(source.trim().split("\n").length <= 12, "newtab.js should remain a small bootstrap entry point");
   assert.match(dashboard, /global\.DataTransaction\.create\(/);
   assert.match(dashboard, /root: this\.\$\("linksArea"\)/);
-  assert.match(dashboard, /async destroy\(\)/);
+  assert.match(dashboard, /destroy\(\)\s*\{/);
   assert.doesNotMatch(source, /QuickLinksApplicationState|QuickLinksFeedbackController|QuickLinksLinksView|QuickLinksLinkFormController/);
 });
 
