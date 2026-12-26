@@ -2,7 +2,8 @@
   "use strict";
 
   class WidgetLifecycleController {
-    #initialized = false;
+    #searchInitialized = false;
+    #dashboardInitialized = false;
 
     constructor({ googleSearchWidget, calendarWidget, weatherWidget, settingsController, openSettings } = {}) {
       if (!googleSearchWidget || !settingsController || typeof openSettings !== "function")
@@ -14,10 +15,15 @@
       this.openSettings = openSettings;
     }
 
-    initialize() {
-      if (this.#initialized) return;
-      this.#initialized = true;
+    initializeSearchWidget() {
+      if (this.#searchInitialized) return;
+      this.#searchInitialized = true;
       this.googleSearchWidget.init();
+    }
+
+    initializeDashboardWidgets() {
+      if (this.#dashboardInitialized) return;
+      this.#dashboardInitialized = true;
       this.calendarWidget?.init({
         getSettings: () => this.settingsController.getDraftOrCurrentSettings().widgets.calendar,
         getClockSettings: () => this.settingsController.getDraftOrCurrentSettings().widgets.clock,
@@ -28,10 +34,16 @@
       });
     }
 
+    initialize() {
+      this.initializeSearchWidget();
+      this.initializeDashboardWidgets();
+    }
+
     destroy() {
       this.weatherWidget?.destroy?.();
       this.calendarWidget?.destroy?.();
-      this.#initialized = false;
+      this.#searchInitialized = false;
+      this.#dashboardInitialized = false;
     }
   }
 
