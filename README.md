@@ -2,7 +2,7 @@
 
 QuickLinks is a Manifest V3 Chrome extension that replaces the New Tab page with a Persian (RTL) dashboard for website shortcuts, groups, appearance settings, a clock, a Jalali calendar, and an optional weather widget.
 
-**Current source version:** `v5.0.6`  
+**Current source version:** `v5.0.7`  
 **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
 **Release date:** 2026-12-24  
 **License:** GPL-3.0-only  
@@ -78,7 +78,8 @@ See:
 | Path | Responsibility |
 | --- | --- |
 | `manifest.json` | Manifest V3 metadata, permissions, New Tab override, extension key |
-| `newtab.html`, `newtab.css`, `newtab.js` | Dashboard structure, presentation, and application coordination |
+| `newtab.html`, `newtab.css`, `newtab.js` | Dashboard markup, presentation, and minimal application bootstrap |
+| `js/app/controllers/dashboard-controller.js` | Runtime composition, dashboard rendering, startup, and teardown |
 | `js/google-search-widget.js` | Google query construction and same-tab search submission |
 | `js/storage.js` | Chrome Storage and IndexedDB persistence |
 | `js/data-transaction.js` | Shared transactional update boundary |
