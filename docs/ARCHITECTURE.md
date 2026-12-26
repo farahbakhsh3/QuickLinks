@@ -62,7 +62,7 @@ Scripts are classic scripts that expose shared global constructors/services. The
 31. `js/app/controllers/dashboard-controller.js`
 32. `newtab.js`
 
-The sequence above was read from the 5.0.8 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
+The sequence above was read from the 5.1.0 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
 
 ## 4. Module ownership
 
