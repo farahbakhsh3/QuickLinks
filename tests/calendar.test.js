@@ -22,7 +22,7 @@ test("ClockManager refresh applies draft settings immediately without waiting fo
   stop();
 });
 test("Calendar preview refreshes the clock and reads settings from the active draft",()=>{
-  const calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
+  const calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"js/app/controllers/widget-lifecycle-controller.js"),"utf8");
   assert.match(calendar,/function refreshSettings\(\)\{clockStop\?\.refresh\?\.\(\);renderMonth\(\);selectedDay\(\);\}/);
   assert.match(js,/getSettings:\(\)=>settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.calendar/);
   assert.match(js,/getClockSettings:\(\)=>settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.clock/);
