@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 5.0.5 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.6 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -45,7 +45,9 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 21. `js/app/controllers/groups-controller.js`
 22. `js/app/controllers/context-menu-controller.js`
 23. `js/app/controllers/settings-controller.js`
-24. `newtab.js`
+24. `js/app/controllers/backup-controller.js`
+25. `js/app/controllers/widget-lifecycle-controller.js`
+26. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
@@ -63,6 +65,8 @@ Do not reorder or convert these scripts without updating their dependency contra
 | Group filter rendering, editor lifecycle, group CRUD and delete/undo | `js/app/controllers/groups-controller.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Shortcut context menu actions, positioning, clipboard, keyboard and focus lifecycle | `js/app/controllers/context-menu-controller.js` | `tests/architecture.test.js`, `tests/browser/user-flows.test.js` |
 | Settings draft, preview/cancel/save, widget settings, theme and background lifecycle | `js/app/controllers/settings-controller.js` | `tests/settings.test.js`, `tests/background.test.js`, `tests/calendar.test.js`, `tests/browser/user-flows.test.js` |
+| Backup export/import/restore UI and transaction coordination | `js/app/controllers/backup-controller.js` | `tests/core.test.js`, `tests/architecture.test.js`, browser tests |
+| Google Search, Calendar and Weather initialization lifecycle | `js/app/controllers/widget-lifecycle-controller.js` | `tests/core.test.js`, `tests/calendar.test.js`, `tests/weather.test.js`, browser tests |
 | Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
@@ -95,6 +99,8 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `GroupsController` owns group filter rendering, group-menu interactions, group editor state, group CRUD, group deletion/undo, and group event lifecycle. It delegates persistence and domain rules to GroupManager and the shared transaction coordinator.
 - `ContextMenuController` owns shortcut context-menu positioning, action dispatch, clipboard fallback, keyboard navigation, focus restoration, and listener lifecycle. It delegates edit/delete operations to LinkFormController and navigation to injected browser globals.
 - `SettingsController` owns the settings draft, appearance/theme preview, accent selection, widget enablement/configuration, save/cancel, dialog locking, background-image resources, and settings event wiring. It uses SettingsManager, BackgroundManager, and WidgetSettingsRegistry; Calendar and Weather receive the active draft through a read-only getter.
+- `BackupController` owns backup export, file parsing, restore confirmation, icon/background restore coordination, and post-restore application updates. BackupManager remains the owner of backup format validation and data transformation.
+- `WidgetLifecycleController` coordinates Google Search, Calendar, and Weather startup. Google Search is initialized before storage loading to preserve its previous startup timing; Calendar and Weather are initialized after settings are loaded and receive the live SettingsController draft getter.
 - `QuickLinksDOM` centralizes element-ID lookup and HTML escaping.
 - `Application` owns DOM-ready startup, idempotent initialization, and the startup error boundary.
 - The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires feature actions.
@@ -104,7 +110,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 
-`newtab.js` is now a compact application entry point and coordinator for initialization, backup/import/export, and widget startup. Stages 5.0.2–5.0.5 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, link-form workflows, group management, context-menu behavior, and settings lifecycle. The file is 234 lines compared with 1,028 lines at the v5.0.0 baseline; backup and widget lifecycle coordination remain scheduled for later stages. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
+`newtab.js` is now a compact application entry point and composition coordinator. Stages 5.0.2–5.0.6 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, link-form workflows, group management, context-menu behavior, settings lifecycle, backup coordination, and widget startup. The file is 170 lines compared with 1,028 lines at the v5.0.0 baseline; the remaining work is cleanup, lifecycle hardening, and final validation. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
 
 ## 5. Widget settings lifecycle
 
@@ -126,7 +132,7 @@ QuickLinks runs as an extension page with Chrome APIs and broad host access. It 
 ## 7. Architectural constraints
 
 - Classic-script globals and explicit HTML script order are runtime dependencies.
-- `newtab.js` retains backup/import/export coordination and widget startup; shared state, feedback, DOM helpers, startup lifecycle, shortcut rendering, link-form workflows, group management, context-menu behavior, and settings lifecycle have been extracted into `js/app/`.
+- `newtab.js` is a small composition root; feature coordination for state, feedback, DOM helpers, startup, links, groups, context menu, settings, backup, and widget startup lives in `js/app/`.
 - Chrome Sync is not a distributed transaction coordinator.
 - Icon image blobs are local IndexedDB data; metadata synchronization does not synchronize the image bytes.
 - No build pipeline or runtime package installation is required.
