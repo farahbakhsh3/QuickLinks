@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Source baseline:** QuickLinks 5.1.0. The latest published release remains v4.2.2; features on the 5.0.8 development branch are not automatically part of that published release.
+> **Source baseline:** QuickLinks 5.1.0. The latest published release remains v4.2.2; features on the 5.1.0 development branch are not automatically part of that published release.
 
 This is the canonical user-facing behavior guide. Storage details belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
