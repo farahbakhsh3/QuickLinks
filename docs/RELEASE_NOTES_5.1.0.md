@@ -1,5 +1,11 @@
 # QuickLinks v5.1.0 — Release Notes
 
+**Status:** Published  
+**Release date:** 2026-12-26  
+**GitHub Release:** [QuickLinks v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
+**Release tag:** `v5.1.0`  
+**Tag target:** `85ed8796b24a16600b5507218d986e266c4060d3`
+
 QuickLinks 5.1.0 consolidates the staged dashboard architecture refactor, configurable dashboard backgrounds, and a compact status footer. The release preserves the Manifest V3, plain HTML/CSS/classic-JavaScript runtime model and does not add runtime npm dependencies or a build step.
 
 ## Highlights
