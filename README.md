@@ -7,9 +7,8 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 [![CI](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Current source version:** `v5.1.0`  
-> **Release status:** Release candidate. The `v5.1.0` tag and GitHub Release have not yet been published.  
-> **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)
+> **Latest stable release:** [QuickLinks v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
+> **Release status:** Officially published on 26 December 2026. This is a stable release, not a prerelease.
 
 | Project property | Value |
 | --- | --- |
@@ -200,7 +199,7 @@ The [documentation index](docs/README.md) is the authoritative entry point for p
 | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) | Permissions, network flows, trust boundaries, and known limitations |
 | [Testing and verification](docs/TESTING.md) | Test inventory, commands, CI contract, and verification boundaries |
 | [Release process](docs/RELEASING.md) | Versioning, release gates, tagging, and publication |
-| [v5.1.0 release notes](docs/RELEASE_NOTES_5.1.0.md) | Scope and operational notes for the 5.1.0 release candidate |
+| [v5.1.0 release notes](docs/RELEASE_NOTES_5.1.0.md) | Scope and operational notes for the published 5.1.0 release |
 | [Contributing](CONTRIBUTING.md) | Development and contribution workflow |
 
 Current implementation guides describe the current source tree. Versioned release notes, dated audits, and execution logs are historical records and should not be silently rewritten to describe later code.
