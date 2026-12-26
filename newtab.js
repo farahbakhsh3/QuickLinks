@@ -13,6 +13,8 @@ let activeContextLinkId = null;
 const $ = QuickLinksDOM.byId;
 const escapeHtml = QuickLinksDOM.escapeHtml;
 const feedback = new QuickLinksFeedbackController({ getElementById: $ });
+const toast = (message, type = "info", undo = null) => feedback.toast(message, type, undo);
+const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 const linksView = new QuickLinksLinksView({ documentRef: document, iconManager: IconManager, dragManager: DragManager });
 const linkFormController = new QuickLinksLinkFormController({
   getElementById: $,
@@ -30,8 +32,6 @@ const openAdd = () => linkFormController.openAdd();
 const openEdit = (id) => linkFormController.openEdit(id);
 const deleteLink = (id) => linkFormController.deleteLink(id);
 const getNewLinkGroupSelection = () => linkFormController.getNewLinkGroupSelection();
-const toast = (message, type = "info", undo = null) => feedback.toast(message, type, undo);
-const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 async function commitUpdate(update, iconMutation = null) {
   try {
     return await appState.transactions.commit(update, iconMutation);
