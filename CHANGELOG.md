@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased] - 5.0.7
+## [Unreleased] - 5.0.8
 
 ### Added
+- Complete the staged New Tab architecture refactor with a nine-line bootstrap and a dedicated DashboardController composition root.
+- Complete final architecture, script-order, permissions/CSP, storage-compatibility, accessibility, performance, and release-integrity validation on the 5.0.8 feature branch.
 - Introduce DashboardController as the runtime composition root for application state, feature controllers, rendering, startup, and teardown; reduce `newtab.js` to a nine-line bootstrap.
 - Wire DashboardController to the existing classic-script lexical services and `DataTransaction.create` factory, and align its LinksView calls with the view's actual render contract.
 - Add explicit teardown for link-form event handlers and feedback-toast timers; keep application shutdown delegated through the Application lifecycle.
