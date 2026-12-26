@@ -209,8 +209,6 @@ async function init() {
   $("clockSettingsBtn").onclick=()=>openGlobalSettings("clock");
   $("calendarSettingsBtn").onclick=()=>openGlobalSettings("calendar");
   $("settingsCancelBtn").onclick=cancelGlobalSettings;$("settingsSaveBtn").onclick=saveGlobalSettings;
-  $("groupEditorSaveBtn").onclick=saveGroupEditor;
-  $("groupEditorCancelBtn").onclick=closeGroupEditor;
   $("globalSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();cancelGlobalSettings();});
   $("themeBtn").onclick=async()=>{const s=currentSettings(),mode=SettingsManager.resolveTheme(s.theme,Boolean(systemThemeMedia?.matches)),theme=mode==="dark"?"light":"dark";const saved=await commitUpdate(data=>({...data,settings:{...data.settings,theme}}));if(saved)applyTheme();};
   $("searchInput").oninput = (e) => {
