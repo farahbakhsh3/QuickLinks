@@ -6,7 +6,7 @@
 
 ### Added
 - Add a compact, theme-aware status footer inside the Links panel, after the shortcut grid, showing the visible link count, Chrome Sync information, and manifest-derived version. The footer remains in normal document flow and uses an opaque theme surface independent of custom dashboard backgrounds.
-- Refresh the current documentation set for the 5.0.8 architecture: root README, contribution guide, documentation index, architecture, feature, testing, release, security, and storage/recovery guides.
+- Refresh the current documentation set for the 5.1.0 source baseline, including the updated architecture, feature, testing, release, security, and storage guides: root README, contribution guide, documentation index, architecture, feature, testing, release, security, and storage/recovery guides.
 - Add an explicit v5.0.8 release-candidate record and preserve historical release notes and dated audits as immutable evidence.
 - Complete the staged New Tab architecture refactor with a nine-line bootstrap and a dedicated DashboardController composition root.
 - Complete final architecture, script-order, permissions/CSP, storage-compatibility, accessibility, performance, and release-integrity validation on the 5.0.8 feature branch.
