@@ -313,10 +313,10 @@ test("Backup and widget startup workflows are delegated to dedicated controllers
 test("Final composition boundary keeps the New Tab bootstrap free of feature state and persistence", () => {
   const entry = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const dashboard = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
-  assert.ok(entry.trim().split(/\\r?\\n/).length <= 12, "newtab.js must remain a minimal bootstrap");
-  assert.doesNotMatch(entry, /\\b(?:StorageService|DataTransaction|LinkManager|GroupManager|IconManager|BackupManager|appState|appData|activeGroup|searchTerm)\\b/);
-  assert.equal((dashboard.match(/new global\\.QuickLinksApplicationState\\(/g) || []).length, 1);
-  assert.equal((dashboard.match(/DataTransaction\\.create\\(/g) || []).length, 1);
-  assert.match(dashboard, /this\\.linksView\\.render\\(/);
-  assert.match(dashboard, /destroy\\(\\)\\s*\\{/);
+  assert.ok(entry.trim().split(/\r?\n/).length <= 12, "newtab.js must remain a minimal bootstrap");
+  assert.doesNotMatch(entry, /\b(?:StorageService|DataTransaction|LinkManager|GroupManager|IconManager|BackupManager|appState|appData|activeGroup|searchTerm)\b/);
+  assert.equal((dashboard.match(/new global\.QuickLinksApplicationState\(/g) || []).length, 1);
+  assert.equal((dashboard.match(/DataTransaction\.create\(/g) || []).length, 1);
+  assert.match(dashboard, /this\.linksView\.render\(/);
+  assert.match(dashboard, /destroy\(\)\s*\{/);
 });
