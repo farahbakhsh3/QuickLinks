@@ -200,8 +200,8 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
 | 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
 | 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed in [final run 51931003485](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931003485) | Complete |
-| 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed on implementation commit; final 5.0.4 metadata CI pending | In progress |
-| 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
+| 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed in [final run 51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937) | Complete |
+| 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed on implementation commit; final 5.0.5 metadata CI running | In progress |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | Pending | Pending | Not started |
 | 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | Pending | Pending | Not started |
 | 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
@@ -454,7 +454,7 @@ The implementation run [51931582903](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.4. The final workflow for the complete 5.0.4 branch head must pass before Stage 4 is marked complete.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.4. The final workflow for the complete 5.0.4 branch head is [51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937); it completed successfully with all three jobs passing.
 
 #### Stage 4 exit decision
 
@@ -462,4 +462,64 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - ContextMenuController extraction: **implemented**.
 - Group create/rename/delete/undo and context-menu mouse/keyboard/navigation/copy flows: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.4: **yes**.
-- Final CI on the complete 5.0.4 branch head: **pending**.
+- Final CI on the complete 5.0.4 branch head: **passed** in run 51931995937.
+- Stage 4 exit decision: **complete**.
+
+
+### Stage 5 — 5.0.5 Settings Architecture: execution record
+
+**Branch:** `feature/5.0.5-settings-architecture`  
+**Parent:** `feature/5.0.4-groups-context-menu`  
+**Implementation scope:** move settings draft state, appearance/widget/background controls, preview, save/cancel, and settings event wiring into SettingsController.
+
+#### Files added
+
+- `js/app/controllers/settings-controller.js`
+  - Adds `SettingsController` with private settings draft, staged background blob, original background image ID, preview object URL, system-theme media query, and initialization state.
+  - Owns settings normalization, theme application, widget enablement and widget settings registry integration.
+  - Owns Appearance/Widgets navigation, widget-specific settings views, background color presets, image preview, image validation/upload/removal, fit preview, Save/Cancel, and dialog locking during asynchronous persistence.
+  - Uses injected SettingsManager, BackgroundManager, WidgetSettingsRegistry, application state, transaction callback, DOM lookup and feedback.
+  - Supplies `getDraftOrCurrentSettings()` so Calendar and Weather read the active draft without gaining direct access to private draft state.
+  - Restricts accent-selection handlers to `.accent-options [data-accent]`, preventing the root `<html>` element from matching the control selector.
+
+#### Files changed
+
+- `newtab.html`: loads SettingsController after its existing dependencies and before `newtab.js`.
+- `newtab.js`:
+  - Removes settings draft/background preview globals and the inline settings workflow implementations.
+  - Creates SettingsController with explicit dependencies and delegates settings initialization.
+  - Retains only narrow adapters needed by backup restore and widget startup.
+  - Routes Calendar and Weather settings reads through `getDraftOrCurrentSettings()`.
+  - Removes direct settings event bindings from the entry point.
+  - Current size: 234 lines, compared with 1,028 lines at the v5.0.0 baseline.
+- `tests/settings.test.js`: moves settings architecture assertions to SettingsController, including preview, widget settings, save/cancel, dialog locking and Appearance default.
+- `tests/background.test.js`: verifies background persistence and application through SettingsController.
+- `tests/calendar.test.js`: verifies Calendar draft access through SettingsController.
+- `tests/browser/user-flows.test.js`: reads the active background draft through the controller's public getter.
+- `tests/core.test.js`: updates the New Tab VM harness for SettingsController dependencies.
+- `tests/architecture.test.js`: enforces script load order, controller ownership and removal of settings state/workflows from `newtab.js`.
+
+#### Test investigation history
+
+| Workflow run | Commit | Result | Finding / action |
+|---|---|---:|---|
+| [51932523843](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51932523843) | `7aa...` | Unit 151/154; Browser cancelled; Release 8/8 | Stale tests expected settings functions/state in `newtab.js`; assertions were moved to SettingsController and the VM harness was extended. |
+| [51932744516](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51932744516) | `7f...` | Unit 154/154; Browser 25/26; Release 8/8 | Browser test still referenced the removed `settingsDraft` lexical variable. It was updated to use `settingsController.getDraftOrCurrentSettings()`. |
+| [51933010923](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933010923) | `...` | All jobs passed | Unit 154/154, Browser 26/26, Release 8/8. Verified the SettingsController implementation before version/documentation alignment. |
+
+#### Stage 5 implementation verification
+
+The implementation run [51933010923](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933010923) completed successfully:
+- Unit: 154/154 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933426237](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933426237) and is still running at the time of this log update.
+
+#### Stage 5 exit decision
+
+- SettingsController extraction: **implemented**.
+- Settings draft/preview/save/cancel, widget settings and background flows: **passed** in implementation CI.
+- Accent selector scope: **corrected** and covered by architecture assertions.
+- Source version metadata aligned to 5.0.5: **yes**.
+- Final CI on the complete 5.0.5 branch head: **pending**.
