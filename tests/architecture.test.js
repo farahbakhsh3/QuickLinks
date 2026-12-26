@@ -198,11 +198,22 @@ test("4.2.1 dashboard places utility widgets beside equal-width Google and Links
   assert.ok(styles.includes("@media (max-width: 760px)"));
 });
 
-test("dashboard footer displays the version from the Chrome extension manifest", () => {
+test("dashboard status footer is nested in the Links panel and displays the manifest version", () => {
   const source = fs.readFileSync(path.join(root, "js/app/controllers/dashboard-controller.js"), "utf8");
-  assert.match(html, /id=["']appVersion["']/);
+  const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
+  const linksPanelStart = html.indexOf('<section class="links-panel widget-box"');
+  const linksAreaEnd = html.indexOf('</section>', html.indexOf('<section id="linksArea"', linksPanelStart));
+  const footerStart = html.indexOf('<footer class="footer"', linksPanelStart);
+  const linksPanelEnd = html.indexOf('</section>', footerStart);
+  assert.ok(linksPanelStart >= 0 && footerStart > linksAreaEnd && linksPanelEnd > footerStart,
+    "Status footer must follow the links grid inside the Links panel");
+  assert.match(html.slice(footerStart, linksPanelEnd), /id=["']itemsCount["']/);
+  assert.match(html.slice(footerStart, linksPanelEnd), /Chrome Sync/);
+  assert.match(html.slice(footerStart, linksPanelEnd), /id=["']appVersion["']/);
   assert.match(source, /this\.\$\(["']appVersion["']\)\.textContent = "نسخه " \+ this\.chrome\.runtime\.getManifest\(\)\.version/);
-  assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
+  assert.match(styles, /\.footer-version\s*\{/);
+  assert.match(styles, /\.footer\s*\{[^}]*background:\s*var\(--surface2\)/s);
+  assert.doesNotMatch(styles.match(/\.footer\s*\{[^}]*\}/s)?.[0] || "", /position:\s*(?:fixed|sticky)/);
 });
 
 

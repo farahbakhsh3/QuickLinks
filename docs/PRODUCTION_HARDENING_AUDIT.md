@@ -312,3 +312,19 @@ This is a repository-level engineering audit based on the source and GitHub stat
 **No remediation has been performed by this document-only change.** Findings marked `Risk to validate` or `Unverified` must be confirmed before being represented as proven defects.
 
 **Recommended next decision:** approve Phase A only. Do not begin broad implementation until the P0/P1 assumptions have been reproduced, scoped, and converted into testable engineering tasks.
+
+
+## Follow-up — QuickLinks 5.0.8 documentation baseline
+
+**Follow-up date:** 2026-12-26  
+**Scope:** documentation accuracy and traceability only; this is not a remediation sign-off.
+
+The 5.0.8 documentation baseline now explicitly records the risks and boundaries that must remain visible to maintainers:
+- Chrome Sync is asynchronous and does not provide distributed locking or compare-and-swap.
+- HTTP/HTTPS host permissions are broad and support arbitrary website metadata retrieval.
+- The favicon fallback may disclose the requested domain/URL to Google's favicon service.
+- Custom icon/background image bytes are profile-local unless exported.
+- Restore replaces the current dataset rather than merging it.
+- Automated CI does not establish manual accessibility, cross-profile concurrency correctness, or penetration-test completion.
+
+**No finding is marked resolved by this documentation work.** PH-001 through PH-005 remain open until their own acceptance criteria are met and evidence is recorded. The current guide set is indexed in `docs/README.md`.

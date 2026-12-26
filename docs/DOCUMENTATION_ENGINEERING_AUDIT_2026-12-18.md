@@ -468,3 +468,15 @@ The repository's 3.x design history is not just a sequence of version numbers. I
 **Final verdict: CONDITIONAL — do not merge the documentation redesign until Gate 1 is complete.**
 
 The redesign is a good structural foundation, but it is not yet an authoritative specification. The most important next step is to make the docs and the release-integrity tests agree, then correct the security and persistence descriptions, and finally add ADRs and a design-to-code evidence map. Do not respond to these gaps by recreating one large project-review document; keep the documentation modular and evidence-linked.
+
+
+## Follow-up — 2026-12-26 documentation refresh
+
+This dated audit remains an immutable record of the 2026-12-18 repository snapshot. The 5.0.8 documentation follow-up has since updated the current canonical guides and navigation:
+
+- The root README and documentation index now distinguish the 5.0.8 source baseline from the latest published v4.2.2 release.
+- The architecture guide reflects the current Application / DashboardController composition and controller ownership.
+- Storage and restore semantics, broad host permissions, third-party favicon requests, and test/CI boundaries are described explicitly.
+- Historical version-specific feature notes and dated audits remain historical records rather than being rewritten as current implementation truth.
+
+This follow-up does not retroactively alter the findings or verdict in the original audit. It also does not establish that all engineering risks have been resolved. Any remaining discrepancy must be recorded with current source/test evidence in a new dated review.

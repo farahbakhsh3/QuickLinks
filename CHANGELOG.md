@@ -1,10 +1,15 @@
 # Changelog
 
-## [Unreleased] - 5.0.8
+## [5.1.0] - 2026-12-26
+
+> Release candidate prepared from the validated `5.1.0` source baseline. Publish only after the final `main` commit and its CI results are verified.
 
 ### Added
+- Add a compact, theme-aware status footer inside the Links panel, after the shortcut grid, showing the visible link count, Chrome Sync information, and manifest-derived version. The footer remains in normal document flow and uses an opaque theme surface independent of custom dashboard backgrounds.
+- Refresh the current documentation set for the 5.1.0 source baseline, including the updated architecture, feature, testing, release, security, and storage guides: root README, contribution guide, documentation index, architecture, feature, testing, release, security, and storage/recovery guides.
+- Add an explicit v5.0.8 release-candidate record and preserve historical release notes and dated audits as immutable evidence.
 - Complete the staged New Tab architecture refactor with a nine-line bootstrap and a dedicated DashboardController composition root.
-- Complete final architecture, script-order, permissions/CSP, storage-compatibility, accessibility, performance, and release-integrity validation on the 5.0.8 feature branch.
+- Complete final architecture, script-order, permissions/CSP, storage-compatibility, accessibility, performance, and release-integrity validation on the 5.1.0 release-candidate branch.
 - Introduce DashboardController as the runtime composition root for application state, feature controllers, rendering, startup, and teardown; reduce `newtab.js` to a nine-line bootstrap.
 - Wire DashboardController to the existing classic-script lexical services and `DataTransaction.create` factory, and align its LinksView calls with the view's actual render contract.
 - Add explicit teardown for link-form event handlers and feedback-toast timers; keep application shutdown delegated through the Application lifecycle.
@@ -27,8 +32,9 @@
 - Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
 
 ### Changed
+- Place the dashboard status footer inside the Links panel immediately after the shortcut grid. Keep it in normal document flow, use an opaque theme surface, and allow responsive wrapping without blending with custom backgrounds.
 - Scope accent-selection click handlers to `.accent-options [data-accent]`; the previous document-wide selector also matched the root `<html>` element, causing unrelated clicks (including the background visibility checkbox) to reapply stale settings and reset the control. Keep the checkbox draft update on `input` and cover enable/disable, persistence, and reload in Chromium tests.
-- Align Manifest, npm package, and lockfile source metadata at 4.3.3 for the feature branch; v4.2.2 remains the latest published release.
+- Align Manifest, npm package, and lockfile source metadata at `5.1.0`; retain `v4.2.2` as the latest published release until the `v5.1.0` tag and GitHub Release are published.
 - Keep preset selection as a normal solid-color background choice so existing color controls, persistence, and version 3 backup handling remain unchanged.
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
