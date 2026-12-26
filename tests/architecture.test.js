@@ -251,9 +251,10 @@ test("Group and shortcut context-menu workflows are owned by dedicated controlle
 test("Settings state, preview, persistence, and event wiring are owned by SettingsController", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
+  const widgets = fs.readFileSync(path.join(root, "js/app/controllers/widget-lifecycle-controller.js"), "utf8");
   assert.match(source, /new QuickLinksSettingsController/);
   assert.match(source, /settingsController\.initialize\(\)/);
-  assert.match(source, /settingsController\.getDraftOrCurrentSettings\(\)/);
+  assert.match(widgets, /settingsController\.getDraftOrCurrentSettings\(\)/);
   assert.match(settings, /class SettingsController/);
   assert.match(settings, /#draft/);
   assert.match(settings, /#backgroundDraftBlob/);
