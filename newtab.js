@@ -6,10 +6,7 @@ let backgroundDraftBlob = null;
 let backgroundOriginalImageId = null;
 let backgroundPreviewUrl = null;
 let systemThemeMedia = null;
-let groupEditorMode = null;
-let groupEditorId = null;
 let pendingBackupImport = null;
-let activeContextLinkId = null;
 const $ = QuickLinksDOM.byId;
 const escapeHtml = QuickLinksDOM.escapeHtml;
 const feedback = new QuickLinksFeedbackController({ getElementById: $ });
@@ -32,6 +29,28 @@ const openAdd = () => linkFormController.openAdd();
 const openEdit = (id) => linkFormController.openEdit(id);
 const deleteLink = (id) => linkFormController.deleteLink(id);
 const getNewLinkGroupSelection = () => linkFormController.getNewLinkGroupSelection();
+const groupsController = new QuickLinksGroupsController({
+  getElementById: $,
+  documentRef: document,
+  appState,
+  groupManager: GroupManager,
+  commitUpdate,
+  render,
+  toast,
+  setInlineStatus,
+  escapeHtml,
+});
+const contextMenuController = new QuickLinksContextMenuController({
+  getElementById: $,
+  documentRef: document,
+  windowRef: window,
+  navigatorRef: navigator,
+  locationRef: location,
+  appState,
+  linkFormController,
+  toast,
+});
+const groupName = (id) => groupsController.groupName(id);
 async function commitUpdate(update, iconMutation = null) {
   try {
     return await appState.transactions.commit(update, iconMutation);
@@ -108,216 +127,6 @@ function openGlobalSettings(widgetId=null){settingsDraft=JSON.parse(JSON.stringi
 function lockSettingsDialog(){const dialog=$("globalSettingsDialog"),wasInert=dialog.inert;dialog.inert=true;dialog.setAttribute("aria-busy","true");return()=>{dialog.inert=wasInert;dialog.removeAttribute("aria-busy");};}
 function cancelGlobalSettings(){const saved=JSON.parse(JSON.stringify(currentSettings()));applyTheme(saved);applyWidgetSettings(saved,true);const staged=settingsDraft?.background?.imageId;if(staged&&staged!==backgroundOriginalImageId)BackgroundManager.remove(staged).catch(()=>{});if(backgroundPreviewUrl)URL.revokeObjectURL(backgroundPreviewUrl);backgroundPreviewUrl=null;backgroundDraftBlob=null;settingsDraft=null;$("globalSettingsDialog").close();}
 async function saveGlobalSettings(){if(!settingsDraft)return;if(settingsDraft.background?.mode==="image"&&!settingsDraft.background.imageId){setInlineStatus("globalSettingsStatus","برای استفاده از پس‌زمینه تصویری، ابتدا یک تصویر انتخاب کنید.","error");return false;}const next=SettingsManager.normalize(settingsDraft),unlock=lockSettingsDialog();$("settingsSaveBtn").disabled=true;setInlineStatus("globalSettingsStatus","در حال ذخیره تنظیمات…","info");try{if(backgroundDraftBlob&&next.background.imageId)await BackgroundManager.put(next.background.imageId,backgroundDraftBlob);const saved=await commitUpdate(data=>({...data,settings:{...data.settings,...next}}));if(!saved){if(next.background.imageId&&next.background.imageId!==backgroundOriginalImageId)await BackgroundManager.remove(next.background.imageId).catch(()=>{});setInlineStatus("globalSettingsStatus","ذخیره انجام نشد؛ پیش‌نمایش فعلی حفظ شده است. دوباره تلاش کنید.","error");return false;}if(backgroundOriginalImageId&&backgroundOriginalImageId!==next.background.imageId)await BackgroundManager.remove(backgroundOriginalImageId).catch(()=>{});backgroundOriginalImageId=next.background.imageId;backgroundDraftBlob=null;settingsDraft=JSON.parse(JSON.stringify(next));applyTheme(next);applyWidgetSettings(next);setInlineStatus("globalSettingsStatus","تنظیمات با موفقیت ذخیره شد.","success");$("settingsCancelBtn").textContent="بستن";return true;}catch(error){setInlineStatus("globalSettingsStatus","ذخیره پس‌زمینه ناموفق بود: "+error.message,"error");return false;}finally{$("settingsSaveBtn").disabled=false;unlock();}}
-function groupName(id) {
-  return appState.data.groups.find((g) => g.id === id)?.name || "عمومی";
-}
-function renderFilters() {
-  const allGroupsButton = `<button type="button" class="group-chip ${appState.activeGroup === "all" ? "active" : ""}" data-group="all">همه گروه‌ها</button>`;
-  const groupButtons = appState.data.groups
-    .map((group) => {
-      const filterButton = `<button type="button" class="group-chip ${appState.activeGroup === group.id ? "active" : ""}" data-group="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button>`;
-      if (group.id === "general") return filterButton;
-      return `<div class="group-chip-wrap">
-        ${filterButton}
-        <button type="button" class="group-more-btn" data-group-menu-toggle="${escapeHtml(group.id)}" aria-label="مدیریت گروه ${escapeHtml(group.name)}" aria-haspopup="true" aria-expanded="false" title="عملیات گروه">...</button>
-        <div class="group-actions-menu" data-group-menu="${escapeHtml(group.id)}" hidden>
-          <button type="button" data-rename-group="${escapeHtml(group.id)}">تغییر نام</button>
-          <button type="button" class="danger" data-delete-group="${escapeHtml(group.id)}">حذف گروه</button>
-        </div>
-      </div>`;
-    })
-    .join("");
-  const canCreateGroup = appState.data.groups.filter((group) => group.id !== "general").length < GroupManager.MAX_GROUPS;
-  const addButton = `<button type="button" class="add-group-btn" id="addGroupBtn" title="${canCreateGroup ? "ایجاد گروه جدید" : "حداکثر ۷ گروه قابل ایجاد است"}" aria-label="ایجاد گروه جدید" ${canCreateGroup ? "" : "disabled"}>+</button>`;
-  $("groupsArea").innerHTML = allGroupsButton + groupButtons + addButton;
-
-  $("groupsArea").querySelectorAll("[data-group]").forEach((button) => {
-    button.onclick = () => {
-      appState.activeGroup = button.dataset.group;
-      render();
-    };
-  });
-  $("groupsArea").querySelectorAll("[data-group-menu-toggle]").forEach((button) => {
-    button.onclick = (event) => {
-      event.stopPropagation();
-      const groupId = button.dataset.groupMenuToggle;
-      const menu = $("groupsArea").querySelector(`[data-group-menu="${CSS.escape(groupId)}"]`);
-      const shouldOpen = menu.hidden;
-      closeGroupMenus();
-      menu.hidden = !shouldOpen;
-      button.setAttribute("aria-expanded", String(shouldOpen));
-    };
-  });
-  $("groupsArea").querySelectorAll("[data-rename-group]").forEach((button) => {
-    button.onclick = () => renameGroup(button.dataset.renameGroup);
-  });
-  $("groupsArea").querySelectorAll("[data-delete-group]").forEach((button) => {
-    button.onclick = () => deleteGroup(button.dataset.deleteGroup);
-  });
-  $("addGroupBtn").onclick = createGroup;
-}
-function closeGroupMenus() {
-  $("groupsArea").querySelectorAll("[data-group-menu]").forEach((menu) => {
-    menu.hidden = true;
-  });
-  $("groupsArea").querySelectorAll("[data-group-menu-toggle]").forEach((button) => {
-    button.setAttribute("aria-expanded", "false");
-  });
-}
-function createGroup() { openGroupEditor(); }
-function renameGroup(groupId) {
-  const group = appState.data.groups.find((item) => item.id === groupId);
-  if (!group || groupId === "general") return;
-  openGroupEditor(group);
-}
-function openGroupEditor(group = null) {
-  groupEditorMode = group ? "rename" : "create";
-  groupEditorId = group?.id || null;
-  $("groupEditorTitle").textContent = group ? "تغییر نام گروه" : "ایجاد گروه جدید";
-  $("groupEditorInput").value = group?.name || "";
-  setInlineStatus("groupEditorStatus", "", "info");
-  $("groupEditor").hidden = false;
-  $("groupEditorInput").focus();
-}
-function closeGroupEditor() {
-  $("groupEditor").hidden = true;
-  groupEditorMode = null;
-  groupEditorId = null;
-  setInlineStatus("groupEditorStatus", "", "info");
-}
-async function saveGroupEditor() {
-  const mode = groupEditorMode;
-  const name = $("groupEditorInput").value;
-  try {
-    let saved;
-    if (mode === "create") {
-      const group = GroupManager.create(name, appState.data.groups);
-      saved = await commitUpdate((data) => ({ ...data, groups: [...data.groups, group] }));
-    } else if (mode === "rename" && groupEditorId) {
-      saved = await commitUpdate((data) => ({
-        ...data,
-        groups: data.groups.map((item) =>
-          item.id === groupEditorId ? GroupManager.rename(item, name, data.groups) : item,
-        ),
-      }));
-    }
-    if (saved) {
-      closeGroupEditor();
-      render();
-      toast(mode === "rename" ? "نام گروه به‌روزرسانی شد." : "گروه جدید ایجاد شد.", "success");
-    }
-  } catch (error) {
-    setInlineStatus("groupEditorStatus", error.message, "error");
-  }
-}
-async function deleteGroup(groupId) {
-  if (!groupId || groupId === "general") return;
-  let snapshot = null;
-  const wasActive = appState.activeGroup === groupId;
-  const saved = await commitUpdate((data) => {
-    const index = data.groups.findIndex((item) => item.id === groupId);
-    if (index < 0) throw new Error("گروه موردنظر دیگر وجود ندارد.");
-    const group = data.groups[index];
-    snapshot = {
-      group: { ...group },
-      index,
-      linkIds: data.links.filter((link) => link.groupId === groupId).map((link) => link.id),
-    };
-    return GroupManager.remove(data, groupId);
-  });
-  if (!saved || !snapshot) return;
-  if (wasActive) appState.activeGroup = "all";
-  render();
-  toast(`گروه «${snapshot.group.name}» حذف شد؛ لینک‌های آن به گروه عمومی منتقل شدند.`, "success", async () => {
-    const restored = await commitUpdate((data) => {
-      if (data.groups.some((group) => group.id === groupId))
-        throw new Error("گروهی با این شناسه از قبل وجود دارد.");
-      data.groups.splice(Math.min(snapshot.index, data.groups.length), 0, { ...snapshot.group });
-      const affectedLinkIds = new Set(snapshot.linkIds);
-      data.links = data.links.map((link) =>
-        affectedLinkIds.has(link.id) && link.groupId === "general" ? { ...link, groupId } : link
-      );
-      return data;
-    });
-    if (!restored) return false;
-    if (wasActive && appState.activeGroup === "all") appState.activeGroup = groupId;
-    render();
-    return true;
-  });
-}
-function closeLinkContextMenu(restoreFocus = true) {
-  const menu = $("linkContextMenu");
-  if (!menu || menu.hidden) return;
-  const previousId = activeContextLinkId;
-  activeContextLinkId = null;
-  menu.hidden = true;
-  const trigger = previousId
-    ? document.querySelector(`.link-card[data-id="${CSS.escape(previousId)}"]`)
-    : null;
-  trigger?.setAttribute("aria-expanded", "false");
-  if (restoreFocus) trigger?.focus();
-}
-function openLinkContextMenu(linkId, x, y) {
-  const link = appState.data.links.find((item) => item.id === linkId);
-  const menu = $("linkContextMenu");
-  if (!link || !menu) return;
-  closeLinkContextMenu(false);
-  activeContextLinkId = linkId;
-  const trigger = document.querySelector(`.link-card[data-id="${CSS.escape(linkId)}"]`);
-  trigger?.setAttribute("aria-expanded", "true");
-  menu.hidden = false;
-  const margin = 8;
-  const width = menu.offsetWidth;
-  const height = menu.offsetHeight;
-  menu.style.left = `${Math.max(margin, Math.min(x, window.innerWidth - width - margin))}px`;
-  menu.style.top = `${Math.max(margin, Math.min(y, window.innerHeight - height - margin))}px`;
-  menu.querySelector('[data-link-action="open-current-tab"]').focus();
-}
-async function copyLinkAddress(url) {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
-    } else {
-      throw new Error("Clipboard API is unavailable");
-    }
-  } catch {
-    const temporaryInput = document.createElement("textarea");
-    temporaryInput.value = url;
-    temporaryInput.setAttribute("readonly", "");
-    temporaryInput.style.position = "fixed";
-    temporaryInput.style.opacity = "0";
-    document.body.append(temporaryInput);
-    temporaryInput.select();
-    const copied = document.execCommand("copy");
-    temporaryInput.remove();
-    if (!copied) {
-      toast("کپی آدرس لینک ناموفق بود.", "error");
-      return;
-    }
-  }
-  toast("آدرس لینک کپی شد.", "success");
-}
-function handleLinkContextMenuKeydown(event) {
-  const menu = $("linkContextMenu");
-  if (menu.hidden) return;
-  const items = [...menu.querySelectorAll('[role="menuitem"]:not(:disabled)')];
-  const currentIndex = items.indexOf(document.activeElement);
-  let nextIndex = currentIndex;
-  if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
-  else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
-  else if (event.key === "Home") nextIndex = 0;
-  else if (event.key === "End") nextIndex = items.length - 1;
-  else if (event.key === "Escape") {
-    event.preventDefault();
-    closeLinkContextMenu();
-    return;
-  } else if (event.key === "Tab") {
-    closeLinkContextMenu(true);
-    return;
-  } else return;
-  event.preventDefault();
-  items[nextIndex]?.focus();
-}
 async function renderLinks() {
   const renderId = ++renderSequence;
   let links = [...appState.data.links].sort(
@@ -360,7 +169,7 @@ async function renderLinks() {
   });
 }
 function render() {
-  renderFilters();
+  groupsController.renderFilters();
   renderLinks();
 }
 async function init() {
@@ -377,64 +186,8 @@ async function init() {
   );
   systemThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
   applyTheme();
-  document.addEventListener("click", closeGroupMenus);
-  const linkContextMenu = $("linkContextMenu");
-  $("linksArea").addEventListener("contextmenu", (event) => {
-    const card = event.target.closest(".link-card:not(.add-link-card)");
-    if (!card || !$("linksArea").contains(card)) return;
-    event.preventDefault();
-    openLinkContextMenu(card.dataset.id, event.clientX, event.clientY);
-  });
-  $("linksArea").addEventListener("keydown", (event) => {
-    const card = event.target.closest(".link-card:not(.add-link-card)");
-    if (!card || event.target !== card) return;
-    if ((event.shiftKey && event.key === "F10") || event.key === "ContextMenu") {
-      event.preventDefault();
-      const bounds = card.getBoundingClientRect();
-      openLinkContextMenu(card.dataset.id, bounds.left, bounds.bottom);
-    } else if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      const link = appState.data.links.find((item) => item.id === card.dataset.id);
-      if (link) location.assign(link.url);
-    }
-  });
-  linkContextMenu.addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-link-action]");
-    if (!button || !activeContextLinkId) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const link = appState.data.links.find((item) => item.id === activeContextLinkId);
-    const action = button.dataset.linkAction;
-    if (!link) {
-      closeLinkContextMenu(false);
-      return;
-    }
-    closeLinkContextMenu(action !== "edit");
-    if (action === "open-current-tab") {
-      location.assign(link.url);
-    } else if (action === "open-new-tab") {
-      const openedTab = window.open(link.url, "_blank");
-      if (openedTab) openedTab.opener = null;
-      else toast("مرورگر اجازه بازکردن تب جدید را نداد.", "error");
-    } else if (action === "edit") {
-      openEdit(link.id);
-    } else if (action === "copy") {
-      await copyLinkAddress(link.url);
-    } else if (action === "delete") {
-      await deleteLink(link.id);
-    }
-  });
-  linkContextMenu.addEventListener("keydown", handleLinkContextMenuKeydown);
-  document.addEventListener("pointerdown", (event) => {
-    if (!linkContextMenu.hidden && !linkContextMenu.contains(event.target)) closeLinkContextMenu(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !linkContextMenu.hidden) {
-      event.preventDefault();
-      closeLinkContextMenu();
-    }
-  });
-  window.addEventListener("blur", () => closeLinkContextMenu(false));
+  groupsController.initialize();
+  contextMenuController.initialize();
   if (typeof CalendarWidget !== "undefined") CalendarWidget.init({getSettings:()=> (settingsDraft||currentSettings()).widgets.calendar,getClockSettings:()=> (settingsDraft||currentSettings()).widgets.clock});
   if (typeof WeatherWidget !== "undefined") WeatherWidget.init({getSettings:()=>appState.data.settings.weather,onOpenSettings:()=>openGlobalSettings("weather")});
   systemThemeMedia.addEventListener?.("change",()=>{const settings=settingsDraft||currentSettings();if(settings.theme==="system")applyTheme(settings);});
