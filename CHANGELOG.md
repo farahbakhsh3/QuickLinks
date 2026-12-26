@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] - 5.0.4
+## [Unreleased] - 5.0.5
 
 ### Added
 - Establish the 5.0.1 baseline for the staged New Tab architecture refactoring; stabilize the Chromium regression suite without changing runtime behavior.
@@ -10,6 +10,7 @@
 - Extract link creation/editing/deletion, metadata acquisition, icon draft state, and form event wiring into LinkFormController; reduce newtab.js from 1,028 lines at the v5.0.0 baseline to 561 lines.
 - Extract group filters, group editor, group creation/rename/delete/undo, and group-menu lifecycle into GroupsController.
 - Extract shortcut context-menu positioning, actions, clipboard fallback, keyboard navigation, focus restoration, and event lifecycle into ContextMenuController.
+- Extract settings draft ownership, preview/cancel/save, widget settings, theme application, and background image/color controls into SettingsController; scope accent handlers to actual accent controls.
 - Add an Appearance setting that independently shows or hides the selected dashboard background behind the Links panel in default, solid-color, and image modes; the choice is persisted with the background preferences.
 - Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
 - Add eight curated solid background colors for each light and dark theme. The palette follows the effective theme while preserving the user-selected background color when the theme changes.
