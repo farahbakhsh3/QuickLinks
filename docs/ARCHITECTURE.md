@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 5.0.6 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.7 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -16,7 +16,7 @@ This document describes the current source layout. It is not a proposal for a fu
 - broad HTTP and HTTPS host permissions for user-entered website metadata retrieval;
 - extension icons, CSP, and the public key used to stabilize the extension ID.
 
-`newtab.html` owns the dashboard and dialog markup. It loads classic scripts in dependency order, followed by the application-core modules and `newtab.js`. The entry point creates the shared application state and feedback controller, then delegates DOM-ready startup to the Application lifecycle class. Feature-specific rendering and event coordination are still being extracted incrementally from `newtab.js`.
+`newtab.html` owns the dashboard and dialog markup. It loads classic scripts in dependency order, including the application controllers, then loads `newtab.js` last. The nine-line `newtab.js` bootstrap creates `DashboardController` and `Application`; DashboardController composes the shared state and feature controllers, owns rendering and startup coordination, and supplies teardown to the Application lifecycle. The entry point itself contains no feature state or workflow.
 
 ### Script load order
 
@@ -47,7 +47,8 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 23. `js/app/controllers/settings-controller.js`
 24. `js/app/controllers/backup-controller.js`
 25. `js/app/controllers/widget-lifecycle-controller.js`
-26. `newtab.js`
+26. `js/app/controllers/dashboard-controller.js`
+27. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
@@ -55,7 +56,7 @@ Do not reorder or convert these scripts without updating their dependency contra
 
 | Component / concern | Main implementation | Related tests |
 | --- | --- | --- |
-| Dashboard feature workflows, rendering, dialogs, event wiring, shortcut context menu | `newtab.js`, `newtab.html`, `newtab.css` | `tests/browser/user-flows.test.js`, `tests/browser/extension.integration.test.js`, `tests/architecture.test.js` |
+| Dashboard composition, rendering, application initialization and teardown | `js/app/controllers/dashboard-controller.js`, `js/app/application.js` | `tests/core.test.js`, `tests/architecture.test.js`, browser tests |
 | Shared application state | `js/app/application-state.js` | `tests/core.test.js`, `tests/architecture.test.js` |
 | DOM lookup and HTML escaping | `js/app/dom.js` | `tests/core.test.js`, `tests/architecture.test.js` |
 | Toast, undo feedback, and inline status lifecycle | `js/app/feedback-controller.js` | `tests/core.test.js`, `tests/settings.test.js`, browser tests |
@@ -68,10 +69,10 @@ Do not reorder or convert these scripts without updating their dependency contra
 | Backup export/import/restore UI and transaction coordination | `js/app/controllers/backup-controller.js` | `tests/core.test.js`, `tests/architecture.test.js`, browser tests |
 | Google Search, Calendar and Weather initialization lifecycle | `js/app/controllers/widget-lifecycle-controller.js` | `tests/core.test.js`, `tests/calendar.test.js`, `tests/weather.test.js`, browser tests |
 | Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
-| Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
+| Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `DashboardController` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
 | Settings normalization and widget lifecycle | `js/settings-manager.js`, `js/widget-settings-registry.js` |
-| Custom dashboard background and local image persistence | `js/background-manager.js`, `newtab.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
+| Custom dashboard background and local image persistence | `js/background-manager.js`, `js/app/controllers/settings-controller.js` | `tests/settings.test.js`, `tests/browser/user-flows.test.js` |
 | Chrome Sync and IndexedDB | `js/storage.js` | `tests/core.test.js`, `tests/reliability.test.js` |
 | Shared update coordination | `js/data-transaction.js` | `tests/core.test.js`, `tests/reliability.test.js` |
 | JSON backup export, validation, restore | `js/backup-manager.js`, with storage/icon/background services | `tests/core.test.js`, `tests/release-audit.test.js` |
@@ -92,8 +93,8 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 
 ## 4. Data flow and ownership
 
-- `ApplicationState` in `js/app/application-state.js` encapsulates the shared dashboard data, active group, search term, and transaction coordinator behind validated accessors. Feature-local draft state remains in `newtab.js` for subsequent extraction stages.
-- `FeedbackController` owns toast creation/dismissal, undo feedback, and inline status updates. `newtab.js` retains thin function adapters while existing feature workflows are migrated.
+- `ApplicationState` in `js/app/application-state.js` encapsulates shared dashboard data, active group, search term, and the transaction coordinator behind validated accessors. `DashboardController` creates the state and injects it into feature controllers; feature-local drafts remain private to their owning controllers.
+- `FeedbackController` owns toast creation/dismissal, undo feedback, inline status updates, and toast-timer teardown. DashboardController injects its feedback functions into feature controllers.
 - `LinksView` owns shortcut-card DOM construction, empty and add-link states, icon hydration, and stale-render protection. It receives data and action callbacks instead of directly owning application state or persistence.
 - `LinkFormController` owns link-form state and lifecycle: title/favicon request sequencing, metadata loading, validation, icon draft state, create/edit/delete/undo operations, and form event bindings. It uses injected LinkManager, IconManager, StorageService, state, transaction, rendering, and feedback dependencies.
 - `GroupsController` owns group filter rendering, group-menu interactions, group editor state, group CRUD, group deletion/undo, and group event lifecycle. It delegates persistence and domain rules to GroupManager and the shared transaction coordinator.
@@ -102,15 +103,16 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `BackupController` owns backup export, file parsing, restore confirmation, icon/background restore coordination, and post-restore application updates. BackupManager remains the owner of backup format validation and data transformation.
 - `WidgetLifecycleController` coordinates Google Search, Calendar, and Weather startup. Google Search is initialized before storage loading to preserve its previous startup timing; Calendar and Weather are initialized after settings are loaded and receive the live SettingsController draft getter.
 - `QuickLinksDOM` centralizes element-ID lookup and HTML escaping.
-- `Application` owns DOM-ready startup, idempotent initialization, and the startup error boundary.
-- The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires feature actions.
+- `DashboardController` is the composition root for application state, domain services, feature controllers, rendering, and event coordination. It uses classic-script lexical bindings for services such as StorageService and DataTransaction, and tears down owned listeners, timers, previews, and widgets.
+- `Application` owns DOM-ready startup, idempotent initialization, the startup error boundary, and delegates shutdown through its injected destroy callback.
+- `newtab.js` only instantiates DashboardController and Application, wires initialize/error/destroy callbacks, and calls `application.start()`.
 - `StorageService` in `js/storage.js` owns persistence mechanics. Feature modules should not invent independent storage formats.
 - `DataTransaction` provides the shared update coordination used by application mutations.
 - `BackgroundManager` owns the immutable light/dark solid-color preset catalogs, the allowlisted image-fit modes, and validation/storage of local background image blobs in its own IndexedDB database; it applies the selected fit through CSS custom properties and exposes the `showOnLinksPanel` preference as a root data attribute; the Links panel uses that attribute to paint the selected color or image directly on its own surface. `SettingsManager` performs common settings normalization. `WidgetSettingsRegistry` delegates widget-specific defaults, normalization, rendering, binding, apply, and restore behavior.
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 
-`newtab.js` is now a compact application entry point and composition coordinator. Stages 5.0.2–5.0.6 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, link-form workflows, group management, context-menu behavior, settings lifecycle, backup coordination, and widget startup. The file is 170 lines compared with 1,028 lines at the v5.0.0 baseline; the remaining work is cleanup, lifecycle hardening, and final validation. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
+`newtab.js` is a nine-line bootstrap compared with 1,028 lines at the v5.0.0 baseline. DashboardController is the runtime composition root; feature state and workflows live in dedicated controllers and views. Stages 5.0.2–5.0.7 have extracted shared state, DOM primitives, feedback, startup, links, groups, context-menu behavior, settings, backup, widget lifecycle, and dashboard composition. Remaining work is final validation of architecture, packaging, security boundaries, accessibility, and performance.
 
 ## 5. Widget settings lifecycle
 
@@ -132,7 +134,7 @@ QuickLinks runs as an extension page with Chrome APIs and broad host access. It 
 ## 7. Architectural constraints
 
 - Classic-script globals and explicit HTML script order are runtime dependencies.
-- `newtab.js` is a small composition root; feature coordination for state, feedback, DOM helpers, startup, links, groups, context menu, settings, backup, and widget startup lives in `js/app/`.
+- `newtab.js` is a minimal bootstrap; `DashboardController` in `js/app/controllers/dashboard-controller.js` owns composition and runtime coordination.
 - Chrome Sync is not a distributed transaction coordinator.
 - Icon image blobs are local IndexedDB data; metadata synchronization does not synchronize the image bytes.
 - No build pipeline or runtime package installation is required.
