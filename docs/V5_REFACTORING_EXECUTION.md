@@ -198,8 +198,8 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | Version | Branch | Work completed | Tests / CI | Status |
 |---|---|---|---|---|
 | 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
-| 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed on implementation commit; final 5.0.2 metadata CI pending | In progress |
-| 5.0.3 | `feature/5.0.3-links-architecture` | Pending | Pending | Not started |
+| 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
+| 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed on implementation commit; final 5.0.3 metadata CI pending | In progress |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | Pending | Pending | Not started |
@@ -340,12 +340,68 @@ The implementation run [51929458560](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-The source metadata and current architecture documentation were then advanced to 5.0.2. The final workflow for the metadata/documentation commit is [51929765082](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929765082); at the time of this log update it is still pending and must complete successfully before Stage 2 is marked complete.
+The source metadata and current architecture documentation were then advanced to 5.0.2. The final workflow for the metadata/documentation commit is [51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785); it completed successfully with all three jobs passing.
 
 #### Stage 2 exit decision
 
 - Application state, DOM helpers, feedback, and startup lifecycle extracted: **implemented**.
 - Existing runtime behavior and browser flows: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.2: **yes**.
-- Final CI on the complete 5.0.2 branch head: **pending**.
-- Next stage: do not create 5.0.3 until the final 5.0.2 workflow has passed.
+- Final CI on the complete 5.0.2 branch head: **passed** in run 51929923785.
+- Stage 2 exit decision: **complete**.
+
+
+### Stage 3 — 5.0.3 Links Architecture: execution record
+
+**Branch:** `feature/5.0.3-links-architecture`  
+**Parent:** `feature/5.0.2-application-core`  
+**Implementation scope:** extract shortcut rendering and the link-form workflow from `newtab.js` into dedicated View and Controller modules.
+
+#### Files added
+
+- `js/app/views/links-view.js`
+  - Adds `LinksView`, responsible for shortcut-card DOM creation, empty state, add-link tile, icon fallback/hydration, stale-render protection, and drag callback wiring.
+  - Receives links, state-derived render validity, group labels, and user actions through explicit arguments.
+  - Uses DOM creation and `textContent` for link titles/group labels rather than interpolating user-controlled values into HTML.
+  - Handles asynchronous icon hydration errors through an injected callback.
+- `js/app/controllers/link-form-controller.js`
+  - Adds `LinkFormController` with private fields for icon draft, title-fetch sequence, and metadata-loading state.
+  - Owns link form initialization, add/edit lifecycle, group selection, URL normalization, title/favicon metadata retrieval, stale request protection, form validation, save, delete, and undo.
+  - Receives state, domain services, storage, transaction, rendering, and feedback dependencies through its constructor.
+
+#### Files changed
+
+- `newtab.html`: adds LinksView and LinkFormController in dependency order before `newtab.js`.
+- `newtab.js`:
+  - Replaces the large inline `renderLinks` and `createAddLinkCard` implementations with a LinksView call and explicit callbacks.
+  - Removes link-form functions and mutable draft variables from the entry point.
+  - Instantiates LinkFormController and retains small action adapters for the remaining context-menu and card actions.
+  - Delegates link form event registration to `linkFormController.initialize()`.
+  - Shrinks the file from 1,028 lines at the v5.0.0 baseline to 561 lines at this stage.
+- `tests/core.test.js`: updates source-boundary assertions to target the new modules; preserves tests for default icons, stale metadata requests, form validation, group selection, icon fallback, and card rendering.
+- `tests/architecture.test.js`: verifies script load order, controller/view boundaries, and that link form and card construction are no longer implemented in `newtab.js`.
+- `tests/browser/performance.benchmark.test.js` remains unchanged from 5.0.2 and continues to exercise the real dashboard rendering path.
+
+#### Test investigation history
+
+| Workflow run | Commit | Result | Finding / action |
+|---|---|---:|---|
+| [51930427829](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51930427829) | `db2d1bed` | Unit 146/152; Browser cancelled; Release 8/8 | Six unit assertions still assumed the old inline implementation. Assertions were moved to the new controller/view modules; no application behavior was changed to satisfy stale source-layout expectations. |
+| [51930583296](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51930583296) | `627b014c` | All jobs passed | Unit 152/152, Browser 26/26, Release 8/8. This verified the extraction before 5.0.3 version/documentation alignment. |
+
+#### Stage 3 implementation verification
+
+The implementation run [51930583296](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51930583296) completed successfully:
+- Unit: 152/152 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.3. The final workflow for the complete 5.0.3 branch head must pass before Stage 3 is marked complete.
+
+#### Stage 3 exit decision
+
+- LinksView extraction: **implemented**.
+- LinkFormController extraction: **implemented**.
+- Existing link create/edit/delete, icon, metadata, drag, context-menu, and browser flows: **passed** in implementation CI.
+- Source version metadata aligned to 5.0.3: **yes**.
+- Final CI on the complete 5.0.3 branch head: **pending**.
