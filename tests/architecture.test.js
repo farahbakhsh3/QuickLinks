@@ -61,6 +61,7 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/app/controllers/link-form-controller.js", "newtab.js");
   before("js/app/controllers/groups-controller.js", "newtab.js");
   before("js/app/controllers/context-menu-controller.js", "newtab.js");
+  before("js/app/controllers/settings-controller.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -124,12 +125,13 @@ test("Manifest resources and package test commands match the project layout", ()
 
 test("dashboard omits the welcome hero and Global Settings defaults to Appearance", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
   const styles = fs.readFileSync(path.join(root, "newtab.css"), "utf8");
   assert.doesNotMatch(html, /فضای کاری شخصی شما|امروز از کجا شروع می‌کنید|لینک‌های پراستفاده‌تان/);
   assert.doesNotMatch(html, /class=["']welcome["']/);
   assert.doesNotMatch(styles, /\.welcome|\.subheading/);
-  assert.match(source, /function showSettingsOverview\(panel="appearance"\)/);
-  assert.match(source, /\$\("settingsBtn"\)\.onclick=\(\)=>openGlobalSettings\(\);/);
+  assert.match(settings, /showOverview\(panel = "appearance"\)/);
+  assert.match(settings, /this\.\$\("settingsBtn"\)\.onclick = \(\) => this\.open\(\)/);
 });
 
 test("Google Search widget is independent from the Links-panel filter", () => {
@@ -233,4 +235,22 @@ test("Group and shortcut context-menu workflows are owned by dedicated controlle
   assert.doesNotMatch(source, /^function renderFilters\(/m);
   assert.doesNotMatch(source, /^async function deleteGroup\(/m);
   assert.doesNotMatch(source, /^function openLinkContextMenu\(/m);
+});
+
+
+test("Settings state, preview, persistence, and event wiring are owned by SettingsController", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
+  assert.match(source, /new QuickLinksSettingsController/);
+  assert.match(source, /settingsController\.initialize\(\)/);
+  assert.match(source, /settingsController\.getDraftOrCurrentSettings\(\)/);
+  assert.match(settings, /class SettingsController/);
+  assert.match(settings, /#draft/);
+  assert.match(settings, /#backgroundDraftBlob/);
+  assert.match(settings, /async save\(\)/);
+  assert.match(settings, /cancel\(\)/);
+  assert.match(settings, /\.accent-options \[data-accent\]/);
+  assert.doesNotMatch(source, /^function saveGlobalSettings\(/m);
+  assert.doesNotMatch(source, /^function applySettingsPreview\(/m);
+  assert.doesNotMatch(source, /^let settingsDraft\s*=/m);
 });
