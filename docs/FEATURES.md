@@ -1,12 +1,16 @@
 # Feature guide
 
-> **Source baseline:** QuickLinks 5.0.8. The latest published release remains v4.2.2; features on the 5.0.8 development branch are not automatically part of that published release.
+> **Source baseline:** QuickLinks 5.1.0. The latest published release remains v4.2.2; features on the 5.0.8 development branch are not automatically part of that published release.
 
 This is the canonical user-facing behavior guide. Storage details belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
 ## Dashboard
 
 The New Tab page is Persian-first and right-to-left. It includes a header, Google Search panel, shortcut Links panel, and utility rail for clock, Jalali calendar, and optional weather. The layout adapts to narrow viewports.
+
+## Status footer
+
+A compact status row appears at the bottom of the Links panel, after the shortcut grid. It shows the currently visible shortcut count, explains that supported link information is synchronized through Chrome Sync, and displays the installed extension version from the manifest. The row remains in normal page flow and scrolls with the panel. Its opaque theme surface is independent of custom dashboard background colors and images; on narrow screens, its contents may wrap.
 
 ## Shortcuts
 
