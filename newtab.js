@@ -1,7 +1,6 @@
 const appState = new QuickLinksApplicationState();
 let renderSequence = 0;
 
-let systemThemeMedia = null;
 let pendingBackupImport = null;
 const $ = QuickLinksDOM.byId;
 const escapeHtml = QuickLinksDOM.escapeHtml;
@@ -23,7 +22,6 @@ const linkFormController = new QuickLinksLinkFormController({
 });
 const openAdd = () => linkFormController.openAdd();
 const openEdit = (id) => linkFormController.openEdit(id);
-const deleteLink = (id) => linkFormController.deleteLink(id);
 const getNewLinkGroupSelection = () => linkFormController.getNewLinkGroupSelection();
 const groupsController = new QuickLinksGroupsController({
   getElementById: $,
@@ -59,7 +57,6 @@ const settingsController = new QuickLinksSettingsController({
   toast,
   setInlineStatus,
 });
-const currentSettings = () => settingsController.currentSettings();
 const applyTheme = (settings) => settingsController.applyTheme(settings);
 const applyWidgetSettings = (settings, restore = false) => settingsController.applyWidgetSettings(settings, restore);
 const openGlobalSettings = (widgetId = null) => settingsController.open(widgetId);
