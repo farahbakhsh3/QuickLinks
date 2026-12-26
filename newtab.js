@@ -1,12 +1,10 @@
-let appData;
-let activeGroup = "all";
-let searchTerm = "";
+const appState = new QuickLinksApplicationState();
 let iconDraft = null;
 let iconDraftKind = null;
 let iconDraftSourceUrl = null;
 let iconDraftDirty = false;
 let renderSequence = 0;
-let transactions;
+
 let titleFetchSequence = 0;
 let metadataLoading = false;
 let settingsDraft = null;
@@ -18,72 +16,11 @@ let groupEditorMode = null;
 let groupEditorId = null;
 let pendingBackupImport = null;
 let activeContextLinkId = null;
-const $ = (id) => document.getElementById(id);
-const dialogs = ["linkDialog", "backupDialog"];
-
-function dismissToast(item) {
-  if (!item) return;
-  clearTimeout(item.feedbackTimer);
-  item.remove();
-  const region = $("appFeedback");
-  if (region && !region.childElementCount) region.hidden = true;
-}
-function toast(message, type = "info", undo = null) {
-  const region = $("appFeedback");
-  if (!region) return;
-  region.querySelectorAll(".app-feedback-item:not([data-undo-toast])").forEach(dismissToast);
-  const item = document.createElement("div");
-  item.className = "app-feedback-item " + type;
-  item.setAttribute("role", type === "error" ? "alert" : "status");
-  const content = document.createElement("span");
-  content.className = "app-feedback-message";
-  content.textContent = String(message);
-  item.append(content);
-  if (typeof undo === "function") {
-    item.dataset.undoToast = "true";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "app-feedback-action";
-    button.dataset.toastUndo = "true";
-    button.textContent = "بازگردانی";
-    button.setAttribute("aria-label", "بازگردانی عملیات حذف");
-    item.append(button);
-    button.addEventListener("click", async () => {
-      if (button.disabled) return;
-      button.disabled = true;
-      clearTimeout(item.feedbackTimer);
-      try {
-        const restored = await undo();
-        if (!restored) throw new Error("عملیات بازگردانی تکمیل نشد.");
-        dismissToast(item);
-        toast("عملیات حذف بازگردانی شد.", "success");
-      } catch (error) {
-        button.disabled = false;
-        toast("بازگردانی ناموفق بود: " + error.message, "error");
-        item.feedbackTimer = setTimeout(() => dismissToast(item), 5000);
-      }
-    });
-  }
-  region.append(item);
-  region.hidden = false;
-  item.feedbackTimer = setTimeout(() => dismissToast(item), 5000);
-  return item;
-}
-function setInlineStatus(id, message, type = "info") {
-  const region = $(id);
-  if (!region) return;
-  region.textContent = message || "";
-  region.className = region.dataset.baseClass + (message ? " " + type : "");
-}
-function escapeHtml(value) {
-  return String(value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-}
+const $ = QuickLinksDOM.byId;
+const escapeHtml = QuickLinksDOM.escapeHtml;
+const feedback = new QuickLinksFeedbackController({ getElementById: $ });
+const toast = (message, type = "info", undo = null) => feedback.toast(message, type, undo);
+const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 async function commitUpdate(update, iconMutation = null) {
   try {
     return await transactions.commit(update, iconMutation);
@@ -1022,6 +959,8 @@ async function init() {
   applyWidgetSettings();
   render();
 }
-document.addEventListener("DOMContentLoaded", () =>
-  init().catch((e) => toast("خطا در راه‌اندازی: " + e.message)),
-);
+const application = new QuickLinksApplication({
+  initialize: init,
+  onError: (error) => toast("خطا در راه‌اندازی: " + error.message, "error"),
+});
+application.start();
