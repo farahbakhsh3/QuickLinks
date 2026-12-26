@@ -142,7 +142,7 @@ test("GroupManager renames a custom group without changing its id", () => {
 });
 
 test("Group filter controls provide inline actions and an add-group control", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
   const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   assert.match(groups, /data-group-menu-toggle/);
@@ -150,7 +150,7 @@ test("Group filter controls provide inline actions and an add-group control", ()
   assert.match(groups, /data-delete-group/);
   assert.match(groups, /id="addGroupBtn"/);
   assert.match(groups, /this\.groupManager\.MAX_GROUPS/);
-  assert.match(source, /new QuickLinksGroupsController/);
+  assert.match(source, /new global\.QuickLinksGroupsController/);
   assert.doesNotMatch(html, /manageGroupsBtn|groupDialog|groupForm/);
 });
 
@@ -615,9 +615,9 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
 });
 
 test("link rendering resolves cached icons concurrently and ignores stale render results", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
   const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
-  assert.ok(source.includes("const renderId = ++renderSequence;"));
+  assert.ok(source.includes("const renderId = ++this.renderSequence;"));
   assert.ok(view.includes("const icons = await Promise.all(links.map((link) => this.iconManager.getForLink(link)));"));
   assert.ok(view.includes("if (!isCurrentRender()) return;"));
   assert.ok(view.indexOf("const icons = await Promise.all") < view.indexOf("if (!isCurrentRender()) return;"));
@@ -873,9 +873,9 @@ test("StorageService refuses to replace a newer Chrome Sync generation", async (
 });
 
 test("UI data mutations use the transaction coordinator instead of mutating appState.data before save", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.ok(source.includes("appState.transactions.commit(update, iconMutation)"));
-  assert.match(source, /DataTransaction\.create\(\s*StorageService/);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
+  assert.ok(source.includes("this.appState.transactions.commit(update, iconMutations)"));
+  assert.match(source, /global\.DataTransaction\.create\(\s*global\.StorageService/);
   assert.ok(!source.includes("await persist()"));
   assert.ok(!source.includes("appState.data.links=appState.data.links.filter"));
   assert.ok(!/appState.data\\.settings\\.theme\\s*=(?!=)/.test(source));
@@ -977,7 +977,7 @@ test("New-link metadata loading waits for title and icon and falls back on parti
 
 test("Group filter UI uses an All Groups button and removes the top-bar group manager", () => {
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
   const groups = fs.readFileSync(path.join(projectRoot, "js/app/controllers/groups-controller.js"), "utf8");
   const topActionsStart = html.indexOf('<div class="top-actions">');
   assert.equal(html.includes('id="groupFilter"'), false);
@@ -992,7 +992,7 @@ test("Group filter UI uses an All Groups button and removes the top-bar group ma
   assert.ok(groups.includes('data-group="all">همه گروه‌ها</button>'));
   assert.match(groups, /const groupButtons = this\.appState\.data\.groups\.map/);
   assert.ok(groups.includes("this.appState.activeGroup = button.dataset.group"));
-  assert.match(source, /groupsController\.renderFilters\(\)/);
+  assert.match(source, /this\.groupsController\.renderFilters\(\)/);
   assert.equal(source.includes("groupFilter"), false);
 });
 
@@ -1448,50 +1448,28 @@ test("StorageService persists icon Blobs in IndexedDB and migrates legacy custom
 });
 
 test("New-link form selects the active group, and leaves group blank for All groups", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  const api = vm.runInNewContext(
-    `${source}\n({ setActiveGroup(value) { appState.activeGroup = value; }, selectedGroup() { return getNewLinkGroupSelection(); } })`,
-    {
-      document: { addEventListener() {} },
-      QuickLinksApplicationState: loadModule("js/app/application-state.js", "QuickLinksApplicationState"),
-      QuickLinksDOM: { byId: () => null, escapeHtml: (value) => String(value) },
-      QuickLinksFeedbackController: class { toast() {} setInlineStatus() {} },
-      QuickLinksLinksView: class {},
-      QuickLinksLinkFormController: class {
-        constructor(options) { this.appState = options.appState; }
-        getNewLinkGroupSelection() { return this.appState.activeGroup === "all" ? "" : this.appState.activeGroup; }
-      },
-      QuickLinksGroupsController: class { groupName() { return "عمومی"; } renderFilters() {} initialize() {} },
-      QuickLinksContextMenuController: class { initialize() {} },
-      QuickLinksSettingsController: class {},
-      QuickLinksBackupController: class {},
-      QuickLinksWidgetLifecycleController: class {},
-      SettingsManager: {},
-      BackgroundManager: {},
-      WidgetSettingsRegistry: {},
-      BackupManager: {},
-      GoogleSearchWidget: {},
-      QuickLinksApplication: class { start() {} },
-      LinkManager: {},
-      IconManager: {},
-      DragManager: {},
-      GroupManager: {},
-      SiteTitleFetcher: {},
-      StorageService: {},
-      CSS: { escape: (value) => value },
-      window: {},
-      navigator: {},
-      location: {},
-    },
+  const LinkFormController = loadModule(
+    "js/app/controllers/link-form-controller.js",
+    "QuickLinksLinkFormController",
   );
-  api.setActiveGroup("work");
-  assert.equal(api.selectedGroup(), "work");
-  api.setActiveGroup("all");
-  assert.equal(api.selectedGroup(), "");
+  const controller = new LinkFormController({
+    getElementById: () => null,
+    appState: { activeGroup: "work" },
+    linkManager: {},
+    iconManager: {},
+    siteTitleFetcher: {},
+    storageService: {},
+    commitUpdate: async () => null,
+    render() {},
+    toast() {},
+    setInlineStatus() {},
+  });
+  assert.equal(controller.getNewLinkGroupSelection(), "work");
+  controller.appState.activeGroup = "all";
+  assert.equal(controller.getNewLinkGroupSelection(), "");
 });
-
 test("Add-link tile is appended after visible links and is clearly identifiable", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
   const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
   const form = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
@@ -1499,7 +1477,7 @@ test("Add-link tile is appended after visible links and is clearly identifiable"
   assert.match(view, /createAddLinkCard\(onAddLink\)/);
   assert.match(view, /button\.className = "link-card add-link-card"/);
   assert.match(view, /button\.addEventListener\("click", onAddLink\)/);
-  assert.match(source, /onAddLink: openAdd/);
+  assert.match(source, /onAddLink: \(\) => this\.linkFormController\.openAdd\(\)/);
   assert.match(form, /this\.fillGroupSelect\(this\.getNewLinkGroupSelection\(\)\)/);
   assert.match(html, /<select id="linkGroup" required>/);
   assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
