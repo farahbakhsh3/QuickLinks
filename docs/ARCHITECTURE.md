@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 5.0.2 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.3 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -40,7 +40,9 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 16. `js/app/dom.js`
 17. `js/app/feedback-controller.js`
 18. `js/app/application.js`
-19. `newtab.js`
+19. `js/app/views/links-view.js`
+20. `js/app/controllers/link-form-controller.js`
+21. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
@@ -53,6 +55,8 @@ Do not reorder or convert these scripts without updating their dependency contra
 | DOM lookup and HTML escaping | `js/app/dom.js` | `tests/core.test.js`, `tests/architecture.test.js` |
 | Toast, undo feedback, and inline status lifecycle | `js/app/feedback-controller.js` | `tests/core.test.js`, `tests/settings.test.js`, browser tests |
 | DOM-ready application startup and error boundary | `js/app/application.js` | `tests/core.test.js`, `tests/architecture.test.js` |
+| Shortcut card rendering, empty/add states, icon hydration, and stale-render protection | `js/app/views/links-view.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js`, performance tests |
+| Link form lifecycle, validation, metadata acquisition, icon drafts, save/delete/undo | `js/app/controllers/link-form-controller.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
@@ -80,6 +84,8 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 
 - `ApplicationState` in `js/app/application-state.js` encapsulates the shared dashboard data, active group, search term, and transaction coordinator behind validated accessors. Feature-local draft state remains in `newtab.js` for subsequent extraction stages.
 - `FeedbackController` owns toast creation/dismissal, undo feedback, and inline status updates. `newtab.js` retains thin function adapters while existing feature workflows are migrated.
+- `LinksView` owns shortcut-card DOM construction, empty and add-link states, icon hydration, and stale-render protection. It receives data and action callbacks instead of directly owning application state or persistence.
+- `LinkFormController` owns link-form state and lifecycle: title/favicon request sequencing, metadata loading, validation, icon draft state, create/edit/delete/undo operations, and form event bindings. It uses injected LinkManager, IconManager, StorageService, state, transaction, rendering, and feedback dependencies.
 - `QuickLinksDOM` centralizes element-ID lookup and HTML escaping.
 - `Application` owns DOM-ready startup, idempotent initialization, and the startup error boundary.
 - The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires feature actions.
@@ -89,7 +95,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 
-`newtab.js` remains the central feature UI coordinator and still contains link, group, settings, backup, widget, and context-menu workflows. Stage 5.0.2 has removed shared state ownership, DOM primitives, feedback implementation, and DOM-ready bootstrap from that file, but it is not yet a small entry point. The remaining feature workflows are scheduled for later stages. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
+`newtab.js` remains the feature UI coordinator for groups, settings, backup, widgets, and context-menu behavior. Stages 5.0.2 and 5.0.3 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, and the complete link-form lifecycle. The file is now 561 lines compared with 1,028 lines at the v5.0.0 baseline; it is still not a small entry point, and the remaining feature workflows are scheduled for later stages. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
 
 ## 5. Widget settings lifecycle
 
@@ -111,7 +117,7 @@ QuickLinks runs as an extension page with Chrome APIs and broad host access. It 
 ## 7. Architectural constraints
 
 - Classic-script globals and explicit HTML script order are runtime dependencies.
-- Feature UI coordination is still concentrated in `newtab.js`; shared state, feedback, DOM helpers, and startup lifecycle have been extracted into `js/app/`.
+- Feature UI coordination is still concentrated in `newtab.js`; shared state, feedback, DOM helpers, startup lifecycle, shortcut rendering, and link-form workflows have been extracted into `js/app/`.
 - Chrome Sync is not a distributed transaction coordinator.
 - Icon image blobs are local IndexedDB data; metadata synchronization does not synchronize the image bytes.
 - No build pipeline or runtime package installation is required.
