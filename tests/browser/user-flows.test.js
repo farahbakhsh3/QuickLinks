@@ -484,26 +484,27 @@ test("Appearance image mode exposes upload controls and persists the selected im
   assert.ok(imageApplyState.customBackground,
     "The dashboard image CSS variable must be set after the IndexedDB record is available: " + JSON.stringify(imageApplyState));
   const fitCases = [
-    ["cover", "cover", "no-repeat"],
-    ["contain", "contain", "no-repeat"],
-    ["stretch", "100% 100%", "no-repeat"],
-    ["original", "auto", "no-repeat"],
-    ["width", "100%", "no-repeat"],
-    ["height", "auto 100%", "no-repeat"],
-    ["tile", "auto", "repeat"],
+    ["cover", "cover", "cover", "no-repeat"],
+    ["contain", "contain", "contain", "no-repeat"],
+    ["stretch", "100% 100%", "100% 100%", "no-repeat"],
+    ["original", "auto", "auto", "no-repeat"],
+    ["width", "100% auto", "100%", "no-repeat"],
+    ["height", "auto 100%", "auto 100%", "no-repeat"],
+    ["tile", "auto", "auto", "repeat"],
   ];
-  for (const [fit, size, repeat] of fitCases) {
+  for (const [fit, configuredSize, previewSize, repeat] of fitCases) {
     await page.locator("#settingsBackgroundFit").selectOption(fit);
-    await page.waitForFunction(({ size, repeat }) =>
-      document.documentElement.style.getPropertyValue("--dashboard-background-size") === size &&
+    await page.waitForFunction(({ configuredSize, repeat }) =>
+      document.documentElement.style.getPropertyValue("--dashboard-background-size") === configuredSize &&
       document.documentElement.style.getPropertyValue("--dashboard-background-repeat") === repeat,
-      { size, repeat }
+      { configuredSize, repeat }
     );
     const previewFit = await page.locator("#backgroundPreview").evaluate(el => ({
       size: el.style.backgroundSize,
       repeat: el.style.backgroundRepeat,
     }));
-    assert.deepEqual(previewFit, { size, repeat });
+    assert.deepEqual(previewFit, { size: previewSize, repeat },
+      `Unexpected CSSOM preview value for background fit mode "${fit}".`);
   }
   await page.locator("#settingsBackgroundFit").selectOption("contain");
   await page.locator("#settingsBackgroundShowInLinksPanel").check();
