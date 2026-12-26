@@ -1,0 +1,211 @@
+# QuickLinks 5.0.0 — New Tab Architecture Refactoring Log
+
+> Living engineering log for the staged refactoring of `newtab.js`.
+> This document is created and maintained on the versioned feature-branch chain. It is not a release note and does not authorize merging any branch.
+
+## 1. Execution contract
+
+- Repository: `farahbakhsh3/QuickLinks`
+- Architectural planning branch: `feature/5.0.0-newtab-architecture`
+- First implementation branch: `feature/5.0.1-baseline`
+- Merge policy: **No branch in this workstream is to be merged by the assistant.**
+- Branch policy: every stage gets a new branch, created from the immediately preceding stage branch. Do not branch later stages from `main`.
+- Version policy: stage identifiers advance one patch version at a time, from 5.0.1 through 5.0.8. Keep `manifest.json`, `package.json`, changelog and other version-bearing project documentation consistent with the active stage when that stage's implementation is ready.
+- Implementation policy: incremental extraction; preserve current behavior and existing storage formats; no framework, bundler, runtime dependency, or ES-module migration without a separately justified decision.
+- Evidence policy: record exact commands, workflow run IDs/URLs, job conclusions, test counts, failures, fixes and follow-up results. Never mark a stage complete while required tests are failing or have not run.
+
+## 2. Baseline inspection
+
+### 2.1 Current source snapshot
+
+- `newtab.js`: 1,028 lines, approximately 51,550 bytes at the inspected baseline.
+- Approximately 50 top-level functions and 20 mutable top-level variables were identified in the initial source scan.
+- The file currently combines application startup, UI rendering, settings and background preview, links and groups, link-form workflows, context-menu interactions, backup/restore coordination, feedback and event wiring.
+- `newtab.html` loads classic scripts in a fixed dependency order and loads `newtab.js` last. That order is a runtime contract and must be preserved or explicitly tested when new scripts are introduced.
+- Existing domain/infrastructure modules include StorageService, DataTransaction, LinkManager, GroupManager, IconManager, SettingsManager, BackgroundManager, BackupManager, DragManager and WidgetSettingsRegistry. Reuse these; do not duplicate their responsibilities in new controllers.
+- Existing runtime is Manifest V3, plain JavaScript, classic scripts, Chrome APIs and IndexedDB. No bundler or runtime framework is currently used.
+
+### 2.2 Baseline CI evidence before implementation
+
+A previously observed CI run on the repository's then-current mainline snapshot:
+- Workflow run: https://github.com/farahbakhsh3/QuickLinks/actions/runs/51754204050
+- Unit job: passed.
+- Release-integrity job: passed.
+- Chromium browser job: failed; 24 of 26 tests passed.
+
+Observed browser failures:
+1. `Appearance image mode exposes upload controls and persists the selected image`: timeout at `tests/browser/user-flows.test.js:466`, waiting for the expected settings status after saving image mode without selecting an image.
+2. `Appearance toggles dashboard background visibility behind the links panel in every mode`: helper `expectedSelectedColor` failed because it attempted to read `color` from an undefined value at `tests/browser/user-flows.test.js:572`.
+
+These are pre-existing baseline observations, not yet proven to reproduce on the new 5.0.1 branch. Stage 1 must reproduce and diagnose them on the actual branch before changing application code. Do not weaken assertions merely to obtain a green build.
+
+### 2.3 CI automation
+
+The repository workflow `.github/workflows/tests.yml` runs on every push and pull request. It defines:
+- `unit`: `npm test`
+- `browser`: `npm ci`, Chromium installation, then `xvfb-run -a npm run test:browser`
+- `release`: `npm run test:release`
+
+For each stage, use the GitHub Actions run triggered by the stage branch as the authoritative remote verification. Inspect all jobs and relevant logs. A cancelled or superseded run is not a successful test result.
+
+## 3. Versioned branch chain
+
+| Stage | Version | Branch | Must be based on |
+|---:|---|---|---|
+| 1 | 5.0.1 | `feature/5.0.1-baseline` | `feature/5.0.0-newtab-architecture` |
+| 2 | 5.0.2 | `feature/5.0.2-application-core` | `feature/5.0.1-baseline` |
+| 3 | 5.0.3 | `feature/5.0.3-links-architecture` | `feature/5.0.2-application-core` |
+| 4 | 5.0.4 | `feature/5.0.4-groups-context-menu` | `feature/5.0.3-links-architecture` |
+| 5 | 5.0.5 | `feature/5.0.5-settings-architecture` | `feature/5.0.4-groups-context-menu` |
+| 6 | 5.0.6 | `feature/5.0.6-backup-widgets` | `feature/5.0.5-settings-architecture` |
+| 7 | 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | `feature/5.0.6-backup-widgets` |
+| 8 | 5.0.8 | `feature/5.0.8-final-validation` | `feature/5.0.7-cleanup-lifecycle` |
+
+Do not create a later branch until the immediately preceding stage has its implementation review, documentation update and required tests recorded. If a stage cannot meet its exit criteria, stop the chain and report the blocker instead of building on an unstable state.
+
+## 4. Stage plan and acceptance criteria
+
+### Stage 1 — 5.0.1 Baseline stabilization
+Branch: `feature/5.0.1-baseline`
+
+Scope:
+- Re-run the existing unit, browser and release-integrity suites on this exact branch.
+- Reproduce and diagnose the two browser failures recorded above.
+- Add or correct focused regression tests only when the expected behavior is established.
+- Fix actual defects or stale test assumptions without relaxing meaningful behavioral assertions.
+- Record baseline test counts, exact failures, root causes, changes and final CI evidence.
+- Align version metadata and changelog for the active stage where appropriate.
+
+Exit criteria: all required jobs pass, or a clearly documented and explicitly approved exception exists. No architectural extraction begins before a trustworthy baseline is available.
+
+### Stage 2 — 5.0.2 Application core
+Branch: `feature/5.0.2-application-core`
+
+Scope:
+- Introduce the application composition root and explicit dependency construction.
+- Introduce a narrowly scoped ApplicationState for genuinely shared state.
+- Extract shared DOM helpers and feedback/toast lifecycle where justified.
+- Define controller initialization and teardown conventions.
+- Keep classic-script compatibility and explicit script load order.
+- Avoid turning stateless utility functions into unnecessary classes.
+
+Exit criteria: application startup remains behaviorally equivalent; dependencies are explicit; unit, browser and release tests pass.
+
+### Stage 3 — 5.0.3 Links architecture
+Branch: `feature/5.0.3-links-architecture`
+
+Scope:
+- Separate link-list rendering from link mutation workflows.
+- Extract LinksController and LinkFormController (or smaller units if evidence supports them).
+- Isolate title/favicon metadata request lifecycle and stale-request protection.
+- Use existing LinkManager, IconManager, StorageService and DataTransaction rather than reimplementing domain or persistence logic.
+- Review event delegation, safe DOM construction and asynchronous error handling.
+
+Exit criteria: create, edit, delete, search, open, icon/title loading and persistence flows remain covered and pass browser tests.
+
+### Stage 4 — 5.0.4 Groups and context menu
+Branch: `feature/5.0.4-groups-context-menu`
+
+Scope:
+- Extract group selection, creation, rename, delete and filtering UI coordination.
+- Isolate shortcut context-menu lifecycle, keyboard behavior, focus handling and action dispatch.
+- Reuse GroupManager and existing navigation/security behavior.
+- Ensure unrelated controls do not trigger group or context-menu handlers.
+
+Exit criteria: group and context-menu behavior is unchanged and regression-tested.
+
+### Stage 5 — 5.0.5 Settings architecture
+Branch: `feature/5.0.5-settings-architecture`
+
+Scope:
+- Extract SettingsController and appropriate view/rendering responsibilities.
+- Define clear ownership of committed settings, draft settings, preview and cancel/restore.
+- Isolate background image selection, object URL lifecycle, color presets and fit modes.
+- Preserve WidgetSettingsRegistry integration and all existing settings semantics.
+- Add tests for save, cancel, preview, reload and persistence boundaries.
+
+Exit criteria: every settings mode and widget setting remains functional; no stale draft or resource leak; all relevant tests pass.
+
+### Stage 6 — 5.0.6 Backup and widgets
+Branch: `feature/5.0.6-backup-widgets`
+
+Scope:
+- Extract BackupController for UI coordination only; retain BackupManager as the domain/validation owner.
+- Separate import/export UI from restore orchestration.
+- Clarify widget initialization and lifecycle coordination for calendar, weather and Google Search.
+- Preserve backup compatibility, data migrations, image/icon restoration and widget settings.
+
+Exit criteria: backup compatibility and restore flows pass; widgets initialize and refresh without duplicate handlers or regressions.
+
+### Stage 7 — 5.0.7 Cleanup and lifecycle
+Branch: `feature/5.0.7-cleanup-lifecycle`
+
+Scope:
+- Reduce `newtab.js` to a small entry point/composition root.
+- Remove dead code, duplicated event wiring and obsolete global mutable state.
+- Ensure listeners, subscriptions, timers and object URLs have clear ownership and teardown.
+- Review naming, cohesion, coupling, error boundaries and code consistency.
+- Update architecture documentation to describe the actual implementation, not an aspirational design.
+
+Exit criteria: no unexplained legacy orchestration remains in `newtab.js`; architecture checks and full regression suite pass.
+
+### Stage 8 — 5.0.8 Final validation
+Branch: `feature/5.0.8-final-validation`
+
+Scope:
+- Run full unit, browser, release-integrity, accessibility and performance suites available in the repository.
+- Review manifest, permissions, CSP, script ordering, storage compatibility and extension packaging.
+- Inspect the complete diff across the branch chain for accidental behavior changes or duplicated code.
+- Complete README, architecture, testing, changelog and version metadata.
+- Produce a stage-by-stage summary table with changes, tests, outcomes and links to workflow runs.
+- Prepare the branch for user review; do not merge it.
+
+Exit criteria: all required checks pass, documentation matches implementation, and final report clearly identifies any limitations.
+
+## 5. Required per-stage log format
+
+For each stage, append a dated section containing:
+
+1. Branch name, parent branch and starting commit.
+2. Scope and implementation decisions.
+3. Files added, changed or removed, with reasons.
+4. Detailed behavior and architectural changes.
+5. Tests added/changed and the behaviors they cover.
+6. Commands executed and environment details where available.
+7. GitHub Actions run URL/ID and each job's conclusion.
+8. Test counts and any failures, including root cause.
+9. Fixes and re-run results.
+10. Known limitations, deferred work and exit decision.
+
+Do not overwrite historical stage results. Append a new section for each stage and correct previous entries with an explicit dated note if new evidence changes an earlier conclusion.
+
+## 6. Current execution status
+
+### Stage 1 — 5.0.1
+- Branch created: `feature/5.0.1-baseline`
+- Parent: `feature/5.0.0-newtab-architecture`
+- Initial commit: branch creation from the 5.0.0 planning branch.
+- Implementation code changed: no.
+- This log created: yes.
+- Baseline CI on this exact branch: pending.
+- Root-cause analysis of the two previously observed browser failures: pending.
+- Stage exit decision: pending.
+
+## 7. Final stage summary
+
+This table must be completed at the end of the workstream. Do not mark a row complete until the corresponding branch and evidence exist.
+
+| Version | Branch | Work completed | Tests / CI | Status |
+|---|---|---|---|---|
+| 5.0.1 | `feature/5.0.1-baseline` | Pending | Pending | In progress |
+| 5.0.2 | `feature/5.0.2-application-core` | Pending | Pending | Not started |
+| 5.0.3 | `feature/5.0.3-links-architecture` | Pending | Pending | Not started |
+| 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
+| 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
+| 5.0.6 | `feature/5.0.6-backup-widgets` | Pending | Pending | Not started |
+| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | Pending | Pending | Not started |
+| 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
+
+---
+
+**Merge policy reminder:** all eight branches remain unmerged. The user performs any desired merge after reviewing the completed work.
