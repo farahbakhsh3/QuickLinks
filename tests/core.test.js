@@ -875,7 +875,7 @@ test("StorageService refuses to replace a newer Chrome Sync generation", async (
 test("UI data mutations use the transaction coordinator instead of mutating appState.data before save", () => {
   const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/dashboard-controller.js"), "utf8");
   assert.ok(source.includes("this.appState.transactions.commit(update, iconMutations)"));
-  assert.match(source, /global\.DataTransaction\.create\(\s*global\.StorageService/);
+  assert.match(source, /DataTransaction\.create\(\s*StorageService/);
   assert.ok(!source.includes("await persist()"));
   assert.ok(!source.includes("appState.data.links=appState.data.links.filter"));
   assert.ok(!/appState.data\\.settings\\.theme\\s*=(?!=)/.test(source));
