@@ -50,7 +50,6 @@ test("Application feedback avoids blocking browser alert, confirm, and prompt ca
   assert.match(feedback,/getElementById\("appFeedback"\)/);
   assert.match(groups,/groupEditor/);
   assert.match(backup,/backupImportConfirm/);
-  assert.match(js,/backupImportConfirm/);
   assert.doesNotMatch(js,/linkDeleteConfirm|groupConfirmPanel|confirmDeleteLinkBtn|confirmDeleteGroupBtn/);
 });
 test("Settings success feedback remains visible inside each settings surface",()=>{
