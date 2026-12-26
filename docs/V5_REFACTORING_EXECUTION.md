@@ -199,8 +199,8 @@ This table must be completed at the end of the workstream. Do not mark a row com
 |---|---|---|---|---|
 | 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
 | 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
-| 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed on implementation commit; final 5.0.3 metadata CI pending | In progress |
-| 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
+| 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed in [final run 51931003485](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931003485) | Complete |
+| 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed on implementation commit; final 5.0.4 metadata CI pending | In progress |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | Pending | Pending | Not started |
 | 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | Pending | Pending | Not started |
@@ -396,7 +396,7 @@ The implementation run [51930583296](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.3. The final workflow for the complete 5.0.3 branch head must pass before Stage 3 is marked complete.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.3. The final workflow for the complete 5.0.3 branch head is [51931003485](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931003485); it completed successfully with all three jobs passing.
 
 #### Stage 3 exit decision
 
@@ -404,4 +404,62 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - LinkFormController extraction: **implemented**.
 - Existing link create/edit/delete, icon, metadata, drag, context-menu, and browser flows: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.3: **yes**.
-- Final CI on the complete 5.0.3 branch head: **pending**.
+- Final CI on the complete 5.0.3 branch head: **passed** in run 51931003485.
+- Stage 3 exit decision: **complete**.
+
+
+### Stage 4 — 5.0.4 Groups and Context Menu: execution record
+
+**Branch:** `feature/5.0.4-groups-context-menu`  
+**Parent:** `feature/5.0.3-links-architecture`  
+**Implementation scope:** move group UI/state coordination and shortcut context-menu behavior into dedicated controllers.
+
+#### Files added
+
+- `js/app/controllers/groups-controller.js`
+  - Adds `GroupsController` with private group-editor mode and selected group ID.
+  - Owns filter-chip rendering, All Groups selection, group overflow menus, group editor open/close/save, create/rename/delete, and group-delete undo.
+  - Reuses GroupManager for domain rules and the shared transaction coordinator for persistence.
+  - Owns group-specific document and dialog event bindings, with an explicit destroy method.
+- `js/app/controllers/context-menu-controller.js`
+  - Adds `ContextMenuController` with private active-link identity.
+  - Owns context-menu open/close, viewport positioning, current/new-tab navigation, edit/delete delegation, clipboard copy and fallback, keyboard navigation, focus restoration, outside-pointer handling, Escape, and window-blur handling.
+  - Delegates edit/delete to LinkFormController; does not duplicate link-domain or persistence logic.
+  - Stores and removes its event listeners through initialize/destroy methods.
+
+#### Files changed
+
+- `newtab.html`: adds GroupsController and ContextMenuController scripts before `newtab.js`.
+- `newtab.js`:
+  - Removes group-editor and active-context-link mutable globals.
+  - Removes group filter rendering, group editor, group CRUD/undo, context-menu positioning/actions/clipboard/keyboard functions.
+  - Creates both controllers with explicit dependencies.
+  - Delegates filter rendering to GroupsController and initialization of group/context event listeners to their respective controllers.
+  - Keeps `render()` as a small coordinator that renders group filters and shortcut cards.
+- `tests/core.test.js`: moves group UI assertions to GroupsController and updates the VM test harness for the added controllers.
+- `tests/settings.test.js`: updates feedback/group boundary checks and settings function extraction to the new source layout.
+- `tests/architecture.test.js`: verifies script load order, group/context controller ownership, and that those workflows are absent from `newtab.js`.
+
+#### Test investigation history
+
+| Workflow run | Commit | Result | Finding / action |
+|---|---|---:|---|
+| [51931396154](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931396154) | `53b0a7f5` | Unit 147/153; Browser cancelled; Release 8/8 | Six source-layout assertions still expected group markup and group-editor references in `newtab.js`; the VM harness also needed the new controller dependencies. Tests were updated to inspect GroupsController and provide the controller stubs. |
+| [51931582903](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931582903) | `3ef153af` | All jobs passed | Unit 153/153, Browser 26/26, Release 8/8. Verified group and context-menu extraction before 5.0.4 version/documentation alignment. |
+
+#### Stage 4 implementation verification
+
+The implementation run [51931582903](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931582903) completed successfully:
+- Unit: 153/153 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.4. The final workflow for the complete 5.0.4 branch head must pass before Stage 4 is marked complete.
+
+#### Stage 4 exit decision
+
+- GroupsController extraction: **implemented**.
+- ContextMenuController extraction: **implemented**.
+- Group create/rename/delete/undo and context-menu mouse/keyboard/navigation/copy flows: **passed** in implementation CI.
+- Source version metadata aligned to 5.0.4: **yes**.
+- Final CI on the complete 5.0.4 branch head: **pending**.
