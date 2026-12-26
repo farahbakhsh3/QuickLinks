@@ -424,8 +424,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
   assert.equal(await page.locator("#settingsBackgroundMode").inputValue(), "image");
 
   const draftBeforeSave = await page.evaluate(() => ({
-    mode: settingsDraft?.background?.mode,
-    imageId: settingsDraft?.background?.imageId,
+    mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
+    imageId: settingsController.getDraftOrCurrentSettings()?.background?.imageId,
     selectedMode: document.getElementById("settingsBackgroundMode")?.value,
   }));
   assert.deepEqual(draftBeforeSave, { mode: "image", imageId: null, selectedMode: "image" },
@@ -445,8 +445,8 @@ test("Appearance image mode exposes upload controls and persists the selected im
     return status !== "__save_guard_pending__";
   });
   const saveGuard = await page.evaluate(() => ({
-    mode: settingsDraft?.background?.mode,
-    imageId: settingsDraft?.background?.imageId,
+    mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
+    imageId: settingsController.getDraftOrCurrentSettings()?.background?.imageId,
     status: document.getElementById("globalSettingsStatus")?.textContent,
     clicked: window.__settingsSaveClicked,
     handler: document.getElementById("settingsSaveBtn").onclick?.toString().slice(0, 250),
@@ -467,10 +467,10 @@ test("Appearance image mode exposes upload controls and persists the selected im
       root.dataset.backgroundMode === "default";
   });
   const imageApplyState = await page.evaluate(async () => {
-    const id = settingsDraft?.background?.imageId;
+    const id = settingsController.getDraftOrCurrentSettings()?.background?.imageId;
     const record = await BackgroundManager.get(id);
     return {
-      mode: settingsDraft?.background?.mode,
+      mode: settingsController.getDraftOrCurrentSettings()?.background?.mode,
       imageId: id,
       recordFound: Boolean(record),
       blobType: record?.blob?.type,
