@@ -23,7 +23,7 @@
 
     get searchTerm() { return this.#searchTerm; }
     set searchTerm(value) {
-      this.#searchTerm = String(value ?? "").trim().toLocaleLowerCase();
+      this.#searchTerm = String(value ?? "").trim().toLowerCase();
     }
 
     get transactions() { return this.#transactions; }
