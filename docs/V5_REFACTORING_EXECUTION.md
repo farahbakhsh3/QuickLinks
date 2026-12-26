@@ -197,7 +197,7 @@ Exit criteria: all required checks pass, documentation matches implementation, a
 - Refreshed the current documentation baselines to 5.0.8 in the README, documentation index, architecture, features, data/storage, security/privacy, and testing guides. The Extension ID guide remains version-scoped historical guidance.
 - Aligned `manifest.json`, `package.json`, `package-lock.json`, release-integrity tests, and version-specific tests to 5.0.8. No runtime feature or storage-format change is intended in this final-validation stage.
 
-**Final CI for the 5.0.8 branch head:** pending. The final row below must not be marked complete until Unit, Chromium browser (including accessibility/performance), and Release integrity jobs all pass.
+**Final CI:** [run 51942363353](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51942363353) passed all jobs: Unit 158/158, Chromium browser 26/26, Release integrity 8/8 (192 tests, 0 failures). The browser run includes seven axe-based WCAG 2.1 A/AA audits, calendar keyboard-navigation coverage, the 500/1,000/2,000-shortcut performance benchmark, extension integration, and user-flow tests. Stage 8 exit decision: **complete**.
 
 ## 5. Required per-stage log format
 
@@ -241,7 +241,7 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274) | Complete |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed in [final run 51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402) | Complete |
 | 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown; version/docs aligned | 157 unit + 26 browser + 8 release passed in [final run 51941804271](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941804271) | Complete |
-| 5.0.8 | `feature/5.0.8-final-validation` | Final architecture/security/storage/docs audit; accessibility and performance suite review; version 5.0.8 alignment | Pending final branch-head CI | In progress |
+| 5.0.8 | `feature/5.0.8-final-validation` | Final architecture/security/storage/docs audit; accessibility and performance verification; version 5.0.8 alignment | 158 unit + 26 browser + 8 release passed in [final run 51942363353](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51942363353) | Complete |
 
 ---
 
