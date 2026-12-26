@@ -1,87 +1,80 @@
 # Data, storage, and recovery
 
-> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Source baseline:** QuickLinks 5.0.8. This guide is authoritative for persistence, synchronization, backup, and restore semantics.
 
 ## 1. Storage map
 
-QuickLinks uses two browser persistence systems. They have different synchronization and failure characteristics.
-
-| Data | Persistence location | Cross-profile Chrome Sync |
+| Data | Persistence | Sync behavior |
 | --- | --- | --- |
-| Shortcut records (title, URL, group, order, icon metadata) | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
-| Groups and supported global settings | `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
-| Dashboard background mode, color, image-fit, and Links-panel visibility preferences | Settings in `chrome.storage.sync` | Yes, subject to Chrome quotas and propagation |
-| Weather preferences | Settings data in Chrome Sync | Yes |
-| Automatic/custom icon image blobs | IndexedDB (`quicklinks-icons`) | No |
-| Custom dashboard background image blobs | IndexedDB (`quicklinks-backgrounds`) | No |
-| Failed automatic-icon retry state | `chrome.storage.local` | No |
-| Refreshed calendar cache | `chrome.storage.local` | No |
-| Bundled calendar dataset | Repository asset `data/calendar/1405.json` | Shipped with the extension |
+| Shortcut records and group assignments | `chrome.storage.sync` | Synchronized subject to Chrome quotas/propagation |
+| Groups and supported settings | `chrome.storage.sync` | Synchronized subject to quotas/propagation |
+| Theme, accent, background mode/color/fit/visibility, widget preferences | Settings in Chrome Sync | Synchronized metadata |
+| Weather preferences | Settings in Chrome Sync | Synchronized |
+| Icon image blobs | IndexedDB (`quicklinks-icons`) | Local to each profile |
+| Custom dashboard background bytes | IndexedDB (`quicklinks-backgrounds`) | Local to each profile |
+| Failed automatic-icon retry state | `chrome.storage.local` | Local |
+| Refreshed calendar cache | `chrome.storage.local` | Local |
+| Bundled calendar dataset | `data/calendar/` extension assets | Shipped with extension |
 
-Implementation: `js/storage.js`, `js/background-manager.js`, `js/settings-manager.js`, `js/icon-manager.js`, `js/calendar/calendar-data-manager.js`, and `js/weather/weather-cache.js`.
+Implementation owners include `js/storage.js`, `js/data-transaction.js`, icon/background/settings managers, and calendar/weather cache modules.
 
-## 2. Chrome Sync model
+## 2. Chrome Sync consistency model
 
-The storage implementation uses generation/chunk-oriented persistence to work within Chrome Sync's per-item constraints and validates quota/item limits before writes. Local update coordination is provided by the application's transaction mechanism and browser-local locking where supported.
+The storage layer uses generation/chunk-oriented persistence to accommodate Chrome Sync item constraints and validates writes against quotas. Application mutations are coordinated through DataTransaction and browser-local coordination where supported.
 
-**Important limitation:** browser-local coordination does not lock independent Chrome profiles or devices. Chrome Sync does not provide application-level compare-and-swap or a distributed transaction. Concurrent edits on separate devices can therefore require conflict/recovery handling. Do not describe the current design as conflict-free multi-device synchronization.
+**This is not a distributed transaction system.** Browser-local locks cannot coordinate independent Chrome profiles/devices. Chrome Sync does not provide application-level compare-and-swap. Separate profiles can edit stale snapshots while changes propagate asynchronously. A successful local write does not prove every other profile has received the state.
 
-Sync propagation is asynchronous. A successful local write does not mean every other profile has already received the new state.
+Do not promise conflict-free multi-device synchronization. Export backups regularly and avoid simultaneous edits from multiple profiles until a tested conflict-resolution policy exists.
 
-## 3. Icon data
+## 3. Icon records
 
-Shortcut records carry icon type/source metadata. Icon image bytes are stored in IndexedDB on the local profile. A second device can use synchronized automatic-icon source metadata to retrieve an automatic icon locally; it does not receive the original IndexedDB blob through Chrome Sync. Uploaded custom image bytes remain local unless included in a JSON backup.
+Shortcut records retain icon type/source metadata. Icon bytes live in local IndexedDB. Another device may use synchronized automatic-icon source metadata to fetch an icon locally; it does not receive the original blob through Chrome Sync. Uploaded custom icon bytes remain local unless included in a JSON backup.
 
-The distinction between metadata and image bytes is intentional and affects migration and backup expectations.
+## 4. Settings lifecycle
 
-## 4. Settings data
+SettingsManager normalizes the shared settings object. WidgetSettingsRegistry owns widget-specific defaults and normalization. SettingsController owns one shared draft:
+1. Load and normalize committed settings.
+2. Populate controls and bind edits to the draft.
+3. Apply preview without persisting the draft.
+4. Save through the shared transaction/storage path.
+5. Cancel by restoring the committed snapshot.
 
-Theme/accent settings, dashboard background preferences, and widget preferences are normalized by `SettingsManager` and `WidgetSettingsRegistry`. The settings UI uses a shared draft; Save is the persistence boundary and Cancel restores the committed snapshot.
+Widget preferences include clock date/seconds/12-24-hour options, calendar selected-day details, weather city/units/enabled state, and Google Search enabled state. Google Search query text is transient and is not synchronized or backed up. Its canonical enablement path is `settings.widgets.googleSearch.enabled`. Do not change settings paths without migration tests.
 
-Current widget settings include:
-- Clock: date visibility, seconds visibility, and 12/24-hour format.
-- Calendar: selected-day detail visibility.
-- Weather: selected city, temperature unit, wind-speed unit, and enabled state.
-
-Weather's canonical enabled setting is `settings.weather.enabled`; the registry maintains the compatibility mirror at `settings.widgets.weather.enabled`. Do not change this shape without a migration and backup-compatibility review.
-
-## Google Search widget settings
-
-Google Search enablement is stored at `settings.widgets.googleSearch.enabled` and normalized by the Widget Settings Registry. The default is enabled for existing profiles missing this setting. The query is transient and is not synchronized or included in backups. This setting is independent of the local Links-panel filter.
-
-## 5. Backup format and restore semantics
+## 5. Backup formats
 
 Backup implementation: `js/backup-manager.js`.
 
-- Export format: JSON.
-- Supported formats: version 1 (legacy), version 2, and version 3.
-- Version 2 contains cached automatic and custom icon images. Version 3 additionally contains the optional custom dashboard background image (PNG, JPEG, or WebP; maximum 5 MiB).
-- Import validation covers format version, size, groups, unique IDs, link fields, group references, URL schemes, order values, and theme and background-image payload.
-- The browser File size is checked before reading the complete text; a post-read guard is also applied.
-- Restore replaces the current dashboard dataset. It does not merge records from two backups.
+| Version | Contents |
+| --- | --- |
+| v1 | Legacy dashboard data |
+| v2 | Dashboard data plus supported cached automatic/custom icon images |
+| v3 | v2 data plus optional custom dashboard background image |
 
-### Safe migration procedure
+The current exporter produces v3. The importer retains v1/v2 compatibility. Version 3 can embed image bytes as a data URL; validate MIME type, encoded/decoded size, and decoded dimensions before persistence.
 
-1. Export a backup from each profile/device that contains data to preserve.
-2. Keep the original JSON files unchanged.
-3. Compare backups before choosing which dataset to restore.
-4. Install the target extension identity/version.
-5. Import one selected backup.
-6. Verify shortcut count, groups, settings, and representative icons.
-7. Keep the source backups until all required devices are checked.
+## 6. Restore semantics
 
-Do not import multiple backups expecting automatic merging.
+Restore is a **replace** operation, not a merge:
+- Existing dashboard data is replaced by the imported dataset.
+- Existing icon records are reconciled and imported icon data is applied.
+- If a backup includes a custom background image, a new local IndexedDB record is created and its identifier is written into settings.
+- If image-mode settings arrive without image bytes, they are normalized to a safe default mode.
+- Theme and widget settings are reapplied and the dashboard rerendered after a successful transaction.
+- Failure paths attempt to clean up newly created background blobs.
 
-## 6. Recovery boundaries
+Export current data before restoring a backup that may replace needed information.
 
-The storage layer includes quota checks and generation cleanup/recovery behavior. These mechanisms reduce some partial-write risks but do not establish distributed consistency across devices.
+## 7. Recovery and migration
 
-Restore spans Chrome Storage and local IndexedDB. Treat failures at either persistence boundary as a recovery concern. The production hardening register tracks additional failure-injection work; see [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md).
+- Keep an external copy of important JSON backups; browser profile storage is not a backup strategy.
+- Before changing extension identity, export a backup and follow [Extension identity](EXTENSION_ID.md). A new extension ID creates a separate storage namespace.
+- Do not manually edit Chrome Sync generation/chunk keys.
+- After restore, verify shortcuts, groups, theme, widget preferences, icons, and background appearance.
+- Missing images on another device may be expected because local blobs do not sync; restore a backup containing those assets.
 
-## 7. Change requirements
+## 8. Quotas and failure modes
 
-Any change to persisted keys, generation metadata, chunk format, IndexedDB schema, icon ownership, or backup versions must include:
-- a documented compatibility/migration decision;
-- regression tests for old and new data;
-- a recovery/rollback strategy;
-- updated storage tables and backup documentation.
+Chrome Sync has per-item and total storage quotas, and propagation is asynchronous. Large image bytes are deliberately kept in IndexedDB. IndexedDB can still be cleared with browser site data/profile removal. Quota errors, browser shutdown during writes, and concurrent edits require explicit error handling and recovery testing.
+
+The application transaction boundary coordinates local mutations; it does not make Chrome's underlying storage APIs transactional across devices.
