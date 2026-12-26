@@ -198,7 +198,7 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | Version | Branch | Work completed | Tests / CI | Status |
 |---|---|---|---|---|
 | 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
-| 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed on implementation commit; final 5.0.2 metadata CI pending | In progress |
+| 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
 | 5.0.3 | `feature/5.0.3-links-architecture` | Pending | Pending | Not started |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
@@ -340,12 +340,12 @@ The implementation run [51929458560](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-The source metadata and current architecture documentation were then advanced to 5.0.2. The final workflow for the metadata/documentation commit is [51929765082](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929765082); at the time of this log update it is still pending and must complete successfully before Stage 2 is marked complete.
+The source metadata and current architecture documentation were then advanced to 5.0.2. The final workflow for the metadata/documentation commit is [51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785); it completed successfully with all three jobs passing.
 
 #### Stage 2 exit decision
 
 - Application state, DOM helpers, feedback, and startup lifecycle extracted: **implemented**.
 - Existing runtime behavior and browser flows: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.2: **yes**.
-- Final CI on the complete 5.0.2 branch head: **pending**.
-- Next stage: do not create 5.0.3 until the final 5.0.2 workflow has passed.
+- Final CI on the complete 5.0.2 branch head: **passed** in run 51929923785.
+- Stage 2 exit decision: **complete**.
