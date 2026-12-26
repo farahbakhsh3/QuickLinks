@@ -1,8 +1,8 @@
 # Documentation index
 
 > **Current source baseline:** QuickLinks 5.1.0  
-> **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
-> **Publication status:** v5.1.0 release candidate; tag and GitHub Release publication are pending.
+> **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
+> **Publication status:** v5.1.0 is officially published as a stable release on 2026-12-26.
 
 This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, and dated audits.
 
@@ -40,7 +40,7 @@ This is the documentation entry point. Current operating guidance is separated f
 | --- | --- |
 | [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings are not automatically confirmed defects |
 | [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Historical audit of an earlier documentation baseline |
-| [v5.1.0 release notes](RELEASE_NOTES_5.1.0.md) | Current release-candidate notes and verification boundaries |\n| [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) | Previous published release record |
+| [v5.1.0 release notes](RELEASE_NOTES_5.1.0.md) | Published release record and verification boundaries |\n| [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) | Previous published release record |
 | [v4.0.0 release notes](RELEASE_NOTES_4.0.0.md) | Immutable earlier published release record |
 | [v4.0.0 release readiness](RELEASE_READINESS_4.0.0.md) | Historical post-publication risk record |
 | [v3.9.0 release notes](RELEASE_NOTES_3.9.0.md) | Immutable earlier release record |

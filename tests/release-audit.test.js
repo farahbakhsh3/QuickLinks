@@ -75,6 +75,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/DASHBOARD_LAYOUT_4.2.1.md",
     "docs/GOOGLE_SEARCH_HEADING_4.2.2.md",
     "docs/BACKGROUND_LINK_PANEL_4.3.3.md",
+    "docs/RELEASE_NOTES_5.1.0.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -94,18 +95,20 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("4.2.2 remains the published release while 5.1.0 source metadata is aligned", () => {
+test("5.1.0 is the latest published release and historical release records remain intact", () => {
   const expectedVersion = "5.1.0";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
-  const notesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
-  const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_5.1.0.md");
+  const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
+  const olderNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
   const googleSearchGuide = path.join(root, "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md");
   const dashboardLayoutGuide = path.join(root, "docs/DASHBOARD_LAYOUT_4.2.1.md");
   const googleHeadingGuide = path.join(root, "docs/GOOGLE_SEARCH_HEADING_4.2.2.md");
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const docsIndex = fs.readFileSync(path.join(root, "docs/README.md"), "utf8");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   assert.equal(manifest.version, expectedVersion);
   assert.equal(pkg.version, expectedVersion);
@@ -118,15 +121,24 @@ test("4.2.2 remains the published release while 5.1.0 source metadata is aligned
   assert.ok(fs.existsSync(dashboardLayoutGuide), "The 4.2.1 dashboard layout guide must be present");
   assert.ok(fs.existsSync(googleHeadingGuide), "The 4.2.2 Google heading guide must be present");
   const notes = fs.readFileSync(notesPath, "utf8");
-  assert.match(notes, /QuickLinks 4\.2\.2/);
+  assert.match(notes, /QuickLinks v5\.1\.0/);
   assert.match(notes, /Status:\*\* Published/);
-  assert.match(notes, /Release date:\*\* 2026-12-24/);
-  assert.match(notes, /releases\/tag\/v4\.2\.2/);
+  assert.match(notes, /Release date:\*\* 2026-12-26/);
+  assert.match(notes, /releases\/tag\/v5\.1\.0/);
   const previousNotes = fs.readFileSync(previousNotesPath, "utf8");
-  assert.match(previousNotes, /QuickLinks 4\.0\.0/);
-  assert.match(previousNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
-  assert.match(readme, /Current source version:.*v5.1.0/);
-  assert.match(readme, /Latest published release:.*v4\.2\.2/);
+  assert.match(previousNotes, /QuickLinks 4\.2\.2/);
+  assert.match(previousNotes, /Status:\*\* Published/);
+  assert.match(previousNotes, /Release date:\*\* 2026-12-24/);
+  assert.match(previousNotes, /releases\/tag\/v4\.2\.2/);
+  const olderNotes = fs.readFileSync(olderNotesPath, "utf8");
+  assert.match(olderNotes, /QuickLinks 4\.0\.0/);
+  assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
+  assert.match(readme, /Latest stable release:.*v5\.1\.0/);
+  assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
+  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.1\.0/);
+  assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
+  assert.match(docsIndex, /Publication status:\*\* v5\.1\.0 is officially published/);
+  assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
   assert.match(changelog, /## \[4\.2\.2\] - 2026-12-24/);
   const previousRelease = fs.readFileSync(path.join(root, "docs/RELEASE_NOTES_3.9.0.md"), "utf8");

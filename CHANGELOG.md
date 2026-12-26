@@ -1,43 +1,60 @@
 # Changelog
 
+All notable user-facing and engineering changes to QuickLinks are documented here.
+
+This changelog follows the structure of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Entries describe changes delivered by the corresponding source line; they are not a substitute for release tags, CI evidence, or security review.
+
+## [Unreleased]
+
+No unreleased changes have been recorded yet.
+
 ## [5.1.0] - 2026-12-26
 
-> Release candidate prepared from the validated `5.1.0` source baseline. Publish only after the final `main` commit and its CI results are verified.
+> **Publication status:** Officially published on 2026-12-26. Tag `v5.1.0` and the corresponding stable GitHub Release are verified.
 
 ### Added
-- Add a compact, theme-aware status footer inside the Links panel, after the shortcut grid, showing the visible link count, Chrome Sync information, and manifest-derived version. The footer remains in normal document flow and uses an opaque theme surface independent of custom dashboard backgrounds.
-- Refresh the current documentation set for the 5.1.0 source baseline, including the updated architecture, feature, testing, release, security, and storage guides: root README, contribution guide, documentation index, architecture, feature, testing, release, security, and storage/recovery guides.
-- Add an explicit v5.0.8 release-candidate record and preserve historical release notes and dated audits as immutable evidence.
-- Complete the staged New Tab architecture refactor with a nine-line bootstrap and a dedicated DashboardController composition root.
-- Complete final architecture, script-order, permissions/CSP, storage-compatibility, accessibility, performance, and release-integrity validation on the 5.1.0 release-candidate branch.
-- Introduce DashboardController as the runtime composition root for application state, feature controllers, rendering, startup, and teardown; reduce `newtab.js` to a nine-line bootstrap.
-- Wire DashboardController to the existing classic-script lexical services and `DataTransaction.create` factory, and align its LinksView calls with the view's actual render contract.
-- Add explicit teardown for link-form event handlers and feedback-toast timers; keep application shutdown delegated through the Application lifecycle.
-- Update browser and architecture tests to exercise the composition root and public UI/API boundaries instead of depending on private global controller state.
-- Establish the 5.0.1 baseline for the staged New Tab architecture refactoring; stabilize the Chromium regression suite without changing runtime behavior.
-- Introduce an encapsulated ApplicationState for dashboard data, active group, search term, and transaction coordination.
-- Extract DOM lookup/HTML escaping, feedback/toast lifecycle, and DOM-ready startup orchestration into dedicated application-core modules while preserving classic-script compatibility.
-- Extract shortcut card rendering, empty/add-link states, icon hydration, and stale-render protection into LinksView.
-- Extract link creation/editing/deletion, metadata acquisition, icon draft state, and form event wiring into LinkFormController; reduce newtab.js from 1,028 lines at the v5.0.0 baseline to 561 lines.
-- Extract group filters, group editor, group creation/rename/delete/undo, and group-menu lifecycle into GroupsController.
-- Extract shortcut context-menu positioning, actions, clipboard fallback, keyboard navigation, focus restoration, and event lifecycle into ContextMenuController.
-- Extract settings draft ownership, preview/cancel/save, widget settings, theme application, and background image/color controls into SettingsController; scope accent handlers to actual accent controls.
-- Extract backup export/import/restore confirmation and transaction orchestration into BackupController.
-- Extract Google Search, Calendar, and Weather startup coordination into WidgetLifecycleController while preserving Google Search initialization before storage loading and initializing dashboard widgets after settings load.
-- Add an Appearance setting that independently shows or hides the selected dashboard background behind the Links panel in default, solid-color, and image modes; the choice is persisted with the background preferences.
-- Add a dashboard background setting with default, solid-color, and local-image modes, independent of Light/Dark/System theme selection.
-- Add eight curated solid background colors for each light and dark theme. The palette follows the effective theme while preserving the user-selected background color when the theme changes.
-- Add seven image-background fit modes: Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile. The selected mode is previewed immediately and persisted with the background settings.
-- Store validated PNG, JPEG, and WebP background images locally in a dedicated IndexedDB database; limit image size to 5 MiB and include image bytes in version 3 JSON backups.
-- Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
+
+- **Custom dashboard backgrounds:** Add default, solid-color, and local-image background modes, independently configurable from the Light/Dark/System application theme.
+- **Theme-aware color presets:** Provide eight curated solid-background presets for each light and dark theme while preserving the selected color when the effective theme changes.
+- **Image presentation controls:** Add seven image-fit modes — Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile — with immediate preview and persisted selection.
+- **Links-panel background visibility:** Add a separate Appearance preference to show or hide the selected dashboard background behind the Links panel.
+- **Background-aware backups:** Extend JSON backup format v3 to include optional custom dashboard background image data.
+- **Links-panel status footer:** Display the visible shortcut count, Chrome Sync information, and manifest-derived extension version in a compact footer inside the Links panel.
 
 ### Changed
-- Place the dashboard status footer inside the Links panel immediately after the shortcut grid. Keep it in normal document flow, use an opaque theme surface, and allow responsive wrapping without blending with custom backgrounds.
-- Scope accent-selection click handlers to `.accent-options [data-accent]`; the previous document-wide selector also matched the root `<html>` element, causing unrelated clicks (including the background visibility checkbox) to reapply stale settings and reset the control. Keep the checkbox draft update on `input` and cover enable/disable, persistence, and reload in Chromium tests.
-- Align Manifest, npm package, and lockfile source metadata at `5.1.0`; retain `v4.2.2` as the latest published release until the `v5.1.0` tag and GitHub Release are published.
-- Keep preset selection as a normal solid-color background choice so existing color controls, persistence, and version 3 backup handling remain unchanged.
 
-All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
+- **Modular application composition:** Establish `DashboardController` as the runtime composition root for application state, feature controllers, rendering, startup, and teardown.
+- **Explicit application state:** Encapsulate dashboard data, active group, search term, and transaction coordination in `ApplicationState`.
+- **Dedicated view and controller boundaries:** Extract shortcut rendering and icon hydration into `LinksView`; isolate link forms, group management, shortcut context menus, settings, backup workflows, and widget startup coordination in dedicated controllers.
+- **Minimal bootstrap:** Reduce `newtab.js` to a small bootstrap while retaining the existing ordered classic-script runtime. The architecture does not introduce a bundler, framework, ES-module migration, or runtime dependency.
+- **Lifecycle ownership:** Add explicit teardown for owned event handlers and feedback timers, and delegate application shutdown through the application lifecycle.
+- **Status-footer presentation:** Place the footer immediately after the shortcut grid in normal document flow. Use an opaque theme surface, responsive wrapping, and styling independent of custom dashboard backgrounds.
+- **Settings event scoping:** Restrict accent-selection click handling to actual accent controls so unrelated interactions do not reapply stale settings or reset the Links-panel background visibility control.
+
+### Fixed
+
+- Correct the settings interaction in which the document-wide accent selector could also match the root HTML element. The scoped handler prevents unrelated clicks from triggering stale accent settings; the background visibility control's draft update and persistence are covered by regression tests.
+- Align the dashboard composition and LinksView integration with the existing classic-script service contracts and transaction factory.
+
+### Compatibility
+
+- Preserve import compatibility for JSON backup formats v1 and v2 while making v3 the current export format.
+- Validate supported custom background image types (PNG, JPEG, and WebP), enforce the 5 MiB input limit, and store image bytes in profile-local IndexedDB.
+- Keep shortcut and supported settings metadata in Chrome Sync; custom icon and background image blobs remain profile-local rather than synchronizing as image bytes.
+- Preserve the existing Manifest V3, stable extension identity, and no-build/no-runtime-dependency model.
+
+### Verification
+
+- Add and update architecture, unit, release-integrity, and Chromium browser regression coverage for application composition, lifecycle behavior, background settings, backup compatibility, and status-footer behavior.
+- The release-integrity suite checks alignment among `manifest.json`, `package.json`, and both version fields in `package-lock.json`.
+- Automated checks do not claim cross-profile Sync conflict freedom, complete assistive-technology verification, real-device performance validation, penetration-test completion, or security certification. See [Testing and verification](docs/TESTING.md).
+
+### Documentation
+
+- Rework the current README and technical documentation baseline to describe the 5.1.0 source architecture, features, storage model, security boundaries, and release process.
+- Add dedicated [v5.1.0 release notes](docs/RELEASE_NOTES_5.1.0.md) and preserve earlier published release records as historical documentation.
+
+---
 
 ## [4.2.2] - 2026-12-24
 
