@@ -1,6 +1,6 @@
 # Architecture
 
-> **Documentation baseline:** QuickLinks 5.0.4 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Documentation baseline:** QuickLinks 5.0.5 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
 
 ## 1. Scope and runtime model
 
@@ -44,7 +44,8 @@ The order in `newtab.html` is part of the runtime contract because these are cla
 20. `js/app/controllers/link-form-controller.js`
 21. `js/app/controllers/groups-controller.js`
 22. `js/app/controllers/context-menu-controller.js`
-23. `newtab.js`
+23. `js/app/controllers/settings-controller.js`
+24. `newtab.js`
 
 Do not reorder or convert these scripts without updating their dependency contract and browser tests.
 
@@ -61,6 +62,7 @@ Do not reorder or convert these scripts without updating their dependency contra
 | Link form lifecycle, validation, metadata acquisition, icon drafts, save/delete/undo | `js/app/controllers/link-form-controller.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Group filter rendering, editor lifecycle, group CRUD and delete/undo | `js/app/controllers/groups-controller.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Shortcut context menu actions, positioning, clipboard, keyboard and focus lifecycle | `js/app/controllers/context-menu-controller.js` | `tests/architecture.test.js`, `tests/browser/user-flows.test.js` |
+| Settings draft, preview/cancel/save, widget settings, theme and background lifecycle | `js/app/controllers/settings-controller.js` | `tests/settings.test.js`, `tests/background.test.js`, `tests/calendar.test.js`, `tests/browser/user-flows.test.js` |
 | Google Search form and safe query navigation | `js/google-search-widget.js`, `newtab.html`, `newtab.css` | `tests/google-search.test.js`, architecture tests |
 | Link and group operations | `js/link-manager.js`, `js/group-manager.js`, coordinated by `newtab.js` | `tests/core.test.js`, `tests/browser/user-flows.test.js` |
 | Drag and drop | `js/drag-manager.js` and dashboard handlers | `tests/browser/user-flows.test.js` |
@@ -80,7 +82,7 @@ Tests are evidence for the cases they execute; the presence of a test file does 
 
 ### Shortcut context-menu lifecycle
 
-The shortcut context menu is a single static menu element in `newtab.html`; it is not duplicated for every card. `newtab.js` delegates the `contextmenu` and keyboard events from `#linksArea`, resolves the shortcut by its stable ID, and positions the menu using viewport coordinates. The selected action reuses existing application workflows for editing and deletion. Navigation uses `location.assign` for the current tab and a user-initiated `window.open` call for a new tab; the opened window's `opener` reference is immediately severed to prevent reverse-tabnabbing. No additional manifest permission is required. Clipboard access prefers the Clipboard API and has a local document-command fallback.
+The shortcut context menu is a single static menu element in `newtab.html`; it is not duplicated for every card. `ContextMenuController` delegates the `contextmenu` and keyboard events from `#linksArea`, resolves the shortcut by its stable ID, and positions the menu using viewport coordinates. The selected action reuses existing application workflows for editing and deletion. Navigation uses `location.assign` for the current tab and a user-initiated `window.open` call for a new tab; the opened window's `opener` reference is immediately severed to prevent reverse-tabnabbing. No additional manifest permission is required. Clipboard access prefers the Clipboard API and has a local document-command fallback.
 
 Menu visibility and focus are managed centrally. The menu is closed on outside pointer interaction, Escape, and window blur. It does not intercept the add-link tile or unrelated controls. See [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) for behavior and test boundaries.
 
@@ -92,6 +94,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `LinkFormController` owns link-form state and lifecycle: title/favicon request sequencing, metadata loading, validation, icon draft state, create/edit/delete/undo operations, and form event bindings. It uses injected LinkManager, IconManager, StorageService, state, transaction, rendering, and feedback dependencies.
 - `GroupsController` owns group filter rendering, group-menu interactions, group editor state, group CRUD, group deletion/undo, and group event lifecycle. It delegates persistence and domain rules to GroupManager and the shared transaction coordinator.
 - `ContextMenuController` owns shortcut context-menu positioning, action dispatch, clipboard fallback, keyboard navigation, focus restoration, and listener lifecycle. It delegates edit/delete operations to LinkFormController and navigation to injected browser globals.
+- `SettingsController` owns the settings draft, appearance/theme preview, accent selection, widget enablement/configuration, save/cancel, dialog locking, background-image resources, and settings event wiring. It uses SettingsManager, BackgroundManager, and WidgetSettingsRegistry; Calendar and Weather receive the active draft through a read-only getter.
 - `QuickLinksDOM` centralizes element-ID lookup and HTML escaping.
 - `Application` owns DOM-ready startup, idempotent initialization, and the startup error boundary.
 - The dashboard coordinator in `newtab.js` reads application data through the storage and manager APIs, renders the UI, and wires feature actions.
@@ -101,7 +104,7 @@ Menu visibility and focus are managed centrally. The menu is closed on outside p
 - `BackupManager` validates backup input and coordinates export/restore with persisted data and icon handling.
 - Weather and calendar modules own their respective API/data normalization and widget behavior.
 
-`newtab.js` remains the feature UI coordinator for settings, backup, and widget behavior. Stages 5.0.2–5.0.4 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, link-form workflows, group management, and shortcut context-menu behavior. The file is now substantially smaller than the 1,028-line v5.0.0 baseline; the remaining settings, backup, and widget coordination is scheduled for later stages. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
+`newtab.js` is now a compact application entry point and coordinator for initialization, backup/import/export, and widget startup. Stages 5.0.2–5.0.5 have extracted shared state, DOM primitives, feedback, startup, shortcut rendering, link-form workflows, group management, context-menu behavior, and settings lifecycle. The file is 234 lines compared with 1,028 lines at the v5.0.0 baseline; backup and widget lifecycle coordination remain scheduled for later stages. This is a transitional architecture; each subsequent extraction must remain incremental and behaviorally tested.
 
 ## 5. Widget settings lifecycle
 
@@ -123,7 +126,7 @@ QuickLinks runs as an extension page with Chrome APIs and broad host access. It 
 ## 7. Architectural constraints
 
 - Classic-script globals and explicit HTML script order are runtime dependencies.
-- Feature UI coordination is still concentrated in `newtab.js`; shared state, feedback, DOM helpers, startup lifecycle, shortcut rendering, link-form workflows, group management, and context-menu behavior have been extracted into `js/app/`.
+- `newtab.js` retains backup/import/export coordination and widget startup; shared state, feedback, DOM helpers, startup lifecycle, shortcut rendering, link-form workflows, group management, context-menu behavior, and settings lifecycle have been extracted into `js/app/`.
 - Chrome Sync is not a distributed transaction coordinator.
 - Icon image blobs are local IndexedDB data; metadata synchronization does not synchronize the image bytes.
 - No build pipeline or runtime package installation is required.
