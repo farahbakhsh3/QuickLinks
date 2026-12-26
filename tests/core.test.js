@@ -1472,17 +1472,18 @@ test("New-link form selects the active group, and leaves group blank for All gro
 test("Add-link tile is appended after visible links and is clearly identifiable", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
   const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
   assert.match(view, /createAddLinkCard\(onAddLink\)/);
   assert.match(view, /button\.className = "link-card add-link-card"/);
   assert.match(view, /button\.addEventListener\("click", onAddLink\)/);
   assert.match(source, /onAddLink: openAdd/);
-  assert.match(source, /fillGroupSelect\(getNewLinkGroupSelection\(\)\)/);
+  assert.match(form, /this\.fillGroupSelect\(this\.getNewLinkGroupSelection\(\)\)/);
   assert.match(html, /<select id="linkGroup" required>/);
   assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
   assert.doesNotMatch(html, /id="addBtn"/);
-  assert.match(source, /if\s*\(!groupId\s*\|\|\s*!appState.data\.groups\.some/);
+  assert.match(form, /if\s*\(!groupId\s*\|\|\s*!this\.appState\.data\.groups\.some/);
 });
 
 test("Opening an uncached shortcut for editing uses the local default without fetching", () => {
