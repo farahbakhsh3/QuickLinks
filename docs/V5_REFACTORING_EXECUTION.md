@@ -167,7 +167,7 @@ Exit criteria: no unexplained legacy orchestration remains in `newtab.js`; archi
 - Release integrity: 8/8 passed.
 - Total: 191 tests, 0 failures.
 
-After metadata alignment, final branch-head CI passed in [run 51941592853](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941592853): Unit 157/157, Chromium browser 26/26, and Release integrity 8/8 (191 tests, 0 failures). The first metadata run exposed two stale hard-coded 5.0.6 expectations in `tests/core.test.js` and `tests/settings.test.js`; both were updated to 5.0.7 and the complete final run passed.
+After metadata alignment, final branch-head CI passed in [run 51941804271](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941804271): Unit 157/157, Chromium browser 26/26, and Release integrity 8/8 (191 tests, 0 failures). The first metadata run exposed two stale hard-coded 5.0.6 expectations in `tests/core.test.js` and `tests/settings.test.js`; both were updated to 5.0.7 and the complete final run passed.
 
 ### Stage 8 — 5.0.8 Final validation
 Branch: `feature/5.0.8-final-validation`
@@ -181,6 +181,23 @@ Scope:
 - Prepare the branch for user review; do not merge it.
 
 Exit criteria: all required checks pass, documentation matches implementation, and final report clearly identifies any limitations.
+
+#### Stage 8 final validation record
+
+**Branch:** `feature/5.0.8-final-validation`  
+**Parent:** `feature/5.0.7-cleanup-lifecycle`  
+**Starting commit:** `9a6617fde1ed406b00e509e68985f423ed4c0fed`
+
+- Created the final validation branch directly from the final 5.0.7 branch head. The branch began with an identical tree and no inherited uncommitted changes.
+- Confirmed the branch chain `feature/5.0.1-baseline` through `feature/5.0.8-final-validation` exists. No pull requests were created for this refactoring workstream and no branch was merged.
+- Reviewed the New Tab script order: the DashboardController is loaded after its dependencies and before the nine-line `newtab.js` bootstrap; `newtab.js` remains the final script.
+- Confirmed the browser suite includes separate Chromium tests for accessibility (`tests/browser/accessibility.audit.test.js`) and performance (`tests/browser/performance.benchmark.test.js`), in addition to extension integration and user-flow tests.
+- Reviewed Manifest V3 permissions and CSP. The extension requests `storage` plus broad HTTP/HTTPS host access for automatic website title/favicon retrieval; the CSP keeps executable scripts on the extension origin. The broad host permission remains an explicit trade-off, not a claim of complete redirect/SSRF protection.
+- Reconfirmed persistence boundaries: dashboard metadata uses Chrome Storage Sync; icon and custom background image bytes remain profile-local in IndexedDB and are included in JSON backup/restore. They are not synchronized as image bytes between devices.
+- Refreshed the current documentation baselines to 5.0.8 in the README, documentation index, architecture, features, data/storage, security/privacy, and testing guides. The Extension ID guide remains version-scoped historical guidance.
+- Aligned `manifest.json`, `package.json`, `package-lock.json`, release-integrity tests, and version-specific tests to 5.0.8. No runtime feature or storage-format change is intended in this final-validation stage.
+
+**Final CI for the 5.0.8 branch head:** pending. The final row below must not be marked complete until Unit, Chromium browser (including accessibility/performance), and Release integrity jobs all pass.
 
 ## 5. Required per-stage log format
 
@@ -223,8 +240,8 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed in [final run 51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937) | Complete |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274) | Complete |
 | 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed in [final run 51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402) | Complete |
-| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown; version/docs aligned | 157 unit + 26 browser + 8 release passed in [final run 51941592853](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941592853) | Complete |
-| 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
+| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown; version/docs aligned | 157 unit + 26 browser + 8 release passed in [final run 51941804271](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51941804271) | Complete |
+| 5.0.8 | `feature/5.0.8-final-validation` | Final architecture/security/storage/docs audit; accessibility and performance suite review; version 5.0.8 alignment | Pending final branch-head CI | In progress |
 
 ---
 
