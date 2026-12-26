@@ -10,7 +10,7 @@ No unreleased changes have been recorded yet.
 
 ## [5.1.0] - 2026-12-26
 
-> **Publication status:** Release candidate. The source version is integrated into `main`, but tag `v5.1.0` and the corresponding GitHub Release have not yet been published. Do not treat this section as proof of a published release.
+> **Publication status:** Officially published on 2026-12-26. Tag `v5.1.0` and the corresponding stable GitHub Release are verified.
 
 ### Added
 
@@ -52,7 +52,7 @@ No unreleased changes have been recorded yet.
 ### Documentation
 
 - Rework the current README and technical documentation baseline to describe the 5.1.0 source architecture, features, storage model, security boundaries, and release process.
-- Add dedicated [v5.1.0 release-candidate notes](docs/RELEASE_NOTES_5.1.0.md) and preserve earlier published release records as historical documentation.
+- Add dedicated [v5.1.0 release notes](docs/RELEASE_NOTES_5.1.0.md) and preserve earlier published release records as historical documentation.
 
 ---
 
