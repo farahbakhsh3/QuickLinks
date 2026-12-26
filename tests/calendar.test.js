@@ -24,8 +24,8 @@ test("ClockManager refresh applies draft settings immediately without waiting fo
 test("Calendar preview refreshes the clock and reads settings from the active draft",()=>{
   const calendar=fs.readFileSync(path.join(root,"js/calendar/calendar-widget.js"),"utf8"),js=fs.readFileSync(path.join(root,"js/app/controllers/widget-lifecycle-controller.js"),"utf8");
   assert.match(calendar,/function refreshSettings\(\)\{clockStop\?\.refresh\?\.\(\);renderMonth\(\);selectedDay\(\);\}/);
-  assert.match(js,/getSettings:\(\)=>this.settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.calendar/);
-  assert.match(js,/getClockSettings:\(\)=>this.settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.clock/);
+  assert.match(js,/getSettings:\s*\(\)\s*=>\s*this.settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.calendar/);
+  assert.match(js,/getClockSettings:\s*\(\)\s*=>\s*this.settingsController\.getDraftOrCurrentSettings\(\)\.widgets\.clock/);
 });
 
 test("CalendarDataManager enforces the streamed response limit without Content-Length", async () => {
