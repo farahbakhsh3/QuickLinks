@@ -75,6 +75,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/DASHBOARD_LAYOUT_4.2.1.md",
     "docs/GOOGLE_SEARCH_HEADING_4.2.2.md",
     "docs/BACKGROUND_LINK_PANEL_4.3.3.md",
+    "docs/RELEASE_NOTES_5.1.0.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -94,18 +95,19 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("4.2.2 remains the published release while 5.1.0 source metadata is aligned", () => {
+test("5.1.0 is the latest published release and historical release records remain intact", () => {
   const expectedVersion = "5.1.0";
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
-  const notesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
-  const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_5.1.0.md");
+  const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
   const googleSearchGuide = path.join(root, "docs/GOOGLE_SEARCH_WIDGET_4.2.0.md");
   const dashboardLayoutGuide = path.join(root, "docs/DASHBOARD_LAYOUT_4.2.1.md");
   const googleHeadingGuide = path.join(root, "docs/GOOGLE_SEARCH_HEADING_4.2.2.md");
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const docsIndex = fs.readFileSync(path.join(root, "docs/README.md"), "utf8");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   assert.equal(manifest.version, expectedVersion);
   assert.equal(pkg.version, expectedVersion);
