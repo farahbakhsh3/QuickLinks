@@ -72,6 +72,13 @@
       return item;
     }
 
+    destroy() {
+      const region = this.getElementById("appFeedback");
+      if (!region) return;
+      region.querySelectorAll(".app-feedback-item").forEach((item) => this.dismissToast(item));
+      region.hidden = true;
+    }
+
     setInlineStatus(id, message, type = "info") {
       const region = this.getElementById(id);
       if (!region) return;
