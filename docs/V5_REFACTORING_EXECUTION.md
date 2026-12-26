@@ -514,7 +514,7 @@ The implementation run [51933010923](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198); all three jobs completed successfully.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274); all three jobs completed successfully.
 
 #### Stage 5 exit decision
 
@@ -522,5 +522,5 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - Settings draft/preview/save/cancel, widget settings and background flows: **passed** in implementation CI.
 - Accent selector scope: **corrected** and covered by architecture assertions.
 - Source version metadata aligned to 5.0.5: **yes**.
-- Final CI on the complete 5.0.5 branch head: **passed** in run 51933522198.
+- Final CI on the complete 5.0.5 branch head: **passed** in run 51934665274.
 - Stage 5 exit decision: **complete**.
