@@ -220,7 +220,7 @@ test("Manifest and package metadata identify the same 5.0.3 development version"
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
   const js=fs.readFileSync(path.join(root,"newtab.js"),"utf8");
   const lock=js.match(/function lockSettingsDialog\(\)\{([^}]+)\}/)?.[1]||"";
-  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nfunction groupName/)?.[1]||"";
+  const save=js.match(/async function saveGlobalSettings\(\)\{([\s\S]*?)\nasync function renderLinks/)?.[1]||"";
   assert.match(lock,/dialog\.inert=true/);assert.match(lock,/aria-busy/);
   assert.match(save,/unlock=lockSettingsDialog\(\)/);assert.match(save,/finally\{/);assert.match(save,/unlock\(\)/);
 });
