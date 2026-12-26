@@ -198,7 +198,7 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | Version | Branch | Work completed | Tests / CI | Status |
 |---|---|---|---|---|
 | 5.0.1 | `feature/5.0.1-baseline` | Baseline regression test corrections; 5.0.1 metadata alignment; full evidence log | 146 unit + 26 browser + 8 release; all passed in [run 51928412796](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51928412796) | Complete |
-| 5.0.2 | `feature/5.0.2-application-core` | Pending | Pending | Not started |
+| 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed on implementation commit; final 5.0.2 metadata CI pending | In progress |
 | 5.0.3 | `feature/5.0.3-links-architecture` | Pending | Pending | Not started |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | Pending | Pending | Not started |
 | 5.0.5 | `feature/5.0.5-settings-architecture` | Pending | Pending | Not started |
@@ -288,3 +288,64 @@ Workflow conclusion: **success**.
 | **Total** | **180** | **180** | **0** | **PASS** |
 
 Stage 1 is complete. Runtime behavior was intentionally left unchanged; this stage establishes a verified test and version baseline for the architectural extraction stages.
+
+
+### Stage 2 — 5.0.2 Application Core: execution record
+
+**Branch:** `feature/5.0.2-application-core`  
+**Parent:** `feature/5.0.1-baseline`  
+**Implementation scope:** extract shared application state, DOM primitives, feedback lifecycle, and DOM-ready bootstrap while preserving the classic-script runtime.
+
+#### Files added
+
+- `js/app/application-state.js`
+  - Adds `ApplicationState` with private fields for the shared dashboard data, active group, search term, and transaction coordinator.
+  - Exposes validated accessors; search normalization preserves the previous locale-independent `trim().toLowerCase()` behavior.
+  - Rejects invalid data, group values, and transaction objects early.
+- `js/app/dom.js`
+  - Adds `QuickLinksDOM.byId()` and `QuickLinksDOM.escapeHtml()`.
+  - Validates IDs and centralizes the HTML escaping previously embedded in `newtab.js`.
+- `js/app/feedback-controller.js`
+  - Adds `FeedbackController` for toast creation, timed dismissal, Undo actions, and inline status updates.
+  - Injects document lookup and timer dependencies, making the feedback behavior independently testable.
+- `js/app/application.js`
+  - Adds the `Application` lifecycle class for DOM-ready initialization, idempotent startup, startup error handling, and listener teardown.
+
+#### Files changed
+
+- `newtab.html`: loads the four application-core scripts after existing feature dependencies and before `newtab.js`; the entry point remains last.
+- `newtab.js`:
+  - Replaces the top-level `appData`, `activeGroup`, `searchTerm`, and `transactions` variables with one `ApplicationState` instance.
+  - Routes all existing feature workflows through `appState.data`, `appState.activeGroup`, `appState.searchTerm`, and `appState.transactions`.
+  - Replaces local DOM lookup and escaping implementations with `QuickLinksDOM`.
+  - Replaces inline toast/status implementation with thin adapters delegating to `FeedbackController`.
+  - Replaces the direct DOMContentLoaded listener with the `Application` lifecycle object.
+  - Leaves feature workflows (links, groups, settings, backup, widgets, context menu) in place for their scheduled extraction stages.
+- `tests/core.test.js`: updates the transaction/state integration expectations and adds unit coverage for ApplicationState, DOM helpers, FeedbackController status updates, and Application startup lifecycle.
+- `tests/architecture.test.js`: verifies the new script dependency order and that shared state/feedback/startup responsibilities are no longer implemented directly in `newtab.js`.
+- `tests/settings.test.js`: moves feedback-boundary assertions to the new FeedbackController module.
+- `tests/browser/performance.benchmark.test.js`: updates the benchmark fixture to seed `appState.data` rather than the removed `appData` global.
+
+#### Test investigation history
+
+| Workflow run | Commit | Result | Finding / action |
+|---|---|---|---|
+| [51929240280](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929240280) | `6f6159dc` | Unit 150/151; Browser 25/26; Release 8/8 | Unit failure was an architecture assertion still expecting `function toast` and `appFeedback` inside `newtab.js`. Browser failure was the performance fixture assigning the removed `appData` global. Both tests were updated to assert/use the new module boundary. |
+| [51929458560](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929458560) | `94bca933` | All jobs passed | Unit 151/151, Browser 26/26, Release 8/8. Verified the implementation before version/documentation alignment. |
+
+#### Stage 2 implementation verification
+
+The implementation run [51929458560](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929458560) completed successfully:
+- Unit: 151/151 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+
+The source metadata and current architecture documentation were then advanced to 5.0.2. The final workflow for the metadata/documentation commit is [51929765082](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929765082); at the time of this log update it is still pending and must complete successfully before Stage 2 is marked complete.
+
+#### Stage 2 exit decision
+
+- Application state, DOM helpers, feedback, and startup lifecycle extracted: **implemented**.
+- Existing runtime behavior and browser flows: **passed** in implementation CI.
+- Source version metadata aligned to 5.0.2: **yes**.
+- Final CI on the complete 5.0.2 branch head: **pending**.
+- Next stage: do not create 5.0.3 until the final 5.0.2 workflow has passed.
