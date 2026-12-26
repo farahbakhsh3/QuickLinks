@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [5.1.0] - 2026-12-26
 
-> Target source version: `5.1.0`. This section remains unreleased until the exact validated commit is tagged and published.
+> Release candidate prepared from the validated `5.1.0` source baseline. Publish only after the final `main` commit and its CI results are verified.
 
 ### Added
 - Add a compact, theme-aware status footer inside the Links panel, after the shortcut grid, showing the visible link count, Chrome Sync information, and manifest-derived version. The footer remains in normal document flow and uses an opaque theme surface independent of custom dashboard backgrounds.
@@ -32,9 +32,9 @@
 - Extend backup restore to validate and restore dashboard background images while retaining version 1 and 2 import compatibility.
 
 ### Changed
-- Move the dashboard status footer from the page bottom into the bottom edge of the Links panel; use a centered, responsive one-line layout that wraps on narrow screens and retains contrast over custom color/image backgrounds.
+- Place the dashboard status footer inside the Links panel immediately after the shortcut grid. Keep it in normal document flow, use an opaque theme surface, and allow responsive wrapping without blending with custom backgrounds.
 - Scope accent-selection click handlers to `.accent-options [data-accent]`; the previous document-wide selector also matched the root `<html>` element, causing unrelated clicks (including the background visibility checkbox) to reapply stale settings and reset the control. Keep the checkbox draft update on `input` and cover enable/disable, persistence, and reload in Chromium tests.
-- Align Manifest, npm package, and lockfile source metadata at 4.3.3 for the feature branch; v4.2.2 remains the latest published release.
+- Align Manifest, npm package, and lockfile source metadata at `5.1.0`; retain `v4.2.2` as the latest published release until the `v5.1.0` tag and GitHub Release are published.
 - Keep preset selection as a normal solid-color background choice so existing color controls, persistence, and version 3 backup handling remain unchanged.
 
 All notable changes are recorded here. Published release sections are immutable records; changes made after a release tag belong under [Unreleased].
