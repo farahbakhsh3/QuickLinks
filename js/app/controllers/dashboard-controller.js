@@ -112,40 +112,53 @@
     }
 
     async commitUpdate(update, iconMutations = null) {
-      const result = await this.appState.transactions.commit(update, iconMutations);
-      if (result?.error) {
-        this.toast("ذخیره اطلاعات ناموفق بود: " + result.error.message, "error");
+      try {
+        return await this.appState.transactions.commit(update, iconMutations);
+      } catch (error) {
+        this.toast("ذخیره اطلاعات ناموفق بود: " + error.message, "error");
         return null;
       }
-      return result;
     }
 
     async renderLinks() {
       const renderId = ++this.renderSequence;
       const isCurrentRender = () => renderId === this.renderSequence;
+      let links = [...this.appState.data.links].sort(
+        (left, right) => (left.order || 0) - (right.order || 0),
+      );
+      if (this.appState.activeGroup !== "all")
+        links = links.filter((link) => link.groupId === this.appState.activeGroup);
+      if (this.appState.searchTerm) {
+        links = links.filter((link) =>
+          (link.title + " " + link.url + " " + this.groupsController.groupName(link.groupId))
+            .toLowerCase()
+            .includes(this.appState.searchTerm),
+        );
+      }
+      this.$("itemsCount").textContent = `${links.length.toLocaleString("fa-IR")} لینک`;
+
       await this.linksView.render({
-        links: this.appState.data.links,
-        activeGroup: this.appState.activeGroup,
-        searchTerm: this.appState.searchTerm,
-        groupName: (id) => this.groupsController.groupName(id),
+        root: this.$("linksArea"),
+        links,
+        renderId,
         isCurrentRender,
+        getGroupName: (id) => this.groupsController.groupName(id),
         onAddLink: () => this.linkFormController.openAdd(),
         onEdit: (id) => this.linkFormController.openEdit(id),
-        onOpen: (url) => { this.location.href = url; },
-        onIconSourceResolved: async (id, sourceUrl) => {
-          await this.commitUpdate((data) => ({
-            ...data,
-            links: data.links.map((link) =>
-              link.id === id ? { ...link, iconSourceUrl: sourceUrl } : link
-            ),
-          }));
-        },
-        onIconError: (error) => this.toast(error.message, "error"),
+        onOpen: (link) => { this.location.href = link.url; },
+        getCurrentLink: (id) => this.appState.data.links.find((link) => link.id === id),
+        onIconSourceResolved: (link, fetched) => this.commitUpdate((data) => ({
+          ...data,
+          links: data.links.map((item) => item.id === link.id
+            ? { ...item, iconType: "auto", iconSourceUrl: fetched.sourceUrl }
+            : item),
+        })),
+        onIconError: (error) => this.toast("دریافت آیکون لینک ناموفق بود: " + error.message, "error"),
         onReorder: async (fromId, toId) => {
-          const saved = await this.commitUpdate((data) => {
-            data.links = global.LinkManager.reorder(data.links, fromId, toId);
-            return data;
-          });
+          const saved = await this.commitUpdate((data) => ({
+            ...data,
+            links: global.LinkManager.reorder(data.links, fromId, toId),
+          }));
           if (saved) this.render();
         },
       });
@@ -172,14 +185,14 @@
     async initialize() {
       if (this.#initialized) return;
       this.widgetLifecycleController.initializeSearchWidget();
-      this.$("appVersion").textContent = "v" + this.chrome.runtime.getManifest().version;
+      this.$("appVersion").textContent = "نسخه " + this.chrome.runtime.getManifest().version;
       this.appState.data = await global.StorageService.load();
       this.appState.data.settings = global.SettingsManager.normalize(this.appState.data.settings);
-      this.appState.transactions = new global.DataTransaction({
-        storage: global.StorageService,
-        icons: global.IconManager,
-        backgrounds: global.BackgroundManager,
-      });
+      this.appState.transactions = global.DataTransaction.create(
+        global.StorageService,
+        () => this.appState.data,
+        (data) => { this.appState.data = data; },
+      );
 
       this.settingsController.initialize();
       this.widgetLifecycleController.initializeDashboardWidgets();
@@ -205,14 +218,15 @@
 
     destroy() {
       this.renderSequence++;
-      this.linkFormController.destroy();
-      this.contextMenuController.destroy();
-      this.groupsController.destroy();
-      this.backupController.destroy();
-      this.widgetLifecycleController.destroy();
-      this.settingsController.destroy();
-      this.feedback.destroy();
-      this.$("searchInput").oninput = null;
+      this.linkFormController.destroy?.();
+      this.contextMenuController.destroy?.();
+      this.groupsController.destroy?.();
+      this.backupController.destroy?.();
+      this.widgetLifecycleController.destroy?.();
+      this.settingsController.destroy?.();
+      this.feedback.destroy?.();
+      const searchInput = this.$("searchInput");
+      if (searchInput) searchInput.oninput = null;
       this.document.querySelectorAll("[data-close]").forEach((button) => { button.onclick = null; });
       this.#initialized = false;
     }
