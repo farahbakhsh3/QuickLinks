@@ -19,6 +19,7 @@ let activeContextLinkId = null;
 const $ = QuickLinksDOM.byId;
 const escapeHtml = QuickLinksDOM.escapeHtml;
 const feedback = new QuickLinksFeedbackController({ getElementById: $ });
+const linksView = new QuickLinksLinksView({ documentRef: document, iconManager: IconManager, dragManager: DragManager });
 const toast = (message, type = "info", undo = null) => feedback.toast(message, type, undo);
 const setInlineStatus = (id, message, type = "info") => feedback.setInlineStatus(id, message, type);
 async function commitUpdate(update, iconMutation = null) {
@@ -309,89 +310,44 @@ function handleLinkContextMenuKeydown(event) {
 }
 async function renderLinks() {
   const renderId = ++renderSequence;
-  const area = $("linksArea");
   let links = [...appState.data.links].sort(
     (a, b) => (a.order || 0) - (b.order || 0),
   );
   if (appState.activeGroup !== "all")
-    links = links.filter((l) => l.groupId === appState.activeGroup);
+    links = links.filter((link) => link.groupId === appState.activeGroup);
   if (appState.searchTerm)
-    links = links.filter((l) =>
-      (l.title + " " + l.url + " " + groupName(l.groupId))
+    links = links.filter((link) =>
+      (link.title + " " + link.url + " " + groupName(link.groupId))
         .toLowerCase()
         .includes(appState.searchTerm),
     );
   $("itemsCount").textContent = `${links.length.toLocaleString("fa-IR")} لینک`;
-  area.innerHTML = "";
-  if (!links.length) {
-    const emptyState = document.createElement("div");
-    emptyState.className = "empty-state";
-    emptyState.innerHTML =
-      '<strong>هنوز لینکی برای نمایش وجود ندارد</strong>برای شروع، یک لینک جدید اضافه کنید یا فیلتر جستجو را تغییر دهید.';
-    area.appendChild(emptyState);
-  }
-  const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));
-  if (renderId !== renderSequence) return;
-  for (let index = 0; index < links.length; index++) {
-    const link = links[index];
-    const icon = icons[index];
-    const card = document.createElement("article");
-    card.className = "link-card";
-    card.dataset.id = link.id;
-    card.tabIndex = 0;
-    card.setAttribute("role", "group");
-    card.setAttribute("aria-haspopup", "menu");
-    card.setAttribute("aria-controls", "linkContextMenu");
-    card.setAttribute("aria-expanded", "false");
-    card.setAttribute("aria-label", `${link.title}؛ باز کردن لینک`);
-    card.innerHTML = `<button class="card-menu" title="ویرایش یا حذف">⋯</button><img class="link-icon" alt=""><div class="link-title">${escapeHtml(link.title)}</div><div class="link-group">${escapeHtml(groupName(link.groupId))}</div>`;
-    const iconImage = card.querySelector(".link-icon");
-    IconManager.attachFallback(iconImage, icon);
-    card.querySelector(".card-menu").onclick = (e) => {
-      e.stopPropagation();
-      openEdit(link.id);
-    };
-    card.onclick = () => {
-      location.href = link.url;
-    };
-    DragManager.attach(card, async (from, to) => {
+
+  await linksView.render({
+    root: $("linksArea"),
+    links,
+    renderId,
+    isCurrentRender: () => renderId === renderSequence,
+    getGroupName: groupName,
+    onEdit: openEdit,
+    onOpen: (link) => { location.href = link.url; },
+    onReorder: async (from, to) => {
       const saved = await commitUpdate((data) => ({
         ...data,
         links: LinkManager.reorder(data.links, from, to),
       }));
       if (saved) render();
-    });
-    area.appendChild(card);
-    if (!icon || icon === IconManager.defaultIcon()) {
-      IconManager.ensureForLink(link).then(async (fetched) => {
-        if (!fetched || renderId !== renderSequence || !iconImage.isConnected) return;
-        const current = appState.data.links.find((item) => item.id === link.id);
-        if (!current || current.url !== link.url || current.iconType === "custom") return;
-        IconManager.attachFallback(iconImage, await IconManager.blobToDataUrl(fetched.blob));
-        if (fetched.kind === "auto" && fetched.sourceUrl &&
-          (current.iconType !== "auto" || current.iconSourceUrl !== fetched.sourceUrl)) {
-          await commitUpdate((data) => ({
-            ...data,
-            links: data.links.map((item) => item.id === link.id
-              ? { ...item, iconType: "auto", iconSourceUrl: fetched.sourceUrl }
-              : item),
-          }));
-        }
-      });
-    }
-  }
-  if (renderId === renderSequence) area.appendChild(createAddLinkCard());
-}
-function createAddLinkCard() {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "link-card add-link-card";
-  button.setAttribute("aria-label", "افزودن لینک جدید");
-  button.title = "افزودن لینک جدید";
-  button.innerHTML =
-    '<span class="add-link-icon" aria-hidden="true">＋</span><span class="add-link-label">افزودن لینک جدید</span>';
-  button.onclick = openAdd;
-  return button;
+    },
+    getCurrentLink: (id) => appState.data.links.find((item) => item.id === id),
+    onIconSourceResolved: (link, fetched) => commitUpdate((data) => ({
+      ...data,
+      links: data.links.map((item) => item.id === link.id
+        ? { ...item, iconType: "auto", iconSourceUrl: fetched.sourceUrl }
+        : item),
+    })),
+    onIconError: (error) => toast("دریافت آیکون لینک ناموفق بود: " + error.message, "error"),
+    onAddLink: openAdd,
+  });
 }
 function render() {
   renderFilters();
