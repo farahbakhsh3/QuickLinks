@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Current source baseline:** QuickLinks 5.0.8  
+> **Current source baseline:** QuickLinks 5.1.0  
 > **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
 > **Publication status:** v5.0.8 is an unreleased development snapshot.
 
