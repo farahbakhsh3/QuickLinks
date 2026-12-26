@@ -46,7 +46,7 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
     const result = await page.evaluate(async ({ count, tinyImage }) => {
       IconManager.getForLink = async () => tinyImage;
       IconManager.ensureForLink = async () => null;
-      appData = {
+      appState.data = {
         links: Array.from({ length: count }, (_, index) => ({
           id: `perf-${index}`,
           title: `Performance shortcut ${index}`,
