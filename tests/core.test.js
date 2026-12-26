@@ -60,12 +60,12 @@ test("LinkManager adds HTTPS to bare addresses without duplicating HTTP(S) prefi
 });
 
 test("Add-link form uses a local default icon and guards asynchronous preview results", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
-  assert.match(source, /IconManager\.attachFallback\(\$\("iconPreview"\),\s*IconManager\.defaultIcon\(\)\)/);
-  assert.match(source, /async function fetchSiteMetadata\(\)/);
-  assert.match(source, /requestId !== titleFetchSequence/);
-  assert.match(source, /\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
-  assert.match(source, /fetchSiteMetadata\(\)/);
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
+  assert.match(source, /this\.iconManager\.attachFallback\(this\.\$\("iconPreview"\),\s*this\.iconManager\.defaultIcon\(\)\)/);
+  assert.match(source, /async fetchSiteMetadata\(\)/);
+  assert.match(source, /requestId !== this\.#titleFetchSequence/);
+  assert.match(source, /this\.\$\("linkUrl"\)\.value\.trim\(\) !== rawUrl/);
+  assert.match(source, /this\.fetchSiteMetadata\(\)/);
 });
 
 test("LinkManager creates a normalized shortcut record", () => {
@@ -614,11 +614,12 @@ test("BackupManager rejects an unsupported theme and oversized backup", async ()
 
 test("link rendering resolves cached icons concurrently and ignores stale render results", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
   assert.ok(source.includes("const renderId = ++renderSequence;"));
-  assert.ok(source.includes("const icons = await Promise.all(links.map((link) => IconManager.getForLink(link)));"));
-  assert.ok(source.includes("if (renderId !== renderSequence) return;"));
-  assert.ok(source.indexOf("const icons = await Promise.all") < source.indexOf("if (renderId !== renderSequence) return;"));
-  assert.match(source, /const icon = icons\[index\];/);
+  assert.ok(view.includes("const icons = await Promise.all(links.map((link) => this.iconManager.getForLink(link)));"));
+  assert.ok(view.includes("if (!isCurrentRender()) return;"));
+  assert.ok(view.indexOf("const icons = await Promise.all") < view.indexOf("if (!isCurrentRender()) return;"));
+  assert.match(view, /icons\[index\]/);
 });
 
 test("DataTransaction preserves committed state and rolls back an icon when sync save fails", async () => {
@@ -938,7 +939,7 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const urlIndex = html.indexOf('id="linkUrl"');
   const titleIndex = html.indexOf('id="linkTitle"');
   assert.ok(urlIndex >= 0 && titleIndex > urlIndex);
@@ -949,24 +950,24 @@ test("New link form automatically fetches editable titles with required HTTP/HTT
   assert.ok(
     manifest.content_security_policy.extension_pages.includes("connect-src"),
   );
-  assert.match(source, /\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
-  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(source, /this\.\$\("linkUrl"\)\.onblur\s*=\s*\(\)\s*=>\s*\{/);
+  assert.match(source, /this\.fetchSiteMetadata\(\);/);
   assert.ok(!source.includes("chrome.permissions.request"));
   assert.ok(!source.includes("chrome.permissions.contains"));
 });
 
 test("New-link metadata loading waits for title and icon and falls back on partial failure", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  assert.match(source, /async function fetchSiteMetadata\(\)/);
-  assert.match(source, /Promise\.allSettled\(\[\s*titleRequest,\s*iconRequest/);
+  assert.match(source, /async fetchSiteMetadata\(\)/);
+  assert.match(source, /Promise\.allSettled\(\[titleRequest, iconRequest\]/);
   assert.match(source, /"loading"/);
   assert.match(source, /"error"/);
   assert.match(source, /title\.value = ""/);
-  assert.match(source, /IconManager\.defaultIcon\(\)/);
-  assert.match(source, /iconDraftKind = "default"/);
-  assert.match(source, /fetchSiteMetadata\(\);/);
+  assert.match(source, /this\.iconManager\.defaultIcon\(\)/);
+  assert.match(source, /this\.#iconDraftKind = "default"/);
+  assert.match(source, /this\.fetchSiteMetadata\(\);/);
   assert.match(css, /\.title-fetch-status\.loading::before/);
   assert.match(css, /@keyframes title-fetch-spin/);
   assert.match(html, /id="titleFetchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -1100,19 +1101,20 @@ test("IconManager uses the default icon when the website URL is invalid", () => 
 });
 
 test("Favicon fallback integration is applied to shortcut cards and icon previews", () => {
-  const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const source = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
+  const form = fs.readFileSync(path.join(projectRoot, "js/app/controllers/link-form-controller.js"), "utf8");
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"),
   );
-  assert.ok(source.includes("IconManager.attachFallback(iconImage, icon);"));
-  assert.ok(source.includes("IconManager.ensureForLink(link).then"));
-  assert.match(source, /IconManager\.fetchForLink\(\{\s*id:\s*targetId,\s*url\s*\}\)/);
+  assert.ok(source.includes("this.iconManager.attachFallback(iconImage, icon);"));
+  assert.ok(source.includes("this.iconManager.ensureForLink(link)"));
+  assert.match(form, /this\.iconManager\.fetchForLink\(\{ id: targetId, url \}\)/);
   assert.ok(
     !source.includes("await IconManager.fetchDeclaredFavicon(link.url)"),
   );
   assert.match(
-    source,
-    /IconManager\.attachFallback\(\s*\$\("iconPreview"\),\s*iconDraft\s*\|\|\s*IconManager\.defaultIcon\(\)\s*,?\s*\)/,
+    form,
+    /this\.iconManager\.attachFallback\(this\.\$\("iconPreview"\), this\.#iconDraft \|\| this\.iconManager\.defaultIcon\(\)\)/,
   );
   assert.match(
     manifest.content_security_policy.extension_pages,
