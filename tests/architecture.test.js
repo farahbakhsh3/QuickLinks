@@ -53,6 +53,10 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/calendar/calendar-data-manager.js", "js/calendar/calendar-widget.js");
   before("js/weather/weather-api.js", "js/weather/weather-widget.js");
   before("js/weather/weather-cache.js", "js/weather/weather-widget.js");
+  before("js/app/application-state.js", "newtab.js");
+  before("js/app/dom.js", "newtab.js");
+  before("js/app/feedback-controller.js", "newtab.js");
+  before("js/app/application.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
@@ -86,14 +90,15 @@ test("HTML IDs are unique and literal JavaScript element references resolve", ()
 
 test("shortcut and group deletion use undo toasts; full backup replacement remains confirmed", () => {
   const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  const feedbackSource = fs.readFileSync(path.join(root, "js/app/feedback-controller.js"), "utf8");
   assert.doesNotMatch(html, /id=["'](?:groupConfirmPanel|linkDeleteConfirm|confirmDeleteGroupBtn|confirmDeleteLinkBtn)["']/);
   assert.match(html, /id=["']backupImportConfirm["']/);
   assert.match(html, /id=["']confirmImportBtn["']/);
   assert.match(source, /async function deleteLink\(/);
   assert.match(source, /async function deleteGroup\(/);
-  assert.match(source, /item\.dataset\.undoToast = "true"/);
-  assert.match(source, /setTimeout\(\(\) => dismissToast\(item\), 5000\)/);
-  assert.match(source, /button\.dataset\.toastUndo = "true"/);
+  assert.match(feedbackSource, /item\.dataset\.undoToast = "true"/);
+  assert.match(feedbackSource, /setTimeout\(\(\) => this\.dismissToast\(item\), 5000\)/);
+  assert.match(feedbackSource, /button\.dataset\.toastUndo = "true"/);
 });
 
 test("Manifest resources and package test commands match the project layout", () => {
@@ -165,4 +170,18 @@ test("dashboard footer displays the version from the Chrome extension manifest",
   assert.match(html, /id=["']appVersion["']/);
   assert.match(source, /\$\(["']appVersion["']\)\.textContent\s*=\s*`نسخه \$\{chrome\.runtime\.getManifest\(\)\.version\}`/);
   assert.match(fs.readFileSync(path.join(root, "newtab.css"), "utf8"), /\.footer-version\s*\{/);
+});
+
+
+test("New Tab entry point delegates shared state, DOM, feedback, and startup lifecycle", () => {
+  const source = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
+  assert.match(source, /const appState = new QuickLinksApplicationState\(\)/);
+  assert.match(source, /const \$ = QuickLinksDOM\.byId/);
+  assert.match(source, /new QuickLinksFeedbackController/);
+  assert.match(source, /new QuickLinksApplication\(/);
+  assert.doesNotMatch(source, /^let appData\s*;/m);
+  assert.doesNotMatch(source, /^let activeGroup\s*=/m);
+  assert.doesNotMatch(source, /^let searchTerm\s*=/m);
+  assert.doesNotMatch(source, /^function toast\(/m);
+  assert.doesNotMatch(source, /^function setInlineStatus\(/m);
 });
