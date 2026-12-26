@@ -57,6 +57,7 @@ test("all extension scripts are packaged, unique, and loaded in dependency order
   before("js/app/dom.js", "newtab.js");
   before("js/app/feedback-controller.js", "newtab.js");
   before("js/app/application.js", "newtab.js");
+  before("js/app/views/links-view.js", "newtab.js");
   assert.equal(sources.at(-1), "newtab.js", "The application entry point must load after its dependencies");
 });
 
