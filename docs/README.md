@@ -1,47 +1,57 @@
 # Documentation index
 
-> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2) (2026-12-24).
+> **Current source baseline:** QuickLinks 5.0.8  
+> **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
+> **Publication status:** v5.0.8 is an unreleased development snapshot.
 
-This directory separates **current implementation guidance** from **historical evidence**. Start here; do not treat an old version-specific review as a description of today's code.
+This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, and dated audits.
 
-## Current reference documents
+## Start here
 
-| Document | Authoritative subject |
+| Need | Canonical document |
 | --- | --- |
-| [Architecture](ARCHITECTURE.md) | Runtime design, module ownership, script order, code-to-component map |
-| [Feature guide](FEATURES.md) | Current user-facing behavior and product limitations |
-| [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Light/dark solid-color palettes, selection behavior, and verification |
-| [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes, live preview, persistence, and verification |
-| [Links-panel background visibility — v4.3.3](BACKGROUND_LINK_PANEL_4.3.3.md) | Optional transparent Links-panel surface, all background modes, settings persistence, and tests |
-| [Google Search widget — v4.2.0](GOOGLE_SEARCH_WIDGET_4.2.0.md) | Independent Google Search form, settings, navigation, and tests |
-| [Dashboard layout — v4.2.1](DASHBOARD_LAYOUT_4.2.1.md) | Two-column dashboard, equal-width main panels, Google field branding, and responsive behavior |
-| [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian widget title and Google mark placement beside the heading |
-| [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) | Published release scope, merge/CI evidence, and known limitations |
-| [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md) | 4.1.0 context-menu behavior, event handling, accessibility, and verification |
-| [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) | Persisted data, Chrome Sync, IndexedDB, backup format, restore behavior |
-| [Security and privacy](SECURITY_AND_PRIVACY.md) | Permissions, network requests, trust boundaries, data exposure |
-| [Testing and verification](TESTING.md) | Test suites, commands, CI, and manual verification boundaries |
-| [Weather city-search lifecycle postmortem](WEATHER_CITY_SEARCH_LIFECYCLE.md) | Root cause, asynchronous lifecycle ownership, corrective change, regression evidence, and prevention checklist |
-| [Release process](RELEASING.md) | Versioning, tags, release checklist, release artifacts |
-| [v4.0.0 release notes](RELEASE_NOTES_4.0.0.md) | Published release scope and known limitations |
-| [v4.0.0 release readiness](RELEASE_READINESS_4.0.0.md) | Post-publication engineering risks and follow-up evidence |
-| [Extension identity](EXTENSION_ID.md) | Stable extension ID and migration procedure |
-| [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings requiring validation are not confirmed defects |
-| [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Source-to-documentation accuracy, design traceability, and prioritized corrections |
+| Runtime design, ownership, and script dependencies | [Architecture](ARCHITECTURE.md) |
+| User-visible behavior and limitations | [Feature guide](FEATURES.md) |
+| Persistence, synchronization, backup, and recovery | [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md) |
+| Permissions, external requests, and privacy | [Security and privacy](SECURITY_AND_PRIVACY.md) |
+| Test commands, CI, and evidence boundaries | [Testing and verification](TESTING.md) |
+| Versioning, tagging, and publication | [Release process](RELEASING.md) |
+| Staged v5 architecture migration | [V5 refactoring execution log](V5_REFACTORING_EXECUTION.md) |
+| Stable extension identity | [Extension identity](EXTENSION_ID.md) |
 
-## Historical records
+## Feature and implementation references
 
-`RELEASE_NOTES_3.9.0.md`, dated audit reports, and files under `archive/` describe earlier snapshots. Keep those records intact; do not reinterpret them as v4.0.0 behavior.
+| Document | Scope |
+| --- | --- |
+| [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Theme-specific solid palettes |
+| [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes and persistence |
+| [Links-panel background visibility — v4.3.3](BACKGROUND_LINK_PANEL_4.3.3.md) | Optional background painting behind Links |
+| [Dashboard layout — v4.2.1](DASHBOARD_LAYOUT_4.2.1.md) | Layout and responsive behavior |
+| [Google Search widget — v4.2.0](GOOGLE_SEARCH_WIDGET_4.2.0.md) | Search submission, settings, navigation |
+| [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian heading and brand-mark placement |
+| [Shortcut context menu — v4.1.0](LINK_CONTEXT_MENU_4.1.0.md) | Context-menu behavior, keyboard model, lifecycle |
+| [Weather city-search lifecycle](WEATHER_CITY_SEARCH_LIFECYCLE.md) | Search failure analysis and regression prevention |
 
-The files under [archive/](archive/README.md) preserve earlier version-specific architecture reviews, audits, and workstream reports. They are retained for traceability, not as current operational instructions.
+## Audits and release history
 
-Release history is recorded in the root [CHANGELOG](../CHANGELOG.md) and [GitHub Releases](https://github.com/farahbakhsh3/QuickLinks/releases). The detailed [release history](archive/RELEASE_HISTORY.md) is a historical companion, not a second source of current implementation truth.
+| Record | Interpretation |
+| --- | --- |
+| [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) | Dated risk register; findings are not automatically confirmed defects |
+| [Documentation engineering audit](DOCUMENTATION_ENGINEERING_AUDIT_2026-12-18.md) | Historical audit of an earlier documentation baseline |
+| [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) | Latest published release record |
+| [v4.0.0 release notes](RELEASE_NOTES_4.0.0.md) | Immutable earlier published release record |
+| [v4.0.0 release readiness](RELEASE_READINESS_4.0.0.md) | Historical post-publication risk record |
+| [v3.9.0 release notes](RELEASE_NOTES_3.9.0.md) | Immutable earlier release record |
+| [Archive](archive/README.md) | Superseded designs, audits, and historical workstream records |
 
-## Documentation ownership rules
+## Documentation governance
 
-1. Every current behavior has one canonical home in the table above.
-2. Other documents link to that home instead of repeating its full contents.
-3. Code paths and tests are named where they provide evidence.
-4. Claims are labeled as implemented, tested, manual-only, planned, or unverified.
-5. Version-specific audit findings retain their date and baseline.
-6. A code change that changes behavior must update the corresponding current guide in the same pull request.
+1. Every current subject has one canonical home; other documents link to it.
+2. Claims must be traceable to source paths, tests, or identified manual observations.
+3. Distinguish implemented, automatically tested, manually verified, planned, and unverified.
+4. Keep current source version separate from latest published release.
+5. Keep historical release notes immutable. Later improvements belong in current guides and the changelog for the version in which they ship.
+6. Keep dated audits as historical evidence; append dated follow-ups rather than silently rewriting their original findings.
+7. Update this index when documents are added, renamed, archived, or removed.
+
+Version fields in `manifest.json`, `package.json`, `package-lock.json`, and `package-lock.json` root package metadata must agree. A source version is not a published release until the matching commit is tagged and the GitHub Release is verified.
