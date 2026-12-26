@@ -27,21 +27,42 @@ There is no remote application backend, framework, bundler, or runtime npm depen
 
 ## 3. Script loading contract
 
-Scripts are classic scripts that expose shared global constructors/services. Their order in `newtab.html` is a runtime dependency:
+Scripts are classic scripts that expose shared global constructors/services. Their exact order in `newtab.html` is a runtime dependency:
 
-1. Widget settings registry and Google Search widget.
-2. Background and settings managers.
-3. Storage and data transaction services.
-4. Icon, link, group, drag, backup, and site-title services.
-5. Calendar modules.
-6. Weather modules.
-7. Application state, DOM helpers, feedback controller, and Application lifecycle.
-8. LinksView.
-9. Link-form, groups, context-menu, settings, backup, and widget-lifecycle controllers.
-10. DashboardController.
-11. `newtab.js` bootstrap.
+1. `js/widget-settings-registry.js`
+2. `js/google-search-widget.js`
+3. `js/background-manager.js`
+4. `js/settings-manager.js`
+5. `js/storage.js`
+6. `js/data-transaction.js`
+7. `js/icon-manager.js`
+8. `js/link-manager.js`
+9. `js/group-manager.js`
+10. `js/drag-manager.js`
+11. `js/backup-manager.js`
+12. `js/site-title.js`
+13. `js/calendar/jalali-date.js`
+14. `js/calendar/clock-manager.js`
+15. `js/calendar/calendar-data-manager.js`
+16. `js/calendar/calendar-widget.js`
+17. `js/weather/weather-api.js`
+18. `js/weather/weather-cache.js`
+19. `js/weather/weather-widget.js`
+20. `js/app/application-state.js`
+21. `js/app/dom.js`
+22. `js/app/feedback-controller.js`
+23. `js/app/application.js`
+24. `js/app/views/links-view.js`
+25. `js/app/controllers/link-form-controller.js`
+26. `js/app/controllers/groups-controller.js`
+27. `js/app/controllers/context-menu-controller.js`
+28. `js/app/controllers/settings-controller.js`
+29. `js/app/controllers/backup-controller.js`
+30. `js/app/controllers/widget-lifecycle-controller.js`
+31. `js/app/controllers/dashboard-controller.js`
+32. `newtab.js`
 
-The exact sequence of script tags in `newtab.html` is authoritative. Architecture tests guard key ordering/wiring. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
+The sequence above was read from the 5.0.8 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
 
 ## 4. Module ownership
 
