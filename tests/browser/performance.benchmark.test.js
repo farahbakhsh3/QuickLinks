@@ -46,20 +46,34 @@ test("dashboard rendering benchmark covers 500, 1000, and 2000 shortcuts without
     const result = await page.evaluate(async ({ count, tinyImage }) => {
       IconManager.getForLink = async () => tinyImage;
       IconManager.ensureForLink = async () => null;
-      appState.data = {
-        links: Array.from({ length: count }, (_, index) => ({
-          id: `perf-${index}`,
-          title: `Performance shortcut ${index}`,
-          url: `https://example.test/${index}`,
-          groupId: "general",
-          order: index,
-          iconType: "custom",
-        })),
-        groups: [{ id: "general", name: "General" }],
-        settings: { theme: "dark" },
-      };
+      const links = Array.from({ length: count }, (_, index) => ({
+        id: `perf-${index}`,
+        title: `Performance shortcut ${index}`,
+        url: `https://example.test/${index}`,
+        groupId: "general",
+        order: index,
+        iconType: "custom",
+      }));
+      const view = new QuickLinksLinksView({
+        documentRef: document,
+        iconManager: IconManager,
+        dragManager: DragManager,
+      });
       const start = performance.now();
-      await renderLinks();
+      await view.render({
+        root: document.querySelector("#linksArea"),
+        links,
+        renderId: count,
+        isCurrentRender: () => true,
+        getGroupName: () => "عمومی",
+        onEdit() {},
+        onOpen() {},
+        onReorder() {},
+        getCurrentLink: () => null,
+        onIconSourceResolved: async () => {},
+        onIconError() {},
+        onAddLink() {},
+      });
       const elapsedMs = performance.now() - start;
       return {
         requested: count,
