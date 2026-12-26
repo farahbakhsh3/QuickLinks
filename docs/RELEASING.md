@@ -1,65 +1,53 @@
 # Release process
 
-This guide describes the repository's repeatable release workflow. The latest published release is [QuickLinks v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2), published on 2026-12-24. The preceding v4.0.0 release record remains available in [its immutable release notes](RELEASE_NOTES_4.0.0.md).
+This document defines versioning, validation, tagging, and publication. A source version and a published release are separate states.
 
-## 1. Version sources
+## 1. Current repository status
 
-The extension version is declared in:
-- `manifest.json`;
-- `package.json`;
-- `package-lock.json`.
+- **Current source metadata:** 5.0.8
+- **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2), dated 2026-12-24
+- **v5.0.8:** unreleased development candidate.
 
-These values must agree for a release. The Git tag identifies the immutable source snapshot. The GitHub Release describes that tag; changes merged after the tag are not retroactively included.
+Do not change the published-release pointer until the v5.0.8 tag and GitHub Release are verified.
 
-## 2. Release preparation
+## 2. Version sources
 
-For a new release:
-1. Confirm the intended scope and target version.
-2. Review merged changes since the previous release.
-3. Update `CHANGELOG.md` with user-visible and maintenance changes under the appropriate version heading.
-4. Update `README.md` and topic guides when behavior, requirements, permissions, or limitations change.
-5. Align all version metadata files.
-6. Run `npm ci`, `npm test`, `npm run test:browser`, and `npm run test:release`.
-7. Review the exact release diff and confirm no private signing key, backup, or local artifact is included.
-8. Complete required manual checks and document any checks not performed.
-9. Keep unresolved risks explicit. A green CI workflow does not replace cross-profile, security, recovery, accessibility, or device testing.
+These values must agree:
+- `manifest.json` → `version`
+- `package.json` → `version`
+- `package-lock.json` → top-level `version` and `packages[""].version`
 
-## 3. Tag and publish
+The current source snapshot is aligned at 5.0.8. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
 
-- Create the release tag on the exact validated commit.
-- Verify that the tag resolves to the intended commit.
-- Create the GitHub Release from that tag.
-- Describe only changes present in the tagged commit.
-- Verify the published release URL, tag, commit, version metadata, and generated source archives.
+## 3. Pre-release workflow
 
-Do not publish from a moving branch name without recording the exact commit SHA.
+1. Confirm target version and scope.
+2. Review all commits and changed files since the previous published tag.
+3. Update `CHANGELOG.md` under the target unreleased section.
+4. Update README, documentation index, and affected canonical guides.
+5. Verify all version fields and run release-integrity tests.
+6. Run `npm ci` and `npm run test:all` on the exact candidate commit.
+7. Run accessibility/performance suites where relevant; record whether passed or not run.
+8. Inspect the complete diff for accidental source, generated, private, or user-data changes.
+9. Complete required manual checks and document remaining risks.
+10. Obtain review/approval and merge through the repository's agreed PR process.
 
-## 4. Post-release verification
+Green CI does not replace cross-profile Sync, security, manual accessibility, or recovery testing.
 
-After publication:
-- open the release page and verify its tag and notes;
-- compare the release tag with the exact commit tested by CI;
-- verify the README identifies the actual latest published release;
-- verify that release notes and changelog state the actual publication date;
-- confirm post-tag commits are described as unreleased changes, not as part of the published artifact;
-- carry unresolved risks into an explicit post-release hardening record without rewriting historical release claims.
+## 4. Tag and publish
 
-## 5. Installation and upgrade
+Create the version tag on the exact validated commit, verify its target SHA, create the GitHub Release from that tag, and publish notes describing only changes present in the tagged commit. Verify release URL, tag, commit, version metadata, and generated source archives.
 
-QuickLinks is distributed as source for an unpacked Chrome extension. Users load the directory containing `manifest.json` through `chrome://extensions`. If extension identity changes, Chrome treats it as a different extension with a separate storage namespace; follow [Extension identity](EXTENSION_ID.md) and export data before migration.
+Never publish from a moving branch name without recording the exact commit SHA.
 
-## 6. Current release record
+## 5. Post-release
 
-QuickLinks v4.2.2 is published. PRs #50, #51, and #52 were merged into `main` with merge commits. The merged `main` commit is `09277ca44d1b0f2dd3351d34a8dbe8e5c02594a1`; post-merge workflow [#51603597182](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51603597182) passed unit, browser, and release-integrity jobs. See [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) for scope and evidence. Do not infer the tag target SHA from the merge commit; verify the tag reference directly when recording tag-level evidence.
+Verify tag target and CI for that exact SHA. Update the README's latest-published-release pointer, promote the matching changelog section to a dated release, add immutable release notes, and link them from `docs/README.md`. Carry unresolved risks forward without rewriting historical release claims.
+
+## 6. Installation and upgrade
+
+QuickLinks is distributed as source for an unpacked Chrome extension. Load the directory containing `manifest.json` through `chrome://extensions`. If extension identity changes, Chrome creates a separate storage namespace; export data and follow [Extension identity](EXTENSION_ID.md) before migration.
 
 ## 7. Release evidence
 
-For every release, preserve:
-- version and tag;
-- exact source commit SHA;
-- CI run for that commit;
-- publication date and release URL;
-- manual checks and environment;
-- known limitations and unresolved risks.
-
-The release history and published notes are historical records. Do not rewrite past release claims to match current `main`.
+Preserve semantic version/tag, exact source commit SHA, CI run and job conclusions for that SHA, publication date/release URL, manual checks and environment, and known limitations. Published release notes are immutable historical records.

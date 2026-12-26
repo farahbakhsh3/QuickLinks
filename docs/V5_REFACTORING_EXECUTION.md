@@ -622,3 +622,29 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - Source version metadata aligned to 5.0.6: **yes**.
 - Final CI on the complete 5.0.6 branch head: **passed** in run 51934938402.
 - Stage 6 exit decision: **complete**.
+
+
+## 5.0.8 final documentation and release-governance follow-up
+
+The implementation branch `feature/5.0.8-final-validation` contains the final composition-root integration and the staged controller extraction. The documentation follow-up is maintained separately on `docs/5.0.8-documentation-refresh`, based directly on that branch.
+
+This follow-up aligns the canonical guides with the implementation:
+- `newtab.js` is the minimal bootstrap; DashboardController is the composition root.
+- ApplicationState, Application, LinksView, and the six feature/lifecycle controllers have explicit ownership documented.
+- Startup ordering and controller teardown are described as runtime contracts.
+- Chrome Sync, local IndexedDB assets, v1/v2/v3 backup compatibility, and replace-on-restore semantics are documented.
+- The broad host permission and third-party favicon fallback are disclosed in the security guide.
+- Unit, browser, release-integrity, optional accessibility, and optional performance suites are distinguished accurately.
+- Current source version is separated from the latest published release.
+
+### Evidence boundary
+
+This documentation update does not claim that CI passed on the final candidate commit, that manual Chrome checks were completed, or that cross-profile Sync/security/accessibility testing was performed. Record those results against the exact candidate SHA in `docs/RELEASE_CANDIDATE_5.0.8.md` before publication.
+
+### Stage 8 status
+
+- Final source integration: present on `feature/5.0.8-final-validation`.
+- Version metadata: source files report 5.0.8.
+- Current documentation refresh: in progress on `docs/5.0.8-documentation-refresh`.
+- Final candidate CI evidence: must be verified for the final commit; earlier stage runs are not substitutes.
+- Publication/tag: not performed by this documentation change.

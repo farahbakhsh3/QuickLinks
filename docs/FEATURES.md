@@ -1,90 +1,71 @@
 # Feature guide
 
-> **Documentation baseline:** QuickLinks 5.0.8 feature branch; latest published release: [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2).
+> **Source baseline:** QuickLinks 5.0.8. The latest published release remains v4.2.2; features on the 5.0.8 development branch are not automatically part of that published release.
 
-This guide describes behavior exposed by the current dashboard markup and application code. It is the canonical user-facing feature reference; storage internals belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
+This is the canonical user-facing behavior guide. Storage details belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
+
+## Dashboard
+
+The New Tab page is Persian-first and right-to-left. It includes a header, Google Search panel, shortcut Links panel, and utility rail for clock, Jalali calendar, and optional weather. The layout adapts to narrow viewports.
 
 ## Shortcuts
 
-- Add a shortcut from the add tile at the end of the grid.
-- Enter an HTTP or HTTPS website address. A bare domain is normalized by adding `https://` when the URL field loses focus.
-- Title and favicon retrieval run asynchronously after URL entry. Saving remains disabled while the metadata requests are pending.
-- Edit the retrieved title manually. If title retrieval fails, enter a title yourself.
-- Choose a group and use an automatic, default, or uploaded icon.
-- Open a shortcut in the current tab.
-- Search shortcuts and reorder them with drag and drop.
-- Delete a shortcut and use the five-second Undo notification to restore it.
-
-Relevant code: `newtab.html`, `newtab.js`, `js/link-manager.js`, `js/site-title.js`, `js/icon-manager.js`, `js/drag-manager.js`.
+- Add a shortcut from the add tile.
+- Enter an HTTP/HTTPS address. A bare domain is normalized to HTTPS when the URL field loses focus.
+- Title and favicon retrieval run asynchronously after a valid URL is entered.
+- Save is disabled while metadata requests are pending. If title retrieval fails, enter a title manually.
+- Choose an automatic, default, or uploaded icon and assign a group.
+- Open shortcuts in the current tab and reorder them by drag and drop.
+- Delete a shortcut and use the five-second Undo notification when available.
 
 ## Shortcut context menu
 
-Right-click an existing shortcut card to open the QuickLinks context menu. The menu provides:
-- **Open in current tab:** navigate the active New Tab page to the shortcut URL.
-- **Open in new tab:** create a browser tab for the shortcut without navigating the dashboard tab.
-- **Edit shortcut:** open the existing edit dialog for that shortcut.
-- **Copy address:** copy the stored HTTP(S) URL to the clipboard and show a status notification.
-- **Delete shortcut:** use the existing deletion and five-second Undo behavior, including icon recovery when available.
+Right-click an existing shortcut card, or focus it and press Shift+F10 / the Context Menu key.
 
-The native browser context menu is suppressed only for an existing shortcut card. It is not suppressed on the add-link tile, groups, widgets, or other dashboard controls. The menu is positioned within the visible viewport and closes after an action, an outside pointer interaction, Escape, or window blur.
+- **Open in current tab:** navigate the active New Tab page to the shortcut.
+- **Open in new tab:** open the shortcut separately without navigating the dashboard tab.
+- **Edit:** open the existing shortcut editor.
+- **Copy address:** copy the stored URL and display feedback.
+- **Delete:** run the standard delete/Undo workflow.
 
-Keyboard users can focus a shortcut card and press **Shift+F10** or the **Context Menu** key. Arrow Up/Down and Home/End move between menu items; Enter activates the focused item; Escape closes the menu and returns focus to the originating card. Enter or Space on a focused card opens that shortcut in the current tab.
-
-Implementation and verification details: [Shortcut context menu design and implementation](LINK_CONTEXT_MENU_4.1.0.md).
-
-## Google Search
-
-A dedicated Google Search widget titled «جستجوی گوگل», with the Google mark beside its heading, appears above dashboard content. Enter and button submission navigate the current tab to Google's results page. Queries are trimmed and URL-encoded; an empty query does nothing. Its independent enable/disable control appears in Global Settings → Widgets. Disabling it hides only Google Search. The existing Links-panel search remains a separate local filter and never submits to Google.
-
-Relevant code: `js/google-search-widget.js`, `js/widget-settings-registry.js`, and `newtab.html`.
+The menu stays within the viewport, supports keyboard navigation, closes on Escape/outside interaction/window blur, and returns focus to the card when appropriate. The native browser menu is suppressed only on an existing shortcut card.
 
 ## Groups
 
-- **All groups** is a filter, not a stored group.
-- **General** is the built-in group and cannot be renamed or deleted.
-- Up to seven custom groups can be created.
-- Group names must be non-empty and unique.
-- Renaming preserves the group ID and therefore existing shortcut assignments.
-- Deleting a custom group moves its shortcuts to General. Undo restores the group and affected assignments.
+- All groups is a filter, not a stored group.
+- General is built in and cannot be renamed or deleted.
+- Up to seven custom groups are supported.
+- Names must be non-empty and unique.
+- Renaming preserves group IDs and shortcut assignments.
+- Deleting a custom group moves its shortcuts to General; Undo restores the group and affected assignments.
 
-Relevant code: `js/group-manager.js` and group UI handlers in `newtab.js`.
+## Google Search
 
-## Appearance and settings
+The separate Google Search widget submits on Enter or button activation to Google's results page in the current tab. Queries are trimmed and URL-encoded; empty queries are ignored. Its enable/disable setting is independent of the Links-panel local shortcut filter.
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System mode and one of eight accent presets. The dashboard background is independent: use the default, a solid color, or a local PNG/JPEG/WebP image (maximum 5 MiB). Image backgrounds offer seven fit modes: Cover (crop to fill), Contain (show the full image), Stretch (fill both dimensions), Original size, Fit width, Fit height, and Tile (repeat). The selected mode is previewed in Appearance and persists with the background setting; older settings without a fit value default to Cover. A separate Appearance toggle is always available in all three background modes to paint the selected dashboard background on the Links panel; when disabled, the panel keeps its normal opaque surface. Older settings default this option to off. The image is local to the current Chrome profile; JSON backup version 3 includes it for transfer. Other dashboard panels and individual shortcut cards retain their normal readable surfaces. When Solid color is selected, eight curated presets are offered for the effective light or dark theme. Changing the theme changes the available palette but does not overwrite the current background color; a color from the other theme remains active as a custom color until the user chooses another preset or color.
+## Appearance
 
-The Widgets section controls Clock, Calendar, and Weather independently. Each widget has an enable/disable control and a settings view. Widget-specific settings open inside the same dialog. Changes are held in a shared draft; Save commits them, while Cancel discards them. Disabling a widget hides it; it does not delete its preferences.
+Global Settings opens on Appearance. Users can select Light, Dark, or System theme; an accent preset; and a dashboard background mode:
+- Default
+- Solid color, including theme-specific presets
+- Local image
 
-Relevant code: `js/settings-manager.js`, `js/widget-settings-registry.js`, and the settings lifecycle in `newtab.js`.
+Image fit options are Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile. A separate preference controls whether the selected background is painted behind the Links panel. Theme and background selection are independent; switching theme should not overwrite the selected background color.
 
-## Clock and Jalali calendar
+## Clock and calendar
 
-The clock displays local time and can show the Jalali date. Its settings control date visibility, seconds, and 12/24-hour format.
-
-The calendar uses a Saturday-first month grid, Persian numerals, month navigation, day selection, current-day highlighting, and available holiday/event details. The repository bundles the 1405 dataset for offline use. The calendar can refresh supported data from its upstream source and validates refreshed data before accepting it. It does not invent future-year events.
-
-Relevant code: `js/calendar/` and `data/calendar/`. Data attribution and licensing are in `data/calendar/ATTRIBUTION.md`.
+The clock displays local time and Jalali date. Clock preferences include date/seconds visibility and 12/24-hour formatting. The calendar uses a Saturday-first Jalali month grid, month navigation, selected-day details, and bundled calendar data with source attribution.
 
 ## Weather
 
-The optional weather widget displays current conditions and forecast information from Open-Meteo. Users select a city manually and can choose temperature and wind units. QuickLinks does not request browser geolocation.
-
-Weather settings are synchronized as preferences. Forecast cache is local to the profile. Cached information may be displayed during a refresh or network outage; it should not be interpreted as a live observation if the provider is unavailable.
-
-Relevant code: `js/weather/`. External request and privacy details are in [Security and privacy](SECURITY_AND_PRIVACY.md).
+Weather is optional and can be configured from widget settings. Users can select a city and temperature/wind units. Weather/geocoding depend on external network services and may be unavailable in restricted networks. Forecast cache is local; QuickLinks does not request browser geolocation.
 
 ## Backup and restore
 
-Users can export dashboard data as JSON and restore a previously exported backup. Supported backup formats include legacy versions 1 and 2 and version 3. Version 2 includes icon image data; version 3 also includes the optional dashboard background image. Restore validates image MIME type, decoded dimensions, and the 5 MiB per-background limit.
+The JSON exporter produces v3 backups. The importer retains v1 and v2 compatibility. Version 3 can include custom dashboard background image bytes. Import validates the file and asks for confirmation.
 
-Restore is a **replacement**, not a merge. The import flow validates the file and presents a confirmation before replacing the current dashboard. Export a backup before importing if the existing state must be retained.
+**Restore replaces the current dashboard dataset; it is not a merge.** Export current data before importing if it may be needed later. Custom icon/background image bytes do not sync automatically but supported assets can be included in backups.
 
-Relevant code: `js/backup-manager.js`, `js/storage.js`, and icon persistence in `js/icon-manager.js`.
+## Limitations
 
-## Known product boundaries
-
-- Chrome Sync has quotas and asynchronous cross-profile propagation; QuickLinks cannot promise instantaneous or conflict-free multi-device synchronization.
-- Icon image blobs are local and do not move between devices through Chrome Sync. Use JSON backup to transfer them.
-- Website title and favicon retrieval can fail due to site behavior, network restrictions, redirects, or provider availability.
-- Weather and refreshed calendar data depend on external providers.
-- Import replaces the active dashboard dataset.
+Chrome Sync propagation is asynchronous and subject to quotas. Cross-device concurrent edits are not guaranteed to merge without conflict. Custom image blobs are profile-local until exported. Metadata and weather features require network access. Automated browser tests do not replace manual device and assistive-technology verification.
