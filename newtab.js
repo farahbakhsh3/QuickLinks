@@ -131,6 +131,7 @@ function render() {
   renderLinks();
 }
 async function init() {
+  widgetLifecycleController.initializeSearchWidget();
   $("appVersion").textContent = `نسخه ${chrome.runtime.getManifest().version}`;
   appState.data = await StorageService.load();
   appState.data.settings = SettingsManager.normalize(appState.data.settings);
@@ -142,7 +143,7 @@ async function init() {
     },
   );
   settingsController.initialize();
-  widgetLifecycleController.initialize();
+  widgetLifecycleController.initializeDashboardWidgets();
   backupController.initialize();
   groupsController.initialize();
   contextMenuController.initialize();
