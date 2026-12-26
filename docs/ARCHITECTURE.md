@@ -1,6 +1,6 @@
 # Architecture
 
-> **Source baseline:** QuickLinks 5.0.8  
+> **Source baseline:** QuickLinks 5.1.0  
 > **Latest published release:** v4.2.2  
 > **Runtime:** Chrome Manifest V3, plain JavaScript, classic scripts, no build step.
 
@@ -62,7 +62,7 @@ Scripts are classic scripts that expose shared global constructors/services. The
 31. `js/app/controllers/dashboard-controller.js`
 32. `newtab.js`
 
-The sequence above was read from the 5.0.8 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
+The sequence above was read from the 5.1.0 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
 
 ## 4. Module ownership
 
@@ -87,6 +87,10 @@ The sequence above was read from the 5.0.8 `newtab.html` source. Architecture te
 | Widget setting normalization/lifecycle registry | `js/widget-settings-registry.js` |
 
 Calendar and weather domain logic remains under `js/calendar/` and `js/weather/`; Google Search query construction remains in `js/google-search-widget.js`.
+
+## Status footer
+
+The status footer is a child of the Links panel and follows the shortcut grid in normal document flow. It is not fixed or sticky. Its link count is updated by the dashboard render path, and its displayed version is read from the Chrome extension manifest at startup. The footer uses the theme's opaque `--surface2` token, so custom dashboard colors and images painted behind the Links panel do not reduce its text contrast. Responsive flex wrapping keeps the three status items usable on narrow screens.
 
 ## 5. Startup sequence
 

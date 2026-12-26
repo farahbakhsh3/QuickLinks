@@ -1,8 +1,8 @@
 # Documentation index
 
-> **Current source baseline:** QuickLinks 5.0.8  
+> **Current source baseline:** QuickLinks 5.1.0  
 > **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2)  
-> **Publication status:** v5.0.8 is an unreleased development snapshot.
+> **Publication status:** v5.1.0 is an unreleased development snapshot.
 
 This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, and dated audits.
 
@@ -32,6 +32,7 @@ This is the documentation entry point. Current operating guidance is separated f
 | [Google Search heading — v4.2.2](GOOGLE_SEARCH_HEADING_4.2.2.md) | Persian heading and brand-mark placement |
 | [Shortcut context menu — v4.1.0](LINK_CONTEXT_MENU_4.1.0.md) | Context-menu behavior, keyboard model, lifecycle |
 | [Weather city-search lifecycle](WEATHER_CITY_SEARCH_LIFECYCLE.md) | Search failure analysis and regression prevention |
+| [Status footer — v5.1.0](STATUS_FOOTER_5.1.0.md) | Placement, theme surface, responsive behavior, and Sync semantics |
 
 ## Audits and release history
 
