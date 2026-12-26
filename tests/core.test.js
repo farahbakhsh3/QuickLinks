@@ -1463,6 +1463,7 @@ test("New-link form selects the active group, and leaves group blank for All gro
       },
       QuickLinksGroupsController: class { groupName() { return "عمومی"; } renderFilters() {} initialize() {} },
       QuickLinksContextMenuController: class { initialize() {} },
+      QuickLinksSettingsController: class {},
       QuickLinksApplication: class { start() {} },
       LinkManager: {},
       IconManager: {},
