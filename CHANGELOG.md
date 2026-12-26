@@ -1,8 +1,12 @@
 # Changelog
 
-## [Unreleased] - 5.0.6
+## [Unreleased] - 5.0.7
 
 ### Added
+- Introduce DashboardController as the runtime composition root for application state, feature controllers, rendering, startup, and teardown; reduce `newtab.js` to a nine-line bootstrap.
+- Wire DashboardController to the existing classic-script lexical services and `DataTransaction.create` factory, and align its LinksView calls with the view's actual render contract.
+- Add explicit teardown for link-form event handlers and feedback-toast timers; keep application shutdown delegated through the Application lifecycle.
+- Update browser and architecture tests to exercise the composition root and public UI/API boundaries instead of depending on private global controller state.
 - Establish the 5.0.1 baseline for the staged New Tab architecture refactoring; stabilize the Chromium regression suite without changing runtime behavior.
 - Introduce an encapsulated ApplicationState for dashboard data, active group, search term, and transaction coordination.
 - Extract DOM lookup/HTML escaping, feedback/toast lifecycle, and DOM-ready startup orchestration into dedicated application-core modules while preserving classic-script compatibility.
