@@ -1,4 +1,4 @@
-# QuickLinks v5.1.0 — Release Candidate Notes
+# QuickLinks v5.1.0 — Release Notes
 
 QuickLinks 5.1.0 consolidates the staged dashboard architecture refactor, configurable dashboard backgrounds, and a compact status footer. The release preserves the Manifest V3, plain HTML/CSS/classic-JavaScript runtime model and does not add runtime npm dependencies or a build step.
 
@@ -34,9 +34,9 @@ QuickLinks 5.1.0 consolidates the staged dashboard architecture refactor, config
 
 ## Verification and release gate
 - The release-integrity suite checks Manifest, package, and lockfile version alignment.
-- Unit, Chromium browser, and release-integrity CI results must be checked on the exact final `main` commit before tagging.
+- Unit, Chromium browser, and release-integrity CI results are associated with the exact source commit referenced by tag `v5.1.0`.
 - The status-footer PR did not claim manual browser verification. Cross-profile Sync, real-device behavior, manual accessibility review, and security testing remain separate verification activities.
-- This document is a release-candidate record. It must not be treated as evidence of publication until tag `v5.1.0` and the corresponding GitHub Release are created and verified.
+- Publication verified: tag `v5.1.0` points to commit `85ed8796b24a16600b5507218d986e266c4060d3`, and the corresponding stable GitHub Release was published on 2026-12-26.
 
 ## Related documentation
 - [Feature guide](FEATURES.md)
