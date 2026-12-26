@@ -1461,12 +1461,13 @@ test("New-link form selects the active group, and leaves group blank for All gro
 
 test("Add-link tile is appended after visible links and is clearly identifiable", () => {
   const source = fs.readFileSync(path.join(projectRoot, "newtab.js"), "utf8");
+  const view = fs.readFileSync(path.join(projectRoot, "js/app/views/links-view.js"), "utf8");
   const html = fs.readFileSync(path.join(projectRoot, "newtab.html"), "utf8");
   const css = fs.readFileSync(path.join(projectRoot, "newtab.css"), "utf8");
-  assert.match(source, /function createAddLinkCard\(\)/);
-  assert.match(source, /button\.className\s*=\s*"link-card add-link-card"/);
-  assert.match(source, /button\.onclick\s*=\s*openAdd/);
-  assert.match(source, /area\.appendChild\(createAddLinkCard\(\)\)/);
+  assert.match(view, /createAddLinkCard\(onAddLink\)/);
+  assert.match(view, /button\.className = "link-card add-link-card"/);
+  assert.match(view, /button\.addEventListener\("click", onAddLink\)/);
+  assert.match(source, /onAddLink: openAdd/);
   assert.match(source, /fillGroupSelect\(getNewLinkGroupSelection\(\)\)/);
   assert.match(html, /<select id="linkGroup" required>/);
   assert.match(css, /\.add-link-card\s*\{[^}]*border:\s*1px dashed/);
