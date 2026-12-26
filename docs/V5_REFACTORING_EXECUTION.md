@@ -149,6 +149,26 @@ Scope:
 
 Exit criteria: no unexplained legacy orchestration remains in `newtab.js`; architecture checks and full regression suite pass.
 
+#### Stage 7 implementation record
+
+**Parent:** `feature/5.0.6-backup-widgets`  
+**Implementation CI:** [run 51940945939](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51940945939)
+
+- Added `js/app/controllers/dashboard-controller.js` as the runtime composition root. It constructs shared application state, feedback, LinksView, and the link, group, context-menu, settings, backup, and widget lifecycle controllers; owns search and rendering coordination; and provides application startup/error/teardown callbacks.
+- Reduced `newtab.js` from the 170-line intermediate coordinator to a nine-line bootstrap that only creates DashboardController and Application and starts the lifecycle.
+- Corrected transaction integration to use the existing `DataTransaction.create(StorageService, readData, writeData)` factory. The initial DashboardController draft incorrectly treated DataTransaction as a constructor and accessed classic-script lexical bindings as `globalThis` properties; both integration errors were corrected before final implementation verification.
+- Aligned LinksView invocation with its actual API (`root`, filtered `links`, render sequence, group-name lookup, current-link lookup, and action callbacks). This restores the real card-rendering path through DashboardController.
+- Added `destroy()` to LinkFormController to invalidate pending metadata requests and remove form handlers; added FeedbackController teardown to clear outstanding toast timers and remove feedback nodes. DashboardController delegates teardown to feature controllers and Application.
+- Updated unit/architecture tests to assert the real composition path, corrected classic-script dependency access, and direct controller contracts. Browser performance tests now exercise LinksView directly; settings browser tests assert through the public UI and persisted behavior instead of private controller variables.
+
+**Implementation CI results:**
+- Unit: 157/157 passed.
+- Chromium browser: 26/26 passed.
+- Release integrity: 8/8 passed.
+- Total: 191 tests, 0 failures.
+
+The implementation CI passed on the code/test commit. Version metadata and documentation alignment to 5.0.7 are being applied in the current commit; final CI for that aligned branch head remains pending.
+
 ### Stage 8 — 5.0.8 Final validation
 Branch: `feature/5.0.8-final-validation`
 
@@ -201,9 +221,9 @@ This table must be completed at the end of the workstream. Do not mark a row com
 | 5.0.2 | `feature/5.0.2-application-core` | ApplicationState, DOM helpers, FeedbackController, Application bootstrap; updated tests and docs | 151 unit + 26 browser + 8 release passed in [final run 51929923785](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51929923785) | Complete |
 | 5.0.3 | `feature/5.0.3-links-architecture` | LinksView and LinkFormController; removed link-form/rendering implementation from newtab.js | 152 unit + 26 browser + 8 release passed in [final run 51931003485](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931003485) | Complete |
 | 5.0.4 | `feature/5.0.4-groups-context-menu` | GroupsController and ContextMenuController; removed group/context-menu workflows from newtab.js | 153 unit + 26 browser + 8 release passed in [final run 51931995937](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51931995937) | Complete |
-| 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198) | Complete |
-| 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed on implementation commit; final 5.0.6 metadata CI pending | In progress |
-| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | Pending | Pending | Not started |
+| 5.0.5 | `feature/5.0.5-settings-architecture` | SettingsController; moved draft, preview, save/cancel, widget and background settings workflows out of newtab.js | 154 unit + 26 browser + 8 release passed in [final run 51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274) | Complete |
+| 5.0.6 | `feature/5.0.6-backup-widgets` | BackupController and WidgetLifecycleController; removed backup and widget startup workflows from newtab.js | 157 unit + 26 browser + 8 release passed in [final run 51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402) | Complete |
+| 5.0.7 | `feature/5.0.7-cleanup-lifecycle` | DashboardController composition root; nine-line `newtab.js`; corrected transaction/view integration; listener and toast-timer teardown | Implementation CI: 157 unit + 26 browser + 8 release passed in [run 51940945939](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51940945939); final metadata CI pending | In progress |
 | 5.0.8 | `feature/5.0.8-final-validation` | Pending | Pending | Not started |
 
 ---
@@ -514,7 +534,7 @@ The implementation run [51933010923](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51933522198](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51933522198); all three jobs completed successfully.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.5. The final workflow for the complete 5.0.5 branch head is [51934665274](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934665274); all three jobs completed successfully.
 
 #### Stage 5 exit decision
 
@@ -522,7 +542,7 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - Settings draft/preview/save/cancel, widget settings and background flows: **passed** in implementation CI.
 - Accent selector scope: **corrected** and covered by architecture assertions.
 - Source version metadata aligned to 5.0.5: **yes**.
-- Final CI on the complete 5.0.5 branch head: **passed** in run 51933522198.
+- Final CI on the complete 5.0.5 branch head: **passed** in run 51934665274.
 - Stage 5 exit decision: **complete**.
 
 
@@ -575,7 +595,7 @@ The implementation run [51934576355](https://github.com/farahbakhsh3/QuickLinks/
 - Chromium browser: 26/26 passed.
 - Release integrity: 8/8 passed.
 
-Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.6. The final workflow for the complete 5.0.6 branch head must pass before Stage 6 is marked complete.
+Source metadata, Changelog, README, documentation index, and architecture documentation were then advanced to 5.0.6. The final workflow for the complete 5.0.6 branch head was [51934938402](https://github.com/farahbakhsh3/QuickLinks/actions/runs/51934938402); all three jobs passed: Unit 157/157, Chromium browser 26/26, Release integrity 8/8.
 
 #### Stage 6 exit decision
 
@@ -583,4 +603,5 @@ Source metadata, Changelog, README, documentation index, and architecture docume
 - WidgetLifecycleController extraction: **implemented**.
 - Backup export/import/restore and dashboard widget initialization: **passed** in implementation CI.
 - Source version metadata aligned to 5.0.6: **yes**.
-- Final CI on the complete 5.0.6 branch head: **pending**.
+- Final CI on the complete 5.0.6 branch head: **passed** in run 51934938402.
+- Stage 6 exit decision: **complete**.
