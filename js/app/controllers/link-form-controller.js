@@ -304,6 +304,26 @@
       });
     }
 
+    destroy() {
+      if (!this.#initialized) return;
+      this.#titleFetchSequence++;
+      this.setMetadataLoading(false);
+      const bindings = [
+        ["linkForm", "onsubmit"],
+        ["linkTitle", "oninput"],
+        ["linkUrl", "oninput"],
+        ["linkUrl", "onblur"],
+        ["deleteLinkBtn", "onclick"],
+        ["iconFile", "onchange"],
+        ["autoIconBtn", "onclick"],
+      ];
+      for (const [id, eventName] of bindings) {
+        const element = this.$(id);
+        if (element) element[eventName] = null;
+      }
+      this.#initialized = false;
+    }
+
     initialize() {
       if (this.#initialized) return;
       this.#initialized = true;
