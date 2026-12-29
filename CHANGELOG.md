@@ -6,7 +6,20 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No unreleased changes have been recorded yet.
+No additional changes have been recorded beyond the current 5.2.0 source baseline.
+
+## [5.2.0] - Unreleased
+
+> **Publication status:** Source candidate only. No `v5.2.0` tag or GitHub Release is claimed.
+
+### Changed
+- Establish shared design tokens for spacing, radii, elevation, motion, focus treatment, and shortcut-card dimensions.
+- Normalize key dashboard surfaces and controls around the shared visual system without changing the no-build runtime or user data formats.
+- Refine shortcut-card hover elevation and ensure the card action menu remains reachable on touch and keyboard interfaces.
+- Respect `prefers-reduced-motion` by suppressing non-essential transitions and hover movement.
+
+### Verification
+- Add static design-system contract tests; run the existing unit, browser, accessibility, and release-integrity suites before merge.
 
 ## [5.1.0] - 2026-12-26
 
