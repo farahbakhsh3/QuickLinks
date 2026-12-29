@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Source baseline:** QuickLinks 5.1.0  
+> **Source baseline:** QuickLinks 5.2.0  
 > **CI workflow:** `.github/workflows/tests.yml`  
 > **Toolchain:** Node.js 22; Playwright Chromium for browser tests.
 
@@ -43,6 +43,7 @@ npm run test:performance
 
 | Area | Test file(s) | Main coverage |
 | --- | --- | --- |
+| Visual system | `tests/design-system.test.js` | Shared tokens, component adoption, focus and reduced-motion contracts |
 | Architecture/wiring | `tests/architecture.test.js` | Composition root, bootstrap boundary, script contracts, status-footer placement and theme surface |
 | Background | `tests/background.test.js` | Validation, image limits, fit modes, settings and backup integration |
 | Core | `tests/core.test.js` | Storage, links, groups, backup, metadata workflows |
