@@ -6,7 +6,18 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No additional changes have been recorded beyond the current 5.2.0 source baseline.
+No additional changes have been recorded beyond the current 5.2.1 source baseline.
+
+## [5.2.1] - Unreleased
+
+> **Publication status:** Source candidate only. No `v5.2.1` tag or GitHub Release is claimed.
+
+### Changed
+- Refine shortcut cards into a denser, more consistent visual hierarchy with compact sizing, aligned icon frames, readable titles, and subtle group pills.
+- Improve the add-link tile, action-menu affordance, drag feedback, and small-screen card sizing.
+
+### Verification
+- Add shortcut-card CSS contract coverage and Chromium responsive-layout checks.
 
 ## [5.2.0] - Unreleased
 
