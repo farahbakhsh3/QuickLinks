@@ -76,6 +76,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/GOOGLE_SEARCH_HEADING_4.2.2.md",
     "docs/BACKGROUND_LINK_PANEL_4.3.3.md",
     "docs/RELEASE_NOTES_5.1.0.md",
+    "docs/VISUAL_DESIGN_SYSTEM_5.2.0.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -95,8 +96,10 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("5.1.0 is the latest published release and historical release records remain intact", () => {
-  const expectedVersion = "5.1.0";
+test("5.2.0 source metadata remains separate from the latest published 5.1.0 release", () => {
+  const sourceVersion = "5.2.0";
+  const latestPublishedVersion = "5.1.0";
+  assert.equal(latestPublishedVersion, "5.1.0");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
@@ -110,10 +113,10 @@ test("5.1.0 is the latest published release and historical release records remai
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
   const docsIndex = fs.readFileSync(path.join(root, "docs/README.md"), "utf8");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
-  assert.equal(manifest.version, expectedVersion);
-  assert.equal(pkg.version, expectedVersion);
-  assert.equal(lock.version, expectedVersion);
-  assert.equal(lock.packages[""].version, expectedVersion);
+  assert.equal(manifest.version, sourceVersion);
+  assert.equal(pkg.version, sourceVersion);
+  assert.equal(lock.version, sourceVersion);
+  assert.equal(lock.packages[""].version, sourceVersion);
   assert.ok(fs.existsSync(notesPath), "Latest published release notes must be present");
   assert.ok(fs.existsSync(previousNotesPath), "Previous published release notes must remain available");
   assert.ok(fs.existsSync(contextMenuGuide), "The 4.1.0 context-menu guide must be present");
@@ -135,9 +138,10 @@ test("5.1.0 is the latest published release and historical release records remai
   assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
   assert.match(readme, /Latest stable release:.*v5\.1\.0/);
   assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
-  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.1\.0/);
+  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.2\.0/);
   assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
   assert.match(docsIndex, /Publication status:\*\* v5\.1\.0 is officially published/);
+  assert.match(changelog, /## \[5\.2\.0\] - Unreleased/);
   assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
   assert.match(changelog, /## \[4\.2\.2\] - 2026-12-24/);
