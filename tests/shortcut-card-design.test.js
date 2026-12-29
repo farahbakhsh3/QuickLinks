@@ -23,6 +23,7 @@ test("shortcut card actions and drag states retain visible affordances", () => {
   assert.match(cardStyles, /\.add-link-card:hover\s*\{[^}]*border-style:\s*solid/s);
   assert.match(cardStyles, /\.link-card\.dragging\s*\{[^}]*cursor:\s*grabbing/s);
   assert.match(cardStyles, /\.link-card\.drag-over\s*\{[^}]*background:\s*var\(--accent-soft\)/s);
+  assert.match(cardStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.link-card:active:not\(\.add-link-card\)\s*\{\s*transform:\s*none/s);
 });
 
 test("narrow screens use a smaller card and icon without changing grid ownership", () => {
