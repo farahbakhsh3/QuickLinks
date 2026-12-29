@@ -1,7 +1,7 @@
 # Architecture
 
-> **Source baseline:** QuickLinks 5.1.0  
-> **Latest published release:** v4.2.2  
+> **Source baseline:** QuickLinks 5.2.0  
+> **Latest published release:** v5.1.0  
 > **Runtime:** Chrome Manifest V3, plain JavaScript, classic scripts, no build step.
 
 ## 1. System overview
@@ -64,7 +64,11 @@ Scripts are classic scripts that expose shared global constructors/services. The
 
 The sequence above was read from the 5.1.0 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
 
-## 4. Module ownership
+## 4. Presentation system
+
+newtab.css remains the single presentation layer. The 5.2.0 source line introduces shared CSS custom properties for spacing, radii, elevation, motion, focus treatment, and shortcut-card sizing. Components should consume these tokens instead of inventing one-off values. Keep visual behavior in CSS rather than adding inline styles or JavaScript-driven presentation. Honor reduced-motion preferences and preserve keyboard-visible focus.
+
+## 5. Module ownership
 
 | Responsibility | Owner |
 | --- | --- |
