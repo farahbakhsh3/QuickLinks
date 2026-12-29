@@ -77,6 +77,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/BACKGROUND_LINK_PANEL_4.3.3.md",
     "docs/RELEASE_NOTES_5.1.0.md",
     "docs/VISUAL_DESIGN_SYSTEM_5.2.0.md",
+    "docs/SHORTCUT_CARD_DESIGN_5.2.1.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -96,8 +97,8 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("5.2.0 source metadata remains separate from the latest published 5.1.0 release", () => {
-  const sourceVersion = "5.2.0";
+test("5.2.1 source metadata remains separate from the latest published 5.1.0 release", () => {
+  const sourceVersion = "5.2.1";
   const latestPublishedVersion = "5.1.0";
   assert.equal(latestPublishedVersion, "5.1.0");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -138,9 +139,10 @@ test("5.2.0 source metadata remains separate from the latest published 5.1.0 rel
   assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
   assert.match(readme, /Latest stable release:.*v5\.1\.0/);
   assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
-  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.2\.0/);
+  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.2\.1/);
   assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
   assert.match(docsIndex, /Publication status:\*\* v5\.1\.0 is officially published/);
+  assert.match(changelog, /## \[5\.2\.1\] - Unreleased/);
   assert.match(changelog, /## \[5\.2\.0\] - Unreleased/);
   assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
