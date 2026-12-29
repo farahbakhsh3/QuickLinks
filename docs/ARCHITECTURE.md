@@ -1,6 +1,6 @@
 # Architecture
 
-> **Source baseline:** QuickLinks 5.2.0  
+> **Source baseline:** QuickLinks 5.2.1  
 > **Latest published release:** v5.1.0  
 > **Runtime:** Chrome Manifest V3, plain JavaScript, classic scripts, no build step.
 
