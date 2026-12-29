@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Current source baseline:** QuickLinks 5.1.0  
+> **Current source baseline:** QuickLinks 5.2.0  
 > **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
 > **Publication status:** v5.1.0 is officially published as a stable release on 2026-12-26.
 
@@ -23,6 +23,7 @@ This is the documentation entry point. Current operating guidance is separated f
 ## Feature and implementation references
 
 | Document | Scope |
+| [Visual design system — v5.2.0](VISUAL_DESIGN_SYSTEM_5.2.0.md) | Shared tokens, component surfaces, focus, motion, and shortcut-card visual rules |
 | --- | --- |
 | [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Theme-specific solid palettes |
 | [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes and persistence |
