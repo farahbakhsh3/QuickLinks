@@ -549,9 +549,8 @@ test("Background settings offers theme-aware solid presets without overwriting a
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
-  await page.locator('[data-settings-panel="background"]').click();
-
   await page.locator("#settingsTheme").selectOption("dark");
+  await page.locator('[data-settings-panel="background"]').click();
   await page.locator("#settingsBackgroundMode").selectOption("color");
   const darkPresets = page.locator("#backgroundColorPalette [data-background-preset]");
   await assert.equal(await darkPresets.count(), 8);
@@ -560,7 +559,9 @@ test("Background settings offers theme-aware solid presets without overwriting a
   await assert.equal(await page.locator("#settingsBackgroundHex").inputValue(), "#182B49");
   await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
 
+  await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#settingsTheme").selectOption("light");
+  await page.locator('[data-settings-panel="background"]').click();
   const lightPresets = page.locator("#backgroundColorPalette [data-background-preset]");
   await assert.equal(await lightPresets.count(), 8);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
@@ -580,7 +581,9 @@ test("Background settings offers theme-aware solid presets without overwriting a
   assert.equal(preview.color, "#E7EFF7");
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#settingsTheme").selectOption("system");
+  await page.locator('[data-settings-panel="background"]').click();
   await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').count(), 1);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
 
