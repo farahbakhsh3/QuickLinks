@@ -50,7 +50,7 @@ Preset artwork bytes remain in the extension package; selecting a preset persist
 
 The completed feature must cover catalog schema and duplicate IDs, safe path validation, unknown/missing preset fallback, selection and preview, theme independence, fit and focal position, Links-panel visibility, Save/Cancel cleanup, custom-image preservation, backup/restore, and browser-level settings navigation. Manual verification must include keyboard operation, focus visibility, Light and Dark themes, narrow viewports, and text/widget contrast over representative images.
 
-Automated checks do not replace manual visual review. Do not claim accessibility or readability success based solely on static CSS assertions.
+Automated checks do not replace manual visual review. Do not claim accessibility or readability success based solely on static CSS assertions. Automated quality gates also enforce safe SVG markup, approved license metadata, per-asset and total-library size budgets, no permission creep, keyboard selection, mobile layout, theme persistence, and Links-panel rendering.
 
 ## Staged delivery
 
