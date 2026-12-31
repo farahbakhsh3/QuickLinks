@@ -243,6 +243,11 @@ test("Global Settings opens on Appearance and the welcome hero is absent", { tim
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
   assert.equal((await page.locator('[data-settings-panel="appearance"]').getAttribute("class")).includes("active"), true);
   assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), true);
+  assert.equal(await page.locator("#backgroundSettingsPanel").isVisible(), false);
+  assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
+  await page.locator('[data-settings-panel="background"]').click();
+  assert.equal(await page.locator("#backgroundSettingsPanel").isVisible(), true);
+  assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), false);
   assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
 });
 
@@ -411,12 +416,13 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
 });
 
 
-test("Appearance image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
+test("Background settings image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
   await page.locator("#settingsBackgroundMode").selectOption("image");
   await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
   await assert.equal(await page.locator("#settingsBackgroundFit option").count(), 7);
@@ -539,12 +545,12 @@ test("Appearance image mode exposes upload controls and persists the selected im
 
 });
 
-test("Appearance offers theme-aware solid background presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
+test("Background settings offers theme-aware solid presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
-
   await page.locator("#settingsTheme").selectOption("dark");
+  await page.locator('[data-settings-panel="background"]').click();
   await page.locator("#settingsBackgroundMode").selectOption("color");
   const darkPresets = page.locator("#backgroundColorPalette [data-background-preset]");
   await assert.equal(await darkPresets.count(), 8);
@@ -553,7 +559,9 @@ test("Appearance offers theme-aware solid background presets without overwriting
   await assert.equal(await page.locator("#settingsBackgroundHex").inputValue(), "#182B49");
   await assert.equal(await page.locator('#backgroundColorPalette [aria-pressed="true"]').count(), 1);
 
+  await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#settingsTheme").selectOption("light");
+  await page.locator('[data-settings-panel="background"]').click();
   const lightPresets = page.locator("#backgroundColorPalette [data-background-preset]");
   await assert.equal(await lightPresets.count(), 8);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#182b49");
@@ -573,7 +581,9 @@ test("Appearance offers theme-aware solid background presets without overwriting
   assert.equal(preview.color, "#E7EFF7");
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator('[data-settings-panel="appearance"]').click();
   await page.locator("#settingsTheme").selectOption("system");
+  await page.locator('[data-settings-panel="background"]').click();
   await assert.equal(await page.locator('#backgroundColorPalette [data-background-preset="#182B49"]').count(), 1);
   await assert.equal(await page.locator("#settingsBackgroundColor").inputValue(), "#e7eff7");
 
@@ -587,10 +597,11 @@ test("Appearance offers theme-aware solid background presets without overwriting
 });
 
 
-test("Appearance toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
+test("Background settings toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
   const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
   await toggle.waitFor({ state: "visible" });
   const expectedSelectedColor = () => page.evaluate(async () => {

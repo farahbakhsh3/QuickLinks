@@ -25,6 +25,7 @@ This is the documentation entry point. Current operating guidance is separated f
 | Document | Scope |
 | [Visual design system — v5.2.0](VISUAL_DESIGN_SYSTEM_5.2.0.md) | Shared tokens, component surfaces, focus, motion, and shortcut-card visual rules |
 | [Shortcut card design — v5.2.1](SHORTCUT_CARD_DESIGN_5.2.1.md) | Compact card layout, icon frames, group labels, interaction and responsive rules |
+| [Background settings — v5.3.0](BACKGROUND_SETTINGS_5.3.0.md) | Dedicated settings category, ownership boundaries, and staged built-in background library design |
 | --- | --- |
 | [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Theme-specific solid palettes |
 | [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes and persistence |

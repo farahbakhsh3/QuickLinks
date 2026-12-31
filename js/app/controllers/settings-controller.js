@@ -242,6 +242,7 @@
         button.classList.toggle("active", button.dataset.settingsPanel === panel),
       );
       this.$("appearanceSettingsPanel").hidden = panel !== "appearance";
+      this.$("backgroundSettingsPanel").hidden = panel !== "background";
       this.$("widgetSettingsPanel").hidden = panel !== "widgets";
       this.$("settingsOverviewView").hidden = false;
       this.document.querySelectorAll(".widget-settings-view").forEach((section) => { section.hidden = true; });

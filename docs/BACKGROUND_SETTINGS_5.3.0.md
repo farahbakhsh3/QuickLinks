@@ -1,0 +1,50 @@
+# Background settings and preset library — v5.3.0
+
+## Purpose
+
+QuickLinks keeps dashboard theme and background configuration as separate concerns. The **ظاهر برنامه** category owns the Light/Dark/System theme and accent color. The dedicated **پس‌زمینه** category immediately follows it and owns every dashboard-background option.
+
+## Current settings behavior
+
+The settings refactor preserves the existing background data model and workflows:
+
+- `default`: use the theme's default dashboard surface.
+- `color`: use a validated solid color and the existing theme-aware color palette.
+- `image`: use a user-selected local image stored in IndexedDB.
+- `fit`: one of the existing seven allowlisted image-fit modes.
+- `showOnLinksPanel`: independently control whether the dashboard background is painted behind the Links panel.
+
+The settings controller remains the single owner of the draft, preview, Save, Cancel, and cleanup lifecycle. `BackgroundManager` remains the domain service for validation, local image persistence, and background application. The UI refactor must not create a parallel background manager or move persistence logic into the view layer.
+
+## Preset-library target architecture
+
+The built-in image library is a later stage of this workstream. It must use extension-packaged, version-controlled assets and a validated catalog at `assets/backgrounds/presets.json`. Each preset should have a stable unique ID, localized display title, category, packaged source path, thumbnail path, and safe display defaults.
+
+Initial categories:
+
+- Nature
+- Abstract
+- Architecture
+- Minimal
+
+Preset image bytes must remain in the extension package; selecting a preset should persist only its stable preset ID and presentation settings. It must not copy packaged images into IndexedDB or Chrome Storage. User-uploaded image bytes must remain a separate local asset and retain existing backup behavior.
+
+## Security and compatibility constraints
+
+- Do not add a network/CDN dependency or a new extension permission.
+- Resolve packaged assets with `chrome.runtime.getURL()` and validate catalog IDs and paths against the bundled catalog.
+- Reject malformed, duplicate, unknown, or unavailable preset references and fall back safely to the default background.
+- Preserve the existing user-image validation and size limits.
+- Keep backup/restore backward-compatible; validate imported preset IDs before applying them.
+- Keep image loading lazy where possible: thumbnails in the gallery first, full-size image only after selection.
+- Include clear attribution and license evidence for every bundled image. Do not bundle assets with unclear redistribution rights.
+
+## Quality gates
+
+The completed feature must cover catalog schema and duplicate IDs, safe path validation, unknown/missing preset fallback, selection and preview, theme independence, fit and focal position, Links-panel visibility, Save/Cancel cleanup, custom-image preservation, backup/restore, and browser-level settings navigation. Manual verification must include keyboard operation, focus visibility, Light and Dark themes, narrow viewports, and text/widget contrast over representative images.
+
+Automated checks do not replace manual visual review. Do not claim accessibility or readability success based solely on static CSS assertions.
+
+## Staged delivery
+
+The work is split into sequential engineering stages. Stage branch names identify work packages; they are not independent release versions. The source version remains unchanged until the final release-preparation stage, when manifest/package metadata and release records are updated together for v5.3.0.

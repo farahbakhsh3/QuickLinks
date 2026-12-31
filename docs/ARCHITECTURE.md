@@ -81,7 +81,7 @@ newtab.css remains the single presentation layer. The 5.2.0 source line introduc
 | Link form, metadata loading, icon draft, CRUD/undo | `js/app/controllers/link-form-controller.js` |
 | Group filters, editor, CRUD/undo | `js/app/controllers/groups-controller.js` |
 | Shortcut context menu, keyboard/focus, clipboard | `js/app/controllers/context-menu-controller.js` |
-| Settings draft, preview, save/cancel, widgets/theme/background | `js/app/controllers/settings-controller.js` |
+| Settings draft, preview, save/cancel, widgets, theme, and dedicated background category navigation | `js/app/controllers/settings-controller.js` |
 | Backup UI and restore orchestration | `js/app/controllers/backup-controller.js` |
 | Google Search/Calendar/Weather startup order | `js/app/controllers/widget-lifecycle-controller.js` |
 | Persistent data and sync mechanics | `js/storage.js` |
