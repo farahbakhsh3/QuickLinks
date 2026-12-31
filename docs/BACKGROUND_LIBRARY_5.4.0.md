@@ -12,7 +12,7 @@ QuickLinks v5.4.0 expands the built-in background gallery to include every packa
 | Minimal | 16 | 3 | 19 |
 | **Total** | **62** | **12** | **74** |
 
-All files remain in `assets/backgrounds/{category}/`. The catalog at `assets/backgrounds/presets.json` includes one unique preset record per packaged image. Existing SVG artwork and preset IDs are retained.
+All files remain in `assets/backgrounds/{category}/`. The catalog at `assets/backgrounds/presets.json` includes one unique preset record per packaged image. Existing SVG artwork and preset IDs are retained. All 62 JPG entries use sequential Persian display titles by category (for example, «طبیعت ۰۱», «انتزاعی ۰۱», «معماری ۰۱», and «مینیمال ۰۱»). The original JPG filenames and stable preset IDs are unchanged; the twelve SVG entries keep their descriptive titles.
 
 ## Catalog and runtime behavior
 

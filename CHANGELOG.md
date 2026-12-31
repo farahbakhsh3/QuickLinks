@@ -21,6 +21,7 @@ No additional changes have been recorded after the v5.4.0 release candidate.
 - Extend BackgroundManager path and license validation to support safe JPG filenames, including spaces, parentheses, apostrophes, underscores, and periods, while retaining strict extension-local paths.
 - Expand catalog tests to discover every packaged SVG/JPG, verify JPEG signatures, enforce unique IDs and safe paths, and apply an offline asset-size budget.
 - Document the repository owner's free-license confirmation for the 62 JPG files without inventing missing license names, authors, or source URLs.
+- Give all 62 JPG presets clear, sequential Persian display titles within their categories (for example, «طبیعت ۰۱»); retain the original SVG titles, asset filenames, and stable preset IDs.
 - Align source version metadata and documentation at `5.4.0`; publication remains pending.
 
 ## [5.3.10] - 2026-12-31
