@@ -12,7 +12,7 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 
 | Project property | Value |
 | --- | --- |
-| Source baseline | QuickLinks 5.2.1 (unreleased) |
+| Source baseline | QuickLinks 5.3.0 (release candidate; publication pending) |
 | Extension platform | Chrome Extensions, Manifest V3 |
 | Interface | Persian-first, RTL, responsive |
 | Runtime | HTML, CSS, classic JavaScript |
