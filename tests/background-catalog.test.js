@@ -47,6 +47,7 @@ test("background preset IDs, metadata, and asset paths are unique and safe", () 
     for (const assetPath of [preset.src]) {
       assert.equal(typeof assetPath, "string");
       assert.match(assetPath, /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/);
+      assert.ok(assetPath.startsWith("assets/backgrounds/" + preset.category + "/"));
       assert.equal(assetPath.includes(".."), false);
       assert.equal(assetPath.includes("://"), false);
       assert.equal(assets.has(assetPath), false, "Each preset should use a unique asset path.");
