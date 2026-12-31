@@ -59,7 +59,7 @@ The current exporter produces v3. The importer retains v1/v2 compatibility. Vers
 Restore is a **replace** operation, not a merge:
 - Existing dashboard data is replaced by the imported dataset.
 - Existing icon records are reconciled and imported icon data is applied.
-- If a backup includes a custom background image, a new local IndexedDB record is created and its identifier is written into settings without changing an active preset/color/default mode. Preset artwork itself is not copied into the backup; its stable ID is validated against the bundled catalog.
+- If a backup includes a custom background image, a new local IndexedDB record is created and its identifier is written into settings without changing an active preset/color/default mode. Preset artwork itself is not copied into the backup; its stable ID is validated against the bundled catalog. If the custom-image ID has no local blob on the exporting profile, the exporter omits that inactive image rather than failing; restore clears the dangling ID while preserving the valid preset.
 - If image-mode settings arrive without image bytes, they are normalized to a safe default mode.
 - Theme and widget settings are reapplied and the dashboard rerendered after a successful transaction.
 - Failure paths attempt to clean up newly created background blobs.
