@@ -61,7 +61,7 @@ The staged implementation was delivered through sequential pull requests:
 | Backup round-trip | #66 | Preset and personal-image export/restore |
 | Quality gates | #67 | Security, size, permission, responsive, theme, and Links-panel regression tests |
 
-All six feature-stage PRs passed their unit, browser, and release-integrity CI jobs on their respective PR head commits before merge. The final v5.3.0 version-bump candidate still requires its own CI run.
+All six feature-stage PRs passed their unit, browser, and release-integrity CI jobs on their respective PR head commits before merge. The final version-bump candidate in PR #68 passed unit, browser, and release-integrity CI on its exact PR head SHA. The publication-state transition checks in PR #69 also passed all three jobs.
 
 Automated tests cover catalog integrity, duplicate IDs, asset safety, license metadata, asset-size budgets, preset fallback, custom-image retention, backup round trips, keyboard selection, mobile layout, theme persistence, Links-panel rendering, and automated WCAG 2.1 A/AA checks.
 
@@ -69,7 +69,8 @@ Automated tests cover catalog integrity, duplicate IDs, asset safety, license me
 
 ## Publication checklist
 
-- [ ] Merge the final release-preparation PR after CI passes.
+- [x] Merge the final release-preparation PR #68 after CI passes.
+- [x] Merge the publication-state integrity update PR #69 after CI passes.
 - [ ] Create and verify the `v5.3.0` Git tag at the final release commit.
 - [ ] Publish the stable GitHub Release with these notes.
 - [ ] Update the README and documentation index from “publication pending” to “published”.
