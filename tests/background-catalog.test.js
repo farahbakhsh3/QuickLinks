@@ -1,84 +1,16 @@
 "use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const backgroundRoot=path.join(root,"assets/backgrounds");
+const categoryIds=["nature","abstract","architecture","minimal"];
+function loadCatalog(){return JSON.parse(fs.readFileSync(path.join(backgroundRoot,"presets.json"),"utf8"));}
+function packagedArtworkPaths(){return categoryIds.flatMap(category=>fs.readdirSync(path.join(backgroundRoot,category)).filter(name=>/\.(?:svg|jpe?g)$/i.test(name)).map(name=>"assets/backgrounds/"+category+"/"+name)).sort();}
+test("catalog registers every packaged SVG and JPG in all four categories",()=>{const catalog=loadCatalog();assert.equal(catalog.schemaVersion,1);assert.deepEqual(catalog.categories.map(x=>x.id),categoryIds);const expected=packagedArtworkPaths();const actual=catalog.presets.map(x=>x.src).sort();assert.equal(expected.length,74);assert.equal(actual.length,74);assert.deepEqual(actual,expected);assert.deepEqual(Object.fromEntries(categoryIds.map(c=>[c,catalog.presets.filter(x=>x.category===c).length])),{nature:22,abstract:20,architecture:13,minimal:19});});
+test("preset IDs, metadata, licenses, and packaged paths are unique and safe",()=>{const catalog=loadCatalog(),ids=new Set(),assets=new Set(),categories=new Set(catalog.categories.map(x=>x.id)),fits=new Set(["cover","contain","stretch","original","width","height","tile"]);for(const preset of catalog.presets){assert.match(preset.id,/^[a-z0-9]+(?:-[a-z0-9]+)+$/);assert.equal(ids.has(preset.id),false);ids.add(preset.id);assert.ok(preset.title.trim());assert.ok(categories.has(preset.category));assert.ok(fits.has(preset.fit));assert.equal(preset.position,"center");assert.equal(preset.thumbnail,preset.src);const p=preset.src;assert.match(p,/^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[A-Za-z0-9][A-Za-z0-9 ._()\x27-]*\.(?:svg|jpe?g)$/i);assert.ok(p.startsWith("assets/backgrounds/"+preset.category+"/"));assert.equal(p.includes(".."),false);assert.equal(p.includes("://"),false);assert.equal(assets.has(p),false);assets.add(p);const abs=path.resolve(root,p);assert.ok(abs.startsWith(backgroundRoot+path.sep));assert.ok(fs.existsSync(abs));const bytes=fs.readFileSync(abs),ext=path.extname(p).toLowerCase();if(ext===".svg"){assert.equal(preset.license,"GPL-3.0-only");assert.ok(bytes.length<=32*1024);const svg=bytes.toString("utf8");assert.match(svg,/^<svg\s/);assert.match(svg,/viewBox="0 0 1920 1080"/);assert.doesNotMatch(svg,/<script\b|\bon[a-z]+\s*=|\bhref\s*=|javascript:/i);assert.doesNotMatch(svg.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/,""),/https?:\/\//i);}else{assert.equal(preset.license,"user-confirmed-free-license");assert.ok(bytes.length<=2*1024*1024);assert.equal(bytes[0],0xff);assert.equal(bytes[1],0xd8);}}});
+test("complete offline background library stays within its 35 MiB package budget",()=>{const total=loadCatalog().presets.reduce((n,p)=>n+fs.statSync(path.join(root,p.src)).size,0);assert.ok(total<=35*1024*1024);});
+test("attribution distinguishes original SVGs from owner-confirmed free-licensed JPGs",()=>{const s=fs.readFileSync(path.join(backgroundRoot,"ATTRIBUTION.md"),"utf8");assert.match(s,/original vector illustrations/i);assert.match(s,/GPL-3\.0-only/);assert.match(s,/62 JPG/i);assert.match(s,/repository owner confirms that all 62 JPG files below are available under free licenses/i);assert.match(s,/did not include exact license names\/versions.*original source-page URLs/i);});
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-
-const root = path.resolve(__dirname, "..");
-const catalogPath = path.join(root, "assets/backgrounds/presets.json");
-
-function loadCatalog() {
-  return JSON.parse(fs.readFileSync(catalogPath, "utf8"));
-}
-
-test("background preset catalog defines the four supported categories and twelve presets", () => {
-  const catalog = loadCatalog();
-  assert.equal(catalog.schemaVersion, 1);
-  assert.deepEqual(
-    catalog.categories.map((item) => item.id),
-    ["nature", "abstract", "architecture", "minimal"],
-  );
-  assert.equal(catalog.presets.length, 12);
-  for (const category of catalog.categories) {
-    assert.equal(catalog.presets.filter((item) => item.category === category.id).length, 3);
-  }
-});
-
-test("background preset IDs, metadata, and asset paths are unique and safe", () => {
-  const catalog = loadCatalog();
-  const ids = new Set();
-  const assets = new Set();
-  const categories = new Set(catalog.categories.map((item) => item.id));
-  const fitModes = new Set(["cover", "contain", "stretch", "original", "width", "height", "tile"]);
-
-  for (const preset of catalog.presets) {
-    assert.match(preset.id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/);
-    assert.equal(ids.has(preset.id), false, "Preset IDs must be unique.");
-    ids.add(preset.id);
-    assert.equal(typeof preset.title, "string");
-    assert.ok(preset.title.trim().length > 0);
-    assert.ok(categories.has(preset.category));
-    assert.ok(fitModes.has(preset.fit));
-    assert.equal(preset.position, "center");
-    assert.equal(preset.license, "GPL-3.0-only");
-
-    assert.equal(preset.thumbnail, preset.src, "SVG presets reuse the lightweight vector asset as their thumbnail.");
-    for (const assetPath of [preset.src]) {
-      assert.equal(typeof assetPath, "string");
-      assert.match(assetPath, /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/);
-      assert.ok(assetPath.startsWith("assets/backgrounds/" + preset.category + "/"));
-      assert.equal(assetPath.includes(".."), false);
-      assert.equal(assetPath.includes("://"), false);
-      assert.equal(assets.has(assetPath), false, "Each preset should use a unique asset path.");
-      assets.add(assetPath);
-      const absolutePath = path.resolve(root, assetPath);
-      assert.ok(absolutePath.startsWith(path.join(root, "assets", "backgrounds") + path.sep));
-      assert.equal(fs.existsSync(absolutePath), true, "Catalog asset must exist: " + assetPath);
-      const svg = fs.readFileSync(absolutePath, "utf8");
-      assert.ok(fs.statSync(absolutePath).size <= 32 * 1024, "Each vector preset should stay lightweight.");
-      assert.match(svg, /^<svg\s/);
-      assert.match(svg, /viewBox="0 0 1920 1080"/);
-      assert.doesNotMatch(svg, /<script\b|\bon[a-z]+\s*=|\bhref\s*=|javascript:/i);
-      assert.doesNotMatch(svg.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, ""), /https?:\/\//i);
-    }
-  }
-});
-
-test("the complete preset library stays within a small offline asset budget", () => {
-  const catalog = loadCatalog();
-  const totalBytes = catalog.presets.reduce((total, preset) => {
-    return total + fs.statSync(path.join(root, preset.src)).size;
-  }, 0);
-  assert.ok(totalBytes <= 128 * 1024, "Bundled preset artwork must remain under 128 KiB total.");
-});
-
-test("background preset artwork declares original offline SVG assets only", () => {
-  const attribution = fs.readFileSync(
-    path.join(root, "assets/backgrounds/ATTRIBUTION.md"),
-    "utf8",
-  );
-  assert.match(attribution, /original vector illustrations/i);
-  assert.match(attribution, /GPL-3\.0-only/);
-  assert.match(attribution, /no third-party/i);
-});
+test("JPG gallery titles use sequential Persian category labels",()=>{const catalog=loadCatalog(),labels={nature:"طبیعت",abstract:"انتزاعی",architecture:"معماری",minimal:"مینیمال"},counts={nature:0,abstract:0,architecture:0,minimal:0};for(const preset of catalog.presets){if(!/\.jpe?g$/i.test(preset.src))continue;const digits=String(++counts[preset.category]).padStart(2,"0").split("").map(ch=>"۰۱۲۳۴۵۶۷۸۹"[Number(ch)]).join("");assert.equal(preset.title,labels[preset.category]+" "+digits,preset.src);}assert.deepEqual(counts,{nature:19,abstract:17,architecture:10,minimal:16});});

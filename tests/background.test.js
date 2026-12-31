@@ -74,8 +74,8 @@ test("preset catalog loads once, filters by category, and returns immutable copi
   const categories = await manager.getCategories();
   assert.deepEqual(categories.map((item) => item.id), ["nature", "abstract", "architecture", "minimal"]);
   const presets = await manager.getPresets();
-  assert.equal(presets.length, 12);
-  assert.equal((await manager.getPresets("nature")).length, 3);
+  assert.equal(presets.length, 74);
+  assert.equal((await manager.getPresets("nature")).length, 22);
   const preset = await manager.getPreset("nature-dawn-ridge");
   assert.equal(preset.category, "nature");
   preset.title = "mutated";

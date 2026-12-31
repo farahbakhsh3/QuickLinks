@@ -7,13 +7,13 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 [![CI](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/farahbakhsh3/QuickLinks/actions/workflows/tests.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Latest stable release:** [QuickLinks v5.3.10](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.3.10)  
-> **Release status:** Officially published on 26 December 2026. This is a stable release, not a prerelease.  
-> **Current source candidate:** [v5.3.10 release-candidate notes](docs/RELEASE_NOTES_5.3.10.md). Intended tag: `v5.3.10`; tag and GitHub Release publication are pending.
+> **Latest stable release:** [QuickLinks v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
+> **Release status:** Officially published stable release: v5.1.0; current v5.4.0 candidate publication is pending.  
+> **Current source candidate:** [v5.4.0 release-candidate notes](docs/RELEASE_NOTES_5.4.0.md). Intended tag: `v5.4.0`; tag and GitHub Release publication are pending.
 
 | Project property | Value |
 | --- | --- |
-| Source baseline | QuickLinks 5.3.10 (release candidate; publication pending) |
+| Source baseline | QuickLinks 5.4.0 (release candidate; publication pending) |
 | Extension platform | Chrome Extensions, Manifest V3 |
 | Interface | Persian-first, RTL, responsive |
 | Runtime | HTML, CSS, classic JavaScript |
@@ -73,7 +73,7 @@ The project deliberately avoids a frontend framework, bundler, application serve
 
 - Configure the dashboard background from its dedicated **پس‌زمینه** settings category, separate from theme and accent controls.
 - Use the default background, a solid color, a local image, or a built-in preset.
-- Browse twelve bundled illustrations across Nature, Abstract, Architecture, and Minimal categories.
+- Browse all 74 bundled backgrounds (62 JPG photographs and 12 SVG illustrations) across Nature, Abstract, Architecture, and Minimal categories.
 - Select from theme-aware solid-color presets.
 - Configure image fitting: Cover, Contain, Stretch, Original size, Fit width, Fit height, or Tile.
 - Independently control whether the selected dashboard background is visible behind the Links panel.

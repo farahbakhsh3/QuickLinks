@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Source baseline:** QuickLinks 5.3.10 (release candidate; publication pending). This guide describes the current `main` implementation, not a published v5.3.8 release.
+> **Source baseline:** QuickLinks 5.4.0 (release candidate; publication pending). This guide describes the current `main` implementation, not a published v5.3.8 release.
 
 This is the canonical user-facing behavior guide. Storage details belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 
@@ -56,7 +56,7 @@ The **ظاهر برنامه** category contains the Light, Dark, or System theme
 The dedicated **پس‌زمینه** category follows Appearance in Global Settings. It owns all dashboard background controls:
 - Default background
 - Solid color, including theme-specific presets
-- Built-in preset artwork from Nature, Abstract, Architecture, and Minimal categories
+- All 74 bundled preset artworks (62 JPG photographs and 12 SVG illustrations) from Nature, Abstract, Architecture, and Minimal categories
 - Local image
 - Image fit: Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile
 - Optional visibility of the selected background behind the Links panel

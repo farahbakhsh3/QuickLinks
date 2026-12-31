@@ -79,6 +79,8 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/VISUAL_DESIGN_SYSTEM_5.2.0.md",
     "docs/SHORTCUT_CARD_DESIGN_5.2.1.md",
     "docs/BACKGROUND_SETTINGS_5.3.0.md",
+    "docs/BACKGROUND_LIBRARY_5.4.0.md",
+    "docs/RELEASE_NOTES_5.4.0.md",
     "docs/RELEASE_NOTES_5.3.0.md",
     "docs/RELEASE_NOTES_5.3.8.md",
     "docs/RELEASE_NOTES_5.3.10.md",

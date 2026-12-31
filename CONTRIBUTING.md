@@ -1,6 +1,6 @@
 # Contributing to QuickLinks
 
-This guide defines engineering and review requirements for the current 5.3.10 source candidate. The latest published release remains v5.1.0; the intended `v5.3.10` tag is pending. Do not describe the candidate as published.
+This guide defines engineering and review requirements for the current 5.4.0 source candidate. The latest published release remains v5.1.0; the intended `v5.4.0` tag is pending. Do not describe the candidate as published.
 
 ## Before changing code
 

@@ -664,11 +664,11 @@ test("Background preset gallery filters categories and persists a selected local
   await page.locator("#backgroundPresetControls").waitFor({ state: "visible" });
   await page.locator('#backgroundPresetGallery [data-background-preset-id="nature-dawn-ridge"]').waitFor();
   assert.equal(await page.locator("#backgroundPresetCategoryTabs [data-background-preset-category]").count(), 4);
-  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 3);
+  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 22);
 
   await page.locator('[data-background-preset-category="abstract"]').click();
   await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
-  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 3);
+  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 20);
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileGallery = await page.locator("#backgroundPresetGallery").evaluate((element) => {
     const rect = element.getBoundingClientRect();
