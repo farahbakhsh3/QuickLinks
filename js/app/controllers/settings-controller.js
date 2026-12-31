@@ -236,6 +236,9 @@
           tabs.append(button);
         }
 
+        const runtime = this.window?.chrome?.runtime;
+        if (typeof runtime?.getURL !== "function")
+          throw new Error("مسیر تصاویر داخلی افزونه در دسترس نیست.");
         const visiblePresets = presets.filter((item) => item.category === this.#backgroundPresetCategory);
         for (const preset of visiblePresets) {
           const button = this.document.createElement("button");
@@ -247,7 +250,7 @@
             this.#draft.background.mode === "preset" && this.#draft.background.presetId === preset.id,
           ));
           const image = this.document.createElement("img");
-          image.src = this.window.chrome.runtime.getURL(preset.thumbnail);
+          image.src = runtime.getURL(preset.thumbnail);
           image.alt = preset.title;
           image.loading = "lazy";
           image.decoding = "async";
