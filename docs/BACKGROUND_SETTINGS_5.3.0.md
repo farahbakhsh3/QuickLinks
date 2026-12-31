@@ -6,7 +6,7 @@ QuickLinks keeps dashboard theme and background configuration as separate concer
 
 ## Current settings behavior
 
-The settings refactor preserves the existing background data model and workflows:
+The settings refactor preserves the existing background data model and workflows: The **پس‌زمینه** category now exposes a lazy-loaded, keyboard-accessible preset gallery with four category filters.
 
 - `default`: use the theme's default dashboard surface.
 - `color`: use a validated solid color and the existing theme-aware color palette.

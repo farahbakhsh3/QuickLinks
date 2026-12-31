@@ -82,6 +82,16 @@ test("Global Settings dialog has no serious or critical automated WCAG 2.1 A/AA 
 });
 
 
+test("background preset gallery has no serious or critical automated WCAG 2.1 A/AA violations", { timeout: 60000 }, async (t) => {
+  const page = await createAuditPage(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
+  await page.locator("#settingsBackgroundMode").selectOption("preset");
+  await page.locator("#backgroundPresetGallery [data-background-preset-id]").first().waitFor();
+  await audit(page, "background-preset-gallery");
+});
+
 test("calendar grid exposes valid rows and supports arrow-key navigation", { timeout: 60000 }, async (t) => {
   const page = await createAuditPage(t);
   const structure = await page.locator("#calendarDays").evaluate((root) => ({

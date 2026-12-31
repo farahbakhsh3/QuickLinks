@@ -655,6 +655,105 @@ test("Background settings toggles dashboard background visibility behind the lin
 });
 
 
+test("Background preset gallery filters categories and persists a selected local preset", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
+  await page.locator("#settingsBackgroundMode").selectOption("preset");
+  await page.locator("#backgroundPresetControls").waitFor({ state: "visible" });
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="nature-dawn-ridge"]').waitFor();
+  assert.equal(await page.locator("#backgroundPresetCategoryTabs [data-background-preset-category]").count(), 4);
+  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 3);
+
+  await page.locator('[data-background-preset-category="abstract"]').click();
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
+  assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 3);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileGallery = await page.locator("#backgroundPresetGallery").evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      right: rect.right,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  assert.equal(mobileGallery.columns, 2);
+  assert.ok(mobileGallery.right <= mobileGallery.viewportWidth + 1, "Preset gallery must not overflow a narrow viewport.");
+  const selectedCard = page.locator('[data-background-preset-id="abstract-prism-field"]');
+  await selectedCard.focus();
+  await selectedCard.press("Enter");
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "preset" &&
+    document.documentElement.style.getPropertyValue("--dashboard-custom-background").includes("abstract-prism-field.svg")
+  );
+  assert.equal(await page.locator('[data-background-preset-id="abstract-prism-field"]').getAttribute("aria-pressed"), "true");
+  await page.locator('[data-background-preset-category="nature"]').click();
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="nature-forest-lake"]').waitFor();
+  await page.locator('[data-background-preset-category="abstract"]').click();
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
+  await page.locator("#settingsBackgroundFit").selectOption("contain");
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  const saved = await page.evaluate(async () => (await StorageService.load()).settings.background);
+  assert.equal(saved.mode, "preset");
+  assert.equal(saved.presetId, "abstract-prism-field");
+  assert.equal(saved.fit, "contain");
+  assert.equal(saved.imageId, null);
+});
+
+test("switching to a preset retains the user's local custom image", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
+  await page.locator("#settingsBackgroundMode").selectOption("image");
+  await page.locator("#settingsBackgroundFile").setInputFiles({
+    name: "personal-background.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await page.locator("#backgroundPreview").waitFor({ state: "visible" });
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  const before = await page.evaluate(async () => {
+    const settings = (await StorageService.load()).settings.background;
+    const record = await BackgroundManager.get(settings.imageId);
+    return { mode: settings.mode, imageId: settings.imageId, hasBlob: Boolean(record?.blob) };
+  });
+  assert.equal(before.mode, "image");
+  assert.ok(before.imageId && before.hasBlob);
+
+  await page.locator("#settingsBackgroundMode").selectOption("preset");
+  await page.locator("#backgroundPresetGallery [data-background-preset-id]").first().waitFor();
+  await page.locator('[data-background-preset-id="nature-forest-lake"]').click();
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  const after = await page.evaluate(async () => {
+    const settings = (await StorageService.load()).settings.background;
+    const record = await BackgroundManager.get(settings.imageId);
+    return { mode: settings.mode, presetId: settings.presetId, imageId: settings.imageId, hasBlob: Boolean(record?.blob) };
+  });
+  assert.equal(after.mode, "preset");
+  assert.equal(after.presetId, "nature-forest-lake");
+  assert.equal(after.imageId, before.imageId);
+  assert.equal(after.hasBlob, true);
+
+  await page.locator("#settingsBackgroundMode").selectOption("image");
+  await page.locator("#backgroundPreview").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundMode === "image");
+});
+
 test("shortcut cards preserve compact hierarchy and fit the responsive viewport", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await createLink(page, {

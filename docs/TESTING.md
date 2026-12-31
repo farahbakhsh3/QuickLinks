@@ -49,6 +49,7 @@ npm run test:performance
 | Background | `tests/background.test.js` | Custom-image validation/storage, preset catalog loading and path security, async apply/fallback, backup restore and dormant custom-image retention |
 | Background preset catalog | `tests/background-catalog.test.js` | Category coverage, unique IDs and asset paths, local SVG presence, safe markup and license metadata |
 | Background settings navigation | `tests/architecture.test.js`, `tests/settings.test.js`, `tests/browser/user-flows.test.js` | Dedicated category visibility, settings navigation, draft preview and responsive interaction |
+| Background preset gallery | `tests/browser/user-flows.test.js`, `tests/browser/accessibility.audit.test.js` | Category filtering, lazy local artwork loading, keyboard selection, mobile layout, WCAG automated audit, persistence, and custom-image retention across mode changes |
 | Core | `tests/core.test.js` | Storage, links, groups, backup, metadata workflows |
 | Reliability | `tests/reliability.test.js` | Targeted failure/race regressions |
 | Settings | `tests/settings.test.js` | Normalization, registry, drafts, preview, Save/Cancel |

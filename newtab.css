@@ -1173,6 +1173,18 @@ html[data-background-mode="preset"] body {
 }
 .background-controls { display:grid; gap:9px; margin:12px 0 18px; color:var(--muted); font-size:12px; }
 .background-controls[hidden] { display:none; }
+
+.background-preset-categories { display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 10px; }
+.background-preset-category { border:1px solid var(--line); border-radius:999px; padding:7px 12px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; cursor:pointer; }
+.background-preset-category[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); color:var(--text); }
+.background-preset-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.background-preset-card { display:flex; min-width:0; flex-direction:column; overflow:hidden; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--text); text-align:start; cursor:pointer; }
+.background-preset-card[aria-pressed="true"] { border:2px solid var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+.background-preset-card img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--surface-2); }
+.background-preset-card span { padding:8px 10px; font-size:12px; line-height:1.45; }
+.background-preset-category:focus-visible,.background-preset-card:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+@media(max-width:600px) { .background-preset-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .background-preset-card span { padding:7px 8px; font-size:11px; } }
+
 .background-color-row { display:flex; align-items:center; gap:10px; }
 .background-color-row input[type="color"] { width:52px; height:38px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
 .background-color-row input[type="text"] { width:120px; padding:9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); direction:ltr; }
