@@ -8,6 +8,7 @@
     #backgroundPreviewUrl = null;
     #backgroundGallerySequence = 0;
     #backgroundPresetCategory = "nature";
+    #backgroundPresetCategoryTouched = false;
     #systemThemeMedia = null;
     #initialized = false;
 
@@ -217,7 +218,7 @@
         } else {
           status.textContent = "";
         }
-        if (selectedPreset && this.#draft.background.mode === "preset")
+        if (selectedPreset && this.#draft.background.mode === "preset" && !this.#backgroundPresetCategoryTouched)
           this.#backgroundPresetCategory = selectedPreset.category;
         if (!categories.some((item) => item.id === this.#backgroundPresetCategory))
           this.#backgroundPresetCategory = categories[0].id;
@@ -231,6 +232,7 @@
           button.setAttribute("aria-pressed", String(category.id === this.#backgroundPresetCategory));
           button.addEventListener("click", () => {
             this.#backgroundPresetCategory = category.id;
+            this.#backgroundPresetCategoryTouched = true;
             this.renderBackgroundPresetGallery();
           });
           tabs.append(button);
@@ -269,6 +271,7 @@
             this.#draft.background.fit = preset.fit;
             this.#backgroundDraftBlob = null;
             this.#backgroundPresetCategory = preset.category;
+            this.#backgroundPresetCategoryTouched = true;
             if (this.#backgroundPreviewUrl) URL.revokeObjectURL(this.#backgroundPreviewUrl);
             this.#backgroundPreviewUrl = null;
             this.$("settingsBackgroundFile").value = "";
@@ -380,6 +383,7 @@
       this.#draft = JSON.parse(JSON.stringify(this.currentSettings()));
       this.#backgroundOriginalImageId = this.#draft.background?.imageId || null;
       this.#backgroundDraftBlob = null;
+      this.#backgroundPresetCategoryTouched = false;
       this.renderDialog();
       this.showOverview(widgetId ? "widgets" : "appearance");
       this.setInlineStatus("globalSettingsStatus", "تغییرات تا زمان ذخیره فقط پیش‌نمایش هستند.", "info");
@@ -548,6 +552,7 @@
             this.#draft.background.presetId = preset.id;
             this.#draft.background.fit = preset.fit;
             this.#backgroundPresetCategory = preset.category;
+            this.#backgroundPresetCategoryTouched = true;
           } catch (error) {
             this.#draft.background.mode = "default";
             this.#draft.background.presetId = null;
