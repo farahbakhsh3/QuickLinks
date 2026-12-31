@@ -68,51 +68,28 @@
       tx.onabort = () => reject(tx.error || new Error("تراکنش تصویر لغو شد."));
     });
   }
-  function isValidPresetId(id) {
-    return typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(id);
-  }
+  function isValidPresetId(id) { return typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(id); }
   function isSafeAssetPath(value, category) {
-    return typeof value === "string" &&
-      /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/.test(value) &&
-      value.startsWith("assets/backgrounds/" + category + "/") &&
-      !value.includes("..") && !value.includes("://");
+    if (typeof value !== "string") return false;
+    const match = /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/([A-Za-z0-9][A-Za-z0-9 ._()'-]*)\.(svg|jpe?g)$/i.exec(value);
+    return Boolean(match && match[1] === category && !match[2].includes("..") && !value.includes("://"));
   }
   function validateCatalog(catalog) {
-    if (!catalog || catalog.schemaVersion !== 1 ||
-      !Array.isArray(catalog.categories) || !Array.isArray(catalog.presets) ||
-      catalog.presets.length < 1 || catalog.presets.length > 100)
-      throw new Error("کاتالوگ پس‌زمینه معتبر نیست.");
+    if (!catalog || catalog.schemaVersion !== 1 || !Array.isArray(catalog.categories) || !Array.isArray(catalog.presets) || catalog.presets.length < 1 || catalog.presets.length > 100) throw new Error("کاتالوگ پس‌زمینه معتبر نیست.");
     const categories = new Set();
     for (const item of catalog.categories) {
-      if (!item || !CATEGORY_IDS.has(item.id) || categories.has(item.id) ||
-        typeof item.title !== "string" || !item.title.trim())
-        throw new Error("دسته‌بندی کاتالوگ پس‌زمینه معتبر نیست.");
+      if (!item || !CATEGORY_IDS.has(item.id) || categories.has(item.id) || typeof item.title !== "string" || !item.title.trim()) throw new Error("دسته‌بندی کاتالوگ پس‌زمینه معتبر نیست.");
       categories.add(item.id);
     }
-    if (categories.size !== CATEGORY_IDS.size)
-      throw new Error("دسته‌بندی‌های کاتالوگ پس‌زمینه کامل نیستند.");
+    if (categories.size !== CATEGORY_IDS.size) throw new Error("دسته‌بندی‌های کاتالوگ پس‌زمینه کامل نیستند.");
     const ids = new Set();
     const normalized = catalog.presets.map((item) => {
-      if (!item || !isValidPresetId(item.id) || ids.has(item.id) ||
-        !categories.has(item.category) || typeof item.title !== "string" || !item.title.trim() ||
-        !isSafeAssetPath(item.src, item.category) ||
-        !isSafeAssetPath(item.thumbnail, item.category) ||
-        !Object.hasOwn(FIT_STYLES, item.fit) ||
-        !["center", "top", "bottom", "left", "right", "center top", "center bottom"].includes(item.position) ||
-        item.license !== "GPL-3.0-only")
-        throw new Error("مشخصات یکی از تصاویر آماده معتبر نیست.");
+      const expectedLicense = typeof item?.src === "string" && item.src.toLowerCase().endsWith(".svg") ? "GPL-3.0-only" : "user-confirmed-free-license";
+      if (!item || !isValidPresetId(item.id) || ids.has(item.id) || !categories.has(item.category) || typeof item.title !== "string" || !item.title.trim() || !isSafeAssetPath(item.src,item.category) || !isSafeAssetPath(item.thumbnail,item.category) || !Object.hasOwn(FIT_STYLES,item.fit) || !["center","top","bottom","left","right","center top","center bottom"].includes(item.position) || item.license !== expectedLicense) throw new Error("مشخصات یکی از تصاویر آماده معتبر نیست.");
       ids.add(item.id);
-      return Object.freeze({
-        id: item.id, title: item.title.trim(), category: item.category,
-        src: item.src, thumbnail: item.thumbnail, fit: item.fit,
-        position: item.position, license: item.license,
-      });
+      return Object.freeze({id:item.id,title:item.title.trim(),category:item.category,src:item.src,thumbnail:item.thumbnail,fit:item.fit,position:item.position,license:item.license});
     });
-    return Object.freeze({
-      schemaVersion: 1,
-      categories: Object.freeze(catalog.categories.map((item) => Object.freeze({ id: item.id, title: item.title.trim() }))),
-      presets: Object.freeze(normalized),
-    });
+    return Object.freeze({schemaVersion:1,categories:Object.freeze(catalog.categories.map(item=>Object.freeze({id:item.id,title:item.title.trim()}))),presets:Object.freeze(normalized)});
   }
   async function loadCatalog() {
     if (!catalogPromise) {

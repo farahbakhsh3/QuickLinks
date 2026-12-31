@@ -138,6 +138,626 @@
       "fit": "cover",
       "position": "center",
       "license": "GPL-3.0-only"
+    },
+    {
+      "id": "abstract-004",
+      "title": "004",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/004.jpg",
+      "thumbnail": "assets/backgrounds/abstract/004.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-13",
+      "title": "13",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/13.jpg",
+      "thumbnail": "assets/backgrounds/abstract/13.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-14",
+      "title": "14_",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/14_.jpg",
+      "thumbnail": "assets/backgrounds/abstract/14_.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-23-2",
+      "title": "23_2",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/23_2.jpg",
+      "thumbnail": "assets/backgrounds/abstract/23_2.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-24-2",
+      "title": "24_2",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/24_2.jpg",
+      "thumbnail": "assets/backgrounds/abstract/24_2.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-38",
+      "title": "38",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/38.jpg",
+      "thumbnail": "assets/backgrounds/abstract/38.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-64",
+      "title": "64",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/64.jpg",
+      "thumbnail": "assets/backgrounds/abstract/64.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-70",
+      "title": "70",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/70.jpg",
+      "thumbnail": "assets/backgrounds/abstract/70.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-72",
+      "title": "72",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/72.jpg",
+      "thumbnail": "assets/backgrounds/abstract/72.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-flex-builder",
+      "title": "Flex Builder",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/Flex Builder.jpg",
+      "thumbnail": "assets/backgrounds/abstract/Flex Builder.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-frame-maker",
+      "title": "Frame Maker",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/Frame Maker.jpg",
+      "thumbnail": "assets/backgrounds/abstract/Frame Maker.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-gfxcity-blogspot-com-0381",
+      "title": "gfxcity.blogspot.com - 0381",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0381.jpg",
+      "thumbnail": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0381.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-gfxcity-blogspot-com-0382",
+      "title": "gfxcity.blogspot.com - 0382",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0382.jpg",
+      "thumbnail": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0382.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-gfxcity-blogspot-com-0389",
+      "title": "gfxcity.blogspot.com - 0389",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0389.jpg",
+      "thumbnail": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0389.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-gfxcity-blogspot-com-0402",
+      "title": "gfxcity.blogspot.com - 0402",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0402.jpg",
+      "thumbnail": "assets/backgrounds/abstract/gfxcity.blogspot.com - 0402.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-summer-s-shine-22",
+      "title": "summer's_shine_22",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/summer's_shine_22.jpg",
+      "thumbnail": "assets/backgrounds/abstract/summer's_shine_22.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "abstract-w40",
+      "title": "w40",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/w40.jpg",
+      "thumbnail": "assets/backgrounds/abstract/w40.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-nature-208",
+      "title": "nature (208)",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/nature (208).jpg",
+      "thumbnail": "assets/backgrounds/architecture/nature (208).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-vol112-003",
+      "title": "vol112-003",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/vol112-003.jpg",
+      "thumbnail": "assets/backgrounds/architecture/vol112-003.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-vol112-004",
+      "title": "vol112-004",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/vol112-004.jpg",
+      "thumbnail": "assets/backgrounds/architecture/vol112-004.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-vol112-010",
+      "title": "vol112-010",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/vol112-010.jpg",
+      "thumbnail": "assets/backgrounds/architecture/vol112-010.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-vol112-015",
+      "title": "vol112-015",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/vol112-015.jpg",
+      "thumbnail": "assets/backgrounds/architecture/vol112-015.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-vol112-017",
+      "title": "vol112-017",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/vol112-017.jpg",
+      "thumbnail": "assets/backgrounds/architecture/vol112-017.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-w13",
+      "title": "w13",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/w13.jpg",
+      "thumbnail": "assets/backgrounds/architecture/w13.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-w36",
+      "title": "w36",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/w36.jpg",
+      "thumbnail": "assets/backgrounds/architecture/w36.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-w51",
+      "title": "w51",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/w51.jpg",
+      "thumbnail": "assets/backgrounds/architecture/w51.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "architecture-w56",
+      "title": "w56",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/w56.jpg",
+      "thumbnail": "assets/backgrounds/architecture/w56.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-rainy-nature-19",
+      "title": "Rainy Nature (19)",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/Rainy Nature (19).jpg",
+      "thumbnail": "assets/backgrounds/minimal/Rainy Nature (19).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0376",
+      "title": "gfxcity.blogspot.com - 0376",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0376.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0376.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0384",
+      "title": "gfxcity.blogspot.com - 0384",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0384.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0384.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0385",
+      "title": "gfxcity.blogspot.com - 0385",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0385.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0385.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0389",
+      "title": "gfxcity.blogspot.com - 0389",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0389.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0389.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0397",
+      "title": "gfxcity.blogspot.com - 0397",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0397.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0397.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-gfxcity-blogspot-com-0402",
+      "title": "gfxcity.blogspot.com - 0402",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0402.jpg",
+      "thumbnail": "assets/backgrounds/minimal/gfxcity.blogspot.com - 0402.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-vol112-025",
+      "title": "vol112-025",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/vol112-025.jpg",
+      "thumbnail": "assets/backgrounds/minimal/vol112-025.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-vol88-004",
+      "title": "vol88-004",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/vol88-004.jpg",
+      "thumbnail": "assets/backgrounds/minimal/vol88-004.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-vol88-018",
+      "title": "vol88-018",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/vol88-018.jpg",
+      "thumbnail": "assets/backgrounds/minimal/vol88-018.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w02",
+      "title": "w02",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w02.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w02.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w15",
+      "title": "w15",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w15.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w15.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w17",
+      "title": "w17",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w17.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w17.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w28",
+      "title": "w28",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w28.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w28.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w40",
+      "title": "w40",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w40.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w40.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "minimal-w42",
+      "title": "w42",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/w42.jpg",
+      "thumbnail": "assets/backgrounds/minimal/w42.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-image-006",
+      "title": "Image 006",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/Image 006.jpg",
+      "thumbnail": "assets/backgrounds/nature/Image 006.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-105",
+      "title": "nature (105)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (105).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (105).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-109",
+      "title": "nature (109)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (109).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (109).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-110",
+      "title": "nature (110)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (110).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (110).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-116",
+      "title": "nature (116)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (116).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (116).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-118",
+      "title": "nature (118)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (118).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (118).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-137",
+      "title": "nature (137)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (137).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (137).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-170",
+      "title": "nature (170)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (170).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (170).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-172",
+      "title": "nature (172)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (172).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (172).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-173",
+      "title": "nature (173)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (173).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (173).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-203",
+      "title": "nature (203)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (203).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (203).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-251",
+      "title": "nature (251)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (251).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (251).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-308",
+      "title": "nature (308)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (308).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (308).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-53",
+      "title": "nature (53)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (53).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (53).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-91",
+      "title": "nature (91)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (91).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (91).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-93",
+      "title": "nature (93)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (93).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (93).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-98",
+      "title": "nature (98)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (98).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (98).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-nature-99",
+      "title": "nature (99)",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature (99).jpg",
+      "thumbnail": "assets/backgrounds/nature/nature (99).jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
+    },
+    {
+      "id": "nature-vol112-014",
+      "title": "vol112-014",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/vol112-014.jpg",
+      "thumbnail": "assets/backgrounds/nature/vol112-014.jpg",
+      "fit": "cover",
+      "position": "center",
+      "license": "user-confirmed-free-license"
     }
   ]
 }
