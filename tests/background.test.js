@@ -71,6 +71,8 @@ test("preset catalog loads once, filters by category, and returns immutable copi
       return { ok: true, json: async () => catalog };
     },
   });
+  const categories = await manager.getCategories();
+  assert.deepEqual(categories.map((item) => item.id), ["nature", "abstract", "architecture", "minimal"]);
   const presets = await manager.getPresets();
   assert.equal(presets.length, 12);
   assert.equal((await manager.getPresets("nature")).length, 3);
