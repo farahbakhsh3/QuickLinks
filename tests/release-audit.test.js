@@ -151,7 +151,8 @@ test("5.3.0 release candidate metadata remains distinct from the latest publishe
   assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.3\.0/);
   assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
   assert.match(docsIndex, /Publication status:\*\* v5\.3\.0 is a release candidate; its tag and GitHub Release are pending/);
-  assert.match(changelog, /## \[5\.3\.0\] - 2026-12-31/);\n  assert.match(changelog, /## \[5\.2\.1\] - Unreleased/);
+  assert.match(changelog, /## \[5\.3\.0\] - 2026-12-31/);
+  assert.match(changelog, /## \[5\.2\.1\] - Unreleased/);
   assert.match(changelog, /## \[5\.2\.0\] - Unreleased/);
   assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
   assert.match(changelog, /## \[4\.0\.0\] - 2026-12-18/);
