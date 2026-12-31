@@ -16,6 +16,7 @@ This is the documentation entry point. Current operating guidance is separated f
 | Permissions, external requests, and privacy | [Security and privacy](SECURITY_AND_PRIVACY.md) |
 | Test commands, CI, and evidence boundaries | [Testing and verification](TESTING.md) |
 | Versioning, tagging, and publication | [Release process](RELEASING.md) |
+| Current source/CI audit | [Documentation alignment audit — 2026-12-31](DOCUMENTATION_ALIGNMENT_AUDIT_2026-12-31.md) |
 | Staged v5 architecture migration | [V5 refactoring execution log](V5_REFACTORING_EXECUTION.md) |
 | Stable extension identity | [Extension identity](EXTENSION_ID.md) |
 
