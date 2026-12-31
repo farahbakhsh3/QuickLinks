@@ -60,6 +60,65 @@ test("background color presets provide separate immutable dark and light palette
   assert.equal(manager.presetsForTheme("dark")[0].color, "#202936");
   assert.equal(manager.presetsForTheme("system")[0].color, "#202936");
 });
+test("preset catalog loads once, filters by category, and returns immutable copies", async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
+  let fetchCalls = 0;
+  const { manager } = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async (url) => {
+      fetchCalls++;
+      assert.equal(url, "chrome-extension://quicklinks/assets/backgrounds/presets.json");
+      return { ok: true, json: async () => catalog };
+    },
+  });
+  const presets = await manager.getPresets();
+  assert.equal(presets.length, 12);
+  assert.equal((await manager.getPresets("nature")).length, 3);
+  const preset = await manager.getPreset("nature-dawn-ridge");
+  assert.equal(preset.category, "nature");
+  preset.title = "mutated";
+  assert.notEqual((await manager.getPreset("nature-dawn-ridge")).title, "mutated");
+  assert.equal(fetchCalls, 1);
+});
+
+test("preset catalog rejects unsafe or malformed packaged asset paths", async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
+  catalog.presets[0].src = "https://example.invalid/background.svg";
+  const { manager } = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async () => ({ ok: true, json: async () => catalog }),
+  });
+  await assert.rejects(manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر است/);
+});
+
+test("preset apply resolves only extension-local URLs and falls back for unknown IDs", async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
+  const properties = new Map();
+  const rootElement = {
+    dataset: {},
+    style: {
+      setProperty: (key, value) => properties.set(key, value),
+      removeProperty: (key) => properties.delete(key),
+    },
+  };
+  const { manager } = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async () => ({ ok: true, json: async () => catalog }),
+    document: { documentElement: rootElement },
+  });
+  await manager.apply({ background: { mode: "preset", presetId: "nature-dawn-ridge", fit: "contain", showOnLinksPanel: true } });
+  assert.equal(rootElement.dataset.backgroundMode, "preset");
+  assert.equal(rootElement.dataset.backgroundOnLinksPanel, "true");
+  assert.match(properties.get("--dashboard-custom-background"), /chrome-extension:\/\/quicklinks\/assets\/backgrounds\/nature\/nature-dawn-ridge\.svg/);
+  assert.equal(properties.get("--dashboard-background-size"), "contain");
+  assert.equal(properties.get("--dashboard-background-position"), "center");
+  await manager.apply({ background: { mode: "preset", presetId: "missing-preset" } });
+  assert.equal(rootElement.dataset.backgroundMode, "default");
+  const restored = await manager.validatePresetSettings({ background: { mode: "preset", presetId: "missing-preset" } });
+  assert.equal(restored.background.mode, "default");
+  assert.equal(restored.background.presetId, null);
+});
+
 test("background file validation rejects unsupported MIME types and files above 5 MiB", async () => {
   const { manager } = load();
   await assert.rejects(manager.validateFile({ type: "image/svg+xml", size: 20 }), /PNG، JPEG یا WebP/);
