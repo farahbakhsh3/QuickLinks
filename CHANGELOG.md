@@ -6,7 +6,19 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No additional changes have been recorded after the v5.3.0 release candidate. The candidate remains unpublished pending its Git tag and GitHub Release.
+No additional changes have been recorded after the v5.3.8 release candidate.
+
+## [5.3.8] - 2026-12-31
+
+> **Status:** Source candidate; not yet tagged or published. This version supersedes the unpublished v5.3.0 candidate. The 5.2.0 visual-system, 5.2.1 shortcut-card, and 5.3.0 background-preset workstreams are included in this release line; none was published as a standalone release.
+
+### Release metadata
+- Align the Manifest V3 extension version, npm package version, and both package-lock version fields at `5.3.8`.
+- Carry forward the already-implemented dashboard visual system, shortcut-card refinements, dedicated background settings, twelve bundled SVG presets, and backup/restore integration. This version alignment does not claim additional user-facing features beyond the merged source.
+
+### Verification
+- Re-run unit, Chromium browser, and release-integrity CI against the exact v5.3.8 candidate commit before publication.
+- Preserve the distinction between automated checks and manual keyboard, screen-reader, and visual review.
 
 ## [5.3.0] - 2026-12-31
 
