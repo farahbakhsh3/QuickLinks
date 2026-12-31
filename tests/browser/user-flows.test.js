@@ -693,6 +693,7 @@ test("Background preset gallery filters categories and persists a selected local
   await page.locator('[data-background-preset-category="abstract"]').click();
   await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
   await page.locator("#settingsBackgroundFit").selectOption("contain");
+  await page.locator("#settingsBackgroundShowInLinksPanel").check();
   await page.locator("#settingsSaveBtn").click();
   await page.waitForFunction(() =>
     document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
@@ -702,7 +703,17 @@ test("Background preset gallery filters categories and persists a selected local
   assert.equal(saved.mode, "preset");
   assert.equal(saved.presetId, "abstract-prism-field");
   assert.equal(saved.fit, "contain");
+  assert.equal(saved.showOnLinksPanel, true);
   assert.equal(saved.imageId, null);
+  await page.locator('[data-settings-panel="appearance"]').click();
+  await page.locator("#settingsTheme").selectOption("light");
+  await page.locator('[data-settings-panel="background"]').click();
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.backgroundMode === "preset" &&
+    document.documentElement.dataset.backgroundOnLinksPanel === "true"
+  );
+  const linksPanelBackground = await page.locator(".links-panel").evaluate((element) => getComputedStyle(element).backgroundImage);
+  assert.match(linksPanelBackground, /abstract-prism-field\.svg/);
 });
 
 test("switching to a preset retains the user's local custom image", { timeout: 60000 }, async (t) => {
