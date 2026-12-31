@@ -135,6 +135,7 @@ test("shortcut and group deletion use undo toasts; full backup replacement remai
 
 test("Manifest resources and package test commands match the project layout", () => {
   assert.equal(manifest.manifest_version, 3);
+assert.deepEqual(manifest.permissions, ["storage"], "Preset backgrounds must not add extension permissions.");
   assert.ok(fs.existsSync(path.join(root, manifest.chrome_url_overrides.newtab)));
   for (const iconPath of Object.values(manifest.icons))
     assert.ok(fs.existsSync(path.join(root, iconPath)), `Missing manifest icon: ${iconPath}`);

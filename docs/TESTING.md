@@ -47,10 +47,10 @@ npm run test:performance
 | Shortcut cards | `tests/shortcut-card-design.test.js` and `tests/browser/user-flows.test.js` | Card layout contracts, icon/group hierarchy, responsive dimensions |
 | Architecture/wiring | `tests/architecture.test.js` | Composition root, bootstrap boundary, script contracts, status-footer placement and theme surface |
 | Background | `tests/background.test.js` | Custom-image validation/storage, preset catalog loading and path security, async apply/fallback, backup restore and dormant custom-image retention |
-| Background preset catalog | `tests/background-catalog.test.js` | Category coverage, unique IDs and asset paths, local SVG presence, safe markup and license metadata |
+| Background preset catalog | `tests/background-catalog.test.js`, `tests/background.test.js` | Category coverage, duplicate-ID/path rejection, safe local SVG markup, approved license metadata, and per-file/total asset-size budgets |
 | Background backup round-trip | `tests/background.test.js`, `tests/browser/user-flows.test.js` | v3 export/import of a selected preset plus custom image bytes, unknown preset fallback, and cross-profile missing-image handling |
 | Background settings navigation | `tests/architecture.test.js`, `tests/settings.test.js`, `tests/browser/user-flows.test.js` | Dedicated category visibility, settings navigation, draft preview and responsive interaction |
-| Background preset gallery | `tests/browser/user-flows.test.js`, `tests/browser/accessibility.audit.test.js` | Category filtering, lazy local artwork loading, keyboard selection, mobile layout, WCAG automated audit, persistence, and custom-image retention across mode changes |
+| Background preset gallery | `tests/browser/user-flows.test.js`, `tests/browser/accessibility.audit.test.js` | Category filtering, lazy local artwork loading, keyboard selection, mobile layout, WCAG automated audit, dark/light theme persistence, and Links-panel rendering |
 | Core | `tests/core.test.js` | Storage, links, groups, backup, metadata workflows |
 | Reliability | `tests/reliability.test.js` | Targeted failure/race regressions |
 | Settings | `tests/settings.test.js` | Normalization, registry, drafts, preview, Save/Cancel |
