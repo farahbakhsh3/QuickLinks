@@ -688,6 +688,10 @@ test("Background preset gallery filters categories and persists a selected local
     document.documentElement.style.getPropertyValue("--dashboard-custom-background").includes("abstract-prism-field.svg")
   );
   assert.equal(await page.locator('[data-background-preset-id="abstract-prism-field"]').getAttribute("aria-pressed"), "true");
+  await page.locator('[data-background-preset-category="nature"]').click();
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="nature-forest-lake"]').waitFor();
+  await page.locator('[data-background-preset-category="abstract"]').click();
+  await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
   await page.locator("#settingsBackgroundFit").selectOption("contain");
   await page.locator("#settingsSaveBtn").click();
   await page.waitForFunction(() =>
