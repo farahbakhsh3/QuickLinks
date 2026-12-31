@@ -76,9 +76,9 @@
         if (imported.backgroundBlob) {
           importedBackgroundId = this.backgroundManager.createId();
           await this.backgroundManager.put(importedBackgroundId, imported.backgroundBlob);
+          const background = this.backgroundManager.normalize(imported.data.settings).background;
           imported.data.settings.background = {
-            ...(imported.data.settings.background || {}),
-            mode: "image",
+            ...background,
             imageId: importedBackgroundId,
           };
         } else {
