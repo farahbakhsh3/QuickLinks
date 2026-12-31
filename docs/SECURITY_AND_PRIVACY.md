@@ -1,6 +1,6 @@
 # Security and privacy
 
-> **Source baseline:** QuickLinks 5.1.0. This is an engineering description, not a penetration-test report or security certification.
+> **Source baseline:** QuickLinks 5.3.0 (release candidate; publication pending). This is an engineering description, not a penetration-test report or security certification.
 
 ## 1. Security model
 
@@ -48,16 +48,22 @@ The background manager accepts PNG, JPEG, and WebP files up to 5 MiB and validat
 
 The Links-panel visibility preference is settings metadata. Enabling it changes presentation and does not upload the image.
 
-## 7. Backup and restore
+## 7. Bundled background presets
+
+The twelve built-in background illustrations are packaged SVG assets under `assets/backgrounds/`. The catalog in `assets/backgrounds/presets.json` is validated by `BackgroundManager` before preset data is used. Validation covers catalog structure, IDs, categories, asset paths, supported presentation values, and license metadata. Artwork is resolved through `chrome.runtime.getURL()`; the preset feature does not fetch artwork from a remote host, add a permission, or copy bundled SVG bytes into IndexedDB or Chrome Storage.
+
+Catalog and artwork integrity tests check duplicate IDs/paths, allowed license metadata, safe SVG structure, offline-only references, and per-asset/total asset-size budgets. These automated checks reduce risk but do not replace review of new or changed SVG assets.
+
+## 8. Backup and restore
 
 Import validates supported JSON backup versions. Version 3 can contain a custom background image. Restore replaces the current dashboard dataset; it is not a merge. Export current data before importing an external or older backup.
 
 Backups may contain shortcut URLs/titles, settings, icon data, and custom background bytes. Do not attach backups to public issue trackers.
 
-## 8. DOM and lifecycle controls
+## 9. DOM and lifecycle controls
 
 Use text-oriented DOM APIs for untrusted strings; keep escaping centralized; guard asynchronous metadata/icon work against stale requests/renders; and release owned event listeners, timers, and preview object URLs during teardown. Preserve the script policy and do not introduce remote executable scripts.
 
-## 9. Known limitations
+## 10. Known limitations
 
 The current repository does not establish complete protection against redirect-based local/private network access, DNS-rebinding resistance in every environment, cross-device atomic writes, third-party provider availability/privacy guarantees, or completion of penetration testing. See [Production hardening audit](PRODUCTION_HARDENING_AUDIT.md) and [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).

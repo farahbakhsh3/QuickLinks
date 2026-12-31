@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Source baseline:** QuickLinks 5.2.1  
+> **Source baseline:** QuickLinks 5.3.0 (release candidate; publication pending)  
 > **CI workflow:** `.github/workflows/tests.yml`  
 > **Toolchain:** Node.js 22; Playwright Chromium for browser tests.
 
@@ -78,6 +78,17 @@ The workflow cancels superseded runs for the same branch/event group. A cancelle
 
 Unless separately executed and recorded, the suites do not prove manual testing across operating systems/Chrome versions, screen-reader and touch usability, low-memory real-device performance, two-profile Chrome Sync conflict behavior, recovery from every quota/crash/interrupted write, protection against every redirect/DNS-rebinding scenario, external provider availability, penetration-test completion, or security certification.
 
-## 6. Evidence to record
+## 6. Verified candidate snapshot — 2026-12-31
+
+The v5.3.0 source candidate was present on `main` at commit [`43e16d868f41e7634222968eb1196c1c2f5a9356`](https://github.com/farahbakhsh3/QuickLinks/commit/43e16d868f41e7634222968eb1196c1c2f5a9356). The push-triggered [workflow run #52951309034](https://github.com/farahbakhsh3/QuickLinks/actions/runs/52951309034) completed successfully; its **unit**, **browser**, and **release** jobs all concluded `success`.
+
+The final candidate-preparation PRs also have successful job-level evidence:
+- [PR #68 workflow run #52949528252](https://github.com/farahbakhsh3/QuickLinks/actions/runs/52949528252): unit, browser, and release jobs succeeded.
+- [PR #69 workflow run #52950648220](https://github.com/farahbakhsh3/QuickLinks/actions/runs/52950648220): unit, browser, and release jobs succeeded.
+- [PR #70 workflow run #52951049890](https://github.com/farahbakhsh3/QuickLinks/actions/runs/52951049890): unit, browser, and release jobs succeeded.
+
+These are historical results for the exact commits named by those runs, not a guarantee that a later commit will pass. The automated checks do not close the manual-verification gaps listed above. In particular, manual screen-reader, keyboard-only, and real-device visual review for the v5.3.0 candidate has not been independently completed.
+
+## 7. Evidence to record
 
 For each candidate, record branch, exact commit SHA, Node/npm/browser versions, exact commands, pass/fail/skip counts, exit codes, CI URL and job conclusions, manual environment/results, and known limitations. Never mark a test passed if it was not run or weaken meaningful assertions merely to make CI green.

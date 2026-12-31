@@ -60,8 +60,11 @@ The staged implementation was delivered through sequential pull requests:
 | Gallery UI | #65 | Responsive accessible preset gallery |
 | Backup round-trip | #66 | Preset and personal-image export/restore |
 | Quality gates | #67 | Security, size, permission, responsive, theme, and Links-panel regression tests |
+| Candidate metadata | #68 | Version alignment and release-candidate documentation |
+| Release-integrity transition | #69 | Candidate-to-published metadata-state checks |
+| Final evidence | #70 | Record verified candidate CI and publication checklist status |
 
-All six feature-stage PRs passed their unit, browser, and release-integrity CI jobs on their respective PR head commits before merge. The final version-bump candidate in PR #68 passed unit, browser, and release-integrity CI on its exact PR head SHA. The publication-state transition checks in PR #69 also passed all three jobs.
+All six feature-stage PRs passed their unit, browser, and release-integrity CI jobs on their respective PR head commits before merge. The final version-bump candidate in PR #68 passed unit, browser, and release-integrity CI on its exact PR head SHA. The publication-state transition checks in PR #69 also passed all three jobs. The final documentation-evidence PR #70 passed all three jobs as well. After merge, the v5.3.0 candidate snapshot on `main` at commit `43e16d868f41e7634222968eb1196c1c2f5a9356` passed the push-triggered [workflow run #52951309034](https://github.com/farahbakhsh3/QuickLinks/actions/runs/52951309034), including unit, browser, and release jobs.
 
 Automated tests cover catalog integrity, duplicate IDs, asset safety, license metadata, asset-size budgets, preset fallback, custom-image retention, backup round trips, keyboard selection, mobile layout, theme persistence, Links-panel rendering, and automated WCAG 2.1 A/AA checks.
 

@@ -1,6 +1,6 @@
 # Data, storage, and recovery
 
- > **Source baseline:** QuickLinks 5.2.1, with the v5.3.0 background-library workstream documented below. This guide is authoritative for persistence, synchronization, backup, and restore semantics.
+> **Source baseline:** QuickLinks 5.3.0 (release candidate; publication pending). This guide is authoritative for persistence, synchronization, backup, and restore semantics.
 
 ## 1. Storage map
 
