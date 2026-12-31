@@ -271,5 +271,10 @@ test("Global Settings opens on Appearance and ignores the settings button click 
   assert.match(controller,/backgroundSettingsPanel/);
   assert.match(html,/data-settings-panel="background">پس‌زمینه/);
   assert.match(html,/id="backgroundSettingsPanel"/);
+  assert.match(html,/option value="preset">تصویر آماده از کتابخانه/);
+  assert.match(html,/id="backgroundPresetCategoryTabs"/);
+  assert.match(html,/id="backgroundPresetGallery"/);
+  assert.match(controller,/async renderBackgroundPresetGallery\(\)/);
+  assert.match(controller,/image\.loading = "lazy"/);
   assert.match(controller,/this\.\$\("settingsBtn"\)\.onclick = \(\) => this\.open\(\)/);
 });
