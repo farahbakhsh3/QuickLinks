@@ -49,12 +49,18 @@ The separate Google Search widget submits on Enter or button activation to Googl
 
 ## Appearance
 
-Global Settings opens on Appearance. Users can select Light, Dark, or System theme; an accent preset; and a dashboard background mode:
-- Default
+The **ظاهر برنامه** category contains the Light, Dark, or System theme selector and the accent-color presets. It does not own dashboard background controls.
+
+## Background
+
+The dedicated **پس‌زمینه** category follows Appearance in Global Settings. It owns all dashboard background controls:
+- Default background
 - Solid color, including theme-specific presets
 - Local image
+- Image fit: Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile
+- Optional visibility of the selected background behind the Links panel
 
-Image fit options are Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile. A separate preference controls whether the selected background is painted behind the Links panel. Theme and background selection are independent; switching theme should not overwrite the selected background color.
+Theme and background selection are independent; switching theme should not overwrite the selected background color. Custom image bytes remain local to the browser profile and are included only in supported backup exports.
 
 ## Clock and calendar
 
