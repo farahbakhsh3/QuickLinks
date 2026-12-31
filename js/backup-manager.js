@@ -4,7 +4,7 @@ const BackupManager = {
     const icons = {};
     let backgroundImage = null;
     const background = data.settings?.background;
-    if (background?.mode === "image" && background.imageId) {
+    if (background?.imageId) {
       const record = await BackgroundManager.get(background.imageId);
       if (!record?.blob) throw new Error("تصویر پس‌زمینه برای تهیه نسخه پشتیبان پیدا نشد.");
       backgroundImage = await BackgroundManager.toDataUrl(record.blob);
@@ -204,9 +204,17 @@ const BackupManager = {
       throw new Error("محتوای فایل JSON معتبر نیست.");
     }
     const result = this.validate(parsed);
+    result.data.settings = await BackgroundManager.validatePresetSettings(result.data.settings);
     if (result.backgroundImage) {
       result.backgroundBlob = await BackgroundManager.fromDataUrl(result.backgroundImage);
       delete result.backgroundImage;
+    } else {
+      const background = result.data.settings.background;
+      if (background.mode === "image") {
+        result.data.settings.background = { ...background, mode: "default", imageId: null };
+      } else if (background.imageId) {
+        result.data.settings.background = { ...background, imageId: null };
+      }
     }
     return result;
   },
