@@ -985,11 +985,12 @@ select {
 :root[data-background-on-links-panel="true"][data-background-mode="color"] .links-panel {
   background: var(--dashboard-custom-color, var(--bg));
 }
-:root[data-background-on-links-panel="true"][data-background-mode="image"] .links-panel {
+:root[data-background-on-links-panel="true"][data-background-mode="image"] .links-panel,
+:root[data-background-on-links-panel="true"][data-background-mode="preset"] .links-panel {
   background-image:
     linear-gradient(0deg, color-mix(in srgb, var(--bg) 10%, transparent), color-mix(in srgb, var(--bg) 10%, transparent)),
     var(--dashboard-custom-background);
-  background-position: center center, center center;
+  background-position: center center, var(--dashboard-background-position, center center);
   background-repeat: no-repeat, var(--dashboard-background-repeat, no-repeat);
   background-size: auto, var(--dashboard-background-size, cover);
   background-attachment: fixed;
@@ -1162,7 +1163,8 @@ select {
 
 /* Custom dashboard background. Panels retain their own opaque surfaces for legibility. */
 html[data-background-mode="color"] body { background: var(--dashboard-custom-color, var(--bg)); }
-html[data-background-mode="image"] body {
+html[data-background-mode="image"] body,
+html[data-background-mode="preset"] body {
   background-image: linear-gradient(0deg, color-mix(in srgb, var(--bg) 10%, transparent), color-mix(in srgb, var(--bg) 10%, transparent)), var(--dashboard-custom-background);
   background-position: center center, center center;
   background-repeat: no-repeat, var(--dashboard-background-repeat, no-repeat);
