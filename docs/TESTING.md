@@ -47,6 +47,7 @@ npm run test:performance
 | Shortcut cards | `tests/shortcut-card-design.test.js` and `tests/browser/user-flows.test.js` | Card layout contracts, icon/group hierarchy, responsive dimensions |
 | Architecture/wiring | `tests/architecture.test.js` | Composition root, bootstrap boundary, script contracts, status-footer placement and theme surface |
 | Background | `tests/background.test.js` | Validation, image limits, fit modes, settings and backup integration |
+| Background preset catalog | `tests/background-catalog.test.js` | Category coverage, unique IDs and asset paths, local SVG presence, safe markup and license metadata |
 | Background settings navigation | `tests/architecture.test.js`, `tests/settings.test.js`, `tests/browser/user-flows.test.js` | Dedicated category visibility, settings navigation, draft preview and responsive interaction |
 | Core | `tests/core.test.js` | Storage, links, groups, backup, metadata workflows |
 | Reliability | `tests/reliability.test.js` | Targeted failure/race regressions |
