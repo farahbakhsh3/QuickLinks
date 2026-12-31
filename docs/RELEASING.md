@@ -4,11 +4,11 @@ This document defines versioning, validation, tagging, and publication. A source
 
 ## 1. Current repository status
 
-- **Current source metadata:** 5.1.0
-- **Latest published release:** [v4.2.2](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v4.2.2), dated 2026-12-24
-- **v5.1.0:** release candidate; tag and GitHub Release publication are pending.
+- **Current source metadata:** 5.3.0
+- **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0), dated 2026-12-26
+- **v5.3.0:** release candidate; tag and GitHub Release publication are pending.
 
-Do not change the published-release pointer until the v5.1.0 tag and GitHub Release are verified.
+Do not change the published-release pointer until the v5.3.0 tag and GitHub Release are verified.
 
 ## 2. Version sources
 
@@ -17,7 +17,7 @@ These values must agree:
 - `package.json` → `version`
 - `package-lock.json` → top-level `version` and `packages[""].version`
 
-The current source snapshot is aligned at 5.1.0. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
+The current source snapshot is aligned at 5.3.0. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
 
 ## 3. Pre-release workflow
 
@@ -42,7 +42,7 @@ Never publish from a moving branch name without recording the exact commit SHA.
 
 ## 5. Post-release
 
-Verify tag target and CI for that exact SHA. Update the README's latest-published-release pointer, promote the matching changelog section to a dated release, add immutable release notes, and link them from `docs/README.md`. Carry unresolved risks forward without rewriting historical release claims.
+Verify tag target and CI for that exact SHA. Update the README's latest-published-release pointer, the `docs/README.md` publication status, and the matching release-note file from candidate to published (including the exact tag and release URL). Keep the changelog section dated to the release. The release-integrity test is publication-state aware and must pass both before and after this metadata transition. Carry unresolved risks forward without rewriting historical release claims.
 
 ## 6. Installation and upgrade
 
