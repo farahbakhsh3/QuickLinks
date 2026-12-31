@@ -317,6 +317,7 @@
       this.$("removeBackgroundImageBtn").hidden = !background.imageId || background.mode !== "image";
       this.renderBackgroundPalette();
       this.renderBackgroundPresetGallery();
+      if (background.mode === "image") this.renderBackgroundPreview();
       this.applyBackgroundFitPreview();
       this.$("backgroundImageInfo").textContent = background.imageId
         ? "تصویر انتخاب‌شده؛ برای ثبت، ذخیره تنظیمات را بزنید."
