@@ -754,6 +754,70 @@ test("switching to a preset retains the user's local custom image", { timeout: 6
   await page.waitForFunction(() => document.documentElement.dataset.backgroundMode === "image");
 });
 
+test("version 3 backup preserves a selected preset and its dormant custom image", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
+  await page.locator("#settingsBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
+  await page.locator("#settingsBackgroundMode").selectOption("image");
+  await page.locator("#settingsBackgroundFile").setInputFiles({
+    name: "backup-personal.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await page.locator("#backgroundPreview").waitFor({ state: "visible" });
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+  await page.locator("#settingsBackgroundMode").selectOption("preset");
+  await page.locator('[data-background-preset-id="nature-dawn-ridge"]').waitFor();
+  await page.locator('[data-background-preset-id="nature-dawn-ridge"]').click();
+  await page.locator("#settingsSaveBtn").click();
+  await page.waitForFunction(() =>
+    document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
+    !document.getElementById("settingsSaveBtn")?.disabled
+  );
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.evaluate(async () => BackupManager.download(await StorageService.load()));
+  const download = await downloadPromise;
+  const backupPath = await download.path();
+  const backup = JSON.parse(fs.readFileSync(backupPath, "utf8"));
+  assert.equal(backup.version, 3);
+  assert.equal(backup.data.settings.background.mode, "preset");
+  assert.equal(backup.data.settings.background.presetId, "nature-dawn-ridge");
+  assert.match(backup.backgroundImage, /^data:image\/png;base64,/);
+
+  await page.locator("#backupBtn").click();
+  await page.locator("#backupDialog").waitFor({ state: "visible" });
+  await page.locator("#importFile").setInputFiles({
+    name: "preset-with-personal-image.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await page.locator("#backupImportConfirm").waitFor({ state: "visible" });
+  await page.locator("#confirmImportBtn").click();
+  await page.locator("#backupDialog").waitFor({ state: "hidden" });
+  const restored = await page.evaluate(async () => {
+    const settings = (await StorageService.load()).settings.background;
+    const record = await BackgroundManager.get(settings.imageId);
+    return {
+      mode: settings.mode,
+      presetId: settings.presetId,
+      imageId: settings.imageId,
+      hasBlob: Boolean(record?.blob),
+    };
+  });
+  assert.equal(restored.mode, "preset");
+  assert.equal(restored.presetId, "nature-dawn-ridge");
+  assert.ok(restored.imageId);
+  assert.equal(restored.hasBlob, true);
+  await page.waitForFunction(() => document.documentElement.dataset.backgroundMode === "preset");
+});
+
 test("shortcut cards preserve compact hierarchy and fit the responsive viewport", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await createLink(page, {
