@@ -80,6 +80,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/SHORTCUT_CARD_DESIGN_5.2.1.md",
     "docs/BACKGROUND_SETTINGS_5.3.0.md",
     "docs/RELEASE_NOTES_5.3.0.md",
+    "docs/RELEASE_NOTES_5.3.8.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
