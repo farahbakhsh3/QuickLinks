@@ -93,6 +93,25 @@ test("preset catalog rejects unsafe or malformed packaged asset paths", async ()
   await assert.rejects(manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر نیست/);
 });
 
+test("preset catalog rejects duplicate IDs and unapproved license metadata", async () => {
+  const sourceCatalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
+  const duplicate = structuredClone(sourceCatalog);
+  duplicate.presets[1].id = duplicate.presets[0].id;
+  const first = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async () => ({ ok: true, json: async () => duplicate }),
+  });
+  await assert.rejects(first.manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر نیست/);
+
+  const unsupportedLicense = structuredClone(sourceCatalog);
+  unsupportedLicense.presets[0].license = "UNKNOWN";
+  const second = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async () => ({ ok: true, json: async () => unsupportedLicense }),
+  });
+  await assert.rejects(second.manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر نیست/);
+});
+
 test("preset apply resolves only extension-local URLs and falls back for unknown IDs", async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
   const properties = new Map();
