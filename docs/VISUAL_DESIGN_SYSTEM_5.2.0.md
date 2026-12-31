@@ -1,6 +1,6 @@
 # Visual design system — v5.2.0
 
-> **Source baseline:** QuickLinks 5.2.0 (unreleased)  
+> **Implementation status:** Included in the QuickLinks 5.3.0 source candidate (publication pending).  
 > **Latest published release:** v5.1.0  
 > **Scope:** CSS-only visual foundations; no runtime dependency or build step.
 
