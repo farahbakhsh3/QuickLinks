@@ -57,7 +57,8 @@ test("background preset IDs, metadata, and asset paths are unique and safe", () 
       const svg = fs.readFileSync(absolutePath, "utf8");
       assert.match(svg, /^<svg\s/);
       assert.match(svg, /viewBox="0 0 1920 1080"/);
-      assert.doesNotMatch(svg, /<script\b|\bon[a-z]+\s*=|https?:\/\/|javascript:/i);
+      assert.doesNotMatch(svg, /<script\b|\bon[a-z]+\s*=|\bhref\s*=|javascript:/i);
+      assert.doesNotMatch(svg.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, ""), /https?:\/\//i);
     }
   }
 });
