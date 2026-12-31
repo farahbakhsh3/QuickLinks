@@ -266,6 +266,7 @@ test("Weather gear uses the same dimensions as other widget settings buttons",()
 
 test("Global Settings opens on Appearance and ignores the settings button click event",()=>{
   const controller=fs.readFileSync(path.join(root,"js/app/controllers/settings-controller.js"),"utf8");
+  const html=fs.readFileSync(path.join(root,"newtab.html"),"utf8");
   assert.match(controller,/showOverview\(panel = "appearance"\)/);
   assert.match(controller,/backgroundSettingsPanel/);
   assert.match(html,/data-settings-panel="background">پس‌زمینه/);
