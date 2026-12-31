@@ -6,8 +6,11 @@ const BackupManager = {
     const background = data.settings?.background;
     if (background?.imageId) {
       const record = await BackgroundManager.get(background.imageId);
-      if (!record?.blob) throw new Error("تصویر پس‌زمینه برای تهیه نسخه پشتیبان پیدا نشد.");
-      backgroundImage = await BackgroundManager.toDataUrl(record.blob);
+      if (record?.blob) {
+        backgroundImage = await BackgroundManager.toDataUrl(record.blob);
+      } else if (background.mode === "image") {
+        throw new Error("تصویر پس‌زمینه برای تهیه نسخه پشتیبان پیدا نشد.");
+      }
     }
     let iconBytes = 0;
     for (const link of data.links) {
