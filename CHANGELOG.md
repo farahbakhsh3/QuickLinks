@@ -6,7 +6,22 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No additional changes have been recorded after the v5.3.8 release candidate.
+No additional changes have been recorded after the v5.3.10 release candidate.
+
+## [5.3.10] - 2026-12-31
+
+> **Status:** Release candidate; publication pending. Intended tag: `v5.3.10`. This candidate supersedes the unpublished v5.3.8 candidate. It consolidates the dashboard visual-system, shortcut-card, and background-preset workstreams already present on `main`; the version increment itself adds no new runtime feature.
+
+### Included
+- Carry forward the shared dashboard visual system and refined, responsive shortcut cards.
+- Include dedicated background settings with default, solid-color, local-image, and bundled-preset modes.
+- Include twelve bundled SVG background illustrations across Nature, Abstract, Architecture, and Minimal categories.
+- Preserve image-fit controls, optional background visibility behind the Links panel, and backup/restore support for custom background images.
+- Align Manifest V3, npm package, and package-lock metadata at `5.3.10`.
+
+### Verification
+- Require Unit, Chromium Browser, and Release Integrity CI to pass on the exact release commit.
+- Keep manual keyboard, screen-reader, visual, and cross-profile Sync verification distinct from automated CI evidence.
 
 ## [5.3.8] - 2026-12-31
 

@@ -9,11 +9,11 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 
 > **Latest stable release:** [QuickLinks v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
 > **Release status:** Officially published on 26 December 2026. This is a stable release, not a prerelease.  
-> **Current source candidate:** [v5.3.8 release-candidate notes](docs/RELEASE_NOTES_5.3.8.md); its tag and GitHub Release are still pending.
+> **Current source candidate:** [v5.3.10 release-candidate notes](docs/RELEASE_NOTES_5.3.10.md). Intended tag: `v5.3.10`; tag and GitHub Release publication are pending.
 
 | Project property | Value |
 | --- | --- |
-| Source baseline | QuickLinks 5.3.8 (release candidate; publication pending) |
+| Source baseline | QuickLinks 5.3.10 (release candidate; publication pending) |
 | Extension platform | Chrome Extensions, Manifest V3 |
 | Interface | Persian-first, RTL, responsive |
 | Runtime | HTML, CSS, classic JavaScript |
@@ -208,7 +208,8 @@ The [documentation index](docs/README.md) is the authoritative entry point for p
 | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) | Permissions, network flows, trust boundaries, and known limitations |
 | [Testing and verification](docs/TESTING.md) | Test inventory, commands, CI contract, and verification boundaries |
 | [Release process](docs/RELEASING.md) | Versioning, release gates, tagging, and publication |
-| [v5.3.8 candidate notes](docs/RELEASE_NOTES_5.3.8.md) | Current candidate scope, version alignment, CI evidence, and publication boundary |
+| [v5.3.10 candidate notes](docs/RELEASE_NOTES_5.3.10.md) | Current candidate scope, version alignment, CI evidence, and intended tag `v5.3.10` |
+| [v5.3.8 candidate notes](docs/RELEASE_NOTES_5.3.8.md) | Superseded candidate history; not a published release |
 | [v5.3.0 candidate notes](docs/RELEASE_NOTES_5.3.0.md) | Superseded candidate history; not a published release |
 | [Changelog](CHANGELOG.md) | Versioned user-facing and engineering changes |
 | [Documentation alignment audit](docs/DOCUMENTATION_ALIGNMENT_AUDIT_2026-12-31.md) | Source baseline, CI evidence, documentation corrections, and remaining release checks |

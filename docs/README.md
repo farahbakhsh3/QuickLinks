@@ -1,8 +1,8 @@
 # Documentation index
 
-> **Current source baseline:** QuickLinks 5.3.8  
+> **Current source baseline:** QuickLinks 5.3.10  
 > **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
-> **Publication status:** v5.3.8 is a release candidate; its tag and GitHub Release are pending. v5.1.0 remains the latest verified stable release.
+> **Publication status:** v5.3.10 is a release candidate for intended tag `v5.3.10`; its tag and GitHub Release are pending. v5.1.0 remains the latest verified stable release.
 
 This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, release candidates, and dated audits.
 
@@ -41,7 +41,8 @@ This is the documentation entry point. Current operating guidance is separated f
 
 | Record | Interpretation |
 | --- | --- |
-| [v5.3.8 release candidate notes](RELEASE_NOTES_5.3.8.md) | Current candidate scope, version alignment, and verification boundary; publication pending |
+| [v5.3.10 release candidate notes](RELEASE_NOTES_5.3.10.md) | Current candidate scope, version alignment, CI evidence, and intended tag `v5.3.10`; publication pending |
+| [v5.3.8 release candidate notes](RELEASE_NOTES_5.3.8.md) | Superseded candidate history; not a published release |
 | [v5.3.0 release candidate notes](RELEASE_NOTES_5.3.0.md) | Superseded candidate history; not a published release |
 | [v5.1.0 release notes](RELEASE_NOTES_5.1.0.md) | Latest verified published release |
 | [v4.2.2 release notes](RELEASE_NOTES_4.2.2.md) | Previous published release record |

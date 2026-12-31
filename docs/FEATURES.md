@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Source baseline:** QuickLinks 5.3.8 (release candidate; publication pending). This guide describes the current `main` implementation, not a published v5.3.8 release.
+> **Source baseline:** QuickLinks 5.3.10 (release candidate; publication pending). This guide describes the current `main` implementation, not a published v5.3.8 release.
 
 This is the canonical user-facing behavior guide. Storage details belong in [Data, storage, and recovery](DATA_STORAGE_AND_RECOVERY.md).
 

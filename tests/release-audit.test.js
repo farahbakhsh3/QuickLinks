@@ -81,6 +81,7 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/BACKGROUND_SETTINGS_5.3.0.md",
     "docs/RELEASE_NOTES_5.3.0.md",
     "docs/RELEASE_NOTES_5.3.8.md",
+    "docs/RELEASE_NOTES_5.3.10.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",

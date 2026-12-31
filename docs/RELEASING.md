@@ -4,11 +4,11 @@ This document defines versioning, validation, tagging, and publication. A source
 
 ## 1. Current repository status
 
-- **Current source metadata:** 5.3.8
+- **Current source metadata:** 5.3.10
 - **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0), dated 2026-12-26
-- **v5.3.8:** release candidate; tag and GitHub Release publication are pending. It supersedes the unpublished v5.3.0 candidate.
+- **v5.3.10:** release candidate for intended tag `v5.3.10`; tag and GitHub Release publication are pending. It supersedes the unpublished v5.3.8 candidate.
 
-Do not change the published-release pointer until the v5.3.8 tag and GitHub Release are verified.
+Do not change the published-release pointer until the `v5.3.10` tag and GitHub Release are verified.
 
 ## 2. Version sources
 
@@ -17,7 +17,7 @@ These values must agree:
 - `package.json` → `version`
 - `package-lock.json` → top-level `version` and `packages[""].version`
 
-The current source snapshot is aligned at 5.3.8. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
+The current source snapshot is aligned at 5.3.10. Historical release-note filenames and version references are not active version metadata and must remain unchanged.
 
 ## 3. Pre-release workflow
 
