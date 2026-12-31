@@ -780,6 +780,8 @@ test("version 3 backup preserves a selected preset and its dormant custom image"
     document.getElementById("globalSettingsStatus")?.textContent.includes("موفقیت") &&
     !document.getElementById("settingsSaveBtn")?.disabled
   );
+  await page.locator("#settingsCancelBtn").click();
+  await page.locator("#globalSettingsDialog").waitFor({ state: "hidden" });
 
   const downloadPromise = page.waitForEvent("download");
   await page.evaluate(async () => BackupManager.download(await StorageService.load()));
