@@ -4,7 +4,7 @@ All preset artwork is packaged locally; the gallery makes no CDN or remote image
 
 ## Original SVG illustrations
 
-The twelve SVG illustrations were created specifically for QuickLinks.
+The twelve original vector illustrations were created specifically for QuickLinks.
 - **Author/source:** Original artwork created for this project.
 - **License:** GNU General Public License v3.0 only (`GPL-3.0-only`).
 

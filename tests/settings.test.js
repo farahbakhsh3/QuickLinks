@@ -208,9 +208,9 @@ test("Weather canonical enabled state takes precedence over its legacy mirror",(
   assert.equal(enabled.weather.enabled,false);
   assert.equal(enabled.widgets.weather.enabled,false);
 });
-test("Manifest and package metadata identify the same 5.3.10 source version",()=>{
+test("Manifest and package metadata identify the same 5.4.0 source version",()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.json"),"utf8")),pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
-  assert.equal(manifest.version,"5.3.10");assert.equal(pkg.version,"5.3.10");
+  assert.equal(manifest.version,"5.4.0");assert.equal(pkg.version,"5.4.0");
 });
 
 test("Global Settings locks the dialog during async persistence and always unlocks it",()=>{
