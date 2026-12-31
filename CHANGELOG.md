@@ -13,6 +13,7 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ### Verification
 - Add architecture and settings assertions for the dedicated background category and its navigation wiring.
+- Add twelve original, offline SVG background artworks across four catalog categories, with explicit in-repository licensing metadata and catalog integrity tests.
 
 ## [5.2.1] - Unreleased
 
