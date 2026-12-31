@@ -181,6 +181,33 @@ test("version 3 backup includes an inactive custom image while a preset is activ
   assert.equal(payload.backgroundImage, "data:image/png;base64,aGVsbG8=");
 });
 
+test("backup export tolerates a missing inactive custom image on another profile", async () => {
+  const source = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
+  let exportedBlob = null;
+  const context = {
+    Blob,
+    URL: {
+      createObjectURL: (blob) => { exportedBlob = blob; return "blob:backup"; },
+      revokeObjectURL() {},
+    },
+    BackgroundManager: {
+      get: async () => null,
+      toDataUrl: async () => { throw new Error("Missing records must not be serialized."); },
+    },
+    StorageService: { getIconRecord: async () => null },
+    document: { createElement: () => ({ click() {} }) },
+    setTimeout() {},
+  };
+  vm.runInNewContext(source + ";globalThis.__backup = BackupManager;", context);
+  await context.__backup.download({
+    links: [],
+    settings: { background: { mode: "preset", presetId: "nature-dawn-ridge", imageId: "bg-from-another-profile" } },
+  });
+  const payload = JSON.parse(await exportedBlob.text());
+  assert.equal(payload.data.settings.background.mode, "preset");
+  assert.equal(payload.backgroundImage, null);
+});
+
 test("backup restore keeps a valid preset and safely defaults an unknown preset", async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
   const { manager } = load({
@@ -199,7 +226,7 @@ test("backup restore keeps a valid preset and safely defaults an unknown preset"
     data: {
       links: [],
       groups: [{ id: "general", name: "General" }],
-      settings: { theme: "dark", background: { mode: "preset", presetId, imageId: null } },
+      settings: { theme: "dark", background: { mode: "preset", presetId, imageId: "bg-12345678" } },
     },
     icons: {},
     backgroundImage: null,
@@ -207,6 +234,7 @@ test("backup restore keeps a valid preset and safely defaults an unknown preset"
   const valid = await context.__backup.read(makeFile("nature-dawn-ridge"));
   assert.equal(valid.data.settings.background.mode, "preset");
   assert.equal(valid.data.settings.background.presetId, "nature-dawn-ridge");
+  assert.equal(valid.data.settings.background.imageId, null, "Missing local custom-image bytes must not leave a dangling ID.");
   const unknown = await context.__backup.read(makeFile("unknown-preset"));
   assert.equal(unknown.data.settings.background.mode, "default");
   assert.equal(unknown.data.settings.background.presetId, null);
