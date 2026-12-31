@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Source baseline:** QuickLinks 5.3.8 (release candidate; publication pending)  
+> **Source baseline:** QuickLinks 5.3.10 (release candidate; publication pending)  
 > **CI workflow:** `.github/workflows/tests.yml`  
 > **Toolchain:** Node.js 22; Playwright Chromium for browser tests.
 
