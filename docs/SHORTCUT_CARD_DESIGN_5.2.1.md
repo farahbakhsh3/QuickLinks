@@ -1,6 +1,6 @@
 # Shortcut card design — v5.2.1
 
-> **Source baseline:** QuickLinks 5.2.1 (unreleased)  
+> **Implementation status:** Included in the QuickLinks 5.3.0 source candidate (publication pending).  
 > **Latest published release:** v5.1.0  
 > **Depends on:** Visual design tokens introduced in 5.2.0.
 
