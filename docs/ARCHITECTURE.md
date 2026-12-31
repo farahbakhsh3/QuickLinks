@@ -1,6 +1,6 @@
 # Architecture
 
-> **Source baseline:** QuickLinks 5.2.1  
+> **Source baseline:** QuickLinks 5.3.0 (release candidate; publication pending)  
 > **Latest published release:** v5.1.0  
 > **Runtime:** Chrome Manifest V3, plain JavaScript, classic scripts, no build step.
 
@@ -62,7 +62,7 @@ Scripts are classic scripts that expose shared global constructors/services. The
 31. `js/app/controllers/dashboard-controller.js`
 32. `newtab.js`
 
-The sequence above was read from the 5.1.0 `newtab.html` source. Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
+The sequence above was verified against `newtab.html` at the v5.3.0 candidate baseline (main commit `43e16d868f41e7634222968eb1196c1c2f5a9356`). Architecture tests guard key script-order and wiring contracts. Do not reorder scripts, convert them to ES modules, or add a build pipeline without an explicit design and regression plan.
 
 ## 4. Presentation system
 
