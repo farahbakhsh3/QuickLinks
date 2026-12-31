@@ -130,6 +130,10 @@
     }
     return catalogPromise;
   }
+  async function getCategories() {
+    const catalog = await loadCatalog();
+    return catalog.categories.map((item) => ({ ...item }));
+  }
   async function getPresets(category) {
     const catalog = await loadCatalog();
     return catalog.presets.filter((item) => !category || item.category === category).map((item) => ({ ...item }));
@@ -247,6 +251,7 @@
     fitStyle(fit) { const style = FIT_STYLES[fit] || FIT_STYLES.cover; return { ...style }; },
     presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); },
     normalize,
+    getCategories,
     getPresets,
     getPreset,
     validatePresetSettings,
