@@ -121,8 +121,10 @@ test("source and published release metadata stay consistent before and after pub
     sourceParts[2] - publishedParts[2];
   assert.ok(comparison >= 0, "The source version cannot be older than the latest published release.");
 
-  const notesPath = path.join(root, \`docs/RELEASE_NOTES_\${sourceVersion}.md\`);
-  const latestPublishedNotesPath = path.join(root, \`docs/RELEASE_NOTES_\${latestPublishedVersion}.md\`);
+  const escapedSource = sourceVersion.replace(/\./g, "\\.");
+  const escapedLatest = latestPublishedVersion.replace(/\./g, "\\.");
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_" + sourceVersion + ".md");
+  const latestPublishedNotesPath = path.join(root, "docs/RELEASE_NOTES_" + latestPublishedVersion + ".md");
   const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
   const olderNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
@@ -135,35 +137,33 @@ test("source and published release metadata stay consistent before and after pub
   for (const requiredPath of [
     notesPath, latestPublishedNotesPath, previousNotesPath, olderNotesPath,
     contextMenuGuide, googleSearchGuide, dashboardLayoutGuide, googleHeadingGuide,
-  ]) assert.ok(fs.existsSync(requiredPath), \`Missing release or feature document: \${path.basename(requiredPath)}\`);
+  ]) assert.ok(fs.existsSync(requiredPath), "Missing release or feature document: " + path.basename(requiredPath));
 
   const notes = fs.readFileSync(notesPath, "utf8");
   const latestPublishedNotes = fs.readFileSync(latestPublishedNotesPath, "utf8");
-  assert.match(notes, new RegExp(\`QuickLinks v\${sourceVersion.replaceAll(".", "\\\\.")}\`));
-  assert.match(latestPublishedNotes, new RegExp(\`QuickLinks v\${latestPublishedVersion.replaceAll(".", "\\\\.")}\`));
+  assert.match(notes, new RegExp("QuickLinks v" + escapedSource));
+  assert.match(latestPublishedNotes, new RegExp("QuickLinks v" + escapedLatest));
   assert.match(latestPublishedNotes, /Status:\*\* Published/);
   assert.match(latestPublishedNotes, /Release date:\*\* \d{4}-\d{2}-\d{2}/);
-  assert.match(latestPublishedNotes, new RegExp(\`releases/tag/v\${latestPublishedVersion.replaceAll(".", "\\\\.")}\`));
+  assert.match(latestPublishedNotes, new RegExp("releases/tag/v" + escapedLatest));
 
   if (sourceVersion === latestPublishedVersion) {
     assert.match(notes, /Status:\*\* Published/);
     assert.match(notes, /Release date:\*\* \d{4}-\d{2}-\d{2}/);
-    assert.match(notes, new RegExp(\`releases/tag/v\${sourceVersion.replaceAll(".", "\\\\.")}\`));
+    assert.match(notes, new RegExp("releases/tag/v" + escapedSource));
     assert.match(readme, /Release status:.*Officially published/);
-    assert.match(docsIndex, new RegExp(\`Publication status:\\\\*\\\\* v\${sourceVersion.replaceAll(".", "\\\\.")} is officially published\`));
+    assert.match(docsIndex, new RegExp("Publication status:\\*\\* v" + escapedSource + " is officially published"));
   } else {
     assert.match(notes, /Status:\*\* Release candidate; publication pending/);
     assert.match(notes, /Git tag:\*\* Pending/);
     assert.match(notes, /GitHub Release:\*\* Pending/);
     assert.match(readme, /Release status:.*Officially published/);
-    assert.match(docsIndex, new RegExp(\`Publication status:\\\\*\\\\* v\${sourceVersion.replaceAll(".", "\\\\.")} is a release candidate\`));
+    assert.match(docsIndex, new RegExp("Publication status:\\*\\* v" + escapedSource + " is a release candidate"));
   }
-  assert.match(readme, new RegExp(\`Source baseline.*QuickLinks \${sourceVersion.replaceAll(".", "\\\\.")}\`));
-  assert.match(readme, new RegExp(\`Latest stable release:.*v\${latestPublishedVersion.replaceAll(".", "\\\\.")}\`));
-  assert.match(docsIndex, new RegExp(\`Current source baseline:\\\\*\\\\* QuickLinks \${sourceVersion.replaceAll(".", "\\\\.")}\`));
-
-  const sourceVersionPattern = sourceVersion.replaceAll(".", "\\\\.");
-  assert.match(changelog, new RegExp(\`## \\\\[ \${sourceVersionPattern} \\\\] - \\\\d{4}-\\\\d{2}-\\\\d{2}\`.replaceAll(" ", "")));
+  assert.match(readme, new RegExp("Source baseline.*QuickLinks " + escapedSource));
+  assert.match(readme, new RegExp("Latest stable release:.*v" + escapedLatest));
+  assert.match(docsIndex, new RegExp("Current source baseline:\\*\\* QuickLinks " + escapedSource));
+  assert.match(changelog, new RegExp("## \\[" + escapedSource + "\\] - \\d{4}-\\d{2}-\\d{2}"));
   assert.match(changelog, /## \[5\.2\.1\] - Unreleased/);
   assert.match(changelog, /## \[5\.2\.0\] - Unreleased/);
   assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
