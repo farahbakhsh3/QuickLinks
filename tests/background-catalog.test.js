@@ -43,7 +43,8 @@ test("background preset IDs, metadata, and asset paths are unique and safe", () 
     assert.equal(preset.position, "center");
     assert.equal(preset.license, "GPL-3.0-only");
 
-    for (const assetPath of [preset.src, preset.thumbnail]) {
+    assert.equal(preset.thumbnail, preset.src, "SVG presets reuse the lightweight vector asset as their thumbnail.");
+    for (const assetPath of [preset.src]) {
       assert.equal(typeof assetPath, "string");
       assert.match(assetPath, /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/);
       assert.equal(assetPath.includes(".."), false);
