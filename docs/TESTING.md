@@ -1,6 +1,6 @@
 # Testing and verification
 
-> **Source baseline:** QuickLinks 5.3.10 (release candidate; publication pending)  
+> **Source baseline:** QuickLinks 5.4.0 (release candidate; publication pending)  
 > **CI workflow:** `.github/workflows/tests.yml`  
 > **Toolchain:** Node.js 22; Playwright Chromium for browser tests.
 
@@ -47,7 +47,7 @@ npm run test:performance
 | Shortcut cards | `tests/shortcut-card-design.test.js` and `tests/browser/user-flows.test.js` | Card layout contracts, icon/group hierarchy, responsive dimensions |
 | Architecture/wiring | `tests/architecture.test.js` | Composition root, bootstrap boundary, script contracts, status-footer placement and theme surface |
 | Background | `tests/background.test.js` | Custom-image validation/storage, preset catalog loading and path security, async apply/fallback, backup restore and dormant custom-image retention |
-| Background preset catalog | `tests/background-catalog.test.js`, `tests/background.test.js` | Category coverage, duplicate-ID/path rejection, safe local SVG markup, approved license metadata, and per-file/total asset-size budgets |
+| Background preset catalog | `tests/background-catalog.test.js`, `tests/background.test.js` | All 74 packaged SVG/JPG assets, category coverage, duplicate-ID/path rejection, JPEG signatures, safe local paths, asset-appropriate license metadata, and per-file/total size budgets |
 | Background backup round-trip | `tests/background.test.js`, `tests/browser/user-flows.test.js` | v3 export/import of a selected preset plus custom image bytes, unknown preset fallback, and cross-profile missing-image handling |
 | Background settings navigation | `tests/architecture.test.js`, `tests/settings.test.js`, `tests/browser/user-flows.test.js` | Dedicated category visibility, settings navigation, draft preview and responsive interaction |
 | Background preset gallery | `tests/browser/user-flows.test.js`, `tests/browser/accessibility.audit.test.js` | Category filtering, lazy local artwork loading, keyboard selection, mobile layout, WCAG automated audit, dark/light theme persistence, and Links-panel rendering |

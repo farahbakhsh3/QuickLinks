@@ -1,8 +1,8 @@
 # Documentation index
 
-> **Current source baseline:** QuickLinks 5.3.10  
+> **Current source baseline:** QuickLinks 5.4.0  
 > **Latest published release:** [v5.1.0](https://github.com/farahbakhsh3/QuickLinks/releases/tag/v5.1.0)  
-> **Publication status:** v5.3.10 is a release candidate for intended tag `v5.3.10`; its tag and GitHub Release are pending. v5.1.0 remains the latest verified stable release.
+> **Publication status:** v5.4.0 is a release candidate for intended tag `v5.4.0`; its tag and GitHub Release are pending. v5.1.0 remains the latest verified stable release.
 
 This is the documentation entry point. Current operating guidance is separated from version-specific implementation notes, published release records, release candidates, and dated audits.
 
@@ -26,7 +26,8 @@ This is the documentation entry point. Current operating guidance is separated f
 | --- | --- |
 | [Visual design system — v5.2.0](VISUAL_DESIGN_SYSTEM_5.2.0.md) | Shared tokens, component surfaces, focus, motion, and shortcut-card visual rules |
 | [Shortcut card design — v5.2.1](SHORTCUT_CARD_DESIGN_5.2.1.md) | Compact card layout, icon frames, group labels, interaction and responsive rules |
-| [Background settings and preset library — v5.3.0](BACKGROUND_SETTINGS_5.3.0.md) | Dedicated settings category, twelve bundled presets, gallery behavior, storage, backup, and quality gates |
+| [Background settings and preset library — v5.3.0](BACKGROUND_SETTINGS_5.3.0.md) | Dedicated settings category, gallery behavior, storage, backup, and quality gates |
+| [Expanded background library — v5.4.0](BACKGROUND_LIBRARY_5.4.0.md) | All 74 bundled JPG/SVG assets, catalog registration, validation, size budget, and provenance |
 | [Background color presets — v4.3.1](BACKGROUND_COLOR_PRESETS_4.3.1.md) | Theme-specific solid palettes |
 | [Background image fit — v4.3.2](BACKGROUND_IMAGE_FIT_4.3.2.md) | Seven image-fit modes and persistence |
 | [Links-panel background visibility — v4.3.3](BACKGROUND_LINK_PANEL_4.3.3.md) | Optional background painting behind Links |
@@ -41,7 +42,8 @@ This is the documentation entry point. Current operating guidance is separated f
 
 | Record | Interpretation |
 | --- | --- |
-| [v5.3.10 release candidate notes](RELEASE_NOTES_5.3.10.md) | Current candidate scope, version alignment, CI evidence, and intended tag `v5.3.10`; publication pending |
+| [v5.4.0 release candidate notes](RELEASE_NOTES_5.4.0.md) | Current candidate scope, version alignment, CI requirements, and intended tag `v5.4.0`; publication pending |
+| [v5.3.10 release candidate notes](RELEASE_NOTES_5.3.10.md) | Superseded candidate history; not a published release |
 | [v5.3.8 release candidate notes](RELEASE_NOTES_5.3.8.md) | Superseded candidate history; not a published release |
 | [v5.3.0 release candidate notes](RELEASE_NOTES_5.3.0.md) | Superseded candidate history; not a published release |
 | [v5.1.0 release notes](RELEASE_NOTES_5.1.0.md) | Latest verified published release |

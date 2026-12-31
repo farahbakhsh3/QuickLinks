@@ -6,7 +6,22 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No additional changes have been recorded after the v5.3.10 release candidate.
+No additional changes have been recorded after the v5.4.0 release candidate.
+
+## [5.4.0] - 2026-12-31
+
+> **Status:** Release candidate; publication pending. Intended tag: `v5.4.0`.
+
+### Added
+- Expand the built-in background gallery to all 74 packaged artworks: 62 JPG photographs and 12 SVG illustrations across Nature, Abstract, Architecture, and Minimal.
+- Register every packaged image in the validated preset catalog with a stable unique ID, category, local source/thumbnail path, display defaults, and asset-appropriate license metadata.
+- Keep all preset artwork local to the extension package so the gallery works offline and adds no CDN requests or extension permissions.
+
+### Changed
+- Extend BackgroundManager path and license validation to support safe JPG filenames, including spaces, parentheses, apostrophes, underscores, and periods, while retaining strict extension-local paths.
+- Expand catalog tests to discover every packaged SVG/JPG, verify JPEG signatures, enforce unique IDs and safe paths, and apply an offline asset-size budget.
+- Document the repository owner's free-license confirmation for the 62 JPG files without inventing missing license names, authors, or source URLs.
+- Align source version metadata and documentation at `5.4.0`; publication remains pending.
 
 ## [5.3.10] - 2026-12-31
 
