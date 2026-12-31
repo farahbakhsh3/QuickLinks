@@ -1,6 +1,6 @@
 # Contributing to QuickLinks
 
-This guide defines engineering and review requirements for the current 5.1.0 source line. The latest published release remains v4.2.2; do not describe an unreleased branch as published.
+This guide defines engineering and review requirements for the current 5.2.1 source line. The latest published release is v5.1.0; do not describe an unreleased branch as published.
 
 ## Before changing code
 
