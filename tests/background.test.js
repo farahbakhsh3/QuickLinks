@@ -90,7 +90,7 @@ test("preset catalog rejects unsafe or malformed packaged asset paths", async ()
     chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
     fetch: async () => ({ ok: true, json: async () => catalog }),
   });
-  await assert.rejects(manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر است/);
+  await assert.rejects(manager.getPresets(), /مشخصات یکی از تصاویر آماده معتبر نیست/);
 });
 
 test("preset apply resolves only extension-local URLs and falls back for unknown IDs", async () => {
