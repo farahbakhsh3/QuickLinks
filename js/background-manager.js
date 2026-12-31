@@ -73,7 +73,7 @@
   }
   function isSafeAssetPath(value, category) {
     return typeof value === "string" &&
-      /^assets\\/backgrounds\\/(nature|abstract|architecture|minimal)\\/[a-z0-9-]+\\.svg$/.test(value) &&
+      /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/.test(value) &&
       value.startsWith("assets/backgrounds/" + category + "/") &&
       !value.includes("..") && !value.includes("://");
   }
