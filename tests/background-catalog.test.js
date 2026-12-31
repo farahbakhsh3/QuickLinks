@@ -56,12 +56,21 @@ test("background preset IDs, metadata, and asset paths are unique and safe", () 
       assert.ok(absolutePath.startsWith(path.join(root, "assets", "backgrounds") + path.sep));
       assert.equal(fs.existsSync(absolutePath), true, "Catalog asset must exist: " + assetPath);
       const svg = fs.readFileSync(absolutePath, "utf8");
+      assert.ok(fs.statSync(absolutePath).size <= 32 * 1024, "Each vector preset should stay lightweight.");
       assert.match(svg, /^<svg\s/);
       assert.match(svg, /viewBox="0 0 1920 1080"/);
       assert.doesNotMatch(svg, /<script\b|\bon[a-z]+\s*=|\bhref\s*=|javascript:/i);
       assert.doesNotMatch(svg.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, ""), /https?:\/\//i);
     }
   }
+});
+
+test("the complete preset library stays within a small offline asset budget", () => {
+  const catalog = loadCatalog();
+  const totalBytes = catalog.presets.reduce((total, preset) => {
+    return total + fs.statSync(path.join(root, preset.src)).size;
+  }, 0);
+  assert.ok(totalBytes <= 128 * 1024, "Bundled preset artwork must remain under 128 KiB total.");
 });
 
 test("background preset artwork declares original offline SVG assets only", () => {
