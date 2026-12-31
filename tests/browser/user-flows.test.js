@@ -243,6 +243,11 @@ test("Global Settings opens on Appearance and the welcome hero is absent", { tim
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
   assert.equal((await page.locator('[data-settings-panel="appearance"]').getAttribute("class")).includes("active"), true);
   assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), true);
+  assert.equal(await page.locator("#backgroundSettingsPanel").isVisible(), false);
+  assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
+  await page.locator('[data-settings-panel="background"]').click();
+  assert.equal(await page.locator("#backgroundSettingsPanel").isVisible(), true);
+  assert.equal(await page.locator("#appearanceSettingsPanel").isVisible(), false);
   assert.equal(await page.locator("#widgetSettingsPanel").isVisible(), false);
 });
 
@@ -417,6 +422,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
 
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
   await page.locator("#settingsBackgroundMode").selectOption("image");
   await page.locator("#backgroundImageControls").waitFor({ state: "visible" });
   await assert.equal(await page.locator("#settingsBackgroundFit option").count(), 7);
@@ -543,6 +549,7 @@ test("Appearance offers theme-aware solid background presets without overwriting
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
 
   await page.locator("#settingsTheme").selectOption("dark");
   await page.locator("#settingsBackgroundMode").selectOption("color");
@@ -591,6 +598,7 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
+  await page.locator('[data-settings-panel="background"]').click();
   const toggle = page.locator("#settingsBackgroundShowInLinksPanel");
   await toggle.waitFor({ state: "visible" });
   const expectedSelectedColor = () => page.evaluate(async () => {
