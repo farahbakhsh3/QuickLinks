@@ -17,7 +17,7 @@ The settings refactor preserves the existing background data model and workflows
 
 The settings controller remains the single owner of the draft, preview, Save, Cancel, and cleanup lifecycle. `BackgroundManager` remains the domain service for validation, local image persistence, and background application. The UI refactor must not create a parallel background manager or move persistence logic into the view layer.
 
-## Preset-library target architecture
+## Preset-library architecture
 
 The built-in image library is implemented as extension-packaged, version-controlled assets with a validated catalog at `assets/backgrounds/presets.json`. The catalog contains twelve original SVG vector artworks: three per category (Nature, Abstract, Architecture, Minimal). Each entry has a stable unique ID, Persian display title, category, packaged source and thumbnail paths, safe display defaults, and a license identifier. The lightweight SVG is reused as its thumbnail; separate raster thumbnails would add unnecessary duplicate bytes for these small vector files.
 
