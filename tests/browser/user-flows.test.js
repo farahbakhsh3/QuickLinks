@@ -416,7 +416,7 @@ test("version 3 backup restores solid-color and image dashboard backgrounds", { 
 });
 
 
-test("Appearance image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
+test("Background settings image mode exposes upload controls and persists the selected image", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 
@@ -545,7 +545,7 @@ test("Appearance image mode exposes upload controls and persists the selected im
 
 });
 
-test("Appearance offers theme-aware solid background presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
+test("Background settings offers theme-aware solid presets without overwriting a selected color", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
@@ -594,7 +594,7 @@ test("Appearance offers theme-aware solid background presets without overwriting
 });
 
 
-test("Appearance toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
+test("Background settings toggles dashboard background visibility behind the links panel in every mode", { timeout: 60000 }, async (t) => {
   const page = await openExtension(t);
   await page.locator("#settingsBtn").click();
   await page.locator("#globalSettingsDialog").waitFor({ state: "visible" });
