@@ -71,7 +71,8 @@ The project deliberately avoids a frontend framework, bundler, application serve
 ### Background personalization
 
 - Configure the dashboard background from its dedicated **پس‌زمینه** settings category, separate from theme and accent controls.
-- Use the default background, a solid color, or a local image.
+- Use the default background, a solid color, a local image, or a built-in preset.
+- Browse twelve bundled illustrations across Nature, Abstract, Architecture, and Minimal categories.
 - Select from theme-aware solid-color presets.
 - Configure image fitting: Cover, Contain, Stretch, Original size, Fit width, Fit height, or Tile.
 - Independently control whether the selected dashboard background is visible behind the Links panel.
