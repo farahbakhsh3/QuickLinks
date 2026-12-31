@@ -51,6 +51,8 @@ These results apply only to the named commits and workflow runs. They do not est
 - Updated current guide baselines from stale 5.1.0/5.2.1 references to the 5.3.0 source candidate.
 - Corrected the architecture guide's claim that its script order was read from the 5.1.0 HTML; the listed order was checked against the reviewed 5.3.0 candidate `newtab.html`.
 - Changed the background-settings guide from future/target language to implemented behavior and recorded the merged delivery stages.
+- Documented the bundled SVG preset catalog's validation, local-only resolution, permission/network boundary, and asset-integrity checks in the security guide.
+- Expanded the v5.3.0 changelog and candidate notes to include the visual-system and shortcut-card work delivered in the 5.2.0/5.2.1 workstreams and the final PR #70/main CI evidence.
 - Clarified that the 5.2.0 and 5.2.1 design workstreams are incorporated in the 5.3.0 candidate rather than independently published releases.
 - Added exact job-level CI evidence and preserved the distinction between automated checks and manual verification.
 - Added this audit to the documentation index and root README.
