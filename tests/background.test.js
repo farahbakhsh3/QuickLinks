@@ -129,7 +129,7 @@ test("background validation checks decoded image dimensions", async () => {
   context.createImageBitmap = async () => ({ width: 12001, height: 1, close() {} });
   await assert.rejects(manager.validateFile({ type: "image/png", size: 10 }), /ابعاد تصویر/);
 });
-test("background module is packaged and wired into Appearance and Backup", () => {
+test("background module is packaged and wired into Settings and Backup", () => {
   const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
   const js = fs.readFileSync(path.join(root, "newtab.js"), "utf8");
   const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
@@ -152,6 +152,7 @@ test("version 3 backup includes an inactive custom image while a preset is activ
   let exportedBlob = null;
   const requestedIds = [];
   const context = {
+    Blob,
     URL: {
       createObjectURL: (blob) => { exportedBlob = blob; return "blob:backup"; },
       revokeObjectURL() {},
