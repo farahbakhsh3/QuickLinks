@@ -156,6 +156,9 @@ test("dashboard omits the welcome hero and Global Settings defaults to Appearanc
   assert.doesNotMatch(html, /class=["']welcome["']/);
   assert.doesNotMatch(styles, /\.welcome|\.subheading/);
   assert.match(settings, /showOverview\(panel = "appearance"\)/);
+   assert.match(settings, /backgroundSettingsPanel/);
+   assert.match(source, /data-settings-panel="background">پس‌زمینه/);
+   assert.match(source, /id="backgroundSettingsPanel"/);
   assert.match(settings, /this\.\$\("settingsBtn"\)\.onclick = \(\) => this\.open\(\)/);
 });
 
