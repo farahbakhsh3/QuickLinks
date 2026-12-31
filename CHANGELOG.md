@@ -6,6 +6,10 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+No changes have been recorded after the v5.3.0 release candidate.
+
+## [5.3.0] - 2026-12-31
+
 ### Changed
 - Move dashboard background controls into a dedicated **پس‌زمینه** category in Global Settings, directly after **ظاهر برنامه**.
 - Keep Appearance focused on theme and accent selection; preserve existing background values, preview, and persistence behavior during the settings navigation refactor.
