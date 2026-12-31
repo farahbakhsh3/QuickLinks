@@ -18,6 +18,7 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 - Validate preset IDs during backup restore, preserve the selected preset when custom image data is restored, and include available dormant custom images in backups.
 - Add an accessible, responsive preset gallery with category filters, lazy-loaded local artwork, selected-state feedback, and shared image-fit controls.
 - Add end-to-end v3 backup/restore coverage proving that a selected preset and its dormant custom image survive a round trip without embedding preset artwork.
+- Add quality gates for duplicate catalog IDs, unsupported licenses, SVG safety, package-size budgets, permission stability, mobile layout, theme persistence, and Links-panel rendering.
 
 ## [5.2.1] - Unreleased
 
