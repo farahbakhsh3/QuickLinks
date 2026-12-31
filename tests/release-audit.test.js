@@ -146,7 +146,8 @@ test("5.3.0 release candidate metadata remains distinct from the latest publishe
   const olderNotes = fs.readFileSync(olderNotesPath, "utf8");
   assert.match(olderNotes, /QuickLinks 4\.0\.0/);
   assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
-  assert.match(readme, /Source baseline.*QuickLinks 5\.3\.0/);\n  assert.match(readme, /Latest stable release:.*v5\.1\.0/);
+  assert.match(readme, /Source baseline.*QuickLinks 5\.3\.0/);
+  assert.match(readme, /Latest stable release:.*v5\.1\.0/);
   assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
   assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.3\.0/);
   assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
