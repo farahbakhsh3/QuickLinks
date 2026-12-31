@@ -5,15 +5,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
-function load() {
-  const context = { Blob, Set, Date, URL, createImageBitmap: async () => ({ width: 10, height: 10, close() {} }), crypto: { randomUUID: () => "12345678-1234-1234-1234-123456789012" } };
+function load(extra = {}) {
+  const context = { Blob, Set, Date, URL, createImageBitmap: async () => ({ width: 10, height: 10, close() {} }), crypto: { randomUUID: () => "12345678-1234-1234-1234-123456789012" }, ...extra };
   context.globalThis = context;
   vm.runInNewContext(fs.readFileSync(path.join(root, "js/background-manager.js"), "utf8"), context);
   return { manager: context.BackgroundManager, context };
 }
 test("background preferences normalize safely and preserve valid modes", () => {
   const { manager } = load();
-  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null, fit: "cover", showOnLinksPanel: false } });
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.normalize({}))), { background: { mode: "default", color: "#202938", imageId: null, presetId: null, fit: "cover", showOnLinksPanel: false } });
   assert.equal(manager.normalize({ background: { showOnLinksPanel: true } }).background.showOnLinksPanel, true);
   assert.equal(manager.normalize({ background: { showOnLinksPanel: "true" } }).background.showOnLinksPanel, false);
   assert.equal(manager.normalize({ background: { mode: "color", color: "#abcdef" } }).background.color, "#abcdef");
@@ -21,6 +21,11 @@ test("background preferences normalize safely and preserve valid modes", () => {
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.mode, "image");
   assert.equal(manager.normalize({ background: { mode: "image", imageId: "bad id" } }).background.imageId, null);
   assert.equal(manager.normalize({ background: { mode: "color", color: "red" } }).background.color, "#202938");
+  const preset = manager.normalize({ background: { mode: "preset", presetId: "nature-dawn-ridge", imageId: "bg-12345678" } }).background;
+  assert.equal(preset.mode, "preset");
+  assert.equal(preset.presetId, "nature-dawn-ridge");
+  assert.equal(preset.imageId, "bg-12345678", "The dormant custom image reference must survive preset selection.");
+  assert.equal(manager.normalize({ background: { mode: "preset", presetId: "invalid id" } }).background.mode, "default");
 });
 test("background image fit modes normalize to a safe allowlist and provide CSS styles", () => {
   const { manager } = load();
