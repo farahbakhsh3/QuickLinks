@@ -78,6 +78,8 @@ test("quality documentation and test commands remain synchronized", () => {
     "docs/RELEASE_NOTES_5.1.0.md",
     "docs/VISUAL_DESIGN_SYSTEM_5.2.0.md",
     "docs/SHORTCUT_CARD_DESIGN_5.2.1.md",
+    "docs/BACKGROUND_SETTINGS_5.3.0.md",
+    "docs/RELEASE_NOTES_5.3.0.md",
     "docs/RELEASE_NOTES_4.2.2.md",
     "docs/RELEASE_NOTES_4.0.0.md",
     "docs/RELEASE_READINESS_4.0.0.md",
@@ -97,14 +99,15 @@ test("quality documentation and test commands remain synchronized", () => {
   assert.match(fs.readFileSync(path.join(root, "CONTRIBUTING.md"), "utf8"), /npm run test:all/);
 });
 
-test("5.2.1 source metadata remains separate from the latest published 5.1.0 release", () => {
-  const sourceVersion = "5.2.1";
+test("5.3.0 release candidate metadata remains distinct from the latest published release", () => {
+  const sourceVersion = "5.3.0";
   const latestPublishedVersion = "5.1.0";
   assert.equal(latestPublishedVersion, "5.1.0");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
-  const notesPath = path.join(root, "docs/RELEASE_NOTES_5.1.0.md");
+  const notesPath = path.join(root, "docs/RELEASE_NOTES_5.3.0.md");
+  const latestPublishedNotesPath = path.join(root, "docs/RELEASE_NOTES_5.1.0.md");
   const previousNotesPath = path.join(root, "docs/RELEASE_NOTES_4.2.2.md");
   const olderNotesPath = path.join(root, "docs/RELEASE_NOTES_4.0.0.md");
   const contextMenuGuide = path.join(root, "docs/LINK_CONTEXT_MENU_4.1.0.md");
@@ -118,17 +121,23 @@ test("5.2.1 source metadata remains separate from the latest published 5.1.0 rel
   assert.equal(pkg.version, sourceVersion);
   assert.equal(lock.version, sourceVersion);
   assert.equal(lock.packages[""].version, sourceVersion);
-  assert.ok(fs.existsSync(notesPath), "Latest published release notes must be present");
+  assert.ok(fs.existsSync(notesPath), "Current release-candidate notes must be present");
+  assert.ok(fs.existsSync(latestPublishedNotesPath), "Latest published release notes must be present");
   assert.ok(fs.existsSync(previousNotesPath), "Previous published release notes must remain available");
   assert.ok(fs.existsSync(contextMenuGuide), "The 4.1.0 context-menu guide must be present");
   assert.ok(fs.existsSync(googleSearchGuide), "The 4.2.0 Google Search guide must be present");
   assert.ok(fs.existsSync(dashboardLayoutGuide), "The 4.2.1 dashboard layout guide must be present");
   assert.ok(fs.existsSync(googleHeadingGuide), "The 4.2.2 Google heading guide must be present");
   const notes = fs.readFileSync(notesPath, "utf8");
-  assert.match(notes, /QuickLinks v5\.1\.0/);
-  assert.match(notes, /Status:\*\* Published/);
-  assert.match(notes, /Release date:\*\* 2026-12-26/);
-  assert.match(notes, /releases\/tag\/v5\.1\.0/);
+  assert.match(notes, /QuickLinks v5\.3\.0/);
+  assert.match(notes, /Status:\*\* Release candidate; publication pending/);
+  assert.match(notes, /Git tag:\*\* Pending/);
+  assert.match(notes, /GitHub Release:\*\* Pending/);
+  const latestPublishedNotes = fs.readFileSync(latestPublishedNotesPath, "utf8");
+  assert.match(latestPublishedNotes, /QuickLinks v5\.1\.0/);
+  assert.match(latestPublishedNotes, /Status:\*\* Published/);
+  assert.match(latestPublishedNotes, /Release date:\*\* 2026-12-26/);
+  assert.match(latestPublishedNotes, /releases\/tag\/v5\.1\.0/);
   const previousNotes = fs.readFileSync(previousNotesPath, "utf8");
   assert.match(previousNotes, /QuickLinks 4\.2\.2/);
   assert.match(previousNotes, /Status:\*\* Published/);
@@ -137,11 +146,13 @@ test("5.2.1 source metadata remains separate from the latest published 5.1.0 rel
   const olderNotes = fs.readFileSync(olderNotesPath, "utf8");
   assert.match(olderNotes, /QuickLinks 4\.0\.0/);
   assert.match(olderNotes, /75da50bc7d06f8c07415ac9f94f1bbdc43c8273e/);
+  assert.match(readme, /Source baseline.*QuickLinks 5\.3\.0/);
   assert.match(readme, /Latest stable release:.*v5\.1\.0/);
   assert.match(readme, /Release status:.*Officially published on 26 December 2026/);
-  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.2\.1/);
+  assert.match(docsIndex, /Current source baseline:\*\* QuickLinks 5\.3\.0/);
   assert.match(docsIndex, /Latest published release:\*\* \[v5\.1\.0\]/);
-  assert.match(docsIndex, /Publication status:\*\* v5\.1\.0 is officially published/);
+  assert.match(docsIndex, /Publication status:\*\* v5\.3\.0 is a release candidate; its tag and GitHub Release are pending/);
+  assert.match(changelog, /## \[5\.3\.0\] - 2026-12-31/);
   assert.match(changelog, /## \[5\.2\.1\] - Unreleased/);
   assert.match(changelog, /## \[5\.2\.0\] - Unreleased/);
   assert.match(changelog, /## \[5\.1\.0\] - 2026-12-26/);
