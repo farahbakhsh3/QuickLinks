@@ -1,6 +1,6 @@
 # Security and privacy
 
-> **Source baseline:** QuickLinks 5.1.0. This is an engineering description, not a penetration-test report or security certification.
+> **Source baseline:** QuickLinks 5.3.0 (release candidate; publication pending). This is an engineering description, not a penetration-test report or security certification.
 
 ## 1. Security model
 
