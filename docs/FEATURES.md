@@ -56,6 +56,7 @@ The **ظاهر برنامه** category contains the Light, Dark, or System theme
 The dedicated **پس‌زمینه** category follows Appearance in Global Settings. It owns all dashboard background controls:
 - Default background
 - Solid color, including theme-specific presets
+- Built-in preset artwork from Nature, Abstract, Architecture, and Minimal categories
 - Local image
 - Image fit: Cover, Contain, Stretch, Original size, Fit width, Fit height, and Tile
 - Optional visibility of the selected background behind the Links panel
