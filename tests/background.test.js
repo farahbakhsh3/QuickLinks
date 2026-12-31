@@ -147,6 +147,73 @@ test("background module is packaged and wired into Appearance and Backup", () =>
   assert.match(backup, /backgroundImage/);
 });
 
+test("version 3 backup includes an inactive custom image while a preset is active", async () => {
+  const source = fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8");
+  let exportedBlob = null;
+  const requestedIds = [];
+  const context = {
+    URL: {
+      createObjectURL: (blob) => { exportedBlob = blob; return "blob:backup"; },
+      revokeObjectURL() {},
+    },
+    BackgroundManager: {
+      get: async (id) => { requestedIds.push(id); return { blob: new Blob(["image"], { type: "image/png" }) }; },
+      toDataUrl: async () => "data:image/png;base64,aGVsbG8=",
+    },
+    StorageService: { getIconRecord: async () => null },
+    document: { createElement: () => ({ click() {} }) },
+    setTimeout() {},
+  };
+  vm.runInNewContext(source + ";globalThis.__backup = BackupManager;", context);
+  await context.__backup.download({
+    links: [],
+    settings: { background: { mode: "preset", presetId: "nature-dawn-ridge", imageId: "bg-12345678" } },
+  });
+  assert.deepEqual(requestedIds, ["bg-12345678"]);
+  const payload = JSON.parse(await exportedBlob.text());
+  assert.equal(payload.data.settings.background.mode, "preset");
+  assert.equal(payload.data.settings.background.presetId, "nature-dawn-ridge");
+  assert.equal(payload.backgroundImage, "data:image/png;base64,aGVsbG8=");
+});
+
+test("backup restore keeps a valid preset and safely defaults an unknown preset", async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets/backgrounds/presets.json"), "utf8"));
+  const { manager } = load({
+    chrome: { runtime: { getURL: (asset) => "chrome-extension://quicklinks/" + asset } },
+    fetch: async () => ({ ok: true, json: async () => catalog }),
+  });
+  const context = {
+    URL,
+    BackgroundManager: manager,
+    StorageService: { normalize: (value) => ({ ...value, settings: manager.normalize(value.settings) }) },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, "js/backup-manager.js"), "utf8") + ";globalThis.__backup = BackupManager;", context);
+  const makeFile = (presetId) => new Blob([JSON.stringify({
+    format: "QuickLinksBackup",
+    version: 3,
+    data: {
+      links: [],
+      groups: [{ id: "general", name: "General" }],
+      settings: { theme: "dark", background: { mode: "preset", presetId, imageId: null } },
+    },
+    icons: {},
+    backgroundImage: null,
+  })], { type: "application/json" });
+  const valid = await context.__backup.read(makeFile("nature-dawn-ridge"));
+  assert.equal(valid.data.settings.background.mode, "preset");
+  assert.equal(valid.data.settings.background.presetId, "nature-dawn-ridge");
+  const unknown = await context.__backup.read(makeFile("unknown-preset"));
+  assert.equal(unknown.data.settings.background.mode, "default");
+  assert.equal(unknown.data.settings.background.presetId, null);
+});
+
+test("settings and backup controllers preserve dormant custom image references when a preset is active", () => {
+  const settings = fs.readFileSync(path.join(root, "js/app/controllers/settings-controller.js"), "utf8");
+  const backup = fs.readFileSync(path.join(root, "js/app/controllers/backup-controller.js"), "utf8");
+  assert.match(settings, /this\.#draft\.background\.imageId = this\.#backgroundOriginalImageId/);
+  assert.match(backup, /\.\.\.background,\s*imageId: importedBackgroundId/);
+});
+
 test("version 3 backups preserve icon payloads from version 2", () => {
   const context = {
     URL,
