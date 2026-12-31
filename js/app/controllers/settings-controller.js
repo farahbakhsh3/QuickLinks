@@ -6,6 +6,8 @@
     #backgroundDraftBlob = null;
     #backgroundOriginalImageId = null;
     #backgroundPreviewUrl = null;
+    #backgroundGallerySequence = 0;
+    #backgroundPresetCategory = "nature";
     #systemThemeMedia = null;
     #initialized = false;
 
@@ -189,6 +191,104 @@
       }
     }
 
+    async renderBackgroundPresetGallery() {
+      const sequence = ++this.#backgroundGallerySequence;
+      const tabs = this.$("backgroundPresetCategoryTabs");
+      const gallery = this.$("backgroundPresetGallery");
+      const status = this.$("backgroundPresetStatus");
+      if (!tabs || !gallery || !status || !this.#draft) return;
+      tabs.replaceChildren();
+      gallery.replaceChildren();
+      status.textContent = "در حال بارگذاری تصاویر آماده…";
+      try {
+        const [categories, presets] = await Promise.all([
+          this.backgroundManager.getCategories(),
+          this.backgroundManager.getPresets(),
+        ]);
+        if (sequence !== this.#backgroundGallerySequence || !this.#draft) return;
+        if (!categories.length || !presets.length) throw new Error("تصویری در کتابخانه موجود نیست.");
+        const selectedPreset = presets.find((item) => item.id === this.#draft.background.presetId);
+        if (this.#draft.background.mode === "preset" && !selectedPreset) {
+          this.#draft.background.mode = "default";
+          this.#draft.background.presetId = null;
+          this.$("settingsBackgroundMode").value = "default";
+          this.applyPreview();
+          status.textContent = "تصویر قبلی دیگر در دسترس نیست؛ پس‌زمینه به حالت پیش‌فرض برگشت.";
+        } else {
+          status.textContent = "";
+        }
+        if (selectedPreset && this.#draft.background.mode === "preset")
+          this.#backgroundPresetCategory = selectedPreset.category;
+        if (!categories.some((item) => item.id === this.#backgroundPresetCategory))
+          this.#backgroundPresetCategory = categories[0].id;
+
+        for (const category of categories) {
+          const button = this.document.createElement("button");
+          button.type = "button";
+          button.className = "background-preset-category";
+          button.dataset.backgroundPresetCategory = category.id;
+          button.textContent = category.title;
+          button.setAttribute("aria-pressed", String(category.id === this.#backgroundPresetCategory));
+          button.addEventListener("click", () => {
+            this.#backgroundPresetCategory = category.id;
+            this.renderBackgroundPresetGallery();
+          });
+          tabs.append(button);
+        }
+
+        const visiblePresets = presets.filter((item) => item.category === this.#backgroundPresetCategory);
+        for (const preset of visiblePresets) {
+          const button = this.document.createElement("button");
+          button.type = "button";
+          button.className = "background-preset-card";
+          button.dataset.backgroundPresetId = preset.id;
+          button.setAttribute("aria-label", "انتخاب پس‌زمینه " + preset.title);
+          button.setAttribute("aria-pressed", String(
+            this.#draft.background.mode === "preset" && this.#draft.background.presetId === preset.id,
+          ));
+          const image = this.document.createElement("img");
+          image.src = this.window.chrome.runtime.getURL(preset.thumbnail);
+          image.alt = preset.title;
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.draggable = false;
+          const title = this.document.createElement("span");
+          title.textContent = preset.title;
+          button.append(image, title);
+          button.addEventListener("click", () => {
+            if (!this.#draft) return;
+            const stagedId = this.#draft.background.imageId;
+            if (stagedId && stagedId !== this.#backgroundOriginalImageId)
+              this.backgroundManager.remove(stagedId).catch(() => {});
+            this.#draft.background.mode = "preset";
+            this.#draft.background.presetId = preset.id;
+            this.#draft.background.imageId = this.#backgroundOriginalImageId;
+            this.#draft.background.fit = preset.fit;
+            this.#backgroundDraftBlob = null;
+            this.#backgroundPresetCategory = preset.category;
+            if (this.#backgroundPreviewUrl) URL.revokeObjectURL(this.#backgroundPreviewUrl);
+            this.#backgroundPreviewUrl = null;
+            this.$("settingsBackgroundFile").value = "";
+            this.$("backgroundPreview").style.backgroundImage = "";
+            this.$("backgroundPreview").hidden = true;
+            this.$("settingsBackgroundMode").value = "preset";
+            this.applyPreview();
+            this.renderBackgroundPresetGallery();
+          });
+          gallery.append(button);
+        }
+      } catch (error) {
+        if (sequence !== this.#backgroundGallerySequence || !this.#draft) return;
+        status.textContent = "بارگذاری کتابخانه تصاویر آماده ناموفق بود: " + error.message;
+        if (this.#draft.background.mode === "preset") {
+          this.#draft.background.mode = "default";
+          this.#draft.background.presetId = null;
+          this.$("settingsBackgroundMode").value = "default";
+          this.applyPreview();
+        }
+      }
+    }
+
     applyBackgroundFitPreview() {
       if (!this.#draft) return;
       const fit = this.backgroundManager.fitStyle(this.#draft.background?.fit);
@@ -212,8 +312,11 @@
       this.$("settingsBackgroundShowInLinksPanel").checked = background.showOnLinksPanel;
       this.$("backgroundColorControls").hidden = background.mode !== "color";
       this.$("backgroundImageControls").hidden = background.mode !== "image";
-      this.$("removeBackgroundImageBtn").hidden = !background.imageId;
+      this.$("backgroundPresetControls").hidden = background.mode !== "preset";
+      this.$("backgroundDisplayControls").hidden = !["image", "preset"].includes(background.mode);
+      this.$("removeBackgroundImageBtn").hidden = !background.imageId || background.mode !== "image";
       this.renderBackgroundPalette();
+      this.renderBackgroundPresetGallery();
       this.applyBackgroundFitPreview();
       this.$("backgroundImageInfo").textContent = background.imageId
         ? "تصویر انتخاب‌شده؛ برای ثبت، ذخیره تنظیمات را بزنید."
@@ -231,7 +334,9 @@
       this.$("settingsBackgroundShowInLinksPanel").checked = this.#draft.background.showOnLinksPanel;
       this.$("backgroundColorControls").hidden = this.#draft.background.mode !== "color";
       this.$("backgroundImageControls").hidden = this.#draft.background.mode !== "image";
-      this.$("removeBackgroundImageBtn").hidden = !this.#draft.background.imageId;
+      this.$("backgroundPresetControls").hidden = this.#draft.background.mode !== "preset";
+      this.$("backgroundDisplayControls").hidden = !["image", "preset"].includes(this.#draft.background.mode);
+      this.$("removeBackgroundImageBtn").hidden = !this.#draft.background.imageId || this.#draft.background.mode !== "image";
       this.applyBackgroundFitPreview();
       this.setInlineStatus("globalSettingsStatus", "تغییرات ذخیره‌نشده؛ برای ثبت آن‌ها ذخیره را انتخاب کنید.", "info");
       this.$("settingsCancelBtn").textContent = "انصراف";
@@ -292,6 +397,7 @@
     }
 
     cancel() {
+      this.#backgroundGallerySequence++;
       const saved = JSON.parse(JSON.stringify(this.currentSettings()));
       this.applyTheme(saved);
       this.applyWidgetSettings(saved, true);
@@ -418,16 +524,35 @@
         this.document.documentElement.dataset.backgroundOnLinksPanel = String(enabled);
         this.applyPreview();
       });
-      this.$("settingsBackgroundMode").onchange = (event) => {
+      this.$("settingsBackgroundMode").onchange = async (event) => {
         if (!this.#draft) return;
-        this.#draft.background.mode = event.target.value;
-        if (event.target.value !== "image" &&
-          this.#draft.background.imageId !== this.#backgroundOriginalImageId) {
+        const mode = event.target.value;
+        this.#draft.background.mode = mode;
+        if (mode !== "preset") this.#draft.background.presetId = null;
+        if (mode !== "image" && this.#draft.background.imageId !== this.#backgroundOriginalImageId) {
           if (this.#draft.background.imageId)
             this.backgroundManager.remove(this.#draft.background.imageId).catch(() => {});
           this.#draft.background.imageId = this.#backgroundOriginalImageId;
         }
         this.#backgroundDraftBlob = null;
+        if (mode === "preset") {
+          try {
+            let preset = this.#draft.background.presetId
+              ? await this.backgroundManager.getPreset(this.#draft.background.presetId)
+              : null;
+            if (!preset) preset = (await this.backgroundManager.getPresets())[0] || null;
+            if (!preset) throw new Error("کتابخانه تصویر آماده خالی است.");
+            this.#draft.background.presetId = preset.id;
+            this.#draft.background.fit = preset.fit;
+            this.#backgroundPresetCategory = preset.category;
+          } catch (error) {
+            this.#draft.background.mode = "default";
+            this.#draft.background.presetId = null;
+            event.target.value = "default";
+            this.toast("کتابخانه تصاویر آماده در دسترس نیست: " + error.message, "error");
+          }
+        }
+        this.renderDialog();
         this.applyPreview();
       };
       this.$("settingsBackgroundColor").oninput = (event) => {
@@ -495,6 +620,7 @@
     }
 
     destroy() {
+      this.#backgroundGallerySequence++;
       this.#initialized = false;
       if (this.#backgroundPreviewUrl) URL.revokeObjectURL(this.#backgroundPreviewUrl);
       this.#backgroundPreviewUrl = null;
