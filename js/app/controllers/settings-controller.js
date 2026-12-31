@@ -381,7 +381,6 @@
       this.#backgroundOriginalImageId = this.#draft.background?.imageId || null;
       this.#backgroundDraftBlob = null;
       this.renderDialog();
-      this.renderBackgroundPreview();
       this.showOverview(widgetId ? "widgets" : "appearance");
       this.setInlineStatus("globalSettingsStatus", "تغییرات تا زمان ذخیره فقط پیش‌نمایش هستند.", "info");
       this.$("settingsCancelBtn").textContent = "انصراف";
