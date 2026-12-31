@@ -67,7 +67,11 @@ The project deliberately avoids a frontend framework, bundler, application serve
 - Use compact shortcut cards with consistent icon frames, readable titles, and clear group labels.
 - Select Light, Dark, or System appearance.
 - Choose an accent preset.
-- Use the default dashboard background, a solid color, or a local image.
+
+### Background personalization
+
+- Configure the dashboard background from its dedicated **پس‌زمینه** settings category, separate from theme and accent controls.
+- Use the default background, a solid color, or a local image.
 - Select from theme-aware solid-color presets.
 - Configure image fitting: Cover, Contain, Stretch, Original size, Fit width, Fit height, or Tile.
 - Independently control whether the selected dashboard background is visible behind the Links panel.
