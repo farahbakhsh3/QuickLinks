@@ -6,9 +6,15 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-No changes have been recorded after the v5.3.0 release candidate.
+No additional changes have been recorded after the v5.3.0 release candidate. The candidate remains unpublished pending its Git tag and GitHub Release.
 
 ## [5.3.0] - 2026-12-31
+
+> **Status:** Source candidate; not yet tagged or published. The 5.2.0 visual-system and 5.2.1 shortcut-card workstreams below are included in this 5.3.0 candidate; neither was published as a standalone 5.2.x release.
+
+### Added
+- Add a validated, versioned catalog of twelve original 1920×1080 SVG background illustrations: three each for Nature, Abstract, Architecture, and Minimal.
+- Add a responsive preset gallery with category filters, lazy-loaded local artwork, keyboard-operable selection, accessible selected-state feedback, and shared image-fit controls.
 
 ### Changed
 - Move dashboard background controls into a dedicated **پس‌زمینه** category in Global Settings, directly after **ظاهر برنامه**.
@@ -26,7 +32,7 @@ No changes have been recorded after the v5.3.0 release candidate.
 
 ## [5.2.1] - Unreleased
 
-> **Publication status:** Source candidate only. No `v5.2.1` tag or GitHub Release is claimed.
+> **Publication status:** This workstream was folded into the v5.3.0 source candidate. No standalone `v5.2.1` tag or GitHub Release was published.
 
 ### Changed
 - Refine shortcut cards into a denser, more consistent visual hierarchy with compact sizing, aligned icon frames, readable titles, and subtle group pills.
@@ -37,7 +43,7 @@ No changes have been recorded after the v5.3.0 release candidate.
 
 ## [5.2.0] - Unreleased
 
-> **Publication status:** Source candidate only. No `v5.2.0` tag or GitHub Release is claimed.
+> **Publication status:** This workstream was folded into the v5.3.0 source candidate. No standalone `v5.2.0` tag or GitHub Release was published.
 
 ### Changed
 - Establish shared design tokens for spacing, radii, elevation, motion, focus treatment, and shortcut-card dimensions.
