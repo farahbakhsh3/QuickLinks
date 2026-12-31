@@ -16,6 +16,7 @@ This changelog follows the structure of [Keep a Changelog](https://keepachangelo
 - Add twelve original, offline SVG background artworks across four catalog categories, with explicit in-repository licensing metadata and catalog integrity tests.
 - Extend BackgroundManager with cached, validated preset lookup and extension-local URL resolution; preserve custom-image metadata independently from the active mode.
 - Validate preset IDs during backup restore, preserve the selected preset when custom image data is restored, and include available dormant custom images in backups.
+- Add an accessible, responsive preset gallery with category filters, lazy-loaded local artwork, selected-state feedback, and shared image-fit controls.
 
 ## [5.2.1] - Unreleased
 
