@@ -1,6 +1,6 @@
 # Data, storage, and recovery
 
-> **Source baseline:** QuickLinks 5.1.0. This guide is authoritative for persistence, synchronization, backup, and restore semantics.
+ > **Source baseline:** QuickLinks 5.2.1, with the v5.3.0 background-library workstream documented below. This guide is authoritative for persistence, synchronization, backup, and restore semantics.
 
 ## 1. Storage map
 
@@ -8,10 +8,11 @@
 | --- | --- | --- |
 | Shortcut records and group assignments | `chrome.storage.sync` | Synchronized subject to Chrome quotas/propagation |
 | Groups and supported settings | `chrome.storage.sync` | Synchronized subject to quotas/propagation |
-| Theme, accent, background mode/color/fit/visibility, widget preferences | Settings in Chrome Sync | Synchronized metadata |
+| Theme, accent, background mode/color/preset ID/fit/visibility, widget preferences | Settings in Chrome Sync | Synchronized metadata |
 | Weather preferences | Settings in Chrome Sync | Synchronized |
 | Icon image blobs | IndexedDB (`quicklinks-icons`) | Local to each profile |
-| Custom dashboard background bytes | IndexedDB (`quicklinks-backgrounds`) | Local to each profile |
+| Custom dashboard background bytes | IndexedDB (`quicklinks-backgrounds`) | Local to each profile; retained independently of the active background mode |
+| Built-in background preset artwork | Packaged `assets/backgrounds/` SVG assets | Shipped with the extension; only the stable preset ID is stored in settings |
 | Failed automatic-icon retry state | `chrome.storage.local` | Local |
 | Refreshed calendar cache | `chrome.storage.local` | Local |
 | Bundled calendar dataset | `data/calendar/` extension assets | Shipped with extension |
@@ -58,7 +59,7 @@ The current exporter produces v3. The importer retains v1/v2 compatibility. Vers
 Restore is a **replace** operation, not a merge:
 - Existing dashboard data is replaced by the imported dataset.
 - Existing icon records are reconciled and imported icon data is applied.
-- If a backup includes a custom background image, a new local IndexedDB record is created and its identifier is written into settings.
+- If a backup includes a custom background image, a new local IndexedDB record is created and its identifier is written into settings without changing an active preset/color/default mode. Preset artwork itself is not copied into the backup; its stable ID is validated against the bundled catalog.
 - If image-mode settings arrive without image bytes, they are normalized to a safe default mode.
 - Theme and widget settings are reapplied and the dashboard rerendered after a successful transaction.
 - Failure paths attempt to clean up newly created background blobs.

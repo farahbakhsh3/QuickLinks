@@ -173,7 +173,7 @@
             this.backgroundManager.remove(stagedId).catch(() => {});
           this.#draft.background.mode = "color";
           this.#draft.background.color = preset.color;
-          this.#draft.background.imageId = null;
+          this.#draft.background.imageId = this.#backgroundOriginalImageId;
           this.#backgroundDraftBlob = null;
           if (this.#backgroundPreviewUrl) URL.revokeObjectURL(this.#backgroundPreviewUrl);
           this.#backgroundPreviewUrl = null;
@@ -312,6 +312,14 @@
         return false;
       }
       const next = this.settingsManager.normalize(this.#draft);
+      if (next.background.mode === "preset") {
+        let preset = null;
+        try { preset = await this.backgroundManager.getPreset(next.background.presetId); } catch (_) {}
+        if (!preset) {
+          this.setInlineStatus("globalSettingsStatus", "تصویر آماده انتخاب‌شده در دسترس نیست؛ تصویر دیگری انتخاب کنید.", "error");
+          return false;
+        }
+      }
       const unlock = this.lockDialog();
       this.$("settingsSaveBtn").disabled = true;
       this.setInlineStatus("globalSettingsStatus", "در حال ذخیره تنظیمات…", "info");
@@ -413,11 +421,12 @@
       this.$("settingsBackgroundMode").onchange = (event) => {
         if (!this.#draft) return;
         this.#draft.background.mode = event.target.value;
-        if (event.target.value !== "image" && this.#draft.background.imageId &&
+        if (event.target.value !== "image" &&
           this.#draft.background.imageId !== this.#backgroundOriginalImageId) {
-          this.backgroundManager.remove(this.#draft.background.imageId).catch(() => {});
+          if (this.#draft.background.imageId)
+            this.backgroundManager.remove(this.#draft.background.imageId).catch(() => {});
+          this.#draft.background.imageId = this.#backgroundOriginalImageId;
         }
-        if (event.target.value !== "image") this.#draft.background.imageId = null;
         this.#backgroundDraftBlob = null;
         this.applyPreview();
       };

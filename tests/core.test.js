@@ -403,6 +403,7 @@ test("BackupManager accepts valid backups and normalizes settings", async () => 
   };
   const backup = loadModule("js/backup-manager.js", "BackupManager", {
     StorageService: service,
+    BackgroundManager: { validatePresetSettings: async (settings) => ({ ...settings, background: { mode: "default", color: "#202938", imageId: null, presetId: null, fit: "cover", showOnLinksPanel: false, ...(settings.background || {}) } }) },
   });
   const file = {
     size: 100,

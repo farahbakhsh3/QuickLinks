@@ -35,8 +35,12 @@
   });
   const DB_NAME = "quicklinks-backgrounds";
   const STORE = "backgrounds";
+  const CATALOG_PATH = "assets/backgrounds/presets.json";
+  const CATEGORY_IDS = new Set(["nature", "abstract", "architecture", "minimal"]);
   let dbPromise = null;
   let activeUrl = null;
+  let catalogPromise = null;
+  let applySequence = 0;
   function openDb() {
     if (!g.indexedDB) return Promise.reject(new Error("IndexedDB در دسترس نیست."));
     if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
@@ -64,15 +68,101 @@
       tx.onabort = () => reject(tx.error || new Error("تراکنش تصویر لغو شد."));
     });
   }
+  function isValidPresetId(id) {
+    return typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(id);
+  }
+  function isSafeAssetPath(value, category) {
+    return typeof value === "string" &&
+      /^assets\/backgrounds\/(nature|abstract|architecture|minimal)\/[a-z0-9-]+\.svg$/.test(value) &&
+      value.startsWith("assets/backgrounds/" + category + "/") &&
+      !value.includes("..") && !value.includes("://");
+  }
+  function validateCatalog(catalog) {
+    if (!catalog || catalog.schemaVersion !== 1 ||
+      !Array.isArray(catalog.categories) || !Array.isArray(catalog.presets) ||
+      catalog.presets.length < 1 || catalog.presets.length > 100)
+      throw new Error("کاتالوگ پس‌زمینه معتبر نیست.");
+    const categories = new Set();
+    for (const item of catalog.categories) {
+      if (!item || !CATEGORY_IDS.has(item.id) || categories.has(item.id) ||
+        typeof item.title !== "string" || !item.title.trim())
+        throw new Error("دسته‌بندی کاتالوگ پس‌زمینه معتبر نیست.");
+      categories.add(item.id);
+    }
+    if (categories.size !== CATEGORY_IDS.size)
+      throw new Error("دسته‌بندی‌های کاتالوگ پس‌زمینه کامل نیستند.");
+    const ids = new Set();
+    const normalized = catalog.presets.map((item) => {
+      if (!item || !isValidPresetId(item.id) || ids.has(item.id) ||
+        !categories.has(item.category) || typeof item.title !== "string" || !item.title.trim() ||
+        !isSafeAssetPath(item.src, item.category) ||
+        !isSafeAssetPath(item.thumbnail, item.category) ||
+        !Object.hasOwn(FIT_STYLES, item.fit) ||
+        !["center", "top", "bottom", "left", "right", "center top", "center bottom"].includes(item.position) ||
+        item.license !== "GPL-3.0-only")
+        throw new Error("مشخصات یکی از تصاویر آماده معتبر نیست.");
+      ids.add(item.id);
+      return Object.freeze({
+        id: item.id, title: item.title.trim(), category: item.category,
+        src: item.src, thumbnail: item.thumbnail, fit: item.fit,
+        position: item.position, license: item.license,
+      });
+    });
+    return Object.freeze({
+      schemaVersion: 1,
+      categories: Object.freeze(catalog.categories.map((item) => Object.freeze({ id: item.id, title: item.title.trim() }))),
+      presets: Object.freeze(normalized),
+    });
+  }
+  async function loadCatalog() {
+    if (!catalogPromise) {
+      catalogPromise = (async () => {
+        const runtime = g.chrome?.runtime;
+        if (typeof runtime?.getURL !== "function" || typeof g.fetch !== "function")
+          throw new Error("کتابخانه تصاویر آماده در این محیط در دسترس نیست.");
+        const response = await g.fetch(runtime.getURL(CATALOG_PATH), { cache: "no-store" });
+        if (!response?.ok) throw new Error("بارگذاری کاتالوگ تصاویر آماده ناموفق بود.");
+        return validateCatalog(await response.json());
+      })().catch((error) => {
+        catalogPromise = null;
+        throw error;
+      });
+    }
+    return catalogPromise;
+  }
+  async function getCategories() {
+    const catalog = await loadCatalog();
+    return catalog.categories.map((item) => ({ ...item }));
+  }
+  async function getPresets(category) {
+    const catalog = await loadCatalog();
+    return catalog.presets.filter((item) => !category || item.category === category).map((item) => ({ ...item }));
+  }
+  async function getPreset(id) {
+    if (!isValidPresetId(id)) return null;
+    const catalog = await loadCatalog();
+    const preset = catalog.presets.find((item) => item.id === id);
+    return preset ? { ...preset } : null;
+  }
+  async function validatePresetSettings(settings = {}) {
+    const normalized = normalize(settings);
+    if (normalized.background.mode !== "preset") return normalized;
+    try {
+      if (await getPreset(normalized.background.presetId)) return normalized;
+    } catch (_) {}
+    return normalize({ ...normalized, background: { ...normalized.background, mode: "default", presetId: null } });
+  }
   function normalize(settings = {}) {
     const source = settings && typeof settings === "object" ? settings : {};
     const bg = source.background && typeof source.background === "object" ? source.background : {};
-    const mode = ["default", "color", "image"].includes(bg.mode) ? bg.mode : "default";
+    const requestedMode = ["default", "color", "image", "preset"].includes(bg.mode) ? bg.mode : "default";
     const color = /^#[0-9a-f]{6}$/i.test(bg.color || "") ? bg.color : "#202938";
     const imageId = typeof bg.imageId === "string" && /^[a-z0-9-]{8,80}$/i.test(bg.imageId) ? bg.imageId : null;
+    const presetId = isValidPresetId(bg.presetId) ? bg.presetId : null;
+    const mode = requestedMode === "preset" && !presetId ? "default" : requestedMode;
     const fit = Object.hasOwn(FIT_STYLES, bg.fit) ? bg.fit : "cover";
     const showOnLinksPanel = typeof bg.showOnLinksPanel === "boolean" ? bg.showOnLinksPanel : false;
-    return { ...source, background: { mode, color, imageId: mode === "image" ? imageId : null, fit, showOnLinksPanel } };
+    return { ...source, background: { mode, color, imageId, presetId: mode === "preset" ? presetId : null, fit, showOnLinksPanel } };
   }
   async function validateFile(file) {
     if (!file || !TYPES.has(file.type) || file.size < 1 || file.size > MAX_BYTES)
@@ -109,33 +199,69 @@
     return blob;
   }
   async function apply(settings) {
+    const sequence = ++applySequence;
     const bg = normalize(settings).background;
-    const root = document.documentElement;
-    if (activeUrl) { URL.revokeObjectURL(activeUrl); activeUrl = null; }
+    const root = g.document?.documentElement;
+    if (!root) return;
+    if (activeUrl) { g.URL.revokeObjectURL(activeUrl); activeUrl = null; }
     root.style.removeProperty("--dashboard-custom-background");
     root.style.removeProperty("--dashboard-custom-color");
     root.style.removeProperty("--dashboard-background-size");
     root.style.removeProperty("--dashboard-background-repeat");
+    root.style.removeProperty("--dashboard-background-position");
     root.dataset.backgroundMode = bg.mode;
     root.dataset.backgroundOnLinksPanel = bg.showOnLinksPanel ? "true" : "false";
     if (bg.mode === "color") root.style.setProperty("--dashboard-custom-color", bg.color);
+    if (bg.mode === "preset") {
+      try {
+        const preset = await getPreset(bg.presetId);
+        if (sequence !== applySequence) return;
+        if (!preset) throw new Error("تصویر آماده پیدا نشد.");
+        const url = g.chrome.runtime.getURL(preset.src);
+        root.style.setProperty("--dashboard-custom-background", 'url("' + url + '")');
+        const fitStyle = FIT_STYLES[bg.fit || preset.fit];
+        root.style.setProperty("--dashboard-background-size", fitStyle.size);
+        root.style.setProperty("--dashboard-background-repeat", fitStyle.repeat);
+        root.style.setProperty("--dashboard-background-position", preset.position);
+      } catch (_) {
+        if (sequence === applySequence) root.dataset.backgroundMode = "default";
+      }
+      return;
+    }
     if (bg.mode === "image") {
       if (!bg.imageId) { root.dataset.backgroundMode = "default"; return; }
       try {
         const record = await get(bg.imageId);
+        if (sequence !== applySequence) return;
         if (!record?.blob) throw new Error("تصویر پس‌زمینه پیدا نشد.");
-        activeUrl = URL.createObjectURL(record.blob);
+        activeUrl = g.URL.createObjectURL(record.blob);
         root.style.setProperty("--dashboard-custom-background", 'url("' + activeUrl + '")');
         const fitStyle = FIT_STYLES[bg.fit];
         root.style.setProperty("--dashboard-background-size", fitStyle.size);
         root.style.setProperty("--dashboard-background-repeat", fitStyle.repeat);
+        root.style.setProperty("--dashboard-background-position", "center");
       } catch (_) {
-        root.dataset.backgroundMode = "default";
+        if (sequence === applySequence) root.dataset.backgroundMode = "default";
       }
     }
   }
   g.BackgroundManager = {
-    MAX_BYTES, fitStyle(fit) { const style = FIT_STYLES[fit] || FIT_STYLES.cover; return { ...style }; }, presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); }, normalize, validateFile, put, get, remove, toDataUrl, fromDataUrl, apply,
+    MAX_BYTES,
+    CATALOG_PATH,
+    fitStyle(fit) { const style = FIT_STYLES[fit] || FIT_STYLES.cover; return { ...style }; },
+    presetsForTheme(theme) { return PRESETS[theme === "light" ? "light" : "dark"].map(item => ({ ...item })); },
+    normalize,
+    getCategories,
+    getPresets,
+    getPreset,
+    validatePresetSettings,
+    validateFile,
+    put,
+    get,
+    remove,
+    toDataUrl,
+    fromDataUrl,
+    apply,
     createId() { return "bg-" + crypto.randomUUID(); }
   };
 })(globalThis);
