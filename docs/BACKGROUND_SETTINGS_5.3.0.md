@@ -11,6 +11,7 @@ The settings refactor preserves the existing background data model and workflows
 - `default`: use the theme's default dashboard surface.
 - `color`: use a validated solid color and the existing theme-aware color palette.
 - `image`: use a user-selected local image stored in IndexedDB.
+- `preset`: use one validated, extension-packaged SVG identified by `presetId`; the preset bytes are never copied to browser storage.
 - `fit`: one of the existing seven allowlisted image-fit modes.
 - `showOnLinksPanel`: independently control whether the dashboard background is painted behind the Links panel.
 
