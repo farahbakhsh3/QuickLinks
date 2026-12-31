@@ -61,7 +61,7 @@ npm run test:performance
 | Browser integration | `tests/browser/extension.integration.test.js` | Browser/extension integration contracts |
 | Accessibility | `tests/browser/accessibility.audit.test.js` | Automated axe checks in Chromium |
 | Performance | `tests/browser/performance.benchmark.test.js` | Repeatable browser performance measurements |
-| Release integrity | `tests/release-audit.test.js` | Version alignment, documentation presence, release invariants |
+| Release integrity | `tests/release-audit.test.js` | Version alignment, documentation presence, release invariants, and candidate-to-published metadata transition |
 
 A test filename does not guarantee complete coverage. Inspect assertions and fixtures for the exact scenarios.
 
