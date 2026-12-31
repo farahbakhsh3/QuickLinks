@@ -1261,3 +1261,28 @@ textarea:focus-visible {
     transform: none;
   }
 }
+
+
+/* QuickLinks 5.2.1 — compact, readable shortcut-card hierarchy. */
+:root { --card-min-height: 126px; --card-icon-size: 44px; --card-gap: 9px; }
+.links-area { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--space-3); }
+.link-card { min-height: var(--card-min-height); padding: 16px 10px 10px; gap: var(--card-gap); border-radius: var(--radius-lg); text-align: center; }
+.link-icon { flex: 0 0 var(--card-icon-size); width: var(--card-icon-size); height: var(--card-icon-size); padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-md); background: color-mix(in srgb, var(--surface) 86%, #fff 14%); }
+.link-title { max-width: 100%; min-width: 0; font-size: 12px; line-height: 1.5; text-align: center; direction: auto; }
+.link-group { display: inline-flex; align-items: center; justify-content: center; max-width: calc(100% - 12px); margin-top: -4px; padding: 3px 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent2); font-size: 9px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.card-menu { top: 7px; left: 7px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: 18px; line-height: 1; }
+.add-link-card { border-style: dashed; background: var(--surface); }
+.add-link-card:hover { border-style: solid; background: var(--accent-soft); }
+.add-link-icon { width: 42px; height: 42px; border-radius: var(--radius-md); font-size: 26px; }
+.link-card:active:not(.add-link-card) { transform: scale(0.99); }
+.link-card.dragging { opacity: 0.48; box-shadow: none; cursor: grabbing; }
+.link-card.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 480px) {
+  .links-area { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); }
+  .link-card { min-height: 118px; padding: 14px 8px 9px; }
+  .link-icon { width: 40px; height: 40px; flex-basis: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-card:active:not(.add-link-card) { transform: none; }
+}

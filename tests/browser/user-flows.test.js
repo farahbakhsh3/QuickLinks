@@ -642,3 +642,44 @@ test("Appearance toggles dashboard background visibility behind the links panel 
   const persistedColor = await page.locator(".links-panel").evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(persistedColor, await expectedSelectedColor(), "The selected color must persist on the Links panel after reload.");
 });
+
+
+test("shortcut cards preserve compact hierarchy and fit the responsive viewport", { timeout: 60000 }, async (t) => {
+  const page = await openExtension(t);
+  await createLink(page, {
+    title: "Compact shortcut",
+    url: "https://example.test/compact",
+  });
+
+  const card = page.locator("#linksArea .link-card:not(.add-link-card)").first();
+  const desktop = await card.evaluate((element) => {
+    const icon = element.querySelector(".link-icon");
+    const group = element.querySelector(".link-group");
+    return {
+      minHeight: getComputedStyle(element).minHeight,
+      iconWidth: getComputedStyle(icon).width,
+      groupRadius: getComputedStyle(group).borderRadius,
+      titleVisible: Boolean(element.querySelector(".link-title")?.textContent),
+    };
+  });
+  assert.equal(desktop.minHeight, "126px");
+  assert.equal(desktop.iconWidth, "44px");
+  assert.equal(desktop.groupRadius, "999px");
+  assert.equal(desktop.titleVisible, true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await card.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      minHeight: getComputedStyle(element).minHeight,
+      iconWidth: getComputedStyle(element.querySelector(".link-icon")).width,
+      left: rect.left,
+      right: rect.right,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  assert.equal(mobile.minHeight, "118px");
+  assert.equal(mobile.iconWidth, "40px");
+  assert.ok(mobile.left >= -1, "Shortcut card must not overflow the left viewport edge.");
+  assert.ok(mobile.right <= mobile.viewportWidth + 1, "Shortcut card must not overflow the right viewport edge.");
+});

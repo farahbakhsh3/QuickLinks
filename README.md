@@ -12,7 +12,7 @@ QuickLinks replaces Chrome's default New Tab page with a customizable, right-to-
 
 | Project property | Value |
 | --- | --- |
-| Source baseline | QuickLinks 5.2.0 (unreleased) |
+| Source baseline | QuickLinks 5.2.1 (unreleased) |
 | Extension platform | Chrome Extensions, Manifest V3 |
 | Interface | Persian-first, RTL, responsive |
 | Runtime | HTML, CSS, classic JavaScript |
@@ -64,6 +64,7 @@ The project deliberately avoids a frontend framework, bundler, application serve
 ### Appearance and personalization
 
 - Use a shared visual system for consistent spacing, component radii, elevation, focus states, and motion.
+- Use compact shortcut cards with consistent icon frames, readable titles, and clear group labels.
 - Select Light, Dark, or System appearance.
 - Choose an accent preset.
 - Use the default dashboard background, a solid color, or a local image.
