@@ -147,6 +147,8 @@ test("background module is packaged and wired into Settings and Backup", () => {
   assert.match(settings, /this\.backgroundManager\.apply/);
   assert.match(backup, /version: 3/);
   assert.match(backup, /backgroundImage/);
+  assert.match(settings, /getPreset/);
+  assert.match(settings, /backgroundPresetGallery/);
 });
 
 test("version 3 backup includes an inactive custom image while a preset is active", async () => {
