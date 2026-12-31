@@ -87,7 +87,7 @@ newtab.css remains the single presentation layer. The 5.2.0 source line introduc
 | Persistent data and sync mechanics | `js/storage.js` |
 | Mutation coordination | `js/data-transaction.js` |
 | Backup schema and transformations | `js/backup-manager.js` |
-| Background image validation and IndexedDB | `js/background-manager.js` |
+| Background image validation, local user-image IndexedDB storage, and preset catalog consumption | `js/background-manager.js` |
 | Widget setting normalization/lifecycle registry | `js/widget-settings-registry.js` |
 
 Calendar and weather domain logic remains under `js/calendar/` and `js/weather/`; Google Search query construction remains in `js/google-search-widget.js`.
