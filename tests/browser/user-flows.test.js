@@ -669,7 +669,20 @@ test("Background preset gallery filters categories and persists a selected local
   await page.locator('[data-background-preset-category="abstract"]').click();
   await page.locator('#backgroundPresetGallery [data-background-preset-id="abstract-prism-field"]').waitFor();
   assert.equal(await page.locator("#backgroundPresetGallery [data-background-preset-id]").count(), 3);
-  await page.locator('[data-background-preset-id="abstract-prism-field"]').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileGallery = await page.locator("#backgroundPresetGallery").evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      right: rect.right,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  assert.equal(mobileGallery.columns, 2);
+  assert.ok(mobileGallery.right <= mobileGallery.viewportWidth + 1, "Preset gallery must not overflow a narrow viewport.");
+  const selectedCard = page.locator('[data-background-preset-id="abstract-prism-field"]');
+  await selectedCard.focus();
+  await selectedCard.press("Enter");
   await page.waitForFunction(() =>
     document.documentElement.dataset.backgroundMode === "preset" &&
     document.documentElement.style.getPropertyValue("--dashboard-custom-background").includes("abstract-prism-field.svg")
