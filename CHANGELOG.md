@@ -20,6 +20,8 @@ No additional changes have been recorded after the v5.3.0 release candidate. The
 - Move dashboard background controls into a dedicated **پس‌زمینه** category in Global Settings, directly after **ظاهر برنامه**.
 - Keep Appearance focused on theme and accent selection; preserve existing background values, preview, and persistence behavior during the settings navigation refactor.
 - Adapt the settings category navigation to three items on narrow screens.
+- Apply the shared spacing, radius, elevation, motion, focus, and shortcut-card design tokens across dashboard surfaces.
+- Refine shortcut-card density, icon frames, title/group hierarchy, action controls, drag feedback, and narrow-screen sizing.
 
 ### Verification
 - Add architecture and settings assertions for the dedicated background category and its navigation wiring.
