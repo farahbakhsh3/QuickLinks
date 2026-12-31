@@ -1062,7 +1062,7 @@ select {
 .settings-widget-options .settings-field{margin:0;min-width:145px}.settings-widget-options .secondary-btn{padding:8px 11px;font-size:11px}
 .settings-status{min-height:18px;margin-top:12px;color:var(--muted);font-size:10px}.settings-dialog .dialog-actions{margin-top:12px}
 .settings-dialog button:focus-visible,.settings-dialog select:focus-visible,.settings-dialog input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:600px){.settings-layout{grid-template-columns:minmax(0,1fr);gap:14px}.settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 10px;border-inline-end:0;border-bottom:1px solid var(--line)}.settings-nav-btn{text-align:center}.accent-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.settings-layout{grid-template-columns:minmax(0,1fr);gap:14px}.settings-nav{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 0 10px;border-inline-end:0;border-bottom:1px solid var(--line)}.settings-nav-btn{min-width:0;padding:10px 5px;text-align:center;font-size:11px}.accent-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* Non-modal feedback and contextual confirmations. */
 .app-feedback{position:fixed;z-index:1200;top:14px;left:50%;width:min(620px,calc(100% - 28px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:none}
