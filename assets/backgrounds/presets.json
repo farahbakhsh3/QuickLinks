@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "nature",
+      "title": "طبیعت"
+    },
+    {
+      "id": "abstract",
+      "title": "انتزاعی"
+    },
+    {
+      "id": "architecture",
+      "title": "معماری"
+    },
+    {
+      "id": "minimal",
+      "title": "مینیمال"
+    }
+  ],
+  "presets": [
+    {
+      "id": "nature-dawn-ridge",
+      "title": "طلوع بر فراز کوهستان",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature-dawn-ridge.svg",
+      "thumbnail": "assets/backgrounds/nature/nature-dawn-ridge.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "nature-forest-lake",
+      "title": "دریاچه در دل جنگل",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature-forest-lake.svg",
+      "thumbnail": "assets/backgrounds/nature/nature-forest-lake.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "nature-desert-dunes",
+      "title": "تپه‌های شنی",
+      "category": "nature",
+      "src": "assets/backgrounds/nature/nature-desert-dunes.svg",
+      "thumbnail": "assets/backgrounds/nature/nature-desert-dunes.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "abstract-ink-flow",
+      "title": "جریان جوهر",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/abstract-ink-flow.svg",
+      "thumbnail": "assets/backgrounds/abstract/abstract-ink-flow.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "abstract-prism-field",
+      "title": "میدان منشورها",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/abstract-prism-field.svg",
+      "thumbnail": "assets/backgrounds/abstract/abstract-prism-field.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "abstract-aurora",
+      "title": "پرده شفق قطبی",
+      "category": "abstract",
+      "src": "assets/backgrounds/abstract/abstract-aurora.svg",
+      "thumbnail": "assets/backgrounds/abstract/abstract-aurora.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "architecture-arcade",
+      "title": "طاق‌های آفتابی",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/architecture-arcade.svg",
+      "thumbnail": "assets/backgrounds/architecture/architecture-arcade.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "architecture-modern-facade",
+      "title": "نمای مدرن",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/architecture-modern-facade.svg",
+      "thumbnail": "assets/backgrounds/architecture/architecture-modern-facade.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "architecture-city-evening",
+      "title": "شهر در گرگ‌ومیش",
+      "category": "architecture",
+      "src": "assets/backgrounds/architecture/architecture-city-evening.svg",
+      "thumbnail": "assets/backgrounds/architecture/architecture-city-evening.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "minimal-sand-horizon",
+      "title": "افق شنی",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/minimal-sand-horizon.svg",
+      "thumbnail": "assets/backgrounds/minimal/minimal-sand-horizon.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "minimal-paper-forms",
+      "title": "فرم‌های کاغذی",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/minimal-paper-forms.svg",
+      "thumbnail": "assets/backgrounds/minimal/minimal-paper-forms.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "minimal-mist-layers",
+      "title": "لایه‌های مه",
+      "category": "minimal",
+      "src": "assets/backgrounds/minimal/minimal-mist-layers.svg",
+      "thumbnail": "assets/backgrounds/minimal/minimal-mist-layers.svg",
+      "fit": "cover",
+      "position": "center",
+      "license": "GPL-3.0-only"
+    }
+  ]
+}

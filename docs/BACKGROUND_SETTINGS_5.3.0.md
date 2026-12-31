@@ -18,7 +18,7 @@ The settings controller remains the single owner of the draft, preview, Save, Ca
 
 ## Preset-library target architecture
 
-The built-in image library is a later stage of this workstream. It must use extension-packaged, version-controlled assets and a validated catalog at `assets/backgrounds/presets.json`. Each preset should have a stable unique ID, localized display title, category, packaged source path, thumbnail path, and safe display defaults.
+The built-in image library is being introduced as extension-packaged, version-controlled assets with a validated catalog at `assets/backgrounds/presets.json`. The initial catalog contains twelve original SVG vector artworks: three per category (Nature, Abstract, Architecture, Minimal). Each entry has a stable unique ID, Persian display title, category, packaged source and thumbnail paths, safe display defaults, and a license identifier. The lightweight SVG is reused as its thumbnail; separate raster thumbnails would add unnecessary duplicate bytes for these small vector files.
 
 Initial categories:
 
@@ -26,6 +26,8 @@ Initial categories:
 - Abstract
 - Architecture
 - Minimal
+
+The initial artwork is authored specifically for QuickLinks as 1920×1080 SVG vector illustrations. This avoids third-party image licensing ambiguity, remote requests, and large binary payloads while providing a consistent visual language across the four categories. Asset provenance and licensing are recorded in `assets/backgrounds/ATTRIBUTION.md`.
 
 Preset image bytes must remain in the extension package; selecting a preset should persist only its stable preset ID and presentation settings. It must not copy packaged images into IndexedDB or Chrome Storage. User-uploaded image bytes must remain a separate local asset and retain existing backup behavior.
 

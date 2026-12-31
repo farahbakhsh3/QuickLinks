@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">Dawn ridge</title><desc id="desc">Layered mountain ridges beneath a warm dawn sky.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#263b59"/><stop offset=".52" stop-color="#a66b69"/><stop offset="1" stop-color="#f1bd91"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff1c9"/><stop offset="1" stop-color="#f3a76e"/></linearGradient><linearGradient id="mount" x2="0" y2="1"><stop stop-color="#44566a"/><stop offset="1" stop-color="#172b3e"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#sky)"/><circle cx="1390" cy="365" r="150" fill="url(#sun)" opacity=".9"/><path d="M0 700 250 470 430 620 710 350 960 650 1190 410 1420 625 1650 390 1920 650V1080H0Z" fill="#6d6973" opacity=".58"/><path d="m0 790 270-250 190 190 280-310 270 320 250-230 260 250 230-210 170 180v350H0Z" fill="url(#mount)"/><path d="m0 900 330-190 230 110 310-210 270 210 270-160 260 180 250-130v370H0Z" fill="#152a3b"/><path d="M0 980Q430 870 800 965t1120-20v135H0Z" fill="#0e2334" opacity=".65"/>
+</svg>
