@@ -29,7 +29,11 @@ Initial categories:
 
 The initial artwork is authored specifically for QuickLinks as 1920×1080 SVG vector illustrations. This avoids third-party image licensing ambiguity, remote requests, and large binary payloads while providing a consistent visual language across the four categories. Asset provenance and licensing are recorded in `assets/backgrounds/ATTRIBUTION.md`.
 
-Preset image bytes must remain in the extension package; selecting a preset should persist only its stable preset ID and presentation settings. It must not copy packaged images into IndexedDB or Chrome Storage. User-uploaded image bytes must remain a separate local asset and retain existing backup behavior.
+Preset artwork bytes remain in the extension package; selecting a preset persists only its stable preset ID and presentation settings. It must not copy packaged images into IndexedDB or Chrome Storage. User-uploaded image bytes remain a separate local IndexedDB asset and are retained when the active mode changes to a preset, color, or default. A backup includes the custom image when its local bytes are available, even if a preset is currently active; restoring it must not replace the selected preset.
+
+## Runtime resolution and fallback
+
+`BackgroundManager` is the single owner of catalog loading, schema/path validation, preset lookup, background application, and custom-image persistence. It loads the catalog from the extension package through `chrome.runtime.getURL()`, caches the validated catalog, and resolves artwork URLs only through the extension runtime. Unknown or unavailable preset IDs safely fall back to the default background. Applying a newer background selection supersedes any older asynchronous application so stale lookups cannot overwrite the latest preview.
 
 ## Security and compatibility constraints
 
